@@ -1,0 +1,278 @@
+# New native32/fabs model: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/why3.conf", "-wp-no-why3-detect", "-wp-model", "Bytes", "-machdep", "gcc_x86_64", "-warn-special-float", "none", "-wp", "-wp-rte", "-wp-prover", "none", "-wp-print", "-wp-session", "/tmp/word-lane-v7-parse-body-session", "-wp-fct", "wl_store_three", "experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/fabs.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/libc -I.", "-cpp-frama-c-compliant"]
+[kernel] Parsing experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function wl_store_three
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 266) in 'wl_store_three':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 266) in 'wl_store_three':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 266) in 'wl_store_three':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assertion 'sep01' ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 268):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assertion 'sep02' ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 269):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assertion 'sep12' ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 270):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 271):
+Let a = shift_uint32(out_0, 0).
+Assume {
+  (* Heap *)
+  Type: (region(out_0.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a, 12).
+}
+Prove: valid_rw(alloc_0, a, 4).
+
+------------------------------------------------------------
+
+Goal Assertion 'same_address0' ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 272):
+Let a_1 = shift_uint32(out_0, 0).
+Let m = write_uint32(mem_0, a_1, a).
+Let x = read_uint32(m, a_1).
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(a) /\ bytes(m) /\ is_uint32(x).
+  (* Heap *)
+  Type: (region(out_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_1, 12).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a_1, 4).
+}
+Prove: x = a.
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 273):
+Let a = shift_uint32(out_0, 0).
+Let x = read_uint32(mem_0, a).
+Assume {
+  Type: bytes(mem_0) /\ bytes(mem_1) /\ is_uint32(x).
+  (* Heap *)
+  Type: (region(out_0.base) <= 0) /\ framed(mem_1) /\ linked(alloc_0) /\
+      sconst(mem_1).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a, 12).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a, 4).
+  Have: write_uint32(mem_1, a, x) = mem_0.
+}
+Prove: valid_rw(alloc_0, shift_uint32(out_0, 1), 4).
+
+------------------------------------------------------------
+
+Goal Assertion 'same_address1' ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 274):
+Let a = shift_uint32(out_0, 1).
+Let a_1 = shift_uint32(out_0, 0).
+Let x = read_uint32(mem_0, a_1).
+Let m = write_uint32(mem_0, a, b).
+Let x_1 = read_uint32(m, a).
+Assume {
+  Type: bytes(mem_0) /\ bytes(mem_1) /\ is_uint32(b) /\ is_uint32(x) /\
+      bytes(m) /\ is_uint32(read_uint32(m, a_1)) /\ is_uint32(x_1).
+  (* Heap *)
+  Type: (region(out_0.base) <= 0) /\ framed(mem_1) /\ linked(alloc_0) /\
+      sconst(mem_1).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_1, 12).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a_1, 4).
+  Have: write_uint32(mem_1, a_1, x) = mem_0.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a, 4).
+}
+Prove: x_1 = b.
+
+------------------------------------------------------------
+
+Goal Assertion 'frame0_after1' ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 275):
+Let a = shift_uint32(out_0, 1).
+Let x = read_uint32(mem_1, a).
+Let a_1 = shift_uint32(out_0, 0).
+Let x_1 = read_uint32(mem_0, a_1).
+Let x_2 = read_uint32(mem_1, a_1).
+Assume {
+  Type: bytes(mem_1) /\ bytes(mem_0) /\ bytes(mem_2) /\ is_uint32(x_2) /\
+      is_uint32(x) /\ is_uint32(x_1).
+  (* Heap *)
+  Type: (region(out_0.base) <= 0) /\ framed(mem_2) /\ linked(alloc_0) /\
+      sconst(mem_2).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_1, 12).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a_1, 4).
+  Have: write_uint32(mem_2, a_1, x_1) = mem_0.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a, 4).
+  Have: write_uint32(mem_0, a, x) = mem_1.
+}
+Prove: x_1 = x_2.
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 276):
+Let a = shift_uint32(out_0, 0).
+Let x = read_uint32(mem_0, a).
+Let m = write_uint32(mem_1, a, x).
+Let a_1 = shift_uint32(out_0, 1).
+Let x_1 = read_uint32(mem_0, a_1).
+Assume {
+  Type: bytes(mem_0) /\ bytes(mem_1) /\ is_uint32(x) /\ is_uint32(x_1) /\
+      bytes(m).
+  (* Heap *)
+  Type: (region(out_0.base) <= 0) /\ framed(mem_1) /\ linked(alloc_0) /\
+      sconst(mem_1).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a, 12).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a, 4).
+  (* Assertion 'same_address0' *)
+  Have: read_uint32(m, a) = x.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a_1, 4).
+  Have: write_uint32(m, a_1, x_1) = mem_0.
+}
+Prove: valid_rw(alloc_0, shift_uint32(out_0, 2), 4).
+
+------------------------------------------------------------
+
+Goal Assertion 'same_address2' ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 277):
+Let a = shift_uint32(out_0, 2).
+Let a_1 = shift_uint32(out_0, 0).
+Let x = read_uint32(mem_0, a_1).
+Let m = write_uint32(mem_1, a_1, x).
+Let a_2 = shift_uint32(out_0, 1).
+Let x_1 = read_uint32(mem_0, a_2).
+Let m_1 = write_uint32(mem_0, a, c).
+Let x_2 = read_uint32(m_1, a).
+Assume {
+  Type: bytes(mem_0) /\ bytes(mem_1) /\ is_uint32(c) /\ is_uint32(x) /\
+      is_uint32(x_1) /\ bytes(m_1) /\ bytes(m) /\
+      is_uint32(read_uint32(m_1, a_1)) /\ is_uint32(read_uint32(m_1, a_2)) /\
+      is_uint32(x_2).
+  (* Heap *)
+  Type: (region(out_0.base) <= 0) /\ framed(mem_1) /\ linked(alloc_0) /\
+      sconst(mem_1).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_1, 12).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a_1, 4).
+  (* Assertion 'same_address0' *)
+  Have: read_uint32(m, a_1) = x.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a_2, 4).
+  Have: write_uint32(m, a_2, x_1) = mem_0.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a, 4).
+}
+Prove: x_2 = c.
+
+------------------------------------------------------------
+
+Goal Assertion 'frame0_after2' ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 278):
+Let a = shift_uint32(out_0, 2).
+Let x = read_uint32(mem_1, a).
+Let a_1 = shift_uint32(out_0, 0).
+Let x_1 = read_uint32(mem_0, a_1).
+Let m = write_uint32(mem_2, a_1, x_1).
+Let a_2 = shift_uint32(out_0, 1).
+Let x_2 = read_uint32(mem_0, a_2).
+Let x_3 = read_uint32(mem_1, a_1).
+Assume {
+  Type: bytes(mem_1) /\ bytes(mem_0) /\ bytes(mem_2) /\ is_uint32(x_3) /\
+      is_uint32(read_uint32(mem_1, a_2)) /\ is_uint32(x) /\ is_uint32(x_1) /\
+      is_uint32(x_2) /\ bytes(m).
+  (* Heap *)
+  Type: (region(out_0.base) <= 0) /\ framed(mem_2) /\ linked(alloc_0) /\
+      sconst(mem_2).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_1, 12).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a_1, 4).
+  (* Assertion 'same_address0' *)
+  Have: read_uint32(m, a_1) = x_1.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a_2, 4).
+  Have: write_uint32(m, a_2, x_2) = mem_0.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a, 4).
+  Have: write_uint32(mem_0, a, x) = mem_1.
+}
+Prove: x_1 = x_3.
+
+------------------------------------------------------------
+
+Goal Assertion 'frame1_after2' ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 279):
+Let a = shift_uint32(out_0, 2).
+Let x = read_uint32(mem_1, a).
+Let a_1 = shift_uint32(out_0, 0).
+Let x_1 = read_uint32(mem_1, a_1).
+Let m = write_uint32(mem_2, a_1, x_1).
+Let a_2 = shift_uint32(out_0, 1).
+Let x_2 = read_uint32(mem_0, a_2).
+Let x_3 = read_uint32(mem_1, a_2).
+Assume {
+  Type: bytes(mem_1) /\ bytes(mem_0) /\ bytes(mem_2) /\ is_uint32(x_1) /\
+      is_uint32(x_3) /\ is_uint32(x) /\ is_uint32(x_2) /\ bytes(m).
+  (* Heap *)
+  Type: (region(out_0.base) <= 0) /\ framed(mem_2) /\ linked(alloc_0) /\
+      sconst(mem_2).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_1, 12).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a_1, 4).
+  (* Assertion 'same_address0' *)
+  Have: read_uint32(m, a_1) = x_1.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a_2, 4).
+  Have: write_uint32(m, a_2, x_2) = mem_0.
+  (* Assertion 'frame0_after1' *)
+  Have: read_uint32(mem_0, a_1) = x_1.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a, 4).
+  Have: write_uint32(mem_0, a, x) = mem_1.
+}
+Prove: x_2 = x_3.
+
+------------------------------------------------------------
+
+Goal Assigns ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 265) in 'wl_store_three' (1/3):
+Effect at line 271
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 265) in 'wl_store_three' (2/3):
+Effect at line 273
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns ("experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c", line 265) in 'wl_store_three' (3/3):
+Effect at line 276
+Prove: true.
+
+------------------------------------------------------------

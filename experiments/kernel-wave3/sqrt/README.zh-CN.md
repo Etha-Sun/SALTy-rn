@@ -3,7 +3,23 @@
 基线为 `feat/shim-c@1b5c4625`。本目录目前没有新增整核准入；公开
 `spec.h`、普通 C、共享 shim、历史模型和历史结果均未修改。
 
-当前收尾候选为 `proof-v06-points.patch`：四个 NEON caller 缺口已定位为
+当前冻结候选是 [v38](candidate-harness-v38/README.zh-CN.md)，proof
+`9c41c8b3e884b09375b506377cb2ed2d181bc1f956dba8b92b50609a85c94cfa`。
+v37 的完整 equivalent 为 **244/245**（631.734秒），唯一剩余
+`sqrt_harness_all`；v38 实际单目标 **1/1**（31.86秒）发现并适配 countcut
+后 memcpy 长度从旧 matcher 转为 `4*K` 的形状，checked cut 的2个children全证。
+不能跨版本相加为245/245；root将fresh重建v38并独立检查完整35函数闭包。
+原 `sqrt_ieee_value` 后件保留；仍没有新增sqrt整核准入。稳定入口
+`prepare_harness_candidate.py` / `run_harness_candidate.py`，精确选择和scope
+状态见该候选review/freeze文件。v37同快照新helper22/22、globals8/8、
+正反控制4/6以及root独立fresh复验均保留，不能替代v38完整结果。
+
+以下按阶段保留历史经过，其中 v06/v18/v23 等“当前”文字均属于对应历史阶段，
+不代表替代上面的最新冻结候选。失败/环境记录不被新版本覆盖。
+
+## 早期 v06 收尾记录
+
+当时收尾候选为 `proof-v06-points.patch`：四个 NEON caller 缺口已定位为
 4-lane、2-lane 和最后一项的浮点值关系转移。新增两个小 ghost helper
 逐 lane 调用已检查的 point/transport helper；两个新 helper 连同基础
 helper 的完整 body 诊断 **45/45**，包括六条实际调用前提和九条 RTE。
@@ -79,9 +95,10 @@ source 输入前后不变。正例覆盖 float/word 解码、memcpy 前提及 fr
 
 ## 更详细的反馈与下一步
 
-当前 `sqrt.c` 的二分循环仅有索引范围不变量，没有保存候选平方对输入的
-夹逼关系。完整 sqrt 后件不可能只由这个不变量自动推出。单纯延长 SMT
-timeout 无法补上丢失的算法信息。下一步需要实际检查以下三层桥：
+早期版本的 `sqrt.c` 二分循环只有索引范围不变量。后续 v25 已检查原实现的
+native-double 平方夹逼和 loop variant（完整 native 选择 116/117，仅原 IEEE
+后件未证），但这并不建立实数精确性和最终 RNE。尚需完成以下数学桥；
+不能仅靠增加 SMT timeout：
 
 1. uint32 符号/指数/尾数分类与 `from_repr32` 解码的对应，包括所有 NaN、
    ±0、负数和正无穷；先在小 helper 中证明，避免整个内存上下文。

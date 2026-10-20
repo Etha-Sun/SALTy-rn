@@ -1,0 +1,40 @@
+{
+  "kind": "new C/shim variant; qualified components copied but require same-snapshot full closure",
+  "source_files": {
+    "experiments/kernel-wave3/f16-round/word-lane-prototype-v4/case/prototype.c": "04c726bd2838d6535a6e6e7b3b843aafb5b616cee0368fb986a0e5d71f40fc04",
+    "experiments/kernel-wave3/f16-round/encode-local-copy-v3/unit.c": "20bab7510a811fb07f06b00946063c8a0f5b77ad7fed34203d170f4c97eba06b",
+    "experiments/kernel-wave3/f16-round/abs-mask-extract-v1/unit.c": "fa69a13c02defe9aa6efdef3a95d3f167a080608d23507b03c04cb00d2cb1b08",
+    "experiments/kernel-wave3/f16-round/word-lane-prototype-v5/case/prototype.c": "15dbf2b8150d51b15c37cb32e2d33b7f94ada2c7953f3dbad4025caf220c9774"
+  },
+  "component_actual_records": {
+    "raw": "../word-lane-prototype-v4/diagnostics/root-raw02/result.json",
+    "encoder": "../encode-local-copy-v3/diagnostics/host01/result.json",
+    "integer_mask": "../abs-mask-extract-v1/diagnostics/host01/result.json"
+  },
+  "kernel_and_public_spec_byte_equal": {
+    "neon.c": true,
+    "rvv.c": true,
+    "spec.h": true
+  },
+  "model_delta": [],
+  "new_assumed_lemmas": [],
+  "changed_shim": "float vector lane types remain uint32 words, plus explicit local-store encoder and new pipeline",
+  "three_observations": [
+    "out[0]=original raw inputword",
+    "out[1]=raw inputword & 0x7fffffff",
+    "sameFloat(decode(out[2]),native_abs(decode(raw inputword)))"
+  ],
+  "remaining_claims_not_proved": [
+    "arbitrary nonNaN word decode/encode inverse",
+    "exact equality of integer mask output and native encoded output",
+    "original shim/ISA equivalence",
+    "original public halfword kernel equivalence"
+  ],
+  "external_TCB": [
+    "fixed memcpy contract",
+    "fixed IEC fabsf contract",
+    "fixed native32 Bytes model/toolchain"
+  ],
+  "whole_kernel_proved": false,
+  "original_kernel_vc_net_closed": 0
+}

@@ -1,0 +1,28 @@
+--- a/rvv.c
++++ b/rvv.c
+@@ -74,4 +74,12 @@
+     n -= vl;
+   }
+   /*@ assert \forall integer j; 0<=j<total ==> same_value(o_base[j],unary_value(i_base[j])); */
+-}
+\ No newline at end of file
++}
++/*@ \wp::strategy RoundRangeSMT: \prover("cvc5",30),\prover("z3",30);
++    \wp::strategy RoundRangePoint:
++      \tactic("Wp.instance",
++        \ingoal(P_same_value(repr_decode32(read_uint32(M,shift_float32(P,I))),L_unary_value(repr_decode32(read_uint32(M,shift_float32(Q,I)))))),
++        \incontext(H:(\forall integer J; _ ==> P_same_value(repr_decode32(read_uint32(M,shift_float32(P,J+OFF))),L_unary_value(repr_decode32(read_uint32(M,shift_float32(Q,J+OFF))))))),
++        \select(H),\param("P1",I-OFF),\children(RoundRangeSMT)),RoundRangeSMT;
++    \wp::proof RoundRangePoint: round_range_values;
++*/
+--- a/unit.c
++++ b/unit.c
+@@ -419,7 +419,7 @@
+     requires \valid_read(src+(0..off+len-1));
+     requires \valid(dst+(0..off+len-1));
+     requires \forall integer j; 0<=j<off ==> same_value(dst[j],unary_value(src[j]));
+-    requires \forall integer j; off<=j<off+len ==> same_value(dst[j],unary_value(src[j]));
++    requires round_range_values: \forall integer j; off<=j<off+len ==> same_value(dst[j],unary_value(src[j]));
+     terminates \true;
+     assigns \nothing;
+     ensures \forall integer j; 0<=j<off+len ==> same_value(dst[j],unary_value(src[j])); @/

@@ -1,0 +1,36 @@
+{
+  "status": "WP_shape_observed_not_solver_acceptance",
+  "model_source": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/source/src/plugins/wp/MemBytes.ml",
+  "model_source_sha256": "3de8c76038b4a959dc62197d43e928d99bc2ea2823b605cbf8de9ebd018de57f",
+  "model_locations": {
+    "nonNaN_float_store_encoder": [
+      428,
+      438
+    ],
+    "float_store_calls_integer_store": [
+      502,
+      503
+    ],
+    "initialization_tracking_is_distinct": [
+      508,
+      522
+    ]
+  },
+  "v1_formula": "Initializer: repr_decode32(read_uint32(mem_1,&y))=x",
+  "v2_formula": "write_uint32(mem_1,&y,if is_NaN_f32(x) then ... else repr_encode32(x))=mem_2",
+  "c_delta": "replace float y=x by float y=0.0f; y=x; before memcpy",
+  "ordinary_C_variant": true,
+  "original_kernel_or_shim_equivalence_proved": false,
+  "model_or_driver_changes": [],
+  "new_assumed_helpers": [],
+  "body_scope_functions": [
+    "lc_decode",
+    "lc_encode"
+  ],
+  "external_dependency": [
+    "existing memcpy contract in fixed model"
+  ],
+  "other_expected_open_claim": "arbitrary uint32 nonNaN decode->encode inverse; not asserted or assumed by this body scope",
+  "public_kernel_spec_changed": false,
+  "original_kernel_vc_net_closed": 0
+}

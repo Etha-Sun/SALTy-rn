@@ -1,0 +1,25 @@
+# New native32/fabs model: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/why3.conf", "-wp-no-why3-detect", "-wp-model", "Bytes", "-machdep", "gcc_x86_64", "-warn-special-float", "none", "-wp", "-wp-rte", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "32", "-wp-cache", "none", "-wp-report-json", "/tmp/f16-abs-mask-host01/raw.json", "-wp-session", "/tmp/f16-abs-mask-host01/session", "-wp-fct", "proof_abs_mask_shift,proof_abs_shift_arithmetic,proof_abs_mask_arithmetic,extracted_abs_word,control_clear_nan_sign,wrong_false,wrong_keep_nan_sign", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/abs-mask-extract-v1/unit.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/fabs.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/libc -I.", "-cpp-frama-c-compliant"]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function proof_abs_mask_shift
+[rte:annot] annotating function proof_abs_shift_arithmetic
+[rte:annot] annotating function proof_abs_mask_arithmetic
+[rte:annot] annotating function extracted_abs_word
+[rte:annot] annotating function control_clear_nan_sign
+[rte:annot] annotating function wrong_false
+[rte:annot] annotating function wrong_keep_nan_sign
+[wp] 33 goals scheduled
+[wp] [Timeout] bytes_acsl-bits_fabs_wrong_keep_nan_sign_ensures (Qed 0.78ms) (Z3)
+[wp] [Timeout] bytes_acsl-bits_fabs_wrong_false_ensures (Z3)
+[wp] Proved goals:   37 / 39
+  Terminating:     3
+  Unreachable:     3
+  Qed:            27 (0.50ms-0.19ms-5ms)
+  CVC5 1.2.1:      3 (18ms-45ms-60ms)
+  Script:          1 (Tactic) (Qed 1/4 1ms) (CVC5 1/4 43ms) (Z3)
+  Timeout:         2
+[wp] Updated session
+   - 3 new scripts to complete

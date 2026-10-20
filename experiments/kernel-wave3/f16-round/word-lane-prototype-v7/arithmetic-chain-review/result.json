@@ -1,0 +1,98 @@
+{
+  "scope": "native FP/BV model-only diagnostic, no Frama-C/WP proof",
+  "solver_sha256": "260a93f9ad37363d880d251c79e3af07888ef3b2171eb8ec8d4d3808678a3e84",
+  "results": [
+    {
+      "case": "scalar-mul-normalization",
+      "command": [
+        "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-solvers/.build/bin/z3",
+        "-smt2",
+        "-T:30",
+        "-memory:1024",
+        "experiments/kernel-wave3/f16-round/word-lane-prototype-v7/arithmetic-chain-review/scalar-mul-normalization.smt2"
+      ],
+      "exit": 0,
+      "seconds": 30.044,
+      "stdout": "timeout\n",
+      "expected": "unsat",
+      "matches_expected": false
+    },
+    {
+      "case": "add-normalization",
+      "command": [
+        "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-solvers/.build/bin/z3",
+        "-smt2",
+        "-T:30",
+        "-memory:1024",
+        "experiments/kernel-wave3/f16-round/word-lane-prototype-v7/arithmetic-chain-review/add-normalization.smt2"
+      ],
+      "exit": 0,
+      "seconds": 24.07,
+      "stdout": "unsat\n",
+      "expected": "unsat",
+      "matches_expected": true
+    },
+    {
+      "case": "codec-special-controls",
+      "command": [
+        "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-solvers/.build/bin/z3",
+        "-smt2",
+        "-T:30",
+        "-memory:1024",
+        "experiments/kernel-wave3/f16-round/word-lane-prototype-v7/arithmetic-chain-review/codec-special-controls.smt2"
+      ],
+      "exit": 0,
+      "seconds": 0.095,
+      "stdout": "unsat\n",
+      "expected": "unsat",
+      "matches_expected": true
+    },
+    {
+      "case": "wrong-NaN-word-inverse",
+      "command": [
+        "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-solvers/.build/bin/z3",
+        "-smt2",
+        "-T:30",
+        "-memory:1024",
+        "experiments/kernel-wave3/f16-round/word-lane-prototype-v7/arithmetic-chain-review/wrong-NaN-word-inverse.smt2"
+      ],
+      "exit": 0,
+      "seconds": 0.095,
+      "stdout": "sat\n((u #xffc12345)\n ((E (D u)) #x7fc00000))\n",
+      "expected": "sat",
+      "matches_expected": true
+    },
+    {
+      "case": "wrong-sign-from-normalized-NaN",
+      "command": [
+        "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-solvers/.build/bin/z3",
+        "-smt2",
+        "-T:30",
+        "-memory:1024",
+        "experiments/kernel-wave3/f16-round/word-lane-prototype-v7/arithmetic-chain-review/wrong-sign-from-normalized-NaN.smt2"
+      ],
+      "exit": 0,
+      "seconds": 0.094,
+      "stdout": "sat\n((u #xffc12345)\n ((nan_half u) #xfe00)\n ((nan_half (E (D u))) #x7e00))\n",
+      "expected": "sat",
+      "matches_expected": true
+    },
+    {
+      "case": "exact-halfword-chain",
+      "command": [
+        "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-solvers/.build/bin/z3",
+        "-smt2",
+        "-T:30",
+        "-memory:1024",
+        "experiments/kernel-wave3/f16-round/word-lane-prototype-v7/arithmetic-chain-review/exact-halfword-chain.smt2"
+      ],
+      "exit": 0,
+      "seconds": 0.124,
+      "stdout": "unsat\n",
+      "expected": "unsat",
+      "matches_expected": true
+    }
+  ],
+  "inputs_unchanged": true,
+  "original_kernel_vc_net_closed": 0
+}

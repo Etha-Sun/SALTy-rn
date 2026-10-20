@@ -1,0 +1,84 @@
+{
+  "status": "Review draft, not a proved contract",
+  "kernel": "x32-transposec",
+  "public_spec": "experiments/shared-extension/complex/cases/x32-transposec/spec.h",
+  "public_spec_sha256": "15e85c0fad7211b53cc81aab146e264e5ffd053faabd9602aa0b2f6e36296441",
+  "contract_file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/modular-v01/review/kernel-contracts-v9.json",
+  "contract_sha256": "c1aab12dadeedfa5de2663fc95eb4b1ca131053f023ca38511c011465758be26",
+  "call_argument_mapping": {
+    "test_neon": "(input,left,is*sizeof(uint32_t),os*sizeof(uint32_t),w,h)",
+    "test_rvv": "(input,right,is*sizeof(uint32_t),os*sizeof(uint32_t),w,h)"
+  },
+  "precondition_projection": [
+    {
+      "private_label": "mod_width",
+      "public_label": "width",
+      "derivation_to_check": "block_width=w"
+    },
+    {
+      "private_label": "mod_height",
+      "public_label": "height",
+      "derivation_to_check": "block_height=h"
+    },
+    {
+      "private_label": "mod_input_stride",
+      "public_label": "input_stride + width",
+      "derivation_to_check": "input_stride=(size_t)(4*is); w>0 and is>=w imply is>=1; is<=SIZE_MAX/8 gives 4*is<=PTRDIFF_MAX and no uint64 overflow; exact multiple of4"
+    },
+    {
+      "private_label": "mod_output_stride",
+      "public_label": "output_stride + height",
+      "derivation_to_check": "output_stride=(size_t)(4*os); h>0 and os>=h imply os>=1; os<=SIZE_MAX/8 gives 4*os<=PTRDIFF_MAX and no uint64 overflow; exact multiple of4"
+    },
+    {
+      "private_label": "mod_input_row",
+      "public_label": "input_stride",
+      "derivation_to_check": "input_stride/4=is after checked no-wrap multiplication"
+    },
+    {
+      "private_label": "mod_output_row",
+      "public_label": "output_stride",
+      "derivation_to_check": "output_stride/4=os after checked no-wrap multiplication"
+    },
+    {
+      "private_label": "mod_input_extent",
+      "public_label": "input_extent",
+      "derivation_to_check": "substitute block_height=h and input_stride/4=is"
+    },
+    {
+      "private_label": "mod_output_extent",
+      "public_label": "output_extent",
+      "derivation_to_check": "substitute block_width=w and output_stride/4=os"
+    },
+    {
+      "private_label": "mod_input_memory",
+      "public_label": "input_memory",
+      "derivation_to_check": "same input pointer and h*is inclusive padding word"
+    },
+    {
+      "private_label": "mod_output_memory",
+      "public_label": "left_memory or right_memory",
+      "derivation_to_check": "output=left or right, same w*os extent"
+    },
+    {
+      "private_label": "mod_separated",
+      "public_label": "disjoint",
+      "derivation_to_check": "projection of triple separated to input versus selected output; no extra overlap restriction"
+    }
+  ],
+  "initial_output_equality": "The public initial left/right equality is not added to a single-kernel contract; caller joins independently checked padding preservation with this existing public assumption.",
+  "postconditions": {
+    "kernel_rows": "Symbolic transpose, all original width and height values, Pre pointers/strides captured",
+    "kernel_padding": "Every publicly observed unused stride slot preserved",
+    "kernel_input_frame": "All original readable input words preserved, follows from assigns+separation but is still emitted and checked"
+  },
+  "verification_required": [
+    "all test_neon/test_rvv actual body ensures, assigns, termination, RTE and every callee precondition",
+    "both equivalent kernel call-pre sets, output/frame/padding joins and original wrapper ensures",
+    "all reachable real and ghost helper bodies and every global lemma",
+    "negative false and positive true controls in complete annotated unit"
+  ],
+  "new_theories_or_axioms": false,
+  "ordinary_C_or_public_domain_changed": false,
+  "new_checker": "Independent modular_v9 derived from unchanged tools/shim_c_campaign_modular_v8.py; only added hash-approved x32-transposec contracts; no general kernel-only-ensures exception."
+}

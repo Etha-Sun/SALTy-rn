@@ -1,0 +1,29 @@
+[
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/install/lib/frama-c-wp/core/MemTyped.ml",
+    "sha256": "ad0d3c4e8e568a09d47bb658767e5ba476cc9e957f16b14981370642c5e235b5",
+    "runtime_pin": "ad0d3c4e8e568a09d47bb658767e5ba476cc9e957f16b14981370642c5e235b5",
+    "runtime_pin_matches": true,
+    "line": 912,
+    "start_line": 908,
+    "text": "      \"@[<hov 3>Cast with incompatible pointers types\\\n       @ (source: %a*)@ (target: %a*)@]\"\n      Ctypes.pretty s.pre Ctypes.pretty s.post\n\nlet cast s l =\n  if l==null then null else\n    begin\n      match Context.get pointer with\n      | NoCast -> Warning.error ~source:\"Typed Model\" \"%a\" pp_mismatch s\n      | Fits ->\n        if Layout.fits ~dst:s.post ~src:s.pre then l else"
+  },
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/install/lib/frama-c-wp/core/CodeSemantics.ml",
+    "sha256": "ab931b98fd91afdc018026c3997c56437d7c94ddaf58dcf11ce914c74be28df4",
+    "runtime_pin": "ab931b98fd91afdc018026c3997c56437d7c94ddaf58dcf11ce914c74be28df4",
+    "runtime_pin_matches": true,
+    "line": 277,
+    "start_line": 273,
+    "text": "  (* -------------------------------------------------------------------------- *)\n  (* --- Undefined Exp                                                      --- *)\n  (* -------------------------------------------------------------------------- *)\n\n  let exp_undefined e =\n    let ty = Cil.typeOf e in\n    let x = Lang.freshvar ~basename:\"w\" (Lang.tau_of_ctype ty) in\n    Val (F.e_var x)\n\n  (* -------------------------------------------------------------------------- *)\n  (* --- Exp-Node                                                           --- *)"
+  },
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/install/lib/frama-c-wp/core/CodeSemantics.ml",
+    "sha256": "ab931b98fd91afdc018026c3997c56437d7c94ddaf58dcf11ce914c74be28df4",
+    "runtime_pin": "ab931b98fd91afdc018026c3997c56437d7c94ddaf58dcf11ce914c74be28df4",
+    "runtime_pin_matches": true,
+    "line": 321,
+    "start_line": 317,
+    "text": "  (* -------------------------------------------------------------------------- *)\n\n  let exp_protected env e =\n    Warning.handle\n      ~handler:exp_undefined\n      ~severe:false\n      ~fallback:\"Hide sub-term definition\"\n      (exp_node env) e\n\n  (* -------------------------------------------------------------------------- *)\n  (* --- Condition-Node                                                     --- *)"
+  }
+]

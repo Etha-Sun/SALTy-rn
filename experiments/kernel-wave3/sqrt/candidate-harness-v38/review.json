@@ -1,0 +1,171 @@
+{
+  "candidate": "v38-original-native-harness-actual-count",
+  "proof_sha256": "9c41c8b3e884b09375b506377cb2ed2d181bc1f956dba8b92b50609a85c94cfa",
+  "actual_harness_status": {
+    "exit": 0,
+    "timeout": false,
+    "elapsed_seconds": 31.86,
+    "source_unchanged": true,
+    "runners_unchanged": true,
+    "scope": "harness",
+    "candidate": "v38-original-native-harness-actual-count",
+    "proof_sha256": "9c41c8b3e884b09375b506377cb2ed2d181bc1f956dba8b92b50609a85c94cfa",
+    "qualification": "Local proof scope only; never kernel acceptance.",
+    "model_before": {
+      "checked_files": 3418,
+      "mismatches": [],
+      "lock_sha256": "1801cb6bf7055f9f4662f842f9a0c0f0228327d0edc5d335d7f2a577af3a1e27",
+      "all_files_match": true
+    },
+    "model_after": {
+      "checked_files": 3418,
+      "mismatches": [],
+      "lock_sha256": "1801cb6bf7055f9f4662f842f9a0c0f0228327d0edc5d335d7f2a577af3a1e27",
+      "all_files_match": true
+    },
+    "all_pinned_model_files_unchanged": true,
+    "unique_goal_count": 1,
+    "duplicate_goal_ids": [],
+    "goal_ids_sha256": "909a6e15644ab9607a43c6494bb2a3d92b2efe6ac0af292235ffa2cc454d13f6",
+    "raw_sha256": "5b1a475af3eefd8db336aa0fff9ee8739bed500d65a8064f8a1ddf00d061b221",
+    "function_scope": "equivalent",
+    "proofs_attempted": true,
+    "total": 1,
+    "passed": 1,
+    "pending": []
+  },
+  "actual_harness_raw": [
+    {
+      "goal": "bytes_extensions_acsl-bits_equivalent_assert_sqrt_harness_all",
+      "property": "equivalent_assert_sqrt_harness_all",
+      "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/candidates/harness-v38-preflight/annotated/harness.c",
+      "line": 24,
+      "function": "equivalent",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 5.76,
+          "success": 1
+        },
+        {
+          "prover": "CVC5:1.2.1",
+          "time": 6.62,
+          "success": 1
+        }
+      ],
+      "subgoals": 2,
+      "tactics": 1,
+      "proved": 2
+    }
+  ],
+  "actual_checked_script": [
+    {
+      "strategy": "SqrtMainExit",
+      "header": "Cut",
+      "tactic": "Wp.cut",
+      "params": {
+        "case": "MODUS",
+        "clause": {
+          "select": "compose",
+          "id": "wp:eq",
+          "args": [
+            {
+              "select": "inside-goal",
+              "occur": 0,
+              "target": "k_29",
+              "pattern": "$k"
+            },
+            {
+              "select": "inside-step",
+              "at": 169,
+              "kind": "have",
+              "occur": 0,
+              "target": "total_8",
+              "pattern": "$total"
+            }
+          ]
+        }
+      },
+      "select": {
+        "select": "inside-goal",
+        "occur": 0,
+        "target": "let a_0 = (shift_float32 o_base_13 0) in\n(memcpy mem_34 a_0 mem_undef_4 a_0 (4*k_29))",
+        "pattern": "memcpy$memshift_float32$mem_undef"
+      },
+      "children": {
+        "Clause": [
+          {
+            "prover": "qed",
+            "verdict": "valid"
+          }
+        ],
+        "Assume": [
+          {
+            "prover": "CVC5:1.2.1",
+            "verdict": "valid",
+            "time": 6.62
+          }
+        ]
+      }
+    }
+  ],
+  "delta_from_v37": "Only harness proof strategies. Existing SqrtMainExit/Rewrite memcpy length matcher changes from4*(to_uint64(4*K)/4) to actual4*K after count_cast normalization. Optional exact same-memory dual-load point strategy added as fallback; not executed in accepted1/1.",
+  "new_C_or_private_helper_or_callpre_or_lemma": false,
+  "checked_children": "Wp.cut K==total:Clause Qed,Assume CVC5(6.62s). Exact1 tactic/2 children/proved2. No rewrite or point-instance executed.",
+  "counterpart_baseline": "v37 canonical main244/245(631.734s); only sqrt_harness_all pending. Preserved original sequent and failed12-unfold script. Cannot add across versions to claim v38 whole main245/245.",
+  "ordinary_C_spec_guard": {
+    "candidate": "v38-original-native-harness-actual-count",
+    "raw_tokens_identical": true,
+    "per_file": {
+      "shim.h": true,
+      "base.h": true,
+      "rsum.h": true,
+      "clamp.h": true,
+      "float_ops.h": true,
+      "extensions.h": true,
+      "base.c": true,
+      "float_ops.c": true,
+      "representation.c": true,
+      "sqrt.c": true,
+      "neon.c": true,
+      "rvv.c": true,
+      "spec.h": true,
+      "harness.c": true,
+      "unit.c": true
+    },
+    "clang_tokens_identical": true,
+    "tokens": 4316,
+    "spec_bytes_identical": true,
+    "annotated_sha256": {
+      "extensions.h": "da9297c95dad465c9a1da1b20b167c944e6d08c639a2bc42586d8fb53e34a3fc",
+      "sqrt.c": "1dc2e57719976c36d1a1c1ef425e8fa6e869e61de1d2bcfab30d8446420cb2aa",
+      "rsum.h": "c269c2f4bb99c87827de3da7e397eefc0ff684aff2052ce84f0afaaa42878a3c",
+      "generate.py": "d77961f85086e00480d99a503336933bcde21bfcf6f349d55e001b93c7b8a65a",
+      "clamp.h": "44a17f3df71b751f4057b14070862e43f15f330f092bf92c47a89739800582e3",
+      "interface.json": "45748323193775588d37a117f39b72d097271008d7f1ef6a61c2cb6972857d1d",
+      "rvv.c": "6665dd85b05239e1a8a91c80f40249b5a9de090f7e8754d8a2b5f239f71d0bde",
+      "float_model_lock.json": "948d1814c32545317f4340fff3b464743f94587510fbf954e080ba405f52ddc4",
+      "spec.h": "529137edfba0625292e2cfefe86ebbafa14c4e63e469b432aee1c10fdf2fdd18",
+      "harness.c": "0e5aea17c0a6234879bf69cf8457ffc0ec8e4be769203e7adeb7fed1ed1fa1b3",
+      "model_runner.py": "35698c6a96fd542fad91cf62ee4e3ac0fc5a7fd5a95005aa009c4c7a9f42fc35",
+      "modules.json": "e45aa41b51803fc5c270fdb718f5fc456bf4f6129567e5caa07fe0682019d236",
+      "float_ops.h": "827fac344a6995872bb706af0598c62791dd0969160c2b4c7b6004f6547672b2",
+      "base.c": "28b6694d3bcbce15743105c3f4d1e3e5a924fd90f86bbd77f7c6fb10a288ae4d",
+      "neon.c": "441758332bbdd9119e6fe1b912f110162276570ded9801b19c6a53279b03e214",
+      "base.h": "3c79dbe83f5c0f3e069c327e33a374306976db7773002bd02acafe49fae4891a",
+      "representation.c": "e7dd882fff921a641a04545c61f9789b7141b066fb38814fb3cdd61f837c660f",
+      "float_ops.c": "450e72d3d22fabe5052cd094a511323d90a99cb932e961f8049c250b8965cb58",
+      "unit.c": "cc8c24a748bcbccf3023454d30df78d1392170344e85e41353ca6e73aa20fa6b",
+      "extensions.driver": "16f1b3262bbccb1a96a96815e04e519e62bb2693a8f5b91795c0006f6262b7e6",
+      "shim.h": "eea35cc61b40cc41eeaa3445d29bcfcad77c9cf07729a11a9be2fa0122c1d2de"
+    },
+    "proof_sha256": "9c41c8b3e884b09375b506377cb2ed2d181bc1f956dba8b92b50609a85c94cfa",
+    "scope": "Source identity only; WP body, call preconditions, RTE, frame and globals require separate checks."
+  },
+  "model_qualification": "Independent restored native32-direct; not original-v6 share qualification. Actual3418 files verified unchanged.",
+  "whole_scope_status": "Root will fresh prepare v38, small controls and harness, then35-function canonical closure. No full acceptance claimed.",
+  "original_ieee_retained": "Original f32_sqrt_ensures_sqrt_ieee_value unchanged and unproved in last full-v26 baseline; complete v38 remaining list requires its full raw."
+}

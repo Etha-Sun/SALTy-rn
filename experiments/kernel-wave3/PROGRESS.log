@@ -3,12 +3,12 @@
 已收录16；待证21；缺target 3。本轮新增整核通过：0。
 只有完成整核、独立复验和准入的新kernel才用横线框突出；以下均为局部进展。
 
-当前摘要（22:32 UTC）
-f32-vsqrt：同一v26完整选定闭包541/550，主程序225/233；8主程序目标+IEEE1仍未过。
-f32-vrndne：完整79函数scope1580/1710，130待证；旧caller小闭包净关闭3仍有效，非整核。
-f32-f16-vcvt：raw新shim接口136/136正义务已fresh独立复验；abs/codec/arith与整核仍未证。
-x32-transposec：模块化core13/19，新增helper本体及4调用前提全闭；原row断言已过，但其point/frame依赖仍开；整链未闭。
-f32-vcmul：入口9/12；调试确认三个目标在1GiB下OOM，4GiB/60s仍未闭合，净关闭0。
+当前摘要（23:12 UTC）
+f32-vsqrt：v37完整main244/245；当前汇总断言未过，IEEE关系也仍未证。最后目标正按实际公式修复。
+f32-vrndne：v10选定caller/cast20/20、body14/14；新79函数完整scope正在重放，旧完整结果仍1580/1710。
+f32-f16-vcvt：新shim21函数179正义务全部通过，独立fresh重放中；原halfword整核和任意word逆映射仍未证。
+x32-transposec：RVV地址变体pointer9/9已两次fresh验证；原kernel core历史13/19，完整变体body仍未证。
+f32-vcmul：入口9/12，净关闭0；OOM/timeout诊断已记录。
 qu8/qs8-f32-vcvt：基线已收录，本轮旧seed重证不计新增。
 
 推进记录（局部计数不相加）：
@@ -42,3 +42,18 @@ qu8/qs8-f32-vcvt：基线已收录，本轮旧seed重证不计新增。
 22:32 UTC 工具对照：同一inverse SMT在Z3 4.12.5/5.3.1均30s timeout；不升级固定profile。
 22:38 UTC x32-transposec：v05 core13/19、helper5/5；原row和索引已过，依赖仍未闭且vectorframe回退，整链净关闭0。
 22:38 UTC f32-vsqrt：v28 root独立helper20/20、caller7/7；两个旧main点有完整局部支持，未重算全scope。
+22:40 UTC 阶段整合：feat/shim-c本地集中提交7d4e1289（本轮第2次）；正式清单仍16，继续补依赖。
+22:55 UTC 诊断工具：实际读取sqrt目标180处Term.Fun，归并28个真实内部名/导出link/arity；精确公式与源码均唯一，模型3418未变。
+22:55 UTC f16共享接口：显式局部赋值产生真实编码store，但51/54仍有encode后置未证；两负控如预期，不计完整闭包。
+22:55 UTC 转置新C变体：pointer小scope4/9，原kernel未变、5目标仍开；不扩大整核重构。
+23:00 UTC 诊断工具：直接按exact goal输出公式；round单目标7.27s，全部打印159.84s。前者输入锁一致；后者运行中工具更新导致hash gate拒绝。
+23:00 UTC f16共享编码：56正义务两次fresh全部通过，模型3500与实际输入不变；原kernel及任意word逆映射仍未证。
+23:00 UTC 转置：最早纯指针建立目标经sound删无关heap假设后6.27s通过，CVC5仅0.119s；仅单目标诊断。
+23:07 UTC 转置地址变体：统一9个pointer目标9/9，正负控合格；原kernel身份未改变，RVV完整body仍未证。
+23:07 UTC round：range caller5/5、store-join body2/2；两次量词实例均checked，8个上游caller前提仍开，暂不计整链关闭。
+23:07 UTC f16：真实三字store body18/18，完整181目标闭包在重跑；不借helper合同提前计完成。
+23:09 UTC round：同v10 caller/cast20/20，包含store-join八个旧失败前提及新增cast cut；本体/全局/控制正同快照复验，后续完整scope不做减法推算。
+23:09 UTC f16新shim小闭包：21函数179正义务全过、2精确负控未证；含真实load→decode→fabs→encode→store，root fresh重放中。原halfword整核仍未证。
+23:09 UTC 转置：root独立9/9重放通过；原模型9975文件未变，仍仅RVV地址变体的pointer scope。
+23:15 UTC sqrt：v38原harness目标root独立1/1、正负控合格；35函数完整closure开始fresh重放，IEEE原义务仍保留。
+23:15 UTC f16：179正义务独立fresh复验通过，181唯一goal集与3520实际输入一致；正式清单仍16。

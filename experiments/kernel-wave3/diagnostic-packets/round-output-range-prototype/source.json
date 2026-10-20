@@ -1,0 +1,11 @@
+[
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/audit/round-closure/.build/root-round-closure01/annotated/rvv.c",
+    "sha256": "6361750956d4b097c7d5d23825c0ebc9bc019e0991156c17af1be92e9833056c",
+    "physical_line": 72,
+    "logical_file": "rvv.c",
+    "logical_line": 63,
+    "start_physical_line": 60,
+    "text": "\n    input += vl;\n    /*@ ghost\n      /@ loop invariant 0<=l<=vl;\n          loop invariant \\forall integer j; 0<=j<l ==> same_value(vy.lane[j],unary_value(i_base[total-n+j]));\n          loop assigns l; loop variant vl-l; @/\n      for(size_t l=0;l<vl;l++) {\n        proof_rvv_lane(vx.lane[l],i_base[total-n+l],vabsx.lane[l],cmp.lane[l],vrndabsx_pre.lane[l],vrndabsx.lane[l],vrnd_signed.lane[l],vy_pre.lane[l],is_nan.lane[l],vx_u32.lane[l],vx_quiet.lane[l],vx_qnan.lane[l],vy.lane[l]);\n      }\n    */\n    /*@ assert \\forall integer j; 0<=j<vl ==> same_value(vy.lane[j],unary_value(i_base[total-n+j])); */\n    //@ ghost proof_store_join(i_base, o_base, vy, total-n, vl);\n    //@ ghost proof_output_range(i_base, o_base, total-n, vl);\n    output += vl;\n    n -= vl;\n  }\n  /*@ assert \\forall integer j; 0<=j<total ==> same_value(o_base[j],unary_value(i_base[j])); */\n}"
+  }
+]

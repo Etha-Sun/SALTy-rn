@@ -33,4 +33,21 @@ vcmul 的实际发现：旧 raw 中三个目标只有 `failed`，开启 `-wp-deb
 
 定位模型缺口时，先制作小公式或反模型实验；定位不变量/合同缺失时，继续检查新增 cut、辅助函数本体及每个调用前提。局部绿色数量不能代替完整依赖链闭合。
 
+新增的 `../symbol_view.ml` 是只读 WP hook，直接遍历选定 goal 的真实 `Term.Fun`，输出 `Lang.name_of_lfun`、参数个数和实际 external link。`../run_symbol_view.py` 在独立目录编译 hook，关闭 prover、重建目标并核对源码与模型锁，保存 JSON 与原始 JSONL。没有新增公理、定义、tactic 或 term rewrite；这些是生成目标的身份信息，不是新的证明结果。
+
+实际例子 `sqrt-prefix-symbols03/` 读取了 180 处函数项，归并为 28 个签名；`repr_decode32` 的内部名和 link 相同，`fp_sqrt32` 的 link 则为 `sqrt_f32`。这解释了仅依据打印名编写策略会匹配失败。ACSL/generated 函数的最终 Why3 名可能继续被转换，工具只报告实际可读取的标识，不猜测完整 SMT 映射。对逻辑定义内部的函数、未选分支和 tactic 生成子目标也不声称完整覆盖。
+
+同次还读取 `VC_Annot.deps` 与 assumption step 的实际依赖元数据，存于 `dependencies-actual.json`。它能列出局部结果依赖了哪些断言、合同或不变量，以及本次已生成的关联 goal ID。关联列表为空常意味着对应 body/property 没有被选择，不能解释成已经证明；这仍不是完整传递调用闭包。手工依赖审查继续保留。
+
+可用 `collect_goal.py --symbol-view SYMBOL_VIEW_DIRECTORY` 将这些信息加入单目标材料；收集器要求 goal、源码与模型锁相符。运行例子：
+
+```sh
+python3 experiments/kernel-wave3/run_symbol_view.py \
+  --command experiments/kernel-wave3/sqrt/diagnostics/prefix-preserve-v33/command.json \
+  --goal bytes_extensions_acsl-bits_equivalent_loop_invariant_sqrt_last_prefix_preserved \
+  --out NEW_DIRECTORY
+```
+
+`--functions`、`--properties` 可以限制只读诊断范围；匿名自动生成的 raw property 名未必是合法 ACSL selector，必要时使用 WP 的 `@requires` 等类别并按精确 raw ID 二次筛选。空目标集必须拒绝。
+
 同一个SMT的两项后续启发式对照见 `vcmul/smt-modes01/`：关闭E-matching或限制实例数，均在30s输出timeout，无sat/unsat/unknown结论行。公式与全部断言未改；两个进程退出0也不表示证明成功。trace的 `k!648`、`k!662` 与导出 included_trans/separated_trans 的结束行及绑定参数一致，已记录为待核实来源假设，不据此删除模型定律。

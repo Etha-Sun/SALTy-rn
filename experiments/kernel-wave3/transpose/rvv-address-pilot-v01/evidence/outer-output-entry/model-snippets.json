@@ -1,0 +1,29 @@
+[
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-model-front/wp-share/why3/frama_c_wp/memaddr.mlw",
+    "sha256": "7b33b2217ca99aefc239ad0ccafcc7f7bac271ba7082e1ae354cee956f676d4f",
+    "runtime_pin": "7b33b2217ca99aefc239ad0ccafcc7f7bac271ba7082e1ae354cee956f676d4f",
+    "runtime_pin_matches": true,
+    "line": 49,
+    "start_line": 45,
+    "text": "    forall p q: addr [ addr_lt_bool p q].\n      addr_lt p q <-> addr_lt_bool p q = True\n\n\n  function shift (p: addr) (k: int) : addr = { p with offset = p.offset + k }\n\n  (* Validity *)\n\n  predicate valid_rw (m: malloc) (p: addr) (n: int) =\n    n > 0 -> (  0 < p.base /\\ 0 <= p.offset /\\ p.offset + n <= m[p.base] )\n"
+  },
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/install/lib/frama-c-wp/core/MemTyped.ml",
+    "sha256": "ad0d3c4e8e568a09d47bb658767e5ba476cc9e957f16b14981370642c5e235b5",
+    "runtime_pin": "ad0d3c4e8e568a09d47bb658767e5ba476cc9e957f16b14981370642c5e235b5",
+    "runtime_pin_matches": true,
+    "line": 322,
+    "start_line": 318,
+    "text": "        let position = position_of_field f in\n        (* Since its a generated it is the unique name given *)\n        let xloc = Lang.freshvar ~basename:\"p\" MemAddr.t_addr in\n        let loc = F.e_var xloc in\n        let def = MemAddr.shift loc position in\n        let dfun = Definitions.Function( result , Def , def) in\n        RegisterShift.define lfun (RS_Field(f,position)) ;\n        MemAddr.register ~base:phi_base ~offset:(phi_field position) lfun ;\n        {\n          d_lfun = lfun ; d_types = 0 ;\n          d_params = [xloc] ;"
+  },
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/install/lib/frama-c-wp/core/MemTyped.ml",
+    "sha256": "ad0d3c4e8e568a09d47bb658767e5ba476cc9e957f16b14981370642c5e235b5",
+    "runtime_pin": "ad0d3c4e8e568a09d47bb658767e5ba476cc9e957f16b14981370642c5e235b5",
+    "runtime_pin_matches": true,
+    "line": 385,
+    "start_line": 381,
+    "text": "        let xloc = Lang.freshvar ~basename:\"p\" MemAddr.t_addr in\n        let loc = F.e_var xloc in\n        let xk = Lang.freshvar ~basename:\"k\" Qed.Logic.Int in\n        let k = F.e_var xk in\n        let def = MemAddr.shift loc (F.e_mul size k) in\n        let dfun = Definitions.Function( result , Def , def) in\n        RegisterShift.define shift (RS_Index size) ;\n        MemAddr.register ~base:phi_base ~offset:(phi_index size)\n          ~linear:true shift ;\n        {\n          d_lfun = shift ; d_types = 0 ;"
+  }
+]

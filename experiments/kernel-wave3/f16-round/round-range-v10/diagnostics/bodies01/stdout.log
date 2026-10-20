@@ -1,0 +1,532 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-range-v10/.build/prepare01/annotated/extensions.driver", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "16", "-wp-auto-depth", "4", "-wp-debug", "1", "-wp-msg-key", "shell,strategy,tactical", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-range-v10/diagnostics/bodies01/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-range-v10/diagnostics/bodies01/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-range-v10/diagnostics/bodies01/.session", "-wp-print", "-wp-fct", "proof_store_join,proof_output_range", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-range-v10/.build/prepare01/annotated/unit.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function proof_output_range
+[rte:annot] annotating function proof_store_join
+[wp] [Valid] Goal proof_output_range_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_output_range_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal proof_store_join_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_store_join_terminates (Cfg) (Trivial)
+[wp] 14 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_proof_store_join_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_output_range_loop_variant_positive (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_output_range_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_output_range_loop_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_output_range_loop_invariant_2_established (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_output_range_loop_variant_decrease (Qed 22ms) (CVC5 1.2s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_output_range_assert_3 (Qed 9ms) (CVC5 1.3s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_output_range_assert_2 (Qed 6ms) (CVC5 918ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_output_range_loop_invariant_preserved (Qed 18ms) (CVC5 816ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_output_range_loop_invariant_established (Qed 5ms) (CVC5 965ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_output_range_assert (Qed 7ms) (CVC5 1.8s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_output_range_loop_invariant_2_preserved (Qed 20ms) (CVC5 1.7s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_output_range_ensures (Qed 10ms) (CVC5 1.3s) (Cache miss 1)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values] Strategy RoundStoreBoth: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values] Trying
+    \tactic("Wp.instance",
+      \ingoal(P_same_value(repr_decode32(read_uint32(M, shift_float32(P, X))),
+                L_unary_value(repr_decode32(read_uint32(M, shift_float32(Q, X)))))),
+      \incontext(H:\forall ℤ J;
+                     _
+                       ==> P_same_float(repr_decode32(read_uint32(M,
+                                                        shift_float32(P,
+                                                          \any((J + OFF),
+                                                            (OFF + J))))),
+                             A[J])),
+      \select(H),
+      \param("P1",(X + -1*OFF)),
+      \children(RoundStoreValue)
+      )
+[wp:tactical] 
+  [found] \ingoal(P_same_value(repr_decode32(read_uint32(M,
+                                               shift_float32(P, X))),
+                    L_unary_value(repr_decode32(read_uint32(M,
+                                                  shift_float32(Q, X))))))
+[wp:tactical] 
+  [found] \incontext(H:\forall ℤ J;
+                         _
+                           ==> P_same_float(repr_decode32(read_uint32(M,
+                                                            shift_float32(P,
+                                                              \any((J + OFF),
+                                                                (OFF + J))))),
+                                 A[J]))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values] success (1 children) (at depth 1/4)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values] Strategy RoundStoreBoth: proved
+[wp] [Valid] bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values (Tactic) (Qed 6ms) (CVC5 1.2s) (Cache miss 1)
+[wp] Proved goals:   18 / 18
+  Terminating:     2
+  Unreachable:     2
+  Qed:             5
+  CVC5:            8
+  Script:          1 (Tactic) (Qed 6ms) (CVC5 1.2s) (Cache miss 1)
+[wp] Updated session
+   - 1 new valid script
+
+Goal Post-condition ("unit.c", line 425) in 'proof_output_range':
+Let x = len_0 + off_0.
+Let x_1 = (4 * len_0) + (4 * off_0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(k) /\ is_uint64(len_0) /\ is_uint64(off_0).
+  (* Heap *)
+  Type: (region(dst_0.base) <= 0) /\ (region(src_0.base) <= 0) /\
+      framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Goal *)
+  When: (0 <= i) /\ (i < x).
+  (* Pre-condition *)
+  Have: (0 < len_0) /\ (x <= 18446744073709551615).
+  (* Pre-condition *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < off_0) ->
+      P_same_value(repr_decode32(read_uint32(mem_0,
+                                   shift_float32(dst_0, i_1))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i_1))))))).
+  (* Pre-condition 'round_range_values' *)
+  Have: forall i_1 : Z. ((off_0 <= i_1) -> ((i_1 < x) ->
+      P_same_value(repr_decode32(read_uint32(mem_0,
+                                   shift_float32(dst_0, i_1))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i_1))))))).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, shift_float32(src_0, 0), x_1) /\
+      valid_rw(alloc_0, shift_float32(dst_0, 0), x_1).
+  (* Invariant *)
+  Have: 0 <= x.
+  (* Invariant *)
+  Have: (0 <= k) /\ (k <= x).
+  (* Invariant *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < k) ->
+      P_same_value(repr_decode32(read_uint32(mem_0,
+                                   shift_float32(dst_0, i_1))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i_1))))))).
+  (* Else *)
+  Have: to_uint64(x) <= k.
+}
+Prove: P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+         L_unary_value(repr_decode32(read_uint32(mem_0,
+                                       shift_float32(src_0, i))))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Establishment of Invariant ("unit.c", line 427):
+Let x = (4 * len_0) + (4 * off_0).
+Let x_1 = len_0 + off_0.
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(len_0) /\ is_uint64(off_0).
+  (* Heap *)
+  Type: (region(dst_0.base) <= 0) /\ (region(src_0.base) <= 0) /\
+      framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Pre-condition *)
+  Have: (0 < len_0) /\ (x_1 <= 18446744073709551615).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < off_0) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Pre-condition 'round_range_values' *)
+  Have: forall i : Z. ((off_0 <= i) -> ((i < x_1) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, shift_float32(src_0, 0), x) /\
+      valid_rw(alloc_0, shift_float32(dst_0, 0), x).
+}
+Prove: 0 <= x_1.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant ("unit.c", line 427):
+Let x = len_0 + off_0.
+Let x_1 = (4 * len_0) + (4 * off_0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(k) /\ is_uint64(len_0) /\ is_uint64(off_0).
+  (* Heap *)
+  Type: (region(dst_0.base) <= 0) /\ (region(src_0.base) <= 0) /\
+      framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Pre-condition *)
+  Have: (0 < len_0) /\ (x <= 18446744073709551615).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < off_0) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Pre-condition 'round_range_values' *)
+  Have: forall i : Z. ((off_0 <= i) -> ((i < x) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, shift_float32(src_0, 0), x_1) /\
+      valid_rw(alloc_0, shift_float32(dst_0, 0), x_1).
+  (* Invariant *)
+  Have: 0 <= x.
+  (* Invariant *)
+  Have: (0 <= k) /\ (k <= x).
+  (* Invariant *)
+  Have: forall i : Z. ((0 <= i) -> ((i < k) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Then *)
+  Have: k < to_uint64(x).
+  If k < off_0
+  Then {
+    (* Assertion *)
+    Have: P_same_value(repr_decode32(read_uint32(mem_0,
+                                       shift_float32(dst_0, k))),
+            L_unary_value(repr_decode32(read_uint32(mem_0,
+                                          shift_float32(src_0, k))))).
+  }
+  Else {
+    (* Assertion *)
+    Have: k < x.
+    (* Assertion *)
+    Have: P_same_value(repr_decode32(read_uint32(mem_0,
+                                       shift_float32(dst_0, k))),
+            L_unary_value(repr_decode32(read_uint32(mem_0,
+                                          shift_float32(src_0, k))))).
+  }
+}
+Prove: to_uint64(1 + k) <= x.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Establishment of Invariant ("unit.c", line 428):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant ("unit.c", line 428):
+Let x = to_uint64(1 + k).
+Let x_1 = len_0 + off_0.
+Let x_2 = (4 * len_0) + (4 * off_0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(k) /\ is_uint64(len_0) /\ is_uint64(off_0).
+  (* Heap *)
+  Type: (region(dst_0.base) <= 0) /\ (region(src_0.base) <= 0) /\
+      framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Goal *)
+  When: (0 <= i) /\ (i < x).
+  (* Pre-condition *)
+  Have: (0 < len_0) /\ (x_1 <= 18446744073709551615).
+  (* Pre-condition *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < off_0) ->
+      P_same_value(repr_decode32(read_uint32(mem_0,
+                                   shift_float32(dst_0, i_1))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i_1))))))).
+  (* Pre-condition 'round_range_values' *)
+  Have: forall i_1 : Z. ((off_0 <= i_1) -> ((i_1 < x_1) ->
+      P_same_value(repr_decode32(read_uint32(mem_0,
+                                   shift_float32(dst_0, i_1))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i_1))))))).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, shift_float32(src_0, 0), x_2) /\
+      valid_rw(alloc_0, shift_float32(dst_0, 0), x_2).
+  (* Invariant *)
+  Have: 0 <= x_1.
+  (* Invariant *)
+  Have: (0 <= k) /\ (k <= x_1).
+  (* Invariant *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < k) ->
+      P_same_value(repr_decode32(read_uint32(mem_0,
+                                   shift_float32(dst_0, i_1))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i_1))))))).
+  (* Then *)
+  Have: k < to_uint64(x_1).
+  If k < off_0
+  Then {
+    (* Assertion *)
+    Have: P_same_value(repr_decode32(read_uint32(mem_0,
+                                       shift_float32(dst_0, k))),
+            L_unary_value(repr_decode32(read_uint32(mem_0,
+                                          shift_float32(src_0, k))))).
+  }
+  Else {
+    (* Assertion *)
+    Have: k < x_1.
+    (* Assertion *)
+    Have: P_same_value(repr_decode32(read_uint32(mem_0,
+                                       shift_float32(dst_0, k))),
+            L_unary_value(repr_decode32(read_uint32(mem_0,
+                                          shift_float32(src_0, k))))).
+  }
+  (* Invariant *)
+  Have: x <= x_1.
+}
+Prove: P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+         L_unary_value(repr_decode32(read_uint32(mem_0,
+                                       shift_float32(src_0, i))))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion ("unit.c", line 433):
+Let x = len_0 + off_0.
+Let x_1 = (4 * len_0) + (4 * off_0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(k) /\ is_uint64(len_0) /\ is_uint64(off_0).
+  (* Heap *)
+  Type: (region(dst_0.base) <= 0) /\ (region(src_0.base) <= 0) /\
+      framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Pre-condition *)
+  Have: (0 < len_0) /\ (x <= 18446744073709551615).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < off_0) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Pre-condition 'round_range_values' *)
+  Have: forall i : Z. ((off_0 <= i) -> ((i < x) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, shift_float32(src_0, 0), x_1) /\
+      valid_rw(alloc_0, shift_float32(dst_0, 0), x_1).
+  (* Invariant *)
+  Have: 0 <= x.
+  (* Invariant *)
+  Have: (0 <= k) /\ (k <= x).
+  (* Invariant *)
+  Have: forall i : Z. ((0 <= i) -> ((i < k) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Then *)
+  Have: k < to_uint64(x).
+  (* Then *)
+  Have: k < off_0.
+}
+Prove: P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, k))),
+         L_unary_value(repr_decode32(read_uint32(mem_0,
+                                       shift_float32(src_0, k))))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion ("unit.c", line 435):
+Let x = len_0 + off_0.
+Let x_1 = (4 * len_0) + (4 * off_0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(k) /\ is_uint64(len_0) /\ is_uint64(off_0).
+  (* Heap *)
+  Type: (region(dst_0.base) <= 0) /\ (region(src_0.base) <= 0) /\
+      framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Pre-condition *)
+  Have: (0 < len_0) /\ (x <= 18446744073709551615).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < off_0) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Pre-condition 'round_range_values' *)
+  Have: forall i : Z. ((off_0 <= i) -> ((i < x) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, shift_float32(src_0, 0), x_1) /\
+      valid_rw(alloc_0, shift_float32(dst_0, 0), x_1).
+  (* Invariant *)
+  Have: 0 <= x.
+  (* Invariant *)
+  Have: (0 <= k) /\ (k <= x).
+  (* Invariant *)
+  Have: forall i : Z. ((0 <= i) -> ((i < k) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Then *)
+  Have: k < to_uint64(x).
+  (* Else *)
+  Have: off_0 <= k.
+}
+Prove: k < x.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion ("unit.c", line 436):
+Let x = len_0 + off_0.
+Let x_1 = (4 * len_0) + (4 * off_0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(k) /\ is_uint64(len_0) /\ is_uint64(off_0).
+  (* Heap *)
+  Type: (region(dst_0.base) <= 0) /\ (region(src_0.base) <= 0) /\
+      framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Pre-condition *)
+  Have: (0 < len_0) /\ (x <= 18446744073709551615).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < off_0) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Pre-condition 'round_range_values' *)
+  Have: forall i : Z. ((off_0 <= i) -> ((i < x) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, shift_float32(src_0, 0), x_1) /\
+      valid_rw(alloc_0, shift_float32(dst_0, 0), x_1).
+  (* Invariant *)
+  Have: 0 <= x.
+  (* Invariant *)
+  Have: (0 <= k) /\ (k <= x).
+  (* Invariant *)
+  Have: forall i : Z. ((0 <= i) -> ((i < k) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Then *)
+  Have: k < to_uint64(x).
+  (* Else *)
+  Have: off_0 <= k.
+  (* Assertion *)
+  Have: k < x.
+}
+Prove: P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, k))),
+         L_unary_value(repr_decode32(read_uint32(mem_0,
+                                       shift_float32(src_0, k))))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Loop assigns ("unit.c", line 429):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_output_range':
+Effect at line 431
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Positivity of Loop variant at loop ("unit.c", lines 431-438):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Decreasing of Loop variant at loop ("unit.c", lines 431-438):
+Let x = to_uint64(1 + k).
+Let x_1 = len_0 + off_0.
+Let x_2 = (4 * len_0) + (4 * off_0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(k) /\ is_uint64(len_0) /\ is_uint64(off_0).
+  (* Heap *)
+  Type: (region(dst_0.base) <= 0) /\ (region(src_0.base) <= 0) /\
+      framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Pre-condition *)
+  Have: (0 < len_0) /\ (x_1 <= 18446744073709551615).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < off_0) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Pre-condition 'round_range_values' *)
+  Have: forall i : Z. ((off_0 <= i) -> ((i < x_1) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, shift_float32(src_0, 0), x_2) /\
+      valid_rw(alloc_0, shift_float32(dst_0, 0), x_2).
+  (* Invariant *)
+  Have: 0 <= x_1.
+  (* Invariant *)
+  Have: (0 <= k) /\ (k <= x_1).
+  (* Invariant *)
+  Have: forall i : Z. ((0 <= i) -> ((i < k) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+  (* Then *)
+  Have: k < to_uint64(x_1).
+  If k < off_0
+  Then {
+    (* Assertion *)
+    Have: P_same_value(repr_decode32(read_uint32(mem_0,
+                                       shift_float32(dst_0, k))),
+            L_unary_value(repr_decode32(read_uint32(mem_0,
+                                          shift_float32(src_0, k))))).
+  }
+  Else {
+    (* Assertion *)
+    Have: k < x_1.
+    (* Assertion *)
+    Have: P_same_value(repr_decode32(read_uint32(mem_0,
+                                       shift_float32(dst_0, k))),
+            L_unary_value(repr_decode32(read_uint32(mem_0,
+                                          shift_float32(src_0, k))))).
+  }
+  (* Invariant *)
+  Have: x <= x_1.
+  (* Invariant *)
+  Have: forall i : Z. ((0 <= i) -> ((i < x) ->
+      P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(src_0, i))))))).
+}
+Prove: k < x.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'round_store_values' in 'proof_store_join':
+Let a = vy_0.F18_lane.
+Let x = i + off_0.
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(off_0) /\ is_uint64(vl_0).
+  (* Heap *)
+  Type: (region(i_base_0.base) <= 0) /\ (region(o_base_0.base) <= 0) /\
+      framed(mem_0) /\ sconst(mem_0).
+  (* Goal *)
+  When: (0 <= i) /\ (i < vl_0).
+  (* Pre-condition 'round_store_source' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < vl_0) ->
+      P_same_value(a[i_1],
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(i_base_0, off_0 + i_1))))))).
+  (* Pre-condition 'round_store_written' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < vl_0) ->
+      P_same_float(repr_decode32(read_uint32(mem_0,
+                                   shift_float32(o_base_0, off_0 + i_1))),
+        a[i_1]))).
+}
+Prove: P_same_value(repr_decode32(read_uint32(mem_0,
+                                    shift_float32(o_base_0, x))),
+         L_unary_value(repr_decode32(read_uint32(mem_0,
+                                       shift_float32(i_base_0, x))))).
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Failed
+out of memory
+Prover Script returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_store_join':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+[wp] Logging keys: tactical,strategy,shell.

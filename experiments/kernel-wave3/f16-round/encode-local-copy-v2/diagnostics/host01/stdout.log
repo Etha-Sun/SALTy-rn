@@ -1,0 +1,29 @@
+# New native32/fabs model: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/why3.conf", "-wp-no-why3-detect", "-wp-model", "Bytes", "-machdep", "gcc_x86_64", "-warn-special-float", "none", "-wp", "-wp-rte", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "32", "-wp-cache", "none", "-wp-msg-key", "prover:pp_task", "-wp-out", "/tmp/f16-encode-local-store-host01/export", "-wp-report-json", "/tmp/f16-encode-local-store-host01/raw.json", "-wp-session", "/tmp/f16-encode-local-store-host01/session", "-wp-fct", "lc_decode,lc_encode,control_negative_zero,control_positive_inf,control_canonical_nan,wrong_false,wrong_nan_inverse", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/encode-local-copy-v2/unit.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/fabs.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/libc -I.", "-cpp-frama-c-compliant"]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function lc_decode
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/string.h:137: Warning: 
+  Neither code nor explicit exits and terminates for function memcpy,
+  generating default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function lc_encode
+[rte:annot] annotating function control_negative_zero
+[rte:annot] annotating function control_positive_inf
+[rte:annot] annotating function control_canonical_nan
+[rte:annot] annotating function wrong_false
+[rte:annot] annotating function wrong_nan_inverse
+[wp] 54 goals scheduled
+[wp] [Timeout] bytes_acsl-bits_fabs_wrong_nan_inverse_ensures (Qed 1ms) (Z3)
+[wp] [Timeout] bytes_acsl-bits_fabs_wrong_false_ensures (Z3)
+[wp] [Timeout] bytes_acsl-bits_fabs_lc_encode_ensures (Qed 10ms) (CVC5)
+[wp] Proved goals:   53 / 56
+  Terminating:     1
+  Unreachable:     1
+  Qed:            41 (0.79ms-0.54ms-10ms)
+  CVC5 1.2.1:      8 (13ms-586ms-3s)
+  Z3 4.12.5:       2 (14ms-15ms)
+  Timeout:         3
+[wp] Updated session
+   - 3 new scripts to complete

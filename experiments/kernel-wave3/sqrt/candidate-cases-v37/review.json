@@ -1,0 +1,317 @@
+{
+  "candidate": "v37-original-native-checked-branch-instance",
+  "proof_sha256": "d30d7c476081cc50977a9d6319ce4ef7e8a221d00b7bf0329e0267559d3aab6d",
+  "selected_two_goal_status": {
+    "exit": 0,
+    "timeout": false,
+    "elapsed_seconds": 128.328,
+    "source_unchanged": true,
+    "runners_unchanged": true,
+    "scope": "strict",
+    "candidate": "v37-original-native-checked-branch-instance",
+    "proof_sha256": "d30d7c476081cc50977a9d6319ce4ef7e8a221d00b7bf0329e0267559d3aab6d",
+    "qualification": "Local proof scope only; never kernel acceptance.",
+    "model_before": {
+      "checked_files": 3418,
+      "mismatches": [],
+      "lock_sha256": "1801cb6bf7055f9f4662f842f9a0c0f0228327d0edc5d335d7f2a577af3a1e27",
+      "all_files_match": true
+    },
+    "model_after": {
+      "checked_files": 3418,
+      "mismatches": [],
+      "lock_sha256": "1801cb6bf7055f9f4662f842f9a0c0f0228327d0edc5d335d7f2a577af3a1e27",
+      "all_files_match": true
+    },
+    "all_pinned_model_files_unchanged": true,
+    "unique_goal_count": 2,
+    "duplicate_goal_ids": [],
+    "goal_ids_sha256": "3d3bb845df9c0729b8ff1d6b1203b48377889bd0803408a934d435a53083221b",
+    "raw_sha256": "2090423e98624139a74922f7b161930162fc79675a727384187586dacfb879e7",
+    "function_scope": "equivalent",
+    "proofs_attempted": true,
+    "total": 2,
+    "passed": 2,
+    "pending": []
+  },
+  "selected_two_goal_rows": [
+    {
+      "goal": "bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix",
+      "property": "equivalent_assert_sqrt_two_prefix",
+      "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/candidates/cases-v37-preflight/annotated/neon.c",
+      "line": 84,
+      "function": "equivalent",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.535,
+          "success": 0
+        },
+        {
+          "prover": "CVC5:1.2.1",
+          "time": 3.89,
+          "success": 2
+        }
+      ],
+      "subgoals": 2,
+      "tactics": 1,
+      "proved": 2
+    },
+    {
+      "goal": "bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total",
+      "property": "equivalent_assert_sqrt_neon_total",
+      "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/candidates/cases-v37-preflight/annotated/neon.c",
+      "line": 129,
+      "function": "equivalent",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 8.09,
+          "success": 2
+        },
+        {
+          "prover": "CVC5:1.2.1",
+          "time": 7.48,
+          "success": 3
+        }
+      ],
+      "subgoals": 5,
+      "tactics": 4,
+      "proved": 5
+    }
+  ],
+  "actual_tactic_selections": [
+    {
+      "strategy": "SqrtTwoCase",
+      "tactic": "Wp.split",
+      "select": {
+        "select": "inside-step",
+        "at": 42,
+        "kind": "have",
+        "occur": 0,
+        "target": "(batch_8=8) \\/ (batch_8=12)",
+        "pattern": "|==$batch8$batch12"
+      },
+      "params": {}
+    },
+    {
+      "strategy": "SqrtTotalOuter",
+      "tactic": "Wp.split",
+      "select": {
+        "select": "clause-step",
+        "at": 23,
+        "kind": "have",
+        "target": "(to_uint64 (4*n_7))!=0",
+        "pattern": "~to_uint640.4$n"
+      },
+      "params": {}
+    },
+    {
+      "strategy": "SqrtTotalInner",
+      "tactic": "Wp.split",
+      "select": {
+        "select": "inside-step",
+        "at": 42,
+        "kind": "have",
+        "occur": 0,
+        "target": "(bit_test batch_10 2)",
+        "pattern": "bit_test$batch2"
+      },
+      "params": {}
+    },
+    {
+      "strategy": "SqrtGuardPoint",
+      "tactic": "Wp.instance",
+      "select": {
+        "select": "clause-step",
+        "at": 115,
+        "kind": "have",
+        "target": "let x_0 = (to_uint32 nan_store_bits_0) in\nlet m_0 =\n    (write_uint32 mem_15 (shift_float32 o_base_16 (n_7-1))\n      (if (is_NaN_f32 v_0)\n       then (if (is_NaN_f32 (repr_decode32 x_0)) then x_0 else 2143289344)\n       else (repr_encode32 v_0))) in\nforall i_0:int.\n(0<=i_0) -> (i_0<k_18)\n-> (P_same_value\n     (repr_decode32 (read_uint32 m_0 (shift_float32 o_base_16 i_0)))\n     (fp_sqrt32\n       (repr_decode32 (read_uint32 m_0 (shift_float32 i_base_15 i_0)))))",
+        "pattern": "\\F0$kwrite_uint32$memshift_float32"
+      },
+      "params": {
+        "P1": {
+          "select": "inside-goal",
+          "occur": 0,
+          "target": "i_7",
+          "pattern": "$i"
+        },
+        "P2": null,
+        "P3": null,
+        "P4": null,
+        "P5": null,
+        "P6": null,
+        "P7": null,
+        "P8": null,
+        "P9": null,
+        "P10": null
+      }
+    },
+    {
+      "strategy": "SqrtTotalOuter",
+      "tactic": "Wp.split",
+      "select": {
+        "select": "clause-step",
+        "at": 45,
+        "kind": "branch",
+        "target": "batch_10!=0",
+        "pattern": "~$batch0"
+      },
+      "params": {}
+    }
+  ],
+  "full_main_status": {
+    "exit": 0,
+    "timeout": false,
+    "elapsed_seconds": 631.734,
+    "source_unchanged": true,
+    "runners_unchanged": true,
+    "scope": "main",
+    "candidate": "v37-original-native-checked-branch-instance",
+    "proof_sha256": "d30d7c476081cc50977a9d6319ce4ef7e8a221d00b7bf0329e0267559d3aab6d",
+    "qualification": "Local proof scope only; never kernel acceptance.",
+    "model_before": {
+      "checked_files": 3418,
+      "mismatches": [],
+      "lock_sha256": "1801cb6bf7055f9f4662f842f9a0c0f0228327d0edc5d335d7f2a577af3a1e27",
+      "all_files_match": true
+    },
+    "model_after": {
+      "checked_files": 3418,
+      "mismatches": [],
+      "lock_sha256": "1801cb6bf7055f9f4662f842f9a0c0f0228327d0edc5d335d7f2a577af3a1e27",
+      "all_files_match": true
+    },
+    "all_pinned_model_files_unchanged": true,
+    "unique_goal_count": 245,
+    "duplicate_goal_ids": [],
+    "goal_ids_sha256": "9308678af98b7bc2d86b97b62504ec6ae8f2ebbd804d4619b61cf62b722182ab",
+    "raw_sha256": "1d8dc44a50031fad48eded1b6b505ec226ab864f60d40a98721d829502095ed5",
+    "function_scope": "equivalent",
+    "proofs_attempted": true,
+    "total": 245,
+    "passed": 244,
+    "pending": [
+      "bytes_extensions_acsl-bits_equivalent_assert_sqrt_harness_all"
+    ]
+  },
+  "same_snapshot_dependency_status": {
+    "helpers-cases-v37": {
+      "exit": 0,
+      "timeout": false,
+      "elapsed_seconds": 9.689,
+      "source_unchanged": true,
+      "runners_unchanged": true,
+      "scope": "new-helpers",
+      "candidate": "v37-original-native-checked-branch-instance",
+      "proof_sha256": "d30d7c476081cc50977a9d6319ce4ef7e8a221d00b7bf0329e0267559d3aab6d",
+      "qualification": "Local proof scope only; never kernel acceptance.",
+      "model_before": {
+        "checked_files": 3418,
+        "mismatches": [],
+        "lock_sha256": "1801cb6bf7055f9f4662f842f9a0c0f0228327d0edc5d335d7f2a577af3a1e27",
+        "all_files_match": true
+      },
+      "model_after": {
+        "checked_files": 3418,
+        "mismatches": [],
+        "lock_sha256": "1801cb6bf7055f9f4662f842f9a0c0f0228327d0edc5d335d7f2a577af3a1e27",
+        "all_files_match": true
+      },
+      "all_pinned_model_files_unchanged": true,
+      "unique_goal_count": 22,
+      "duplicate_goal_ids": [],
+      "goal_ids_sha256": "10f9d67fb50192cdbe4128806d8b0585feefcb865772fc6e80b0e8ab25cce295",
+      "raw_sha256": "18596a55a7c4888ab41444dadfdc957355c879fb64210ea8ea38b9a2ce93e515",
+      "function_scope": "proof_sqrt_prefix_extend,proof_sqrtvl_input,proof_sqrt_point",
+      "proofs_attempted": true,
+      "total": 22,
+      "passed": 22,
+      "pending": []
+    },
+    "globals-cases-v37": {
+      "exit": 0,
+      "timeout": false,
+      "elapsed_seconds": 3.956,
+      "source_unchanged": true,
+      "runners_unchanged": true,
+      "scope": "globals",
+      "candidate": "v37-original-native-checked-branch-instance",
+      "proof_sha256": "d30d7c476081cc50977a9d6319ce4ef7e8a221d00b7bf0329e0267559d3aab6d",
+      "qualification": "Local proof scope only; never kernel acceptance.",
+      "model_before": {
+        "checked_files": 3418,
+        "mismatches": [],
+        "lock_sha256": "1801cb6bf7055f9f4662f842f9a0c0f0228327d0edc5d335d7f2a577af3a1e27",
+        "all_files_match": true
+      },
+      "model_after": {
+        "checked_files": 3418,
+        "mismatches": [],
+        "lock_sha256": "1801cb6bf7055f9f4662f842f9a0c0f0228327d0edc5d335d7f2a577af3a1e27",
+        "all_files_match": true
+      },
+      "all_pinned_model_files_unchanged": true,
+      "unique_goal_count": 8,
+      "duplicate_goal_ids": [],
+      "goal_ids_sha256": "2a8ed07f05f43e7a2678892658b1450bec639ace5bc3c6feef91430371603c59",
+      "raw_sha256": "d59a3d88f513d126a1731ca9610f8c3beb0a5488d4f18173b8219c35da21fa85",
+      "function_scope": null,
+      "proofs_attempted": true,
+      "total": 8,
+      "passed": 8,
+      "pending": []
+    },
+    "controls-cases-v37": {
+      "exit": 0,
+      "timeout": false,
+      "elapsed_seconds": 33.254,
+      "source_unchanged": true,
+      "runners_unchanged": true,
+      "scope": "controls",
+      "candidate": "v37-original-native-checked-branch-instance",
+      "proof_sha256": "d30d7c476081cc50977a9d6319ce4ef7e8a221d00b7bf0329e0267559d3aab6d",
+      "qualification": "Local proof scope only; never kernel acceptance.",
+      "model_before": {
+        "checked_files": 3418,
+        "mismatches": [],
+        "lock_sha256": "1801cb6bf7055f9f4662f842f9a0c0f0228327d0edc5d335d7f2a577af3a1e27",
+        "all_files_match": true
+      },
+      "model_after": {
+        "checked_files": 3418,
+        "mismatches": [],
+        "lock_sha256": "1801cb6bf7055f9f4662f842f9a0c0f0228327d0edc5d335d7f2a577af3a1e27",
+        "all_files_match": true
+      },
+      "all_pinned_model_files_unchanged": true,
+      "unique_goal_count": 6,
+      "duplicate_goal_ids": [],
+      "goal_ids_sha256": "52d5ce28fdf030cb2c6a0483fac0bdd614c5079ef88248bd3c17b392dbc52476",
+      "raw_sha256": "2ee4f5a9a2ced6995b4f77ab77cd90bca54d45a66abd49dffac757c91213fd96",
+      "function_scope": "sqrt_context_true,sqrt_context_false,sqrt_context_arbitrary_equal",
+      "proofs_attempted": true,
+      "total": 6,
+      "passed": 4,
+      "pending": [
+        "bytes_extensions_acsl-bits_sqrt_context_arbitrary_equal_ensures",
+        "bytes_extensions_acsl-bits_sqrt_context_false_ensures"
+      ],
+      "control_gate": true
+    }
+  },
+  "matching_boundary": "Wildcard _ only matches original quantifier guard; selected actual H and actual index I are retained by Wp.instance. It introduces no premise without a checked child. No uniqueness of all possible pattern matches claimed; actual selected H recorded.",
+  "actual_total_case_note": "First B!=0 selection is existing to_uint64(4*n)!=0 precondition; later B!=0 selection is actual batch branch. Both complete case splits have checked leaves. Names are not substitutes for actual selections.",
+  "original_ieee_obligation": "f32_sqrt_ensures_sqrt_ieee_value retained exactly, not selected by full main, unresolved in full-v26 baseline.",
+  "source_guard": "freeze.json contains successful original C/raw4316Clang/spec identity guard.",
+  "no_new_axioms_or_model_changes": true,
+  "qualification": "Partial checked proof candidate. Independent whole closure and original IEEE still required.",
+  "full_main_status_note": "Canonical equivalent245 unique goals:244 passed; exactly sqrt_harness_all pending. Not full main closure or full kernel acceptance.",
+  "next_gap": "count_cast cut normalizes goal copy length from old v24 4*(to_uint64(4*K)/4) matcher to actual4*K; old SqrtMainExit has no match. Original K==total exit facts and exact prefix forall remain."
+}

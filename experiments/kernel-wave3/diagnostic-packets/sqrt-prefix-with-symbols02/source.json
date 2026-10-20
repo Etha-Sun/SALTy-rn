@@ -1,0 +1,11 @@
+[
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/candidates/instance-v33-preflight/annotated/neon.c",
+    "sha256": "32b14e67065d22bd89aa04949326e342756199dbbc6b7bfed59ab8eeec123666",
+    "physical_line": 105,
+    "logical_file": "neon.c",
+    "logical_line": 105,
+    "start_physical_line": 93,
+    "text": "        proof_sqrt_point(vx.lane[0],input[0],vy.lane[0]);\n      else\n        proof_sqrt_point(vx.lane[2],input[2],vy.lane[2]);\n      */\n      /*@ assert sqrt_tail0_value: ((batch & 8) == 0) ==> same_value(vy.lane[0], fp_sqrt32(i_base[total-1])); */\n      /*@ assert sqrt_tail2_value: ((batch & 8) != 0) ==> same_value(vy.lane[2], fp_sqrt32(i_base[total-1])); */\n      /*@ assert ((batch & 8) == 0) ==> same_value(vy_lo.lane[0], fp_sqrt32(i_base[total-1])); */\n      /*@ assert ((batch & 8) != 0) ==> same_value(vy_lo.lane[0], fp_sqrt32(i_base[total-1])); */\n      /*@ assert \\forall integer j; 0<=j<1 ==> same_value(vy_lo.lane[j],fp_sqrt32(i_base[(total-1)+j])); */\n//@ ghost Unary1: ;\n    vst1_lane_f32(output, vy_lo, 0);/*@ ghost\n    /@ loop invariant 0<=k<=(total-1)+(1);\n       loop invariant sqrt_last_prefix: \\forall integer j; 0<=j<k ==> same_value(o_base[j],fp_sqrt32(i_base[j]));\n       loop assigns k; loop variant (total-1)+(1)-k; @/\n    for(size_t k=0;k<(total-1)+(1);k++) {\n      /@ assert \\valid_read(i_base+k); @/\n      /@ assert \\separated(i_base+k,o_base+((total-1)..(total-1)+(1)-1)); @/\n      /@ assert same_float(i_base[k],\\at(i_base[\\at(k,Here)],Unary1)); @/\n      if(k<(total-1)) {\n        /@ assert \\valid_read(o_base+k); @/\n        /@ assert \\separated(o_base+k,o_base+((total-1)..(total-1)+(1)-1)); @/\n        /@ assert same_float(o_base[k],\\at(o_base[\\at(k,Here)],Unary1)); @/\n        /@ assert sqrt_last_old_point: same_value(\\at(o_base[\\at(k,Here)],Unary1),fp_sqrt32(\\at(i_base[\\at(k,Here)],Unary1))); @/\n        /@ assert sqrt_last_old_transport: same_value(o_base[k],fp_sqrt32(\\at(i_base[\\at(k,Here)],Unary1))); @/\n      } else {"
+  }
+]

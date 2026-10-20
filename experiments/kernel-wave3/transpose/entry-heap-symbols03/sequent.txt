@@ -1,0 +1,122 @@
+Exact generated goal: typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_established
+Let a = Mptr_0[global(P_input_2836)].
+Let a_1 = Mptr_0[global(L_src0_2850)].
+Let x = Mint_0[global(L_bw_2862)].
+Let x_1 = Mint_0[global(L_W_2852)].
+Let x_2 = x_1 - x.
+Let x_3 = Mint_0[global(L_OS_2855)].
+Let a_2 = Mptr_0[global(P_output_2837)].
+Let a_3 = Mptr_0[global(L_dst0_2851)].
+Let m = Malloc_0[P_input_2836 <- 1][P_output_2837 <- 1][P_input_stride_2838
+          <- 1][P_output_stride_2839 <- 1][P_block_width_2840 <- 1]
+          [P_block_height_2841 <- 1][L_src0_2850 <- 1][L_dst0_2851 <- 1]
+          [L_W_2852 <- 1][L_H_2853 <- 1][L_IS_2854 <- 1][L_OS_2855 <- 1]
+          [L_tmp_2858 <- 1][L_tmp_0_2861 <- 1][L_bw_2862 <- 1].
+Let x_4 = Mint_0[global(L_H_2853)].
+Let x_5 = Mint_0[global(L_IS_2854)].
+Let x_6 = Mint_0[global(P_block_width_2840)].
+Let x_7 = Mint_1[global(L_tmp_0_2861)].
+Let x_8 = Mint_0[global(P_block_height_2841)].
+Let x_9 = Mint_6[global(L_tmp_2858)].
+Let x_10 = Mint_0[global(P_input_stride_2838)].
+Let x_11 = Mint_0[global(P_output_stride_2839)].
+Let x_12 = x_11 / 4.
+Let x_13 = x_10 / 4.
+Let a_4 = shift_uint32(a, 0).
+Let x_14 = x_13 * x_8.
+Let x_15 = 1 + x_14.
+Let a_5 = shift_uint32(a_2, 0).
+Let x_16 = x_12 * x_6.
+Assume {
+  Type: is_sint32_chunk(Mint_1) /\ is_sint32_chunk(Mint_2) /\
+      is_sint32_chunk(Mint_3) /\ is_sint32_chunk(Mint_4) /\
+      is_sint32_chunk(Mint_5) /\ is_sint32_chunk(Mint_6) /\
+      is_sint32_chunk(Mint_7) /\ is_sint32_chunk(Mint_8) /\
+      is_sint32_chunk(Mint_9) /\ is_uint32_chunk(Mint_10) /\
+      is_uint64_chunk(Mint_0) /\ is_sint32(x_7) /\ is_sint32(x_9) /\
+      is_uint64(x_4) /\ is_uint64(x_5) /\ is_uint64(x_3) /\ is_uint64(x_1) /\
+      is_uint64(x) /\ is_uint64(x_8) /\ is_uint64(x_6) /\ is_uint64(x_10) /\
+      is_uint64(x_11).
+  (* Heap *)
+  Type: linked(Malloc_0) /\ framed(Mptr_0).
+  (* Pre-condition 'mod_width' *)
+  Have: (0 < x_6) /\ (x_6 <= 576460752303423487).
+  (* Pre-condition 'mod_height' *)
+  Have: (0 < x_8) /\ (x_8 <= 576460752303423487).
+  (* Pre-condition 'mod_input_stride' *)
+  Have: ((x_10 % 4) = 0) /\ (4 <= x_10) /\ (x_10 <= 9223372036854775807).
+  (* Pre-condition 'mod_output_stride' *)
+  Have: ((x_11 % 4) = 0) /\ (4 <= x_11) /\ (x_11 <= 9223372036854775807).
+  (* Pre-condition 'mod_input_row' *)
+  Have: x_6 <= x_13.
+  (* Pre-condition 'mod_output_row' *)
+  Have: x_8 <= x_12.
+  (* Pre-condition 'mod_input_extent' *)
+  Have: x_14 <= 2305843009213693950.
+  (* Pre-condition 'mod_output_extent' *)
+  Have: x_16 <= 2305843009213693951.
+  (* Pre-condition 'mod_input_memory' *)
+  Have: valid_rd(Malloc_0, a_4, x_15).
+  (* Pre-condition 'mod_output_memory' *)
+  Have: valid_rw(Malloc_0, a_5, x_16).
+  (* Pre-condition 'mod_separated' *)
+  Have: separated(a_4, x_15, a_5, x_16).
+  (* Initializer *)
+  Init: a = a_1.
+  (* Initializer *)
+  Init: a_2 = a_3.
+  (* Initializer *)
+  Init: x_6 = x_1.
+  (* Initializer *)
+  Init: x_8 = x_4.
+  (* Initializer *)
+  Init: x_5 = to_uint64(x_13).
+  (* Initializer *)
+  Init: x_3 = to_uint64(x_12).
+  (* Assertion *)
+  Have: (x_10 = (4 * x_5)) /\ (x_11 = (4 * x_3)).
+  If x_6 = 1
+  Then { Have: Mint_7[global(L_tmp_2858) <- 1] = Mint_6. }
+  Else {
+    If to_uint64(4 * x_8) <= x_11
+    Then { Have: Mint_8[global(L_tmp_2858) <- 1] = Mint_6. }
+    Else { Have: Mint_9[global(L_tmp_2858) <- 0] = Mint_6. }
+  }
+  (* Call '__FC_assert' *)
+  Have: x_9 != 0.
+  If x_8 = 1
+  Then {
+    Have: Mint_6 = Mint_2.
+    Have: Mint_2[global(L_tmp_0_2861) <- 1] = Mint_1.
+  }
+  Else {
+    Have: Mint_6 = Mint_5.
+    If to_uint64(4 * x_6) <= x_10
+    Then {
+      Have: Mint_5 = Mint_3.
+      Have: Mint_3[global(L_tmp_0_2861) <- 1] = Mint_1.
+    }
+    Else {
+      Have: Mint_5 = Mint_4.
+      Have: Mint_4[global(L_tmp_0_2861) <- 0] = Mint_1.
+    }
+  }
+  (* Call '__FC_assert' *)
+  Have: x_7 != 0.
+  (* Initializer *)
+  Init: x_6 = x.
+  (* Invariant *)
+  Have: (x <= x_1) /\ (0 <= x).
+  (* Invariant 'integration_input_allocation' *)
+  Have: valid_rd(m, shift_uint32(a_1, 0), 1 + (x_4 * x_5)).
+  (* Invariant 'integration_output_allocation' *)
+  Have: valid_rw(m, shift_uint32(a_3, 0), x_3 * x_1).
+  (* Invariant 'integration_future_columns' *)
+  Have: forall i_1,i : Z. let x_17 = i + (i_1 * x_3) in ((0 <= i) ->
+      ((i_1 < x_1) -> ((i < x_3) -> ((x_1 <= (i_1 + x)) ->
+      (Mint_10[shift_uint32(a_2, x_17)] = Mint_10[shift_uint32(a_3, x_17)]))))).
+  (* Invariant 'pilot_outer_input_pointer' *)
+  Have: a = shift_uint32(a_1, x_2).
+}
+Prove: a_2 = shift_uint32(a_3, x_2 * x_3).
+

@@ -1,0 +1,1381 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/candidates/strict-v35-preflight02/annotated/extensions.driver", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "16", "-wp-auto-depth", "12", "-wp-debug", "1", "-wp-msg-key", "shell,strategy,tactical", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/neon-strict-v35/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/neon-strict-v35/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/neon-strict-v35/.session", "-wp-print", "-wp-fct", "equivalent", "-wp-prop", "sqrt_neon_result,sqrt_two_prefix,sqrt_neon_total", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/candidates/strict-v35-preflight02/annotated/unit.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing .build/candidates/strict-v35-preflight02/annotated/unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function equivalent
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/assert.h:20: Warning: 
+  Neither code nor explicit exits and terminates for function __FC_assert,
+  generating default clauses. See -generated-spec-* options for more info.
+[wp] .build/candidates/strict-v35-preflight02/annotated/rvv.c:7: Warning: 
+  Statement specifications not yet supported (skipped).
+[wp] .build/candidates/strict-v35-preflight02/annotated/neon.c:13: Warning: 
+  Statement specifications not yet supported (skipped).
+[wp] 3 goals scheduled
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_result] Strategy SqrtStrictPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_result] Trying
+    \tactic("Wp.instance",
+      \ingoal(P_same_value(repr_decode32(read_uint32(M, shift_float32(P, I))),
+                fp_sqrt32(repr_decode32(read_uint32(M, shift_float32(Q, I)))))),
+      \incontext(H:\forall ℤ J;
+                     (0 <= J) && (J < K)
+                       ==> P_same_value(repr_decode32(read_uint32(M,
+                                                        shift_float32(P, J))),
+                             fp_sqrt32(repr_decode32(read_uint32(M,
+                                                       shift_float32(Q, J)))))),
+      \select(H),
+      \param("P1",I),
+      \children(SqrtPrefixPointSMT)
+      )
+[wp:tactical] 
+  [found] \ingoal(P_same_value(repr_decode32(read_uint32(M,
+                                               shift_float32(P, I))),
+                    fp_sqrt32(repr_decode32(read_uint32(M, shift_float32(Q, I))))))
+[wp:tactical] 
+  [found] \incontext(H:\forall ℤ J;
+                         (0 <= J) && (J < K)
+                           ==> P_same_value(repr_decode32(read_uint32(M,
+                                                            shift_float32(P, J))),
+                                 fp_sqrt32(repr_decode32(read_uint32(M,
+                                                           shift_float32(Q, J))))))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_result] success (1 children) (at depth 1/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_result] Strategy SqrtStrictPoint: proved
+[wp] [Valid] bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_result (Tactic) (Qed)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Strategy SqrtStrictPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Trying
+    \tactic("Wp.instance",
+      \ingoal(P_same_value(repr_decode32(read_uint32(M, shift_float32(P, I))),
+                fp_sqrt32(repr_decode32(read_uint32(M, shift_float32(Q, I)))))),
+      \incontext(H:\forall ℤ J;
+                     (0 <= J) && (J < K)
+                       ==> P_same_value(repr_decode32(read_uint32(M,
+                                                        shift_float32(P, J))),
+                             fp_sqrt32(repr_decode32(read_uint32(M,
+                                                       shift_float32(Q, J)))))),
+      \select(H),
+      \param("P1",I),
+      \children(SqrtPrefixPointSMT)
+      )
+[wp:tactical] 
+  [found] \ingoal(P_same_value(repr_decode32(read_uint32(M,
+                                               shift_float32(P, I))),
+                    fp_sqrt32(repr_decode32(read_uint32(M, shift_float32(Q, I))))))
+[wp:tactical] 
+  [failed] \incontext(H:\forall ℤ J;
+                          (0 <= J) && (J < K)
+                            ==> P_same_value(repr_decode32(read_uint32(M,
+                                                             shift_float32(P,
+                                                               J))),
+                                  fp_sqrt32(repr_decode32(read_uint32(M,
+                                                            shift_float32(Q, J))))))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Trying
+    SqrtPrefixPointSMT
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Strategy SqrtPrefixPointSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Strategy SqrtStrictPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Trying
+    \tactic("Wp.instance",
+      \ingoal(P_same_value(repr_decode32(read_uint32(M, shift_float32(P, I))),
+                fp_sqrt32(repr_decode32(read_uint32(M, shift_float32(Q, I)))))),
+      \incontext(H:\forall ℤ J;
+                     (0 <= J) && (J < K)
+                       ==> P_same_value(repr_decode32(read_uint32(M,
+                                                        shift_float32(P, J))),
+                             fp_sqrt32(repr_decode32(read_uint32(M,
+                                                       shift_float32(Q, J)))))),
+      \select(H),
+      \param("P1",I),
+      \children(SqrtPrefixPointSMT)
+      )
+[wp:tactical] 
+  [found] \ingoal(P_same_value(repr_decode32(read_uint32(M,
+                                               shift_float32(P, I))),
+                    fp_sqrt32(repr_decode32(read_uint32(M, shift_float32(Q, I))))))
+[wp:tactical] 
+  [failed] \incontext(H:\forall ℤ J;
+                          (0 <= J) && (J < K)
+                            ==> P_same_value(repr_decode32(read_uint32(M,
+                                                             shift_float32(P,
+                                                               J))),
+                                  fp_sqrt32(repr_decode32(read_uint32(M,
+                                                            shift_float32(Q, J))))))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Trying
+    SqrtPrefixPointSMT
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Strategy SqrtPrefixPointSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Strategy SqrtPrefixPointSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Strategy SqrtStrictPoint: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Trying
+    VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Trying
+    VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] success (1 children) (at depth 1/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Strategy VmemFrame: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total] Strategy VmemIncluded: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Strategy SqrtPrefixPointSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Strategy SqrtStrictPoint: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Trying
+    VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Trying
+    VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] success (1 children) (at depth 1/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Strategy VmemFrame: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix] Strategy VmemIncluded: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-0] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-0] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-0] success (1 children) (at depth 2/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-0] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-0] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-0] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-0] success (1 children) (at depth 2/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-0] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-1] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-1] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-1] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-1] success (1 children) (at depth 3/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-1] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-1] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-1] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-1] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-1] success (1 children) (at depth 3/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-1] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-2] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-2] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-2] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-2] success (1 children) (at depth 4/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-2] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-2] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-2] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-2] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-2] success (1 children) (at depth 4/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-2] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-3] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-3] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-3] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-3] success (1 children) (at depth 5/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-3] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-3] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-3] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-3] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-3] success (1 children) (at depth 5/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-3] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-4] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-4] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-4] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-4] success (1 children) (at depth 6/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-4] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-4] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-4] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-4] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-4] success (1 children) (at depth 6/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-4] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-5] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-5] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-5] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-5] success (1 children) (at depth 7/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-5] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-5] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-5] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-5] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-5] success (1 children) (at depth 7/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-5] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-6] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-6] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-6] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-6] success (1 children) (at depth 8/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-6] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    VmemSMT
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy VmemSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy VmemSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy VmemAddress: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy SqrtStrictPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    \tactic("Wp.instance",
+      \ingoal(P_same_value(repr_decode32(read_uint32(M, shift_float32(P, I))),
+                fp_sqrt32(repr_decode32(read_uint32(M, shift_float32(Q, I)))))),
+      \incontext(H:\forall ℤ J;
+                     (0 <= J) && (J < K)
+                       ==> P_same_value(repr_decode32(read_uint32(M,
+                                                        shift_float32(P, J))),
+                             fp_sqrt32(repr_decode32(read_uint32(M,
+                                                       shift_float32(Q, J)))))),
+      \select(H),
+      \param("P1",I),
+      \children(SqrtPrefixPointSMT)
+      )
+[wp:tactical] 
+  [failed] \ingoal(P_same_value(repr_decode32(read_uint32(M,
+                                                shift_float32(P, I))),
+                     fp_sqrt32(repr_decode32(read_uint32(M,
+                                               shift_float32(Q, I))))))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    SqrtPrefixPointSMT
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy SqrtPrefixPointSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy SqrtPrefixPointSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy SqrtStrictPoint: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    VmemSMT
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy VmemSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy VmemSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy VmemAddress: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy VmemFrame: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix-6] Strategy VmemIncluded: failed
+[wp] [Unsuccess] bytes_extensions_acsl-bits_equivalent_assert_sqrt_two_prefix (Tactics 7) (Qed 2s) (CVC5) (Cache miss 1)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-7] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-7] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-7] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-7] success (1 children) (at depth 9/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-7] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-8] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-8] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-8] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-8] success (1 children) (at depth 10/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-8] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-9] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-9] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-9] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-9] success (1 children) (at depth 11/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-9] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-10] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-10] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-10] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-10] success (1 children) (at depth 12/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-10] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-11] Depth limit reached (13)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-11] Depth limit reached (13)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total-11] Depth limit reached (13)
+[wp] [Unsuccess] bytes_extensions_acsl-bits_equivalent_assert_sqrt_neon_total (Tactics 12) (CVC5)
+[wp] Proved goals:    1 / 3
+  Script:          1 (Tactics 20) (Qed 1/3 32s) (CVC5) (Cache miss 1)
+  Unsuccess:       2
+[wp] Updated session
+   - 1 new valid script
+   - 2 new scripts to complete
+
+Goal Assertion 'sqrt_neon_result' (".build/candidates/strict-v35-preflight02/annotated/harness.c", line 7):
+Let x = (batch_1 % 8) / 4.
+Let x_1 = batch_1 / 4.
+Let a = shift_float32(o_base_0, 0).
+Let x_2 = 4 * total_0.
+Let a_1 = memcpy(mem_9, a, mem_undef_0, a, x_2).
+Let m = alloc_0[L_params_4464 <- 1].
+Let x_3 = to_uint64(x_2).
+Let a_2 = shift_float32(i_base_0, 0).
+Let x_4 = 12 + x_2.
+Let a_3 = shift_float32(right_0, 0).
+Assume {
+  Type: bytes(mem_1) /\ bytes(mem_0) /\ bytes(mem_2) /\ bytes(mem_3) /\
+      bytes(mem_4) /\ bytes(mem_5) /\ bytes(mem_6) /\ bytes(mem_7) /\
+      bytes(mem_8) /\ bytes(mem_9) /\ is_uint64(batch_0) /\
+      is_uint64(batch_1) /\ is_uint64(k) /\ is_uint64(k_1) /\
+      is_uint64(total_0) /\ bytes(a_1).
+  (* Heap *)
+  Type: (region(i_base_0.base) <= 0) /\ (region(o_base_0.base) <= 0) /\
+      (region(right_0.base) <= 0) /\ framed(mem_9) /\ linked(alloc_0) /\
+      sconst(mem_9).
+  (* Goal *)
+  When: (0 <= i) /\ (i < total_0).
+  (* Pre-condition *)
+  Have: (0 < total_0) /\ (total_0 <= 4611686018427387900).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a, x_2).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_3, x_2).
+  (* Pre-condition *)
+  Have: separated(a, x_2, a_3, x_2).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, a_2, x_4) /\ separated(a, x_2, a_2, x_4) /\
+      separated(a_3, x_2, a_2, x_4).
+  (* Initializer *)
+  Init: read_sint8(mem_9,
+          shiftfield_F4_xnn_f32_default_params_unused(global(L_params_4464)))
+          = 0.
+  (* Assertion 'sqrt_count_cast' *)
+  Have: (x_3 / 4) = total_0.
+  (* Call '__FC_assert' *)
+  Have: x_3 != 0.
+  (* Call '__FC_assert' *)
+  Have: a_2 != null.
+  (* Call '__FC_assert' *)
+  Have: a != null.
+  (* Invariant *)
+  Have: ((x_3 % 4) = 0) /\ (x_3 <= x_2).
+  (* Invariant *)
+  Have: valid_rw(m, a, x_2).
+  (* Invariant *)
+  Have: ((batch_1 % 4) = 0) /\ (0 <= batch_1) /\ (batch_1 <= x_2).
+  (* Invariant *)
+  Have: valid_rw(m, shift_float32(o_base_0, total_0 - x_1), 4 * x_1).
+  (* Invariant *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> (((i_1 + x_1) < total_0) ->
+      P_same_value(repr_decode32(read_uint32(a_1,
+                                   shift_float32(o_base_0, i_1))),
+        sqrt_f32(repr_decode32(read_uint32(a_1, shift_float32(i_base_0, i_1))))))).
+  (* Else *)
+  Have: batch_1 <= 15.
+  (* Assertion *)
+  Have: (batch_1 = 0) \/ (batch_1 = 4) \/ (batch_1 = 8) \/ (batch_1 = 12).
+  (* Call 'proof_f32_tail_bits' *)
+  Have: (((batch_1 = 4) \/ (batch_1 = 12)) <-> bit_test(batch_1, 2)) /\
+      (((batch_1 = 8) \/ (batch_1 = 12)) <-> bit_test(batch_1, 3)) /\
+      ((if ((batch_1 = 4) | (batch_1 = 12)) then 1 else 0) = x) /\
+      (x_1 = (x + (if ((batch_1 = 8) | (batch_1 = 12)) then 2 else 0))) /\
+      (x_1
+         = ((if ((batch_1 = 4) | (batch_1 = 12)) then 1 else 0)
+            + (if ((batch_1 = 8) | (batch_1 = 12)) then 2 else 0))).
+  If batch_1 != 0
+  Then {
+    Let a_4 = vsqrtq_f32_0.F16_lane.
+    Let a_5 = vld1q_f32_0.F16_lane.
+    Let x_5 = -(batch_0 / 4).
+    Have: a_1 = mem_7.
+    Have: mem_8 = mem_7.
+    (* Call 'vld1q_f32' *)
+    Have: valid_rd(m, shift_float32(i_base_0, total_0 - (batch_0 / 4)), 16) /\
+        (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+         P_same_float(a_5[i_1],
+           repr_decode32(read_uint32(mem_7,
+                           shift_float32(i_base_0, total_0 + i_1
+                             - (batch_0 / 4)))))))).
+    (* Call 'vsqrtq_f32' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+        P_same_value(a_4[i_1], sqrt_f32(a_5[i_1])))).
+    (* Call 'vget_low_f32' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+        P_same_float((vget_low_f32_0.F17_lane)[i_1], a_4[i_1]))).
+    Core: batch_1 = batch_0.
+    If (batch_0 = 8) \/ (batch_0 = 12)
+    Then {
+      Let x_6 = batch_0 / 4.
+      Let x_7 = 2 + total_0.
+      Let a_6 = vget_low_f32_0.F17_lane.
+      Let x_8 = total_0 - x_6.
+      Have: shift_float32(o_base_0, x_8) = output_0.
+      (* Call 'proof_sqrt2_input' *)
+      Have: valid_rd(m, shift_float32(i_base_0, x_8), 8) /\
+          (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+           P_same_value(a_4[i_1], sqrt_f32(a_5[i_1]))))) /\
+          (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+           P_same_float(a_5[i_1],
+             repr_decode32(read_uint32(mem_7,
+                             shift_float32(i_base_0, total_0 + i_1 - x_6))))))) /\
+          (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+           P_same_value(a_6[i_1],
+             sqrt_f32(repr_decode32(read_uint32(mem_7,
+                                      shift_float32(i_base_0, total_0 + i_1
+                                        - x_6)))))))).
+      (* Call 'vst1_f32' *)
+      Have: valid_rw(m, output_0, 8) /\
+          (forall a_7 : addr. (valid_rd(m, a_7, 4) ->
+           (separated(a_7, 4, output_0, 8) ->
+           P_same_float(repr_decode32(read_uint32(mem_6, a_7)),
+             repr_decode32(read_uint32(mem_7, a_7)))))) /\
+          (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+           P_same_float(repr_decode32(read_uint32(mem_6,
+                                        shift_float32(o_base_0, total_0 + i_1
+                                          - x_6))), a_6[i_1])))).
+      (* Call Effects *)
+      Have: mem_6 = mem_5.
+      (* Invariant *)
+      Have: x_6 <= x_7.
+      (* Invariant *)
+      Have: (0 <= k) /\ ((k + x_6) <= x_7).
+      (* Invariant *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < k) ->
+          P_same_value(repr_decode32(read_uint32(mem_6,
+                                       shift_float32(o_base_0, i_1))),
+            sqrt_f32(repr_decode32(read_uint32(mem_6,
+                                     shift_float32(i_base_0, i_1))))))).
+      (* Else *)
+      Have: to_uint64(2 + to_uint64(total_0 - to_uint64(x_6))) <= k.
+      Have: memcpy(mem_7, output_0, mem_undef_1, output_0, 8) = mem_6.
+      Have: shift_float32(o_base_0, 2 + total_0 - x_6) = output_1.
+      (* Call 'vget_high_f32' *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+          P_same_float((vy_lo_0.F17_lane)[i_1], a_4[2 + i_1]))).
+    }
+    Else {
+      Have: (mem_7 = mem_5) /\ (vy_lo_0 = vget_low_f32_0) /\
+          (shift_float32(o_base_0, x_8) = output_1).
+    }
+    (* Assertion 'sqrt_two_prefix' *)
+    Have: forall i_1 : Z. ((0 <= i_1) ->
+        (((i_1 + ((batch_0 % 8) / 4)) < total_0) ->
+        P_same_value(repr_decode32(read_uint32(mem_5,
+                                     shift_float32(o_base_0, i_1))),
+          sqrt_f32(repr_decode32(read_uint32(mem_5,
+                                   shift_float32(i_base_0, i_1))))))).
+    If bit_test(batch_0, 2)
+    Then {
+      Let x_9 = total_0 - 1.
+      Let x_10 = to_uint32(nan_store_bits_0).
+      Let a_7 = vy_lo_0.F17_lane.
+      Let a_8 = a_7[0].
+      Let r = sqrt_f32(repr_decode32(read_uint32(mem_1,
+                                       shift_float32(i_base_0, x_9)))).
+      Let a_9 = a_4[2].
+      Let a_10 = a_4[0].
+      Have: mem_5 = mem_1.
+      (* Assertion *)
+      Have: shift_float32(o_base_0, x_9) = output_1.
+      (* Assertion *)
+      Have: ((!bit_test(batch_0, 3)) -> (x_6 = 1)).
+      (* Assertion *)
+      Have: (bit_test(batch_0, 3) -> (x_6 = 3)).
+      (* Assertion *)
+      Have: ((!bit_test(batch_0, 3)) -> P_same_float(a_8, a_10)).
+      (* Assertion *)
+      Have: (bit_test(batch_0, 3) -> P_same_float(a_8, a_9)).
+      If !bit_test(batch_0, 3)
+      Then {
+        Let a_11 = a_5[0].
+        Let a_12 = shift_float32(i_base_0, x_8).
+        Let a_13 = repr_decode32(read_uint32(mem_1, a_12)).
+        Have: mem_3 = mem_1.
+        (* Assertion 'rte,mem_access' *)
+        Have: valid_rd(m, a_12, 4).
+        (* Call 'proof_sqrt_point' *)
+        Have: P_same_value(a_10, sqrt_f32(a_11)) /\
+            P_same_float(a_11, a_13) /\ P_same_value(a_10, sqrt_f32(a_13)).
+      }
+      Else {
+        Let a_14 = a_5[2].
+        Let a_15 = shift_float32(i_base_0, 2 + total_0 - x_6).
+        Let a_16 = repr_decode32(read_uint32(mem_1, a_15)).
+        Have: mem_4 = mem_1.
+        (* Assertion 'rte,mem_access' *)
+        Have: valid_rd(m, a_15, 4).
+        (* Call 'proof_sqrt_point' *)
+        Have: P_same_value(a_9, sqrt_f32(a_14)) /\
+            P_same_float(a_14, a_16) /\ P_same_value(a_9, sqrt_f32(a_16)).
+      }
+      (* Assertion 'sqrt_tail0_value' *)
+      Have: ((!bit_test(batch_0, 3)) -> P_same_value(a_10, r)).
+      (* Assertion 'sqrt_tail2_value' *)
+      Have: (bit_test(batch_0, 3) -> P_same_value(a_9, r)).
+      (* Assertion *)
+      Have: ((!bit_test(batch_0, 3)) -> P_same_value(a_8, r)).
+      (* Assertion *)
+      Have: (bit_test(batch_0, 3) -> P_same_value(a_8, r)).
+      (* Assertion *)
+      Have: forall i_1 : Z. ((i_1 <= 0) -> ((0 <= i_1) ->
+          P_same_value(a_7[i_1],
+            sqrt_f32(repr_decode32(read_uint32(mem_1,
+                                     shift_float32(i_base_0, total_0 + i_1
+                                       - 1))))))).
+      (* Call 'vst1_lane_f32' *)
+      Have: valid_rw(m, output_1, 4) /\
+          P_same_float(repr_decode32(read_uint32(mem_2, output_1)), a_8) /\
+          (forall a_17 : addr. (valid_rd(m, a_17, 4) ->
+           (separated(a_17, 4, output_1, 4) ->
+           P_same_float(repr_decode32(read_uint32(mem_2, a_17)),
+             repr_decode32(read_uint32(mem_1, a_17)))))).
+      (* Call Effects *)
+      Have: (mem_2 = mem_0) /\
+          (write_uint32(mem_1, output_1,
+             if is_NaN_f32(v)
+             then (if is_NaN_f32(repr_decode32(x_10)) then x_10
+                   else 2143289344) else repr_encode32(v)) = mem_2).
+      (* Invariant *)
+      Have: (0 <= k_1) /\ (k_1 <= total_0).
+      (* Invariant 'sqrt_last_prefix' *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < k_1) ->
+          P_same_value(repr_decode32(read_uint32(mem_2,
+                                       shift_float32(o_base_0, i_1))),
+            sqrt_f32(repr_decode32(read_uint32(mem_2,
+                                     shift_float32(i_base_0, i_1))))))).
+      (* Else *)
+      Have: to_uint64(1 + to_uint64(x_9)) <= k_1.
+    }
+    Else { Have: mem_5 = mem_0. }
+  }
+  Else { Have: a_1 = mem_0. }
+  (* Assertion 'sqrt_neon_total' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < total_0) ->
+      P_same_value(repr_decode32(read_uint32(mem_0,
+                                   shift_float32(o_base_0, i_1))),
+        sqrt_f32(repr_decode32(read_uint32(mem_0,
+                                 shift_float32(i_base_0, i_1))))))).
+}
+Prove: P_same_value(repr_decode32(read_uint32(mem_0,
+                                    shift_float32(o_base_0, i))),
+         sqrt_f32(repr_decode32(read_uint32(mem_0,
+                                  shift_float32(i_base_0, i))))).
+Prover CVC5 returns Failed out of memory
+Prover Z3 returns Failed
+out of memory
+Prover Script returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'sqrt_two_prefix' (".build/candidates/strict-v35-preflight02/annotated/neon.c", line 84):
+Let a = vsqrtq_f32_0.F16_lane.
+Let a_1 = vld1q_f32_0.F16_lane.
+Let m = alloc_0[L_params_4464 <- 1].
+Let x = batch_0 / 4.
+Let x_1 = -x.
+Let x_2 = total_0 - x.
+Let a_2 = shift_float32(o_base_0, 0).
+Let x_3 = 4 * total_0.
+Let a_3 = memcpy(mem_3, a_2, mem_undef_0, a_2, x_3).
+Let x_4 = (batch_0 % 8) / 4.
+Let x_5 = to_uint64(x_3).
+Let a_4 = shift_float32(i_base_0, 0).
+Let x_6 = 12 + x_3.
+Let a_5 = shift_float32(right_0, 0).
+Assume {
+  Type: bytes(mem_1) /\ bytes(mem_0) /\ bytes(mem_2) /\ bytes(mem_3) /\
+      is_uint64(batch_0) /\ is_uint64(k) /\ is_uint64(total_0) /\ bytes(a_3).
+  (* Heap *)
+  Type: (region(i_base_0.base) <= 0) /\ (region(o_base_0.base) <= 0) /\
+      (region(right_0.base) <= 0) /\ framed(mem_3) /\ linked(alloc_0) /\
+      sconst(mem_3).
+  (* Goal *)
+  When: (0 <= i) /\ ((i + x_4) < total_0).
+  (* Pre-condition *)
+  Have: (0 < total_0) /\ (total_0 <= 4611686018427387900).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_2, x_3).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_5, x_3).
+  (* Pre-condition *)
+  Have: separated(a_2, x_3, a_5, x_3).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, a_4, x_6) /\ separated(a_2, x_3, a_4, x_6) /\
+      separated(a_5, x_3, a_4, x_6).
+  (* Initializer *)
+  Init: read_sint8(mem_3,
+          shiftfield_F4_xnn_f32_default_params_unused(global(L_params_4464)))
+          = 0.
+  (* Assertion 'sqrt_count_cast' *)
+  Have: (x_5 / 4) = total_0.
+  (* Call '__FC_assert' *)
+  Have: x_5 != 0.
+  (* Call '__FC_assert' *)
+  Have: a_4 != null.
+  (* Call '__FC_assert' *)
+  Have: a_2 != null.
+  (* Invariant *)
+  Have: ((x_5 % 4) = 0) /\ (x_5 <= x_3).
+  (* Invariant *)
+  Have: valid_rw(m, a_2, x_3).
+  (* Invariant *)
+  Have: ((batch_0 % 4) = 0) /\ (0 <= batch_0) /\ (batch_0 <= x_3).
+  (* Invariant *)
+  Have: valid_rw(m, shift_float32(o_base_0, x_2), 4 * x).
+  (* Invariant *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> (((i_1 + x) < total_0) ->
+      P_same_value(repr_decode32(read_uint32(a_3,
+                                   shift_float32(o_base_0, i_1))),
+        sqrt_f32(repr_decode32(read_uint32(a_3, shift_float32(i_base_0, i_1))))))).
+  (* Else *)
+  Have: batch_0 <= 15.
+  (* Assertion *)
+  Have: (batch_0 = 4) \/ (batch_0 = 8) \/ (batch_0 = 12).
+  (* Call 'proof_f32_tail_bits' *)
+  Have: (((batch_0 = 4) \/ (batch_0 = 12)) <-> bit_test(batch_0, 2)) /\
+      (((batch_0 = 8) \/ (batch_0 = 12)) <-> bit_test(batch_0, 3)) /\
+      ((if ((batch_0 = 4) | (batch_0 = 12)) then 1 else 0) = x_4) /\
+      (x = (x_4 + (if ((batch_0 = 8) | (batch_0 = 12)) then 2 else 0))) /\
+      (x
+         = ((if ((batch_0 = 4) | (batch_0 = 12)) then 1 else 0)
+            + (if ((batch_0 = 8) | (batch_0 = 12)) then 2 else 0))).
+  (* Then *)
+  Have: batch_0 != 0.
+  (* Call 'vld1q_f32' *)
+  Have: valid_rd(m, shift_float32(i_base_0, x_2), 16) /\
+      (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+       P_same_float(a_1[i_1],
+         repr_decode32(read_uint32(a_3,
+                         shift_float32(i_base_0, total_0 + i_1 - x))))))).
+  (* Call 'vsqrtq_f32' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+      P_same_value(a[i_1], sqrt_f32(a_1[i_1])))).
+  (* Call 'vget_low_f32' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+      P_same_float((vget_low_f32_0.F17_lane)[i_1], a[i_1]))).
+  If (batch_0 = 8) \/ (batch_0 = 12)
+  Then {
+    Let a_6 = shift_float32(o_base_0, x_2).
+    Let x_7 = 2 + total_0.
+    Let a_7 = vget_low_f32_0.F17_lane.
+    Have: a_3 = mem_1.
+    (* Call 'proof_sqrt2_input' *)
+    Have: valid_rd(m, shift_float32(i_base_0, x_2), 8) /\
+        (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+         P_same_value(a[i_1], sqrt_f32(a_1[i_1]))))) /\
+        (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+         P_same_float(a_1[i_1],
+           repr_decode32(read_uint32(mem_1,
+                           shift_float32(i_base_0, total_0 + i_1 - x))))))) /\
+        (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+         P_same_value(a_7[i_1],
+           sqrt_f32(repr_decode32(read_uint32(mem_1,
+                                    shift_float32(i_base_0, total_0 + i_1
+                                      - x)))))))).
+    (* Call 'vst1_f32' *)
+    Have: valid_rw(m, a_6, 8) /\
+        (forall a_8 : addr. (valid_rd(m, a_8, 4) ->
+         (separated(a_8, 4, a_6, 8) ->
+         P_same_float(repr_decode32(read_uint32(mem_2, a_8)),
+           repr_decode32(read_uint32(mem_1, a_8)))))) /\
+        (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+         P_same_float(repr_decode32(read_uint32(mem_2,
+                                      shift_float32(o_base_0, total_0 + i_1
+                                        - x))), a_7[i_1])))).
+    (* Call Effects *)
+    Have: mem_2 = mem_0.
+    (* Invariant *)
+    Have: x <= x_7.
+    (* Invariant *)
+    Have: (0 <= k) /\ ((k + x) <= x_7).
+    (* Invariant *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < k) ->
+        P_same_value(repr_decode32(read_uint32(mem_2,
+                                     shift_float32(o_base_0, i_1))),
+          sqrt_f32(repr_decode32(read_uint32(mem_2,
+                                   shift_float32(i_base_0, i_1))))))).
+    (* Else *)
+    Have: to_uint64(2 + to_uint64(total_0 - to_uint64(x))) <= k.
+    Have: memcpy(mem_1, a_6, mem_undef_1, a_6, 8) = mem_2.
+    (* Call 'vget_high_f32' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+        P_same_float((vget_high_f32_0.F17_lane)[i_1], a[2 + i_1]))).
+  }
+  Else { Have: a_3 = mem_0. }
+}
+Prove: P_same_value(repr_decode32(read_uint32(mem_0,
+                                    shift_float32(o_base_0, i))),
+         sqrt_f32(repr_decode32(read_uint32(mem_0,
+                                  shift_float32(i_base_0, i))))).
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Failed
+out of memory
+Prover Script returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assertion 'sqrt_neon_total' (".build/candidates/strict-v35-preflight02/annotated/neon.c", line 129):
+Let x = (batch_1 % 8) / 4.
+Let x_1 = batch_1 / 4.
+Let a = shift_float32(o_base_0, 0).
+Let x_2 = 4 * n.
+Let a_1 = memcpy(mem_9, a, mem_undef_0, a, x_2).
+Let m = alloc_0[L_params_4464 <- 1].
+Let x_3 = to_uint64(x_2).
+Let a_2 = shift_float32(i_base_0, 0).
+Let x_4 = 12 + x_2.
+Let a_3 = shift_float32(right_0, 0).
+Assume {
+  Type: bytes(mem_1) /\ bytes(mem_0) /\ bytes(mem_2) /\ bytes(mem_3) /\
+      bytes(mem_4) /\ bytes(mem_5) /\ bytes(mem_6) /\ bytes(mem_7) /\
+      bytes(mem_8) /\ bytes(mem_9) /\ is_uint64(batch_0) /\
+      is_uint64(batch_1) /\ is_uint64(k) /\ is_uint64(k_1) /\ is_uint64(n) /\
+      bytes(a_1).
+  (* Heap *)
+  Type: (region(i_base_0.base) <= 0) /\ (region(o_base_0.base) <= 0) /\
+      (region(right_0.base) <= 0) /\ framed(mem_9) /\ linked(alloc_0) /\
+      sconst(mem_9).
+  (* Goal *)
+  When: (0 <= i) /\ (i < n).
+  (* Pre-condition *)
+  Have: (0 < n) /\ (n <= 4611686018427387900).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a, x_2).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_3, x_2).
+  (* Pre-condition *)
+  Have: separated(a, x_2, a_3, x_2).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, a_2, x_4) /\ separated(a, x_2, a_2, x_4) /\
+      separated(a_3, x_2, a_2, x_4).
+  (* Initializer *)
+  Init: read_sint8(mem_9,
+          shiftfield_F4_xnn_f32_default_params_unused(global(L_params_4464)))
+          = 0.
+  (* Assertion 'sqrt_count_cast' *)
+  Have: (x_3 / 4) = n.
+  (* Call '__FC_assert' *)
+  Have: x_3 != 0.
+  (* Call '__FC_assert' *)
+  Have: a_2 != null.
+  (* Call '__FC_assert' *)
+  Have: a != null.
+  (* Invariant *)
+  Have: ((x_3 % 4) = 0) /\ (x_3 <= x_2).
+  (* Invariant *)
+  Have: valid_rw(m, a, x_2).
+  (* Invariant *)
+  Have: ((batch_1 % 4) = 0) /\ (0 <= batch_1) /\ (batch_1 <= x_2).
+  (* Invariant *)
+  Have: valid_rw(m, shift_float32(o_base_0, n - x_1), 4 * x_1).
+  (* Invariant *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> (((i_1 + x_1) < n) ->
+      P_same_value(repr_decode32(read_uint32(a_1,
+                                   shift_float32(o_base_0, i_1))),
+        sqrt_f32(repr_decode32(read_uint32(a_1, shift_float32(i_base_0, i_1))))))).
+  (* Else *)
+  Have: batch_1 <= 15.
+  (* Assertion *)
+  Have: (batch_1 = 0) \/ (batch_1 = 4) \/ (batch_1 = 8) \/ (batch_1 = 12).
+  (* Call 'proof_f32_tail_bits' *)
+  Have: (((batch_1 = 4) \/ (batch_1 = 12)) <-> bit_test(batch_1, 2)) /\
+      (((batch_1 = 8) \/ (batch_1 = 12)) <-> bit_test(batch_1, 3)) /\
+      ((if ((batch_1 = 4) | (batch_1 = 12)) then 1 else 0) = x) /\
+      (x_1 = (x + (if ((batch_1 = 8) | (batch_1 = 12)) then 2 else 0))) /\
+      (x_1
+         = ((if ((batch_1 = 4) | (batch_1 = 12)) then 1 else 0)
+            + (if ((batch_1 = 8) | (batch_1 = 12)) then 2 else 0))).
+  If batch_1 != 0
+  Then {
+    Let a_4 = vsqrtq_f32_0.F16_lane.
+    Let a_5 = vld1q_f32_0.F16_lane.
+    Let x_5 = -(batch_0 / 4).
+    Have: a_1 = mem_7.
+    Have: mem_8 = mem_7.
+    (* Call 'vld1q_f32' *)
+    Have: valid_rd(m, shift_float32(i_base_0, n - (batch_0 / 4)), 16) /\
+        (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+         P_same_float(a_5[i_1],
+           repr_decode32(read_uint32(mem_7,
+                           shift_float32(i_base_0, n + i_1 - (batch_0 / 4)))))))).
+    (* Call 'vsqrtq_f32' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+        P_same_value(a_4[i_1], sqrt_f32(a_5[i_1])))).
+    (* Call 'vget_low_f32' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+        P_same_float((vget_low_f32_0.F17_lane)[i_1], a_4[i_1]))).
+    Core: batch_1 = batch_0.
+    If (batch_0 = 8) \/ (batch_0 = 12)
+    Then {
+      Let x_6 = batch_0 / 4.
+      Let x_7 = 2 + n.
+      Let a_6 = vget_low_f32_0.F17_lane.
+      Let x_8 = n - x_6.
+      Have: shift_float32(o_base_0, x_8) = output_0.
+      (* Call 'proof_sqrt2_input' *)
+      Have: valid_rd(m, shift_float32(i_base_0, x_8), 8) /\
+          (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+           P_same_value(a_4[i_1], sqrt_f32(a_5[i_1]))))) /\
+          (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+           P_same_float(a_5[i_1],
+             repr_decode32(read_uint32(mem_7,
+                             shift_float32(i_base_0, n + i_1 - x_6))))))) /\
+          (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+           P_same_value(a_6[i_1],
+             sqrt_f32(repr_decode32(read_uint32(mem_7,
+                                      shift_float32(i_base_0, n + i_1 - x_6)))))))).
+      (* Call 'vst1_f32' *)
+      Have: valid_rw(m, output_0, 8) /\
+          (forall a_7 : addr. (valid_rd(m, a_7, 4) ->
+           (separated(a_7, 4, output_0, 8) ->
+           P_same_float(repr_decode32(read_uint32(mem_6, a_7)),
+             repr_decode32(read_uint32(mem_7, a_7)))))) /\
+          (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+           P_same_float(repr_decode32(read_uint32(mem_6,
+                                        shift_float32(o_base_0, n + i_1
+                                          - x_6))), a_6[i_1])))).
+      (* Call Effects *)
+      Have: mem_6 = mem_5.
+      (* Invariant *)
+      Have: x_6 <= x_7.
+      (* Invariant *)
+      Have: (0 <= k) /\ ((k + x_6) <= x_7).
+      (* Invariant *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < k) ->
+          P_same_value(repr_decode32(read_uint32(mem_6,
+                                       shift_float32(o_base_0, i_1))),
+            sqrt_f32(repr_decode32(read_uint32(mem_6,
+                                     shift_float32(i_base_0, i_1))))))).
+      (* Else *)
+      Have: to_uint64(2 + to_uint64(n - to_uint64(x_6))) <= k.
+      Have: memcpy(mem_7, output_0, mem_undef_1, output_0, 8) = mem_6.
+      Have: shift_float32(o_base_0, 2 + n - x_6) = output_1.
+      (* Call 'vget_high_f32' *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+          P_same_float((vy_lo_0.F17_lane)[i_1], a_4[2 + i_1]))).
+    }
+    Else {
+      Have: (mem_7 = mem_5) /\ (vy_lo_0 = vget_low_f32_0) /\
+          (shift_float32(o_base_0, x_8) = output_1).
+    }
+    (* Assertion 'sqrt_two_prefix' *)
+    Have: forall i_1 : Z. ((0 <= i_1) ->
+        (((i_1 + ((batch_0 % 8) / 4)) < n) ->
+        P_same_value(repr_decode32(read_uint32(mem_5,
+                                     shift_float32(o_base_0, i_1))),
+          sqrt_f32(repr_decode32(read_uint32(mem_5,
+                                   shift_float32(i_base_0, i_1))))))).
+    If bit_test(batch_0, 2)
+    Then {
+      Let x_9 = n - 1.
+      Let x_10 = to_uint32(nan_store_bits_0).
+      Let a_7 = vy_lo_0.F17_lane.
+      Let a_8 = a_7[0].
+      Let r = sqrt_f32(repr_decode32(read_uint32(mem_1,
+                                       shift_float32(i_base_0, x_9)))).
+      Let a_9 = a_4[2].
+      Let a_10 = a_4[0].
+      Have: mem_5 = mem_1.
+      (* Assertion *)
+      Have: shift_float32(o_base_0, x_9) = output_1.
+      (* Assertion *)
+      Have: ((!bit_test(batch_0, 3)) -> (x_6 = 1)).
+      (* Assertion *)
+      Have: (bit_test(batch_0, 3) -> (x_6 = 3)).
+      (* Assertion *)
+      Have: ((!bit_test(batch_0, 3)) -> P_same_float(a_8, a_10)).
+      (* Assertion *)
+      Have: (bit_test(batch_0, 3) -> P_same_float(a_8, a_9)).
+      If !bit_test(batch_0, 3)
+      Then {
+        Let a_11 = a_5[0].
+        Let a_12 = shift_float32(i_base_0, x_8).
+        Let a_13 = repr_decode32(read_uint32(mem_1, a_12)).
+        Have: mem_3 = mem_1.
+        (* Assertion 'rte,mem_access' *)
+        Have: valid_rd(m, a_12, 4).
+        (* Call 'proof_sqrt_point' *)
+        Have: P_same_value(a_10, sqrt_f32(a_11)) /\
+            P_same_float(a_11, a_13) /\ P_same_value(a_10, sqrt_f32(a_13)).
+      }
+      Else {
+        Let a_14 = a_5[2].
+        Let a_15 = shift_float32(i_base_0, 2 + n - x_6).
+        Let a_16 = repr_decode32(read_uint32(mem_1, a_15)).
+        Have: mem_4 = mem_1.
+        (* Assertion 'rte,mem_access' *)
+        Have: valid_rd(m, a_15, 4).
+        (* Call 'proof_sqrt_point' *)
+        Have: P_same_value(a_9, sqrt_f32(a_14)) /\
+            P_same_float(a_14, a_16) /\ P_same_value(a_9, sqrt_f32(a_16)).
+      }
+      (* Assertion 'sqrt_tail0_value' *)
+      Have: ((!bit_test(batch_0, 3)) -> P_same_value(a_10, r)).
+      (* Assertion 'sqrt_tail2_value' *)
+      Have: (bit_test(batch_0, 3) -> P_same_value(a_9, r)).
+      (* Assertion *)
+      Have: ((!bit_test(batch_0, 3)) -> P_same_value(a_8, r)).
+      (* Assertion *)
+      Have: (bit_test(batch_0, 3) -> P_same_value(a_8, r)).
+      (* Assertion *)
+      Have: forall i_1 : Z. ((i_1 <= 0) -> ((0 <= i_1) ->
+          P_same_value(a_7[i_1],
+            sqrt_f32(repr_decode32(read_uint32(mem_1,
+                                     shift_float32(i_base_0, n + i_1 - 1))))))).
+      (* Call 'vst1_lane_f32' *)
+      Have: valid_rw(m, output_1, 4) /\
+          P_same_float(repr_decode32(read_uint32(mem_2, output_1)), a_8) /\
+          (forall a_17 : addr. (valid_rd(m, a_17, 4) ->
+           (separated(a_17, 4, output_1, 4) ->
+           P_same_float(repr_decode32(read_uint32(mem_2, a_17)),
+             repr_decode32(read_uint32(mem_1, a_17)))))).
+      (* Call Effects *)
+      Have: (mem_2 = mem_0) /\
+          (write_uint32(mem_1, output_1,
+             if is_NaN_f32(v)
+             then (if is_NaN_f32(repr_decode32(x_10)) then x_10
+                   else 2143289344) else repr_encode32(v)) = mem_2).
+      (* Invariant *)
+      Have: (0 <= k_1) /\ (k_1 <= n).
+      (* Invariant 'sqrt_last_prefix' *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < k_1) ->
+          P_same_value(repr_decode32(read_uint32(mem_2,
+                                       shift_float32(o_base_0, i_1))),
+            sqrt_f32(repr_decode32(read_uint32(mem_2,
+                                     shift_float32(i_base_0, i_1))))))).
+      (* Else *)
+      Have: to_uint64(1 + to_uint64(x_9)) <= k_1.
+    }
+    Else { Have: mem_5 = mem_0. }
+  }
+  Else { Have: a_1 = mem_0. }
+}
+Prove: P_same_value(repr_decode32(read_uint32(mem_0,
+                                    shift_float32(o_base_0, i))),
+         sqrt_f32(repr_decode32(read_uint32(mem_0,
+                                  shift_float32(i_base_0, i))))).
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Failed
+out of memory
+Prover Script returns Unsuccess
+
+------------------------------------------------------------
+[wp] Logging keys: tactical,strategy,shell.

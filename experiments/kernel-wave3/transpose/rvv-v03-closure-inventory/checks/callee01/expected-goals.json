@@ -1,0 +1,1801 @@
+[
+  {
+    "goal": "typed_raw_fma_riscv_vle32_v_u32m8_terminates",
+    "property": "riscv_vle32_v_u32m8_terminates",
+    "description": "terminates\n\\true",
+    "dependencies": [
+      {
+        "property": "riscv_vle32_v_u32m8_loop_variant",
+        "description": "loop variant vl - i;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_variant_positive",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_variant_decrease"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vle32_v_u32m8_ensures",
+    "property": "riscv_vle32_v_u32m8_ensures",
+    "description": "ensures\n\u2200 \u2124 j; 0 \u2264 j < \\old(vl) \u21d2 \\result.lane[j] \u2261 *(\\old(p) + j)",
+    "dependencies": [
+      {
+        "property": "riscv_vle32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_2",
+        "description": "requires\n\\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_3",
+        "description": "requires\nvl \u2264 32 \u2227 \\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_assigns",
+        "description": "assigns i, r;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part2"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 r.lane[j] \u2261 *(p + j);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vle32_v_u32m8_exits",
+    "property": "riscv_vle32_v_u32m8_exits",
+    "description": "exits\n\\false",
+    "dependencies": []
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_established",
+    "property": "riscv_vle32_v_u32m8_loop_invariant",
+    "description": "loop invariant 0 \u2264 i \u2264 vl;",
+    "dependencies": [
+      {
+        "property": "riscv_vle32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_2",
+        "description": "requires\n\\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_3",
+        "description": "requires\nvl \u2264 32 \u2227 \\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_preserved",
+    "property": "riscv_vle32_v_u32m8_loop_invariant",
+    "description": "loop invariant 0 \u2264 i \u2264 vl;",
+    "dependencies": [
+      {
+        "property": "riscv_vle32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_2",
+        "description": "requires\n\\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_3",
+        "description": "requires\nvl \u2264 32 \u2227 \\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_assigns",
+        "description": "assigns i, r;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part2"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 r.lane[j] \u2261 *(p + j);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_index_bound"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_assert_rte_mem_access",
+        "description": "assert rte: mem_access: \\valid_read(p + i);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_mem_access"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_established",
+    "property": "riscv_vle32_v_u32m8_loop_invariant_2",
+    "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 r.lane[j] \u2261 *(p + j);",
+    "dependencies": [
+      {
+        "property": "riscv_vle32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_2",
+        "description": "requires\n\\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_3",
+        "description": "requires\nvl \u2264 32 \u2227 \\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_preserved"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_preserved",
+    "property": "riscv_vle32_v_u32m8_loop_invariant_2",
+    "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 r.lane[j] \u2261 *(p + j);",
+    "dependencies": [
+      {
+        "property": "riscv_vle32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_2",
+        "description": "requires\n\\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_3",
+        "description": "requires\nvl \u2264 32 \u2227 \\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_assigns",
+        "description": "assigns i, r;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part2"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 r.lane[j] \u2261 *(p + j);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_index_bound"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_assert_rte_mem_access",
+        "description": "assert rte: mem_access: \\valid_read(p + i);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_mem_access"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_index_bound",
+    "property": "riscv_vle32_v_u32m8_assert_rte_index_bound",
+    "description": "assert rte: index_bound: i < 32;",
+    "dependencies": [
+      {
+        "property": "riscv_vle32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_2",
+        "description": "requires\n\\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_3",
+        "description": "requires\nvl \u2264 32 \u2227 \\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_assigns",
+        "description": "assigns i, r;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part2"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 r.lane[j] \u2261 *(p + j);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_mem_access",
+    "property": "riscv_vle32_v_u32m8_assert_rte_mem_access",
+    "description": "assert rte: mem_access: \\valid_read(p + i);",
+    "dependencies": [
+      {
+        "property": "riscv_vle32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_2",
+        "description": "requires\n\\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_3",
+        "description": "requires\nvl \u2264 32 \u2227 \\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_assigns",
+        "description": "assigns i, r;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part2"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 r.lane[j] \u2261 *(p + j);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_index_bound"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part1",
+    "property": "riscv_vle32_v_u32m8_loop_assigns",
+    "description": "assigns i, r;",
+    "dependencies": [
+      {
+        "property": "riscv_vle32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_2",
+        "description": "requires\n\\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_3",
+        "description": "requires\nvl \u2264 32 \u2227 \\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_assigns",
+        "description": "assigns i, r;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part2"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 r.lane[j] \u2261 *(p + j);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_index_bound"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_assert_rte_mem_access",
+        "description": "assert rte: mem_access: \\valid_read(p + i);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_mem_access"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part2",
+    "property": "riscv_vle32_v_u32m8_loop_assigns",
+    "description": "assigns i, r;",
+    "dependencies": [
+      {
+        "property": "riscv_vle32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_2",
+        "description": "requires\n\\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_3",
+        "description": "requires\nvl \u2264 32 \u2227 \\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_assigns",
+        "description": "assigns i, r;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part2"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 r.lane[j] \u2261 *(p + j);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_index_bound"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_assert_rte_mem_access",
+        "description": "assert rte: mem_access: \\valid_read(p + i);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_mem_access"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vle32_v_u32m8_assigns",
+    "property": "riscv_vle32_v_u32m8_assigns",
+    "description": "assigns \\nothing;",
+    "dependencies": [
+      {
+        "property": "riscv_vle32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_2",
+        "description": "requires\n\\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_3",
+        "description": "requires\nvl \u2264 32 \u2227 \\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_assigns",
+        "description": "assigns i, r;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part2"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 r.lane[j] \u2261 *(p + j);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_variant_positive",
+    "property": "riscv_vle32_v_u32m8_loop_variant",
+    "description": "loop variant vl - i;",
+    "dependencies": [
+      {
+        "property": "riscv_vle32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_2",
+        "description": "requires\n\\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_3",
+        "description": "requires\nvl \u2264 32 \u2227 \\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_assigns",
+        "description": "assigns i, r;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part2"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 r.lane[j] \u2261 *(p + j);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_index_bound"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_assert_rte_mem_access",
+        "description": "assert rte: mem_access: \\valid_read(p + i);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_mem_access"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_variant_decrease",
+    "property": "riscv_vle32_v_u32m8_loop_variant",
+    "description": "loop variant vl - i;",
+    "dependencies": [
+      {
+        "property": "riscv_vle32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_2",
+        "description": "requires\n\\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_requires_3",
+        "description": "requires\nvl \u2264 32 \u2227 \\valid_read(p + (0 .. vl - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_assigns",
+        "description": "assigns i, r;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part2"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 r.lane[j] \u2261 *(p + j);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_index_bound"
+        ]
+      },
+      {
+        "property": "riscv_vle32_v_u32m8_assert_rte_mem_access",
+        "description": "assert rte: mem_access: \\valid_read(p + i);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_mem_access"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsetvl_e32m8_terminates",
+    "property": "riscv_vsetvl_e32m8_terminates",
+    "description": "terminates\n\\true",
+    "dependencies": []
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsetvl_e32m8_ensures",
+    "property": "riscv_vsetvl_e32m8_ensures",
+    "description": "ensures\n\\result \u2261 (\\old(n) < 32 ? \\old(n) : 32)",
+    "dependencies": [
+      {
+        "property": "riscv_vsetvl_e32m8_requires",
+        "description": "requires\n\\true",
+        "selected_goal_ids": []
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsetvl_e32m8_exits",
+    "property": "riscv_vsetvl_e32m8_exits",
+    "description": "exits\n\\false",
+    "dependencies": []
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsetvl_e32m8_assigns_part1",
+    "property": "riscv_vsetvl_e32m8_assigns",
+    "description": "assigns \\nothing;",
+    "dependencies": [
+      {
+        "property": "riscv_vsetvl_e32m8_requires",
+        "description": "requires\n\\true",
+        "selected_goal_ids": []
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsetvl_e32m8_assigns_part2",
+    "property": "riscv_vsetvl_e32m8_assigns",
+    "description": "assigns \\nothing;",
+    "dependencies": [
+      {
+        "property": "riscv_vsetvl_e32m8_requires",
+        "description": "requires\n\\true",
+        "selected_goal_ids": []
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_terminates",
+    "property": "riscv_vsse32_v_u32m8_terminates",
+    "description": "terminates\n\\true",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_variant",
+        "description": "loop variant vl - i;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_variant_positive",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_variant_decrease"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_ensures",
+    "property": "riscv_vsse32_v_u32m8_ensures",
+    "description": "ensures\n\u2200 \u2124 j;\n  0 \u2264 j < \\old(vl) \u21d2\n  *(\\old(p) + j * (\\old(stride) / 4)) \u2261 (\\let tmp = \\old(a.lane); tmp[j])",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_assigns",
+        "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+        "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_ensures_2",
+    "property": "riscv_vsse32_v_u32m8_ensures_2",
+    "description": "ensures\n\u2200 \u2124 j;\n  0 \u2264 j < \\old(vl) * (\\old(stride) / 4) \u2227 j % (\\old(stride) / 4) \u2262 0 \u21d2\n  *(\\old(p) + j) \u2261 \\old(*(p + j))",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_assigns",
+        "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+        "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_exits",
+    "property": "riscv_vsse32_v_u32m8_exits",
+    "description": "exits\n\\false",
+    "dependencies": []
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+    "property": "riscv_vsse32_v_u32m8_loop_invariant",
+    "description": "loop invariant 0 \u2264 i \u2264 vl;",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved",
+    "property": "riscv_vsse32_v_u32m8_loop_invariant",
+    "description": "loop invariant 0 \u2264 i \u2264 vl;",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_assigns",
+        "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+        "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_mem_access",
+        "description": "assert\n  rte: mem_access:\n    \\valid((uint32_t *)((char *)p + (size_t)(i * (size_t)stride)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_mem_access"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_index_bound"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+    "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+    "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved",
+    "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+    "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_assigns",
+        "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+        "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_mem_access",
+        "description": "assert\n  rte: mem_access:\n    \\valid((uint32_t *)((char *)p + (size_t)(i * (size_t)stride)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_mem_access"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_index_bound"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+    "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+    "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved",
+    "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+    "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_assigns",
+        "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+        "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_mem_access",
+        "description": "assert\n  rte: mem_access:\n    \\valid((uint32_t *)((char *)p + (size_t)(i * (size_t)stride)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_mem_access"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_index_bound"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_index_bound",
+    "property": "riscv_vsse32_v_u32m8_assert_rte_index_bound",
+    "description": "assert rte: index_bound: i < 32;",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_assigns",
+        "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+        "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_mem_access",
+        "description": "assert\n  rte: mem_access:\n    \\valid((uint32_t *)((char *)p + (size_t)(i * (size_t)stride)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_mem_access"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_mem_access",
+    "property": "riscv_vsse32_v_u32m8_assert_rte_mem_access",
+    "description": "assert\n  rte: mem_access:\n    \\valid((uint32_t *)((char *)p + (size_t)(i * (size_t)stride)));",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_assigns",
+        "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+        "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+    "property": "riscv_vsse32_v_u32m8_loop_assigns",
+    "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_assigns",
+        "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+        "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_mem_access",
+        "description": "assert\n  rte: mem_access:\n    \\valid((uint32_t *)((char *)p + (size_t)(i * (size_t)stride)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_mem_access"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_index_bound"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+    "property": "riscv_vsse32_v_u32m8_loop_assigns",
+    "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_assigns",
+        "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+        "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_mem_access",
+        "description": "assert\n  rte: mem_access:\n    \\valid((uint32_t *)((char *)p + (size_t)(i * (size_t)stride)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_mem_access"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_index_bound"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3",
+    "property": "riscv_vsse32_v_u32m8_loop_assigns",
+    "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_assigns",
+        "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+        "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_mem_access",
+        "description": "assert\n  rte: mem_access:\n    \\valid((uint32_t *)((char *)p + (size_t)(i * (size_t)stride)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_mem_access"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_index_bound"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_assigns",
+    "property": "riscv_vsse32_v_u32m8_assigns",
+    "description": "assigns *(p + (0 .. (vl - 1) * (stride / 4)));",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_assigns",
+        "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+        "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_variant_positive",
+    "property": "riscv_vsse32_v_u32m8_loop_variant",
+    "description": "loop variant vl - i;",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_assigns",
+        "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+        "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_mem_access",
+        "description": "assert\n  rte: mem_access:\n    \\valid((uint32_t *)((char *)p + (size_t)(i * (size_t)stride)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_mem_access"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_index_bound"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_variant_decrease",
+    "property": "riscv_vsse32_v_u32m8_loop_variant",
+    "description": "loop variant vl - i;",
+    "dependencies": [
+      {
+        "property": "riscv_vsse32_v_u32m8_requires",
+        "description": "requires\nvl \u2264 32",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_2",
+        "description": "requires\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_3",
+        "description": "requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_requires_4",
+        "description": "requires\nvl \u2264 32 \u2227\n0 < stride \u2264 9223372036854775807L \u2227 vl * stride \u2264 9223372036854775807L \u2227\nstride % 4 \u2261 0 \u2227 \\valid(p + (0 .. (vl - 1) * (stride / 4)))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_assigns",
+        "description": "assigns i, *(p + (0 .. (vl - 1) * (stride / 4)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant",
+        "description": "loop invariant 0 \u2264 i \u2264 vl;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_2",
+        "description": "loop invariant \u2200 \u2124 j; 0 \u2264 j < i \u21d2 *(p + j * (stride / 4)) \u2261 a.lane[j];",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_loop_invariant_3",
+        "description": "loop invariant\n  \u2200 \u2124 j;\n    0 \u2264 j < vl * (stride / 4) \u2227 j % (stride / 4) \u2262 0 \u21d2\n    *(p + j) \u2261 \\at(*(p + j),Pre);",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+          "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_mem_access",
+        "description": "assert\n  rte: mem_access:\n    \\valid((uint32_t *)((char *)p + (size_t)(i * (size_t)stride)));",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_mem_access"
+        ]
+      },
+      {
+        "property": "riscv_vsse32_v_u32m8_assert_rte_index_bound",
+        "description": "assert rte: index_bound: i < 32;",
+        "selected_goal_ids": [
+          "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_index_bound"
+        ]
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_proof_transpose_algebra_terminates",
+    "property": "proof_transpose_algebra_terminates",
+    "description": "terminates\n\\true",
+    "dependencies": []
+  },
+  {
+    "goal": "typed_raw_fma_proof_transpose_algebra_ensures_pa_span",
+    "property": "proof_transpose_algebra_ensures_pa_span",
+    "description": "ensures\npa_span:\n  0 < 1 + (\\old(vl) - 1) * \\old(OS) \u2227\n  (((\\old(W) - \\old(bw)) * \\old(OS) + (\\old(H) - \\old(bh))) + 1) +\n  (\\old(vl) - 1) * \\old(OS) \u2264 \\old(W) * \\old(OS)",
+    "dependencies": [
+      {
+        "property": "proof_transpose_algebra_requires_pa_bounds",
+        "description": "requires\npa_bounds: 0 < bw \u2264 W \u2227 0 < bh \u2264 H \u2264 OS \u2227 0 < vl \u2264 bw",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "proof_transpose_algebra_requires_pa_stride",
+        "description": "requires\npa_stride: OS \u2261 stride / 4",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "proof_transpose_algebra_requires",
+        "description": "requires\n0 < bw \u2264 W \u2227 0 < bh \u2264 H \u2264 OS \u2227 0 < vl \u2264 bw \u2227 (pa_stride: OS \u2261 stride / 4)",
+        "selected_goal_ids": []
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_proof_transpose_algebra_ensures_pa_index",
+    "property": "proof_transpose_algebra_ensures_pa_index",
+    "description": "ensures\npa_index:\n  \u2200 \u2124 j;\n    0 \u2264 j < \\old(vl) \u21d2\n    ((\\old(W) - \\old(bw)) + j) * \\old(OS) + (\\old(H) - \\old(bh)) \u2261\n    ((\\old(W) - \\old(bw)) * \\old(OS) + (\\old(H) - \\old(bh))) +\n    j * (\\old(stride) / 4)",
+    "dependencies": [
+      {
+        "property": "proof_transpose_algebra_requires_pa_bounds",
+        "description": "requires\npa_bounds: 0 < bw \u2264 W \u2227 0 < bh \u2264 H \u2264 OS \u2227 0 < vl \u2264 bw",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "proof_transpose_algebra_requires_pa_stride",
+        "description": "requires\npa_stride: OS \u2261 stride / 4",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "proof_transpose_algebra_requires",
+        "description": "requires\n0 < bw \u2264 W \u2227 0 < bh \u2264 H \u2264 OS \u2227 0 < vl \u2264 bw \u2227 (pa_stride: OS \u2261 stride / 4)",
+        "selected_goal_ids": []
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_proof_transpose_algebra_exits",
+    "property": "proof_transpose_algebra_exits",
+    "description": "exits\n\\false",
+    "dependencies": []
+  },
+  {
+    "goal": "typed_raw_fma_proof_transpose_algebra_assigns",
+    "property": "proof_transpose_algebra_assigns",
+    "description": "assigns \\nothing;",
+    "dependencies": []
+  },
+  {
+    "goal": "typed_raw_fma_proof_transpose_subrange_terminates",
+    "property": "proof_transpose_subrange_terminates",
+    "description": "terminates\n\\true",
+    "dependencies": []
+  },
+  {
+    "goal": "typed_raw_fma_proof_transpose_subrange_ensures_ps_subrange",
+    "property": "proof_transpose_subrange_ensures_ps_subrange",
+    "description": "ensures\nps_subrange:\n  \\separated(\n    \\old(src) + (0 .. \\old(H) * \\old(IS)),\n    \\old(dst) +\n    ((\\old(W) - \\old(bw)) * \\old(OS) + (\\old(H) - \\old(bh)) ..\n     ((\\old(W) - \\old(bw)) * \\old(OS) + (\\old(H) - \\old(bh))) +\n     (\\old(vl) - 1) * \\old(OS))\n    )",
+    "dependencies": [
+      {
+        "property": "proof_transpose_subrange_requires_ps_original",
+        "description": "requires\nps_original: \\separated(src + (0 .. H * IS), dst + (0 .. W * OS - 1))",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "proof_transpose_subrange_requires_ps_bounds",
+        "description": "requires\nps_bounds: 0 < bw \u2264 W \u2227 0 < bh \u2264 H \u2264 OS \u2227 0 < vl \u2264 bw",
+        "selected_goal_ids": []
+      },
+      {
+        "property": "proof_transpose_subrange_requires",
+        "description": "requires\n(ps_original: \\separated(src + (0 .. H * IS), dst + (0 .. W * OS - 1))) \u2227\n(ps_bounds: 0 < bw \u2264 W \u2227 0 < bh \u2264 H \u2264 OS \u2227 0 < vl \u2264 bw)",
+        "selected_goal_ids": []
+      }
+    ]
+  },
+  {
+    "goal": "typed_raw_fma_proof_transpose_subrange_exits",
+    "property": "proof_transpose_subrange_exits",
+    "description": "exits\n\\false",
+    "dependencies": []
+  },
+  {
+    "goal": "typed_raw_fma_proof_transpose_subrange_assigns",
+    "property": "proof_transpose_subrange_assigns",
+    "description": "assigns \\nothing;",
+    "dependencies": []
+  }
+]

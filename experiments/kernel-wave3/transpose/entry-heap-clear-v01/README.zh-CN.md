@@ -1,0 +1,3 @@
+仅一个最早 output-pointer 建立目标的有限诊断。WP按同一个invariant生成建立/保持两VC；初始化等式guard只让建立目标执行策略/SMT，保持目标为none且零tactics。无SMT预览preview01已确认19tactics，保持未尝试。删除局部forall及真实Qed valid_rd/valid_rw/separated/linked/framed/chunk假设，保留等式与算术，展开shift_uint32。删假设使结论更强，不引入cut/axiom/新前提。独立ordinary-C variant的单目标结果，不能计原kernel或完整kernel关闭。host命令：python3 experiments/kernel-wave3/transpose/entry-heap-clear-v01/run.py check entry01；180秒总预算，单SMT30秒1024MiB。
+
+root host entry01实际6.270秒，初始化目标valid（CVC5 0.119秒，19tactics/Qed2.12秒），保持目标none/0tactics未尝试，errors空/inputs unchanged。entry-evidence.json固定原始raw/log/命令/所有输入/真实proof script/SMT task与19步选择。支持上下文削减可解除本处超时；不代表完整variant或原kernel证明。linked模式虽试过但无explicit success，不把其删除当既成事实。

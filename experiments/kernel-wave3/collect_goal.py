@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import sys
+import shutil
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--report', type=Path, required=True)
@@ -17,6 +18,9 @@ parser.add_argument('--symbol', action='append', default=[])
 parser.add_argument('--dependencies', type=Path)
 parser.add_argument('--command', type=Path)
 parser.add_argument('--status', type=Path)
+parser.add_argument('--smt-file', type=Path, action='append', default=[])
+parser.add_argument('--symbol-view', type=Path,
+                    help='Directory produced by run_symbol_view.py for this exact goal/source/model')
 parser.add_argument('--out', type=Path, required=True)
 args = parser.parse_args()
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
@@ -94,6 +98,19 @@ for path in args.model_file:
                              'line': index + 1, 'start_line': start + 1,
                              'text': '\n'.join(lines[start:end])})
 save('model-snippets.json', snippets)
+smt_tasks = []
+if args.smt_file:
+    (args.out/'smt').mkdir()
+    for path in args.smt_file:
+        target = args.out/'smt'/path.name
+        if target.exists():
+            raise SystemExit('Duplicate SMT basename')
+        shutil.copyfile(path,target)
+        stem = path.stem.split('_Why3_',1)[0]
+        smt_tasks.append({'source':str(path.resolve()), 'snapshot':'smt/'+path.name,
+                          'sha256':sha(path),
+                          'exported_name_is_raw_goal_suffix':goal['goal'].endswith(stem),
+                          'note':'Filename correlation only; caller must verify actual export provenance.'})
 evidence = {'goal': goal,
             'inputs': {str(p.resolve()): sha(p) for p in [Path(__file__), args.report, args.log, args.model_lock]},
             'sequent_match': {'method': 'exact raw goal ID, then printed logical file/line',
@@ -103,7 +120,42 @@ evidence = {'goal': goal,
                               'manual_property_check_required': True},
             'source_windows': len(windows),
             'model_files': [str(p.resolve()) for p in args.model_file],
+            'smt_tasks': smt_tasks,
             'scope': 'Evidence collection only. No proof result, model consistency, or C counterexample inferred.'}
+if args.symbol_view:
+    view = args.symbol_view
+    status = json.loads((view/'status.json').read_text())
+    command = json.loads((view/'command.json').read_text())
+    symbols = json.loads((view/'symbols.json').read_text())
+    if not (status['exit'] == 0 and status['goal_found'] and status['goal'] == args.goal
+            and status['inputs_unchanged'] and status['model_unchanged']):
+        raise SystemExit('Symbol view is incomplete or belongs to a different goal.')
+    if command['inputs'].get(str(args.model_lock.resolve())) != sha(args.model_lock):
+        raise SystemExit('Symbol view model lock does not match this packet.')
+    for path in args.sources.iterdir():
+        if path.is_file() and path.suffix in {'.c','.h','.driver'}:
+            if command['inputs'].get(str(path.resolve())) != sha(path):
+                raise SystemExit('Symbol view source does not match: '+str(path))
+    if any(record['goal'] != args.goal for record in symbols):
+        raise SystemExit('Symbol records belong to another goal.')
+    save('symbols.json', symbols)
+    if (view/'dependencies-actual.json').exists():
+        save('dependencies-actual.json', json.loads((view/'dependencies-actual.json').read_text()))
+    if (view/'sequent.txt').exists():
+        exact = (view/'sequent.txt').read_text()
+        if not exact.startswith('Exact generated goal: '+args.goal+'\n'):
+            raise SystemExit('Exact sequent header does not match the raw goal.')
+        (args.out/'exact-sequent.txt').write_text(exact)
+        evidence['exact_sequent'] = {
+            'source':str((view/'sequent.txt').resolve()),'sha256':sha(view/'sequent.txt'),
+            'method':'Wpo.compute on the exact generated goal ID; no printed-location ambiguity.',
+            'scope':'Reconstructed root VC with matching source/model; no independent semantic equality claim for a historical SMT export.'}
+    evidence['symbol_view'] = {
+        'directory':str(view.resolve()),
+        'inputs':{str((view/name).resolve()):sha(view/name)
+                  for name in ['status.json','command.json','symbols.json','symbols.jsonl']},
+        'status':status,
+        'scope':'Actual Term.Fun identities in generated goal hypotheses/conclusion; does not expand definitions or map every SMT symbol. External links are direct Qed values, not guessed from printed names.'}
 diagnostic_lines = text.splitlines()
 diagnostics = []
 for index, contents in enumerate(diagnostic_lines):

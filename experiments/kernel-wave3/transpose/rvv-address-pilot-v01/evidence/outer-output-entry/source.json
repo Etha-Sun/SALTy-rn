@@ -1,0 +1,20 @@
+[
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/rvv-address-pilot-v01/case/.build/prepare01/annotated/rvv.c",
+    "sha256": "fc5b7b59e282a99b63a71aef7d72736d19cc703a34834d6ccdee2757f6edfacd",
+    "physical_line": 18,
+    "logical_file": "rvv.c",
+    "logical_line": 18,
+    "start_physical_line": 6,
+    "text": "    ensures pa_index: \\forall integer j; 0<=j<vl ==> (W-bw+j)*OS+(H-bh)==(W-bw)*OS+(H-bh)+j*(stride/4);\n@/\nstatic void proof_transpose_algebra(size_t W,size_t bw,size_t H,size_t bh,size_t OS,size_t vl,size_t stride) {}\n/@ requires ps_original: \\separated(src+(0..H*IS),dst+(0..W*OS-1));\n    requires ps_bounds: 0<bw<=W && 0<bh<=H<=OS && 0<vl<=bw;\n    terminates \\true; assigns \\nothing;\n    ensures ps_subrange: \\separated(src+(0..H*IS),dst+((W-bw)*OS+(H-bh)..(W-bw)*OS+(H-bh)+(vl-1)*OS));\n@/\nstatic void proof_transpose_subrange(const uint32_t *src,uint32_t *dst,size_t H,size_t IS,size_t W,size_t OS,size_t bw,size_t bh,size_t vl) {}\n*/\n/*@\n  requires mod_width: 0<block_width<=SIZE_MAX/32;\n  requires mod_height: 0<block_height<=SIZE_MAX/32;\n  requires mod_input_stride: 4<=input_stride<=PTRDIFF_MAX && input_stride%4==0;\n  requires mod_output_stride: 4<=output_stride<=PTRDIFF_MAX && output_stride%4==0;\n  requires mod_input_row: block_width<=input_stride/4<=SIZE_MAX/8;\n  requires mod_output_row: block_height<=output_stride/4<=SIZE_MAX/8;\n  requires mod_input_extent: block_height*(input_stride/4)+1<=SIZE_MAX/8;\n  requires mod_output_extent: block_width*(output_stride/4)<=SIZE_MAX/8;\n  requires mod_input_memory: \\valid_read(input+(0..block_height*(input_stride/4)));\n  requires mod_output_memory: \\valid(output+(0..block_width*(output_stride/4)-1));\n  requires mod_separated: \\separated(input+(0..block_height*(input_stride/4)),output+(0..block_width*(output_stride/4)-1));\n  terminates \\true;\n  assigns output[0..block_width*(output_stride/4)-1];\n  ensures kernel_rows: \\forall integer c,r; 0<=c<\\at(block_width,Pre) && 0<=r<\\at(block_height,Pre) ==>"
+  },
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/rvv-address-pilot-v01/case/.build/prepare01/annotated/rvv.c",
+    "sha256": "fc5b7b59e282a99b63a71aef7d72736d19cc703a34834d6ccdee2757f6edfacd",
+    "physical_line": 65,
+    "logical_file": "rvv.c",
+    "logical_line": 18,
+    "start_physical_line": 53,
+    "text": "  assert(block_width == 1 || output_stride >= block_height * sizeof(uint32_t));\n#line 10 \"./rvv.c\"\n#line 10 \"./rvv.c\"\n#line 10 \"./rvv.c\"\n  assert(block_height == 1 || input_stride >= block_width * sizeof(uint32_t));\n\n  size_t bw = block_width;\n  /*@ loop invariant 0<=bw<=W;\n      loop invariant integration_input_allocation: \\valid_read(src0+(0..H*IS));\n      loop invariant integration_output_allocation: \\valid(dst0+(0..W*OS-1));\n      loop invariant integration_future_columns: \\forall integer c,r; W-bw<=c<W && 0<=r<OS ==> dst0[c*OS+r]==\\at(output,IntegrationRvvEntry)[c*OS+r];\n      loop invariant pilot_outer_input_pointer: input==src0+(W-bw);\n      loop invariant pilot_outer_output_pointer: output==dst0+(W-bw)*OS;\n      loop invariant \\forall integer c,r; 0<=c<W-bw && 0<=r<H ==> dst0[c*OS+r]==src0[r*IS+c];\n      loop invariant \\forall integer c,r; 0<=c<W && H<=r<OS ==> dst0[c*OS+r]==\\at(output,IntegrationRvvEntry)[c*OS+r];\n      loop assigns bw,input,output,dst0[0..W*OS-1];\n      loop variant bw;\n  */\n  while (bw > 0) {\n    size_t vl = __riscv_vsetvl_e32m8(bw);\n    /*@ assert integration_vl_exact: vl==(bw<32?bw:32); */\n    /*@ assert integration_vl_positive: 0<vl && vl<=bw && vl<=32; */\n    const uint32_t* i = input;\n    uint32_t* o = output;\n    size_t bh = block_height;"
+  }
+]

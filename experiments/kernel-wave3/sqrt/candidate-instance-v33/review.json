@@ -1,0 +1,56 @@
+{
+  "candidate": "instance-v33",
+  "proof_sha256": "268fa7d6397ab57600e06db122bea8ed5f6cb3b50894143dd1d0f86fa09197ca",
+  "scope": "Only named sqrt_last_prefix invariant establishment and preservation; not full kernel.",
+  "actual_result": {
+    "passed": 2,
+    "total": 2,
+    "pending": [],
+    "elapsed_seconds": 28.694
+  },
+  "checked_strategy": {
+    "tactic": "Wp.instance",
+    "goal_memory_decoder": "repr_decode32",
+    "goal_sqrt": "fp_sqrt32",
+    "context": "actual same-memory prefix forall 0<=J<=K",
+    "point": "I",
+    "fallback": "cvc5/z3 each30s; successful tactic has1 checked child",
+    "new_axioms": false
+  },
+  "rejected_predecessor": {
+    "candidate": "instance-v32",
+    "result": [
+      1,
+      2
+    ],
+    "elapsed_seconds": 243.888,
+    "reason": "Driver source name from_repr32 does not name actual Bytes native load decoder in WP matcher; preserved pending."
+  },
+  "symbol_provenance": {
+    "sqrt": "LogicBuiltins.ml add_logic -> Lang.extern_s with driver logic name fp_sqrt32; Lang.name_of_lfun reads Extern.ext_debug.",
+    "memory": "MemBytes.ml:425 native load uses repr_decode32.",
+    "why3_link_distinct": "The logical from_repr32 and actual Bytes memory decoder may print the same Why3 link yet differ in WP matcher; printed Why3 aliases are not sufficient evidence."
+  },
+  "audit": {
+    "source_unchanged": true,
+    "runners_unchanged": true,
+    "all_pinned_model_files_unchanged": true,
+    "model_before": {
+      "checked_files": 3418,
+      "mismatches": [],
+      "lock_sha256": "1801cb6bf7055f9f4662f842f9a0c0f0228327d0edc5d335d7f2a577af3a1e27",
+      "all_files_match": true
+    },
+    "model_after": {
+      "checked_files": 3418,
+      "mismatches": [],
+      "lock_sha256": "1801cb6bf7055f9f4662f842f9a0c0f0228327d0edc5d335d7f2a577af3a1e27",
+      "all_files_match": true
+    }
+  },
+  "limitations": [
+    "v33 uses four matcher alternatives for diagnosis; only successful mixed repr_decode32/fp_sqrt32 matcher retained in candidate-clean-v34.",
+    "No complete main or dependency closure claimed here.",
+    "Original IEEE sqrt postcondition retained and unresolved in prior full v26."
+  ]
+}

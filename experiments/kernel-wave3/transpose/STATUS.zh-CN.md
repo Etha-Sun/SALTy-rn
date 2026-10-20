@@ -41,3 +41,21 @@ modular-v03最终core01实际10/19、334.222秒；modular-v04最终core01实际1
 clear-preview-v03在tip-only、无外部SMT下，实际clear13条无关二维forall再精确实例pa_index，output_index raw1/1、13.128秒；Script14 tactics/Qed10.1秒。不是整核或原row结果。clear-preview-v04四目标实际1/4、67.097秒；clear-preview-v05原row0/1，两个当前word实例确已触发但无SMT叶子未闭合。v01/v02 preview是CLI/parse setup错误，保留记录不算proof失败。
 
 modular-v05正式冻结这些策略，保留全部19core及真实body债务。core tip-only+显式SMT叶子、depth32；helpers/controls仍all-solvers。sourceguard2643tokens、全部7源逐字fresh replay/canonical与实际Frama parse通过。proof SHA5477c65e1fa05bf5c8b5b9ee1541f3c6b1c0e2803aea81b03d828d1d3aaff6e6，等待fresh实际checks。
+
+modular-v05最终core实际13/19、169.644秒，helper fresh5/5、3.797秒，errors空/unchanged。output_index经14 tactics/Qed9.72秒实际关闭，原row经18 tactics/Qed13.6秒后CVC5仅31ms关闭子结论。原row仍依赖未证point/frame切点，完整链/整核净关闭仍0。剩6项为2sep、input/vector frame、store/load point；vector frame由v04已过回退，tip-only先Havoc产生3分支仅过2，可后续先显式SMT恢复，而非加强前提。
+
+另建普通C修改版rvv-address-pilot-v01，原代码保存在original/，新身份与checker不允许伪标原kernel；普通C仅RVV两地址式+末次无用i guard，NEON/shim/公开spec/domain/模型不改。修改版2638tokens，7文件fresh严格replay/canonical逐字审计通过。LLVM24函数仅test_rvv变化，另外23函数IR相同。264项有限ASan+UBSan转置/输出全span/padding/canary/input回归通过（首次LSan ptrace环境失败保留，第二次只关闭leak detector）。不是全域原新等价证明。先actual pointer9目标再看完整RVV body，原NEON/整核仍待证。详细12处原地址source map与guard合法性见address-normalization-review/review.json。
+
+rvv-address-pilot-v01 host controls01合格3/4、32.689秒。pointers01实际3/9、68.842秒、errors空/unchanged：outer input建立、inner output建立、guard后的input推进通过；6个建立/保持超时。没有改称完整RVV body或原kernel。最早outer-output建立的Init已包含W=bw和dst0=output，但shift_uint32抽象及量化上下文仍阻塞自动SMT。
+
+address-shift-preview-v01是tip-only/no-SMT官方unfold小预览，实际执行clear/unfold，但0/2、非proof失败推断。rvv-address-pilot-v02保持普通C完全相同，新增pointer-only清局部forall+官方地址展开+显式SMT叶子策略，9目标不减，depth64；strict2638tokens、全部7源逐字fresh/canonical及Frama parse过。proof SHA2e1113c7fd134adf54653ce15bd25ff4d2e8ae38f101fe15782dc3f826ff5cd5，等待fresh host控制与指针目标，不继承v01计数。
+
+rvv-address-pilot-v02 host controls01合格3/4、33.272秒。pointers01最终4/9、164.815秒，errors空/unchanged；相对v01新增outer-input保持，仍有5项timeout。原始pointer/int桥及原kernel未关闭，不扩大整body。
+
+entry-heap-symbols03为只读Typed内部符号诊断：实际9975模型输入锁全部一致，精确entry的71次/28种Qed函数身份已导出；前两次模型路径/源路径setup失败保留，均不计proof。entry-heap-clear-v01仅测试最早outer-output建立目标：按真实函数名删去内存valid/separated/linked/framed/chunk假设，保留等式/算术，展开shift。无SMT预览preview01实际19tactics；WP伴生preserved目标因初始化等式guard不匹配，none/0tactics。等待host单目标SMT；180秒预算，不跑body，不新增cut/axiom/public前提。
+
+entry-heap-clear-v01正式entry01仅最早outer-output建立valid：总6.270秒、CVC5 0.119秒、19tactics/Qed2.12秒，errors空/unchanged；保持目标none/0tactics未尝试。此前该建立目标两SMT各30秒超时，现sound clear/unfold实际解除；这是一条VC的诊断净闭，原kernel/完整variant净关闭仍0。原始任务、script19步与精确输入记录entry-evidence.json。不扩整body重复运行。
+
+rvv-address-pilot-v03实际controls01严格合格3/4、32.605秒；pointers01的同9pointer全过9/9、128.444秒，root独立fresh root02再9/9、138.470秒。两个真实raw的goal identity完全相同，18棵真实策略树每步单分支、仅sound clear/unfold、唯一叶全部CVC5 valid，最大63tactics/depth64；source/model/runners before/after全部匹配（9981锁含原9975）。审计pointer-review.json；原首轮审计另保留。只闭合修改版9pointer scope，未称完整RVV或原kernel。
+
+rvv-v03-closure-inventory只读none-prover实际2.610秒。真实RVV6函数闭包Wpo表145项（含12个structural terminates/exits，不等于raw分母），main99、3intrinsic37、2ghost9。11条main caller pre显式列出。下一只检查5callee完整body，300秒/WP32/SMT30秒1024MiB，不动v03、不先跑main/NEON，等实际body后决定caller连接。

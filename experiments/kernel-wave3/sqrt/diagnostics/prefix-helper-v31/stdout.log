@@ -1,0 +1,55 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/candidates/prefix-v31-preflight/annotated/extensions.driver", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "8", "-wp-auto-depth", "12", "-wp-msg-key", "shell", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/prefix-helper-v31/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/prefix-helper-v31/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/prefix-helper-v31/.session", "-wp-print", "-wp-fct", "proof_sqrt_prefix_extend", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/candidates/prefix-v31-preflight/annotated/unit.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing .build/candidates/prefix-v31-preflight/annotated/unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function proof_sqrt_prefix_extend
+[wp] [Valid] Goal proof_sqrt_prefix_extend_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_sqrt_prefix_extend_terminates (Cfg) (Trivial)
+[wp] 2 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_prefix_extend_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_prefix_extend_ensures_sqrt_extend_result (Qed 3ms) (CVC5 2.1s) (Cache miss 1)
+[wp] Proved goals:    4 / 4
+  Terminating:     1
+  Unreachable:     1
+  Qed:             1
+  CVC5:            1
+
+Goal Post-condition 'sqrt_extend_result' in 'proof_sqrt_prefix_extend':
+Let x = 4 + (4 * count_0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(count_0).
+  (* Heap *)
+  Type: (region(dst_0.base) <= 0) /\ (region(src_0.base) <= 0) /\
+      framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Goal *)
+  When: (i <= count_0) /\ (0 <= i).
+  (* Pre-condition 'sqrt_extend_bound' *)
+  Have: count_0 <= 18446744073709551614.
+  (* Pre-condition 'sqrt_extend_prefix' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < count_0) ->
+      P_same_value(repr_decode32(read_uint32(mem_0,
+                                   shift_float32(dst_0, i_1))),
+        sqrt_f32(repr_decode32(read_uint32(mem_0, shift_float32(src_0, i_1))))))).
+  (* Pre-condition 'sqrt_extend_point' *)
+  Have: P_same_value(repr_decode32(read_uint32(mem_0,
+                                     shift_float32(dst_0, count_0))),
+          sqrt_f32(repr_decode32(read_uint32(mem_0,
+                                   shift_float32(src_0, count_0))))).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, shift_float32(dst_0, 0), x) /\
+      valid_rd(alloc_0, shift_float32(src_0, 0), x).
+}
+Prove: P_same_value(repr_decode32(read_uint32(mem_0, shift_float32(dst_0, i))),
+         sqrt_f32(repr_decode32(read_uint32(mem_0, shift_float32(src_0, i))))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_prefix_extend':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

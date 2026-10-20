@@ -1,0 +1,47 @@
+{
+  "scope": "read-only arithmetic/scale chain model review before any new C candidate",
+  "source_pins": {
+    "experiments/kernel-wave3/f16-round/word-lane-prototype-v7/original/neon.c": "41a081db8c9503ca62f077ad790dd92d92f2fe374e554cef8a9baf35dabd2aaa",
+    "experiments/kernel-wave3/f16-round/word-lane-prototype-v7/original/rvv.c": "35730ec8f13c282e4b690536c738cce15a455f03eb649395253cf8be4712f851",
+    "experiments/kernel-wave3/f16-round/word-lane-prototype-v7/original/spec.h": "4e5d97bb05dc51280088f2312ebf6bee0e9f4f2190dfac513a29b283cee754c8",
+    "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/z3.drv": "fd0c5bdb6f002429a35f4985ffb772a2fb231d3657f194df239198e926199ac9",
+    "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver": "31e145c1d733553701c824fda6033d4a978cde43d7667468827694213d9006d8",
+    "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/wp-share/why3/frama_c_wp/cfloat.mlw": "1e12ffcbc6e603cbe4fb266a6cefcee16f0b37547064635f760ee87daf06c216",
+    "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/opam/shim-local/share/why3/stdlib/ieee_float.mlw": "57a096bcb20309ab323405fabfeb67699037289dc0223368526adab32fa9d6a7"
+  },
+  "exact_source_scale_f32_words": {
+    "0x1.0p+112f": "0x77800000",
+    "0x1.0p-110f": "0x08800000"
+  },
+  "model_mapping": {
+    "decode": "native ((_ to_fp 8 24) ((_ int2bv 32) u))",
+    "encode": "native bv2nat(fp.to_ieee_bv x), with explicit canonical 0x7fc00000 for NaN",
+    "mul_add": "Cfloat.mlw F32.(.*)/F32.(.+); ieee_float.mlw85/87 define these with RNE"
+  },
+  "diagnostic_projection": "SMT replaces representation integers with BV32 words; deliberately omits unresolved Int/BV and memory bridges. Therefore not WP body acceptance.",
+  "actual_result": "exact fixed-scale NEON/RVV word-to-halfword inequality UNSAT 0.124s; generic add normalization UNSAT24.07s; generic arbitrary scale multiplication timeout30s",
+  "fixed_scale_controls": "all arbitrary inputword queries for each of +/-0,+/-inf,NaN,two actual scale constants UNSAT, each <0.03s",
+  "raw_sign_counterexample": {
+    "scope": "new-shim canonicalization model counterexample, not original C/ISA counterexample",
+    "raw": "0xffc12345",
+    "normalized_word": "0x7fc00000",
+    "correct_halfword_from_raw_sign": "0xfe00",
+    "incorrect_halfword_from_normalized_sign": "0x7e00",
+    "SMT_result": "SAT"
+  },
+  "required_C_bridges": [
+    "checked canonical-encoder congruence under sameFloat",
+    "actual decode/mul/encode scalar and vector operator bodies",
+    "checked scale dup encode/decode value observation for the two exact constants",
+    "same original raw word retained through sign extraction",
+    "all callpre/body/frame/loop/RTE/termination connections into original uint16 arrays and n+3 input domain"
+  ],
+  "not_needed_or_not_assumed": [
+    "arbitrary nonNaN word inverse",
+    "NaN payload/sign inverse",
+    "mask/native encoded abs exact word equality"
+  ],
+  "planned_public_goal": "exact original equivalent(...) ensures result==1 with unchanged uint16 comparisons and n+3 readable domain",
+  "new_C_candidate_created": false,
+  "original_kernel_vc_net_closed": 0
+}

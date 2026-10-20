@@ -1,0 +1,31 @@
+--- a/rvv.c
++++ b/rvv.c
+@@ -83,3 +83,17 @@
+         \select(H),\param("P1",I-OFF),\children(RoundRangeSMT)),RoundRangeSMT;
+     \wp::proof RoundRangePoint: round_range_values;
+ */
++
++/*@ \wp::strategy RoundStoreSMT: \prover("cvc5",30),\prover("z3",30);
++    \wp::strategy RoundStoreValue:
++      \tactic("Wp.instance",
++        \ingoal(P_same_value(repr_decode32(read_uint32(M,shift_float32(P,X))),L_unary_value(repr_decode32(read_uint32(M,shift_float32(Q,X)))))),
++        \incontext(H:(\forall integer J; _ ==> P_same_value(A[J],L_unary_value(repr_decode32(read_uint32(M,shift_float32(Q,OFF+J))))))),
++        \select(H),\param("P1",X-OFF),\children(RoundStoreSMT)),RoundStoreSMT;
++    \wp::strategy RoundStoreBoth:
++      \tactic("Wp.instance",
++        \ingoal(P_same_value(repr_decode32(read_uint32(M,shift_float32(P,X))),L_unary_value(repr_decode32(read_uint32(M,shift_float32(Q,X)))))),
++        \incontext(H:(\forall integer J; _ ==> P_same_float(repr_decode32(read_uint32(M,shift_float32(P,OFF+J))),A[J]))),
++        \select(H),\param("P1",X-OFF),\children(RoundStoreValue)),RoundStoreValue;
++    \wp::proof RoundStoreBoth: round_store_values;
++*/
+--- a/unit.c
++++ b/unit.c
+@@ -551,7 +551,7 @@
+ /@ requires \forall integer j; 0<=j<vl ==> same_value(vy.lane[j],unary_value(i_base[off+j]));
+     requires \forall integer j; 0<=j<vl ==> same_float(o_base[off+j],vy.lane[j]);
+     terminates \true; assigns \nothing;
+-    ensures \forall integer j; 0<=j<vl ==> same_value(o_base[off+j],unary_value(i_base[off+j])); @/
++    ensures round_store_values: \forall integer j; 0<=j<vl ==> same_value(o_base[off+j],unary_value(i_base[off+j])); @/
+ void proof_store_join(const float *i_base,float *o_base,vfloat32m8_t vy,size_t off,size_t vl) {}
+ */
+ #include "base.c"

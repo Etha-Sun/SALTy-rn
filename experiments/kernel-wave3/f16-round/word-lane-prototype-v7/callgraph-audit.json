@@ -1,0 +1,352 @@
+{
+  "status": "actual full01 all positive C/helper/callpre obligations closed; independent full fresh replay pending",
+  "source_sha256": "b88da4ea6d5611cd1d85004080e32a4cbc81232ed908b1f877bf35c4e7e3e689",
+  "clang_command": [
+    "clang",
+    "-std=c11",
+    "-Xclang",
+    "-ast-dump=json",
+    "-fsyntax-only",
+    "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c"
+  ],
+  "clang_exit": 0,
+  "clang_ast_sha256": "9f523d54f9b573a74102fb2bcd823e6694bd011e464c349141d20a12fdc7999e",
+  "selected_functions": [
+    "wl_load_word",
+    "wl_decode",
+    "wl_encode_value",
+    "proof_abs_mask_shift",
+    "proof_abs_shift_arithmetic",
+    "proof_abs_mask_arithmetic",
+    "wl_abs_word",
+    "proof_encode_observation",
+    "proof_abs_congruence",
+    "proof_abs_encode_connection",
+    "wl_abs_value",
+    "wl_abs_encode_word",
+    "wl_abs_word_pipeline",
+    "wl_abs_load_store",
+    "control_pipeline_negative_zero",
+    "control_pipeline_nan_sign",
+    "control_pipeline_byte_load",
+    "wrong_false",
+    "wrong_nan_inverse",
+    "proof_nonnan_encode_observation",
+    "wl_store_three"
+  ],
+  "C_callgraph_for_selected": {
+    "wl_load_word": [
+      "memcpy"
+    ],
+    "wl_decode": [
+      "memcpy"
+    ],
+    "wl_encode_value": [
+      "memcpy"
+    ],
+    "wl_abs_word": [],
+    "wl_abs_value": [
+      "fabsf"
+    ],
+    "wl_abs_encode_word": [
+      "wl_abs_value",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "wl_abs_word_pipeline": [
+      "wl_abs_encode_word",
+      "wl_abs_word",
+      "wl_store_three"
+    ],
+    "wl_abs_load_store": [
+      "wl_abs_word_pipeline",
+      "wl_load_word"
+    ],
+    "control_pipeline_negative_zero": [
+      "wl_abs_word_pipeline"
+    ],
+    "control_pipeline_nan_sign": [
+      "wl_abs_word_pipeline"
+    ],
+    "control_pipeline_byte_load": [
+      "memcpy",
+      "wl_abs_load_store"
+    ],
+    "wrong_false": [],
+    "wrong_nan_inverse": [
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "wl_store_three": []
+  },
+  "unselected_internal_C_callees": [],
+  "external_C_callees": [
+    "fabsf",
+    "memcpy"
+  ],
+  "ghost_helper_definitions": [
+    "proof_abs_mask_shift",
+    "proof_abs_shift_arithmetic",
+    "proof_abs_mask_arithmetic",
+    "proof_nonnan_encode_observation",
+    "proof_encode_observation",
+    "proof_abs_congruence",
+    "proof_abs_encode_connection"
+  ],
+  "ghost_call_targets": [
+    "proof_abs_mask_arithmetic",
+    "proof_abs_encode_connection"
+  ],
+  "all_ghost_helper_bodies_selected": true,
+  "all_ghost_call_targets_selected": true,
+  "ordinary_kernel_C_public_spec_exact": {
+    "neon.c": true,
+    "rvv.c": true,
+    "spec.h": true
+  },
+  "TCB_boundary": "fixed native Bytes/toolchain and existing external memcpy/fabsf contracts, including frontend-generated default termination/exits clauses; not libc body proof",
+  "arbitrary_nonNaN_word_inverse_proved": false,
+  "whole_kernel_proved": false,
+  "original_kernel_vc_net_closed": 0,
+  "source_internal_callgraph_including_ghost": {
+    "wl_load_word": [],
+    "wl_decode": [],
+    "wl_encode_value": [],
+    "proof_abs_mask_shift": [],
+    "proof_abs_shift_arithmetic": [],
+    "proof_abs_mask_arithmetic": [
+      "proof_abs_mask_shift",
+      "proof_abs_shift_arithmetic"
+    ],
+    "wl_abs_word": [
+      "proof_abs_mask_arithmetic"
+    ],
+    "proof_encode_observation": [
+      "proof_nonnan_encode_observation"
+    ],
+    "proof_abs_congruence": [],
+    "proof_abs_encode_connection": [
+      "proof_abs_congruence",
+      "proof_encode_observation"
+    ],
+    "wl_abs_value": [],
+    "wl_abs_encode_word": [
+      "proof_abs_encode_connection",
+      "wl_abs_value",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "wl_abs_word_pipeline": [
+      "wl_abs_encode_word",
+      "wl_abs_word",
+      "wl_store_three"
+    ],
+    "wl_abs_load_store": [
+      "wl_abs_word_pipeline",
+      "wl_load_word"
+    ],
+    "control_pipeline_negative_zero": [
+      "wl_abs_word_pipeline"
+    ],
+    "control_pipeline_nan_sign": [
+      "wl_abs_word_pipeline"
+    ],
+    "control_pipeline_byte_load": [
+      "wl_abs_load_store"
+    ],
+    "wrong_false": [],
+    "wrong_nan_inverse": [
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "proof_nonnan_encode_observation": [],
+    "wl_store_three": []
+  },
+  "ghost_chains_checked_same_scope": {
+    "integer_mask": [
+      "proof_abs_mask_arithmetic",
+      "proof_abs_mask_shift",
+      "proof_abs_shift_arithmetic"
+    ],
+    "float_observation": [
+      "proof_abs_encode_connection",
+      "proof_abs_congruence",
+      "proof_encode_observation",
+      "proof_nonnan_encode_observation"
+    ]
+  },
+  "actual_full": {
+    "path": "diagnostics/full01/raw.json",
+    "sha256": "44bf7b8fec4fc13c305f6b119d55cb6afc8d24e8a573e300e77658e4a59e55ea",
+    "passed": 179,
+    "total": 181,
+    "seconds": 146.668,
+    "actual_inputs_unchanged": true,
+    "stdout_execution_errors": [],
+    "negative_pending": [
+      {
+        "goal": "bytes_acsl-bits_fabs_wrong_false_ensures",
+        "property": "wrong_false_ensures",
+        "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c",
+        "line": 335,
+        "function": "wrong_false",
+        "smoke": false,
+        "passed": false,
+        "verdict": "timeout",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 0
+          },
+          {
+            "prover": "Z3:4.12.5",
+            "time": 0,
+            "success": 0
+          }
+        ],
+        "timeout": 1
+      },
+      {
+        "goal": "bytes_acsl-bits_fabs_wrong_nan_inverse_ensures",
+        "property": "wrong_nan_inverse_ensures",
+        "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/word-lane-prototype-v7/case/prototype.c",
+        "line": 339,
+        "function": "wrong_nan_inverse",
+        "smoke": false,
+        "passed": false,
+        "verdict": "timeout",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00185,
+            "success": 0
+          },
+          {
+            "prover": "Z3:4.12.5",
+            "time": 0,
+            "success": 0
+          }
+        ],
+        "timeout": 1
+      }
+    ],
+    "same_snapshot": true
+  },
+  "actual_function_obligations": {
+    "control_pipeline_byte_load": {
+      "total": 14,
+      "passed": 14,
+      "pending": []
+    },
+    "control_pipeline_nan_sign": {
+      "total": 9,
+      "passed": 9,
+      "pending": []
+    },
+    "control_pipeline_negative_zero": {
+      "total": 9,
+      "passed": 9,
+      "pending": []
+    },
+    "proof_abs_congruence": {
+      "total": 2,
+      "passed": 2,
+      "pending": []
+    },
+    "proof_abs_encode_connection": {
+      "total": 6,
+      "passed": 6,
+      "pending": []
+    },
+    "proof_abs_mask_arithmetic": {
+      "total": 7,
+      "passed": 7,
+      "pending": []
+    },
+    "proof_abs_mask_shift": {
+      "total": 2,
+      "passed": 2,
+      "pending": []
+    },
+    "proof_abs_shift_arithmetic": {
+      "total": 2,
+      "passed": 2,
+      "pending": []
+    },
+    "proof_encode_observation": {
+      "total": 11,
+      "passed": 11,
+      "pending": []
+    },
+    "proof_nonnan_encode_observation": {
+      "total": 2,
+      "passed": 2,
+      "pending": []
+    },
+    "wl_abs_encode_word": {
+      "total": 14,
+      "passed": 14,
+      "pending": []
+    },
+    "wl_abs_load_store": {
+      "total": 14,
+      "passed": 14,
+      "pending": []
+    },
+    "wl_abs_value": {
+      "total": 6,
+      "passed": 6,
+      "pending": []
+    },
+    "wl_abs_word": {
+      "total": 8,
+      "passed": 8,
+      "pending": []
+    },
+    "wl_abs_word_pipeline": {
+      "total": 14,
+      "passed": 14,
+      "pending": []
+    },
+    "wl_decode": {
+      "total": 8,
+      "passed": 8,
+      "pending": []
+    },
+    "wl_encode_value": {
+      "total": 16,
+      "passed": 16,
+      "pending": []
+    },
+    "wl_load_word": {
+      "total": 9,
+      "passed": 9,
+      "pending": []
+    },
+    "wl_store_three": {
+      "total": 18,
+      "passed": 18,
+      "pending": []
+    },
+    "wrong_false": {
+      "total": 2,
+      "passed": 1,
+      "pending": [
+        "wrong_false_ensures"
+      ]
+    },
+    "wrong_nan_inverse": {
+      "total": 8,
+      "passed": 7,
+      "pending": [
+        "wrong_nan_inverse_ensures"
+      ]
+    }
+  },
+  "checked_call_preconditions": {
+    "total": 29,
+    "all_pass": true
+  },
+  "session_abandoned_positive_attempts": "see store-body-audit.json; valid final CVC5 subtrees close frame leaves despite abandoned timeout/failed solver attempts"
+}

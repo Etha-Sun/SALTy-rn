@@ -1,0 +1,2667 @@
+{
+  "actual_Wpo_table_records": 145,
+  "by_function": {
+    "riscv_vle32_v_u32m8": 14,
+    "riscv_vsetvl_e32m8": 5,
+    "riscv_vsse32_v_u32m8": 18,
+    "proof_transpose_algebra": 5,
+    "proof_transpose_subrange": 4,
+    "test_rvv": 99
+  },
+  "structural_terminates_exits_records": [
+    "typed_raw_fma_riscv_vle32_v_u32m8_terminates",
+    "typed_raw_fma_riscv_vle32_v_u32m8_exits",
+    "typed_raw_fma_riscv_vsetvl_e32m8_terminates",
+    "typed_raw_fma_riscv_vsetvl_e32m8_exits",
+    "typed_raw_fma_riscv_vsse32_v_u32m8_terminates",
+    "typed_raw_fma_riscv_vsse32_v_u32m8_exits",
+    "typed_raw_fma_proof_transpose_algebra_terminates",
+    "typed_raw_fma_proof_transpose_algebra_exits",
+    "typed_raw_fma_proof_transpose_subrange_terminates",
+    "typed_raw_fma_proof_transpose_subrange_exits",
+    "typed_raw_fma_test_rvv_terminates",
+    "typed_raw_fma_test_rvv_exits"
+  ],
+  "same_snapshot_pointer_VCs": 9,
+  "body_call_preconditions": [
+    {
+      "goal": "typed_raw_fma_test_rvv_call___FC_assert_FC_assert_requires_nonnull_c",
+      "property": "FC_assert_requires_nonnull_c",
+      "description": "status of 'requires\nnonnull_c: c ≢ 0' of __FC_assert at stmt 252",
+      "dependencies": [
+        {
+          "property": "test_rvv_requires_mod_width",
+          "description": "requires\nmod_width: 0 < block_width ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_height",
+          "description": "requires\nmod_height: 0 < block_height ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_stride",
+          "description": "requires\nmod_input_stride:\n  4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_stride",
+          "description": "requires\nmod_output_stride:\n  4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_row",
+          "description": "requires\nmod_input_row: block_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_row",
+          "description": "requires\nmod_output_row: block_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_extent",
+          "description": "requires\nmod_input_extent:\n  block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_extent",
+          "description": "requires\nmod_output_extent:\n  block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_memory",
+          "description": "requires\nmod_input_memory:\n  \\valid_read(input + (0 .. block_height * (input_stride / 4)))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_memory",
+          "description": "requires\nmod_output_memory:\n  \\valid(output + (0 .. block_width * (output_stride / 4) - 1))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_separated",
+          "description": "requires\nmod_separated:\n  \\separated(\n    input + (0 .. block_height * (input_stride / 4)),\n    output + (0 .. block_width * (output_stride / 4) - 1)\n    )",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires",
+          "description": "requires\n0 < block_width ≤ 18446744073709551615UL / 32 ∧\n0 < block_height ≤ 18446744073709551615UL / 32 ∧\n4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0 ∧\n4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0 ∧\nblock_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8 ∧\nblock_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8 ∧\n(mod_input_extent:\n   block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8) ∧\n(mod_output_extent:\n   block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8) ∧\n(mod_input_memory:\n   \\valid_read(input + (0 .. block_height * (input_stride / 4)))) ∧\n(mod_output_memory:\n   \\valid(output + (0 .. block_width * (output_stride / 4) - 1))) ∧\n(mod_separated:\n   \\separated(\n     input + (0 .. block_height * (input_stride / 4)),\n     output + (0 .. block_width * (output_stride / 4) - 1)\n     ))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_assert",
+          "description": "assert input_stride ≡ 4 * IS ∧ output_stride ≡ 4 * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert"
+          ]
+        }
+      ]
+    },
+    {
+      "goal": "typed_raw_fma_test_rvv_call___FC_assert_2_FC_assert_requires_nonnull_c",
+      "property": "FC_assert_requires_nonnull_c_2",
+      "description": "status of 'requires\nnonnull_c: c ≢ 0' of __FC_assert at stmt 260",
+      "dependencies": [
+        {
+          "property": "test_rvv_requires_mod_width",
+          "description": "requires\nmod_width: 0 < block_width ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_height",
+          "description": "requires\nmod_height: 0 < block_height ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_stride",
+          "description": "requires\nmod_input_stride:\n  4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_stride",
+          "description": "requires\nmod_output_stride:\n  4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_row",
+          "description": "requires\nmod_input_row: block_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_row",
+          "description": "requires\nmod_output_row: block_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_extent",
+          "description": "requires\nmod_input_extent:\n  block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_extent",
+          "description": "requires\nmod_output_extent:\n  block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_memory",
+          "description": "requires\nmod_input_memory:\n  \\valid_read(input + (0 .. block_height * (input_stride / 4)))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_memory",
+          "description": "requires\nmod_output_memory:\n  \\valid(output + (0 .. block_width * (output_stride / 4) - 1))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_separated",
+          "description": "requires\nmod_separated:\n  \\separated(\n    input + (0 .. block_height * (input_stride / 4)),\n    output + (0 .. block_width * (output_stride / 4) - 1)\n    )",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires",
+          "description": "requires\n0 < block_width ≤ 18446744073709551615UL / 32 ∧\n0 < block_height ≤ 18446744073709551615UL / 32 ∧\n4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0 ∧\n4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0 ∧\nblock_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8 ∧\nblock_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8 ∧\n(mod_input_extent:\n   block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8) ∧\n(mod_output_extent:\n   block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8) ∧\n(mod_input_memory:\n   \\valid_read(input + (0 .. block_height * (input_stride / 4)))) ∧\n(mod_output_memory:\n   \\valid(output + (0 .. block_width * (output_stride / 4) - 1))) ∧\n(mod_separated:\n   \\separated(\n     input + (0 .. block_height * (input_stride / 4)),\n     output + (0 .. block_width * (output_stride / 4) - 1)\n     ))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_assert",
+          "description": "assert input_stride ≡ 4 * IS ∧ output_stride ≡ 4 * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert"
+          ]
+        }
+      ]
+    },
+    {
+      "goal": "typed_raw_fma_test_rvv_call_proof_transpose_algebra_requires_pa_bounds",
+      "property": "proof_transpose_algebra_requires_pa_bounds_2",
+      "description": "status of 'requires\npa_bounds: 0 < bw ≤ W ∧ 0 < bh ≤ H ≤ OS ∧ 0 < vl ≤ bw' of proof_transpose_algebra at stmt 281",
+      "dependencies": [
+        {
+          "property": "test_rvv_requires_mod_width",
+          "description": "requires\nmod_width: 0 < block_width ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_height",
+          "description": "requires\nmod_height: 0 < block_height ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_stride",
+          "description": "requires\nmod_input_stride:\n  4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_stride",
+          "description": "requires\nmod_output_stride:\n  4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_row",
+          "description": "requires\nmod_input_row: block_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_row",
+          "description": "requires\nmod_output_row: block_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_extent",
+          "description": "requires\nmod_input_extent:\n  block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_extent",
+          "description": "requires\nmod_output_extent:\n  block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_memory",
+          "description": "requires\nmod_input_memory:\n  \\valid_read(input + (0 .. block_height * (input_stride / 4)))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_memory",
+          "description": "requires\nmod_output_memory:\n  \\valid(output + (0 .. block_width * (output_stride / 4) - 1))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_separated",
+          "description": "requires\nmod_separated:\n  \\separated(\n    input + (0 .. block_height * (input_stride / 4)),\n    output + (0 .. block_width * (output_stride / 4) - 1)\n    )",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires",
+          "description": "requires\n0 < block_width ≤ 18446744073709551615UL / 32 ∧\n0 < block_height ≤ 18446744073709551615UL / 32 ∧\n4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0 ∧\n4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0 ∧\nblock_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8 ∧\nblock_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8 ∧\n(mod_input_extent:\n   block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8) ∧\n(mod_output_extent:\n   block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8) ∧\n(mod_input_memory:\n   \\valid_read(input + (0 .. block_height * (input_stride / 4)))) ∧\n(mod_output_memory:\n   \\valid(output + (0 .. block_width * (output_stride / 4) - 1))) ∧\n(mod_separated:\n   \\separated(\n     input + (0 .. block_height * (input_stride / 4)),\n     output + (0 .. block_width * (output_stride / 4) - 1)\n     ))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_loop_assigns",
+          "description": "assigns bw, input, output, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_assigns_2",
+          "description": "assigns bh, i, o, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_2_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_assert",
+          "description": "assert input_stride ≡ 4 * IS ∧ output_stride ≡ 4 * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant",
+          "description": "loop invariant 0 ≤ bw ≤ W;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_established",
+            "typed_raw_fma_test_rvv_loop_invariant_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_input_allocation",
+          "description": "loop invariant\n  integration_input_allocation: \\valid_read(src0 + (0 .. H * IS));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_output_allocation",
+          "description": "loop invariant\n  integration_output_allocation: \\valid(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns",
+          "description": "loop invariant\n  integration_future_columns:\n    ∀ ℤ c, ℤ r;\n      W - bw ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_input_pointer",
+          "description": "loop invariant pilot_outer_input_pointer: input ≡ src0 + (W - bw);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_output_pointer",
+          "description": "loop invariant pilot_outer_output_pointer: output ≡ dst0 + (W - bw) * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_2",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_2_established",
+            "typed_raw_fma_test_rvv_loop_invariant_2_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_3",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_3_established",
+            "typed_raw_fma_test_rvv_loop_invariant_3_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_exact",
+          "description": "assert integration_vl_exact: vl ≡ (bw < 32 ? bw : 32);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_exact"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_positive",
+          "description": "assert integration_vl_positive: 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_positive"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_4",
+          "description": "loop invariant 0 ≤ bh ≤ H;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_4_established",
+            "typed_raw_fma_test_rvv_loop_invariant_4_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_completed_columns",
+          "description": "loop invariant\n  integration_completed_columns:\n    ∀ ℤ c, ℤ r;\n      0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n      *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns_inner",
+          "description": "loop invariant\n  integration_future_columns_inner:\n    ∀ ℤ c, ℤ r;\n      (W - bw) + vl ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_5",
+          "description": "loop invariant 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_5_established",
+            "typed_raw_fma_test_rvv_loop_invariant_5_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_input_pointer",
+          "description": "loop invariant\n  pilot_inner_input_pointer: bh > 0 ⇒ i ≡ (src0 + (W - bw)) + (H - bh) * IS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_output_pointer",
+          "description": "loop invariant\n  pilot_inner_output_pointer: o ≡ (dst0 + (W - bw) * OS) + (H - bh);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_6",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ 0 ≤ r < H - bh ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_6_established",
+            "typed_raw_fma_test_rvv_loop_invariant_6_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_7",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_7_established",
+            "typed_raw_fma_test_rvv_loop_invariant_7_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_range",
+          "description": "assert transpose_stride_range: 0 < output_stride ≤ 9223372036854775807L;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_range"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_quotient",
+          "description": "assert transpose_stride_quotient: OS ≡ output_stride / 4;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_quotient"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_signed",
+          "description": "assert transpose_stride_signed: (ptrdiff_t)output_stride ≡ output_stride;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_signed"
+          ]
+        }
+      ]
+    },
+    {
+      "goal": "typed_raw_fma_test_rvv_call_proof_transpose_algebra_requires_pa_stride",
+      "property": "proof_transpose_algebra_requires_pa_stride_2",
+      "description": "status of 'requires\npa_stride: OS ≡ stride / 4' of proof_transpose_algebra at stmt 281",
+      "dependencies": [
+        {
+          "property": "test_rvv_requires_mod_width",
+          "description": "requires\nmod_width: 0 < block_width ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_height",
+          "description": "requires\nmod_height: 0 < block_height ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_stride",
+          "description": "requires\nmod_input_stride:\n  4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_stride",
+          "description": "requires\nmod_output_stride:\n  4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_row",
+          "description": "requires\nmod_input_row: block_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_row",
+          "description": "requires\nmod_output_row: block_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_extent",
+          "description": "requires\nmod_input_extent:\n  block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_extent",
+          "description": "requires\nmod_output_extent:\n  block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_memory",
+          "description": "requires\nmod_input_memory:\n  \\valid_read(input + (0 .. block_height * (input_stride / 4)))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_memory",
+          "description": "requires\nmod_output_memory:\n  \\valid(output + (0 .. block_width * (output_stride / 4) - 1))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_separated",
+          "description": "requires\nmod_separated:\n  \\separated(\n    input + (0 .. block_height * (input_stride / 4)),\n    output + (0 .. block_width * (output_stride / 4) - 1)\n    )",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires",
+          "description": "requires\n0 < block_width ≤ 18446744073709551615UL / 32 ∧\n0 < block_height ≤ 18446744073709551615UL / 32 ∧\n4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0 ∧\n4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0 ∧\nblock_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8 ∧\nblock_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8 ∧\n(mod_input_extent:\n   block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8) ∧\n(mod_output_extent:\n   block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8) ∧\n(mod_input_memory:\n   \\valid_read(input + (0 .. block_height * (input_stride / 4)))) ∧\n(mod_output_memory:\n   \\valid(output + (0 .. block_width * (output_stride / 4) - 1))) ∧\n(mod_separated:\n   \\separated(\n     input + (0 .. block_height * (input_stride / 4)),\n     output + (0 .. block_width * (output_stride / 4) - 1)\n     ))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_loop_assigns",
+          "description": "assigns bw, input, output, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_assigns_2",
+          "description": "assigns bh, i, o, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_2_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_assert",
+          "description": "assert input_stride ≡ 4 * IS ∧ output_stride ≡ 4 * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant",
+          "description": "loop invariant 0 ≤ bw ≤ W;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_established",
+            "typed_raw_fma_test_rvv_loop_invariant_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_input_allocation",
+          "description": "loop invariant\n  integration_input_allocation: \\valid_read(src0 + (0 .. H * IS));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_output_allocation",
+          "description": "loop invariant\n  integration_output_allocation: \\valid(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns",
+          "description": "loop invariant\n  integration_future_columns:\n    ∀ ℤ c, ℤ r;\n      W - bw ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_input_pointer",
+          "description": "loop invariant pilot_outer_input_pointer: input ≡ src0 + (W - bw);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_output_pointer",
+          "description": "loop invariant pilot_outer_output_pointer: output ≡ dst0 + (W - bw) * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_2",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_2_established",
+            "typed_raw_fma_test_rvv_loop_invariant_2_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_3",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_3_established",
+            "typed_raw_fma_test_rvv_loop_invariant_3_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_exact",
+          "description": "assert integration_vl_exact: vl ≡ (bw < 32 ? bw : 32);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_exact"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_positive",
+          "description": "assert integration_vl_positive: 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_positive"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_4",
+          "description": "loop invariant 0 ≤ bh ≤ H;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_4_established",
+            "typed_raw_fma_test_rvv_loop_invariant_4_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_completed_columns",
+          "description": "loop invariant\n  integration_completed_columns:\n    ∀ ℤ c, ℤ r;\n      0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n      *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns_inner",
+          "description": "loop invariant\n  integration_future_columns_inner:\n    ∀ ℤ c, ℤ r;\n      (W - bw) + vl ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_5",
+          "description": "loop invariant 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_5_established",
+            "typed_raw_fma_test_rvv_loop_invariant_5_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_input_pointer",
+          "description": "loop invariant\n  pilot_inner_input_pointer: bh > 0 ⇒ i ≡ (src0 + (W - bw)) + (H - bh) * IS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_output_pointer",
+          "description": "loop invariant\n  pilot_inner_output_pointer: o ≡ (dst0 + (W - bw) * OS) + (H - bh);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_6",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ 0 ≤ r < H - bh ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_6_established",
+            "typed_raw_fma_test_rvv_loop_invariant_6_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_7",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_7_established",
+            "typed_raw_fma_test_rvv_loop_invariant_7_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_range",
+          "description": "assert transpose_stride_range: 0 < output_stride ≤ 9223372036854775807L;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_range"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_quotient",
+          "description": "assert transpose_stride_quotient: OS ≡ output_stride / 4;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_quotient"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_signed",
+          "description": "assert transpose_stride_signed: (ptrdiff_t)output_stride ≡ output_stride;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_signed"
+          ]
+        }
+      ]
+    },
+    {
+      "goal": "typed_raw_fma_test_rvv_call_proof_transpose_subrange_requires_ps_original",
+      "property": "proof_transpose_subrange_requires_ps_original_2",
+      "description": "status of 'requires\nps_original: \\separated(src + (0 .. H * IS), dst + (0 .. W * OS - 1))' of proof_transpose_subrange at stmt 284",
+      "dependencies": [
+        {
+          "property": "test_rvv_requires_mod_width",
+          "description": "requires\nmod_width: 0 < block_width ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_height",
+          "description": "requires\nmod_height: 0 < block_height ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_stride",
+          "description": "requires\nmod_input_stride:\n  4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_stride",
+          "description": "requires\nmod_output_stride:\n  4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_row",
+          "description": "requires\nmod_input_row: block_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_row",
+          "description": "requires\nmod_output_row: block_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_extent",
+          "description": "requires\nmod_input_extent:\n  block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_extent",
+          "description": "requires\nmod_output_extent:\n  block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_memory",
+          "description": "requires\nmod_input_memory:\n  \\valid_read(input + (0 .. block_height * (input_stride / 4)))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_memory",
+          "description": "requires\nmod_output_memory:\n  \\valid(output + (0 .. block_width * (output_stride / 4) - 1))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_separated",
+          "description": "requires\nmod_separated:\n  \\separated(\n    input + (0 .. block_height * (input_stride / 4)),\n    output + (0 .. block_width * (output_stride / 4) - 1)\n    )",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires",
+          "description": "requires\n0 < block_width ≤ 18446744073709551615UL / 32 ∧\n0 < block_height ≤ 18446744073709551615UL / 32 ∧\n4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0 ∧\n4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0 ∧\nblock_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8 ∧\nblock_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8 ∧\n(mod_input_extent:\n   block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8) ∧\n(mod_output_extent:\n   block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8) ∧\n(mod_input_memory:\n   \\valid_read(input + (0 .. block_height * (input_stride / 4)))) ∧\n(mod_output_memory:\n   \\valid(output + (0 .. block_width * (output_stride / 4) - 1))) ∧\n(mod_separated:\n   \\separated(\n     input + (0 .. block_height * (input_stride / 4)),\n     output + (0 .. block_width * (output_stride / 4) - 1)\n     ))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_loop_assigns",
+          "description": "assigns bw, input, output, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_assigns_2",
+          "description": "assigns bh, i, o, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_2_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_assert",
+          "description": "assert input_stride ≡ 4 * IS ∧ output_stride ≡ 4 * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant",
+          "description": "loop invariant 0 ≤ bw ≤ W;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_established",
+            "typed_raw_fma_test_rvv_loop_invariant_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_input_allocation",
+          "description": "loop invariant\n  integration_input_allocation: \\valid_read(src0 + (0 .. H * IS));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_output_allocation",
+          "description": "loop invariant\n  integration_output_allocation: \\valid(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns",
+          "description": "loop invariant\n  integration_future_columns:\n    ∀ ℤ c, ℤ r;\n      W - bw ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_input_pointer",
+          "description": "loop invariant pilot_outer_input_pointer: input ≡ src0 + (W - bw);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_output_pointer",
+          "description": "loop invariant pilot_outer_output_pointer: output ≡ dst0 + (W - bw) * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_2",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_2_established",
+            "typed_raw_fma_test_rvv_loop_invariant_2_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_3",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_3_established",
+            "typed_raw_fma_test_rvv_loop_invariant_3_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_exact",
+          "description": "assert integration_vl_exact: vl ≡ (bw < 32 ? bw : 32);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_exact"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_positive",
+          "description": "assert integration_vl_positive: 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_positive"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_4",
+          "description": "loop invariant 0 ≤ bh ≤ H;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_4_established",
+            "typed_raw_fma_test_rvv_loop_invariant_4_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_completed_columns",
+          "description": "loop invariant\n  integration_completed_columns:\n    ∀ ℤ c, ℤ r;\n      0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n      *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns_inner",
+          "description": "loop invariant\n  integration_future_columns_inner:\n    ∀ ℤ c, ℤ r;\n      (W - bw) + vl ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_5",
+          "description": "loop invariant 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_5_established",
+            "typed_raw_fma_test_rvv_loop_invariant_5_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_input_pointer",
+          "description": "loop invariant\n  pilot_inner_input_pointer: bh > 0 ⇒ i ≡ (src0 + (W - bw)) + (H - bh) * IS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_output_pointer",
+          "description": "loop invariant\n  pilot_inner_output_pointer: o ≡ (dst0 + (W - bw) * OS) + (H - bh);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_6",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ 0 ≤ r < H - bh ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_6_established",
+            "typed_raw_fma_test_rvv_loop_invariant_6_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_7",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_7_established",
+            "typed_raw_fma_test_rvv_loop_invariant_7_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_range",
+          "description": "assert transpose_stride_range: 0 < output_stride ≤ 9223372036854775807L;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_range"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_quotient",
+          "description": "assert transpose_stride_quotient: OS ≡ output_stride / 4;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_quotient"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_signed",
+          "description": "assert transpose_stride_signed: (ptrdiff_t)output_stride ≡ output_stride;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_signed"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_store_span",
+          "description": "assert\n  transpose_store_span:\n    (((W - bw) * OS + (H - bh)) + 1) + (vl - 1) * OS ≤ W * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_store_span"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_original_separation",
+          "description": "assert\n  transpose_original_separation:\n    \\separated(src0 + (0 .. H * IS), dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_original_separation"
+          ]
+        }
+      ]
+    },
+    {
+      "goal": "typed_raw_fma_test_rvv_call_proof_transpose_subrange_requires_ps_bounds",
+      "property": "proof_transpose_subrange_requires_ps_bounds_2",
+      "description": "status of 'requires\nps_bounds: 0 < bw ≤ W ∧ 0 < bh ≤ H ≤ OS ∧ 0 < vl ≤ bw' of proof_transpose_subrange at stmt 284",
+      "dependencies": [
+        {
+          "property": "test_rvv_requires_mod_width",
+          "description": "requires\nmod_width: 0 < block_width ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_height",
+          "description": "requires\nmod_height: 0 < block_height ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_stride",
+          "description": "requires\nmod_input_stride:\n  4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_stride",
+          "description": "requires\nmod_output_stride:\n  4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_row",
+          "description": "requires\nmod_input_row: block_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_row",
+          "description": "requires\nmod_output_row: block_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_extent",
+          "description": "requires\nmod_input_extent:\n  block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_extent",
+          "description": "requires\nmod_output_extent:\n  block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_memory",
+          "description": "requires\nmod_input_memory:\n  \\valid_read(input + (0 .. block_height * (input_stride / 4)))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_memory",
+          "description": "requires\nmod_output_memory:\n  \\valid(output + (0 .. block_width * (output_stride / 4) - 1))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_separated",
+          "description": "requires\nmod_separated:\n  \\separated(\n    input + (0 .. block_height * (input_stride / 4)),\n    output + (0 .. block_width * (output_stride / 4) - 1)\n    )",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires",
+          "description": "requires\n0 < block_width ≤ 18446744073709551615UL / 32 ∧\n0 < block_height ≤ 18446744073709551615UL / 32 ∧\n4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0 ∧\n4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0 ∧\nblock_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8 ∧\nblock_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8 ∧\n(mod_input_extent:\n   block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8) ∧\n(mod_output_extent:\n   block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8) ∧\n(mod_input_memory:\n   \\valid_read(input + (0 .. block_height * (input_stride / 4)))) ∧\n(mod_output_memory:\n   \\valid(output + (0 .. block_width * (output_stride / 4) - 1))) ∧\n(mod_separated:\n   \\separated(\n     input + (0 .. block_height * (input_stride / 4)),\n     output + (0 .. block_width * (output_stride / 4) - 1)\n     ))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_loop_assigns",
+          "description": "assigns bw, input, output, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_assigns_2",
+          "description": "assigns bh, i, o, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_2_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_assert",
+          "description": "assert input_stride ≡ 4 * IS ∧ output_stride ≡ 4 * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant",
+          "description": "loop invariant 0 ≤ bw ≤ W;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_established",
+            "typed_raw_fma_test_rvv_loop_invariant_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_input_allocation",
+          "description": "loop invariant\n  integration_input_allocation: \\valid_read(src0 + (0 .. H * IS));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_output_allocation",
+          "description": "loop invariant\n  integration_output_allocation: \\valid(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns",
+          "description": "loop invariant\n  integration_future_columns:\n    ∀ ℤ c, ℤ r;\n      W - bw ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_input_pointer",
+          "description": "loop invariant pilot_outer_input_pointer: input ≡ src0 + (W - bw);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_output_pointer",
+          "description": "loop invariant pilot_outer_output_pointer: output ≡ dst0 + (W - bw) * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_2",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_2_established",
+            "typed_raw_fma_test_rvv_loop_invariant_2_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_3",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_3_established",
+            "typed_raw_fma_test_rvv_loop_invariant_3_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_exact",
+          "description": "assert integration_vl_exact: vl ≡ (bw < 32 ? bw : 32);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_exact"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_positive",
+          "description": "assert integration_vl_positive: 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_positive"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_4",
+          "description": "loop invariant 0 ≤ bh ≤ H;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_4_established",
+            "typed_raw_fma_test_rvv_loop_invariant_4_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_completed_columns",
+          "description": "loop invariant\n  integration_completed_columns:\n    ∀ ℤ c, ℤ r;\n      0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n      *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns_inner",
+          "description": "loop invariant\n  integration_future_columns_inner:\n    ∀ ℤ c, ℤ r;\n      (W - bw) + vl ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_5",
+          "description": "loop invariant 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_5_established",
+            "typed_raw_fma_test_rvv_loop_invariant_5_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_input_pointer",
+          "description": "loop invariant\n  pilot_inner_input_pointer: bh > 0 ⇒ i ≡ (src0 + (W - bw)) + (H - bh) * IS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_output_pointer",
+          "description": "loop invariant\n  pilot_inner_output_pointer: o ≡ (dst0 + (W - bw) * OS) + (H - bh);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_6",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ 0 ≤ r < H - bh ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_6_established",
+            "typed_raw_fma_test_rvv_loop_invariant_6_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_7",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_7_established",
+            "typed_raw_fma_test_rvv_loop_invariant_7_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_range",
+          "description": "assert transpose_stride_range: 0 < output_stride ≤ 9223372036854775807L;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_range"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_quotient",
+          "description": "assert transpose_stride_quotient: OS ≡ output_stride / 4;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_quotient"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_signed",
+          "description": "assert transpose_stride_signed: (ptrdiff_t)output_stride ≡ output_stride;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_signed"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_store_span",
+          "description": "assert\n  transpose_store_span:\n    (((W - bw) * OS + (H - bh)) + 1) + (vl - 1) * OS ≤ W * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_store_span"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_original_separation",
+          "description": "assert\n  transpose_original_separation:\n    \\separated(src0 + (0 .. H * IS), dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_original_separation"
+          ]
+        }
+      ]
+    },
+    {
+      "goal": "typed_raw_fma_test_rvv_call___riscv_vle32_v_u32m8_riscv_vle32_v_u32m8_requires",
+      "property": "riscv_vle32_v_u32m8_requires_4",
+      "description": "status of 'requires\nvl ≤ 32' of __riscv_vle32_v_u32m8 at stmt 286",
+      "dependencies": [
+        {
+          "property": "test_rvv_requires_mod_width",
+          "description": "requires\nmod_width: 0 < block_width ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_height",
+          "description": "requires\nmod_height: 0 < block_height ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_stride",
+          "description": "requires\nmod_input_stride:\n  4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_stride",
+          "description": "requires\nmod_output_stride:\n  4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_row",
+          "description": "requires\nmod_input_row: block_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_row",
+          "description": "requires\nmod_output_row: block_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_extent",
+          "description": "requires\nmod_input_extent:\n  block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_extent",
+          "description": "requires\nmod_output_extent:\n  block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_memory",
+          "description": "requires\nmod_input_memory:\n  \\valid_read(input + (0 .. block_height * (input_stride / 4)))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_memory",
+          "description": "requires\nmod_output_memory:\n  \\valid(output + (0 .. block_width * (output_stride / 4) - 1))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_separated",
+          "description": "requires\nmod_separated:\n  \\separated(\n    input + (0 .. block_height * (input_stride / 4)),\n    output + (0 .. block_width * (output_stride / 4) - 1)\n    )",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires",
+          "description": "requires\n0 < block_width ≤ 18446744073709551615UL / 32 ∧\n0 < block_height ≤ 18446744073709551615UL / 32 ∧\n4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0 ∧\n4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0 ∧\nblock_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8 ∧\nblock_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8 ∧\n(mod_input_extent:\n   block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8) ∧\n(mod_output_extent:\n   block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8) ∧\n(mod_input_memory:\n   \\valid_read(input + (0 .. block_height * (input_stride / 4)))) ∧\n(mod_output_memory:\n   \\valid(output + (0 .. block_width * (output_stride / 4) - 1))) ∧\n(mod_separated:\n   \\separated(\n     input + (0 .. block_height * (input_stride / 4)),\n     output + (0 .. block_width * (output_stride / 4) - 1)\n     ))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_loop_assigns",
+          "description": "assigns bw, input, output, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_assigns_2",
+          "description": "assigns bh, i, o, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_2_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_assert",
+          "description": "assert input_stride ≡ 4 * IS ∧ output_stride ≡ 4 * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant",
+          "description": "loop invariant 0 ≤ bw ≤ W;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_established",
+            "typed_raw_fma_test_rvv_loop_invariant_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_input_allocation",
+          "description": "loop invariant\n  integration_input_allocation: \\valid_read(src0 + (0 .. H * IS));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_output_allocation",
+          "description": "loop invariant\n  integration_output_allocation: \\valid(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns",
+          "description": "loop invariant\n  integration_future_columns:\n    ∀ ℤ c, ℤ r;\n      W - bw ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_input_pointer",
+          "description": "loop invariant pilot_outer_input_pointer: input ≡ src0 + (W - bw);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_output_pointer",
+          "description": "loop invariant pilot_outer_output_pointer: output ≡ dst0 + (W - bw) * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_2",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_2_established",
+            "typed_raw_fma_test_rvv_loop_invariant_2_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_3",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_3_established",
+            "typed_raw_fma_test_rvv_loop_invariant_3_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_exact",
+          "description": "assert integration_vl_exact: vl ≡ (bw < 32 ? bw : 32);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_exact"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_positive",
+          "description": "assert integration_vl_positive: 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_positive"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_4",
+          "description": "loop invariant 0 ≤ bh ≤ H;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_4_established",
+            "typed_raw_fma_test_rvv_loop_invariant_4_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_completed_columns",
+          "description": "loop invariant\n  integration_completed_columns:\n    ∀ ℤ c, ℤ r;\n      0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n      *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns_inner",
+          "description": "loop invariant\n  integration_future_columns_inner:\n    ∀ ℤ c, ℤ r;\n      (W - bw) + vl ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_5",
+          "description": "loop invariant 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_5_established",
+            "typed_raw_fma_test_rvv_loop_invariant_5_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_input_pointer",
+          "description": "loop invariant\n  pilot_inner_input_pointer: bh > 0 ⇒ i ≡ (src0 + (W - bw)) + (H - bh) * IS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_output_pointer",
+          "description": "loop invariant\n  pilot_inner_output_pointer: o ≡ (dst0 + (W - bw) * OS) + (H - bh);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_6",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ 0 ≤ r < H - bh ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_6_established",
+            "typed_raw_fma_test_rvv_loop_invariant_6_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_7",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_7_established",
+            "typed_raw_fma_test_rvv_loop_invariant_7_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_range",
+          "description": "assert transpose_stride_range: 0 < output_stride ≤ 9223372036854775807L;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_range"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_quotient",
+          "description": "assert transpose_stride_quotient: OS ≡ output_stride / 4;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_quotient"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_signed",
+          "description": "assert transpose_stride_signed: (ptrdiff_t)output_stride ≡ output_stride;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_signed"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_store_span",
+          "description": "assert\n  transpose_store_span:\n    (((W - bw) * OS + (H - bh)) + 1) + (vl - 1) * OS ≤ W * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_store_span"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_original_separation",
+          "description": "assert\n  transpose_original_separation:\n    \\separated(src0 + (0 .. H * IS), dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_original_separation"
+          ]
+        }
+      ]
+    },
+    {
+      "goal": "typed_raw_fma_test_rvv_call___riscv_vle32_v_u32m8_riscv_vle32_v_u32m8_requires_2",
+      "property": "riscv_vle32_v_u32m8_requires_5",
+      "description": "status of 'requires\n\\valid_read(p + (0 .. vl - 1))' of __riscv_vle32_v_u32m8 at stmt 286",
+      "dependencies": [
+        {
+          "property": "test_rvv_requires_mod_width",
+          "description": "requires\nmod_width: 0 < block_width ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_height",
+          "description": "requires\nmod_height: 0 < block_height ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_stride",
+          "description": "requires\nmod_input_stride:\n  4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_stride",
+          "description": "requires\nmod_output_stride:\n  4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_row",
+          "description": "requires\nmod_input_row: block_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_row",
+          "description": "requires\nmod_output_row: block_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_extent",
+          "description": "requires\nmod_input_extent:\n  block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_extent",
+          "description": "requires\nmod_output_extent:\n  block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_memory",
+          "description": "requires\nmod_input_memory:\n  \\valid_read(input + (0 .. block_height * (input_stride / 4)))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_memory",
+          "description": "requires\nmod_output_memory:\n  \\valid(output + (0 .. block_width * (output_stride / 4) - 1))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_separated",
+          "description": "requires\nmod_separated:\n  \\separated(\n    input + (0 .. block_height * (input_stride / 4)),\n    output + (0 .. block_width * (output_stride / 4) - 1)\n    )",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires",
+          "description": "requires\n0 < block_width ≤ 18446744073709551615UL / 32 ∧\n0 < block_height ≤ 18446744073709551615UL / 32 ∧\n4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0 ∧\n4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0 ∧\nblock_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8 ∧\nblock_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8 ∧\n(mod_input_extent:\n   block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8) ∧\n(mod_output_extent:\n   block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8) ∧\n(mod_input_memory:\n   \\valid_read(input + (0 .. block_height * (input_stride / 4)))) ∧\n(mod_output_memory:\n   \\valid(output + (0 .. block_width * (output_stride / 4) - 1))) ∧\n(mod_separated:\n   \\separated(\n     input + (0 .. block_height * (input_stride / 4)),\n     output + (0 .. block_width * (output_stride / 4) - 1)\n     ))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_loop_assigns",
+          "description": "assigns bw, input, output, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_assigns_2",
+          "description": "assigns bh, i, o, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_2_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_assert",
+          "description": "assert input_stride ≡ 4 * IS ∧ output_stride ≡ 4 * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant",
+          "description": "loop invariant 0 ≤ bw ≤ W;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_established",
+            "typed_raw_fma_test_rvv_loop_invariant_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_input_allocation",
+          "description": "loop invariant\n  integration_input_allocation: \\valid_read(src0 + (0 .. H * IS));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_output_allocation",
+          "description": "loop invariant\n  integration_output_allocation: \\valid(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns",
+          "description": "loop invariant\n  integration_future_columns:\n    ∀ ℤ c, ℤ r;\n      W - bw ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_input_pointer",
+          "description": "loop invariant pilot_outer_input_pointer: input ≡ src0 + (W - bw);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_output_pointer",
+          "description": "loop invariant pilot_outer_output_pointer: output ≡ dst0 + (W - bw) * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_2",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_2_established",
+            "typed_raw_fma_test_rvv_loop_invariant_2_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_3",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_3_established",
+            "typed_raw_fma_test_rvv_loop_invariant_3_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_exact",
+          "description": "assert integration_vl_exact: vl ≡ (bw < 32 ? bw : 32);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_exact"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_positive",
+          "description": "assert integration_vl_positive: 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_positive"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_4",
+          "description": "loop invariant 0 ≤ bh ≤ H;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_4_established",
+            "typed_raw_fma_test_rvv_loop_invariant_4_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_completed_columns",
+          "description": "loop invariant\n  integration_completed_columns:\n    ∀ ℤ c, ℤ r;\n      0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n      *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns_inner",
+          "description": "loop invariant\n  integration_future_columns_inner:\n    ∀ ℤ c, ℤ r;\n      (W - bw) + vl ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_5",
+          "description": "loop invariant 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_5_established",
+            "typed_raw_fma_test_rvv_loop_invariant_5_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_input_pointer",
+          "description": "loop invariant\n  pilot_inner_input_pointer: bh > 0 ⇒ i ≡ (src0 + (W - bw)) + (H - bh) * IS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_output_pointer",
+          "description": "loop invariant\n  pilot_inner_output_pointer: o ≡ (dst0 + (W - bw) * OS) + (H - bh);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_6",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ 0 ≤ r < H - bh ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_6_established",
+            "typed_raw_fma_test_rvv_loop_invariant_6_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_7",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_7_established",
+            "typed_raw_fma_test_rvv_loop_invariant_7_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_range",
+          "description": "assert transpose_stride_range: 0 < output_stride ≤ 9223372036854775807L;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_range"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_quotient",
+          "description": "assert transpose_stride_quotient: OS ≡ output_stride / 4;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_quotient"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_signed",
+          "description": "assert transpose_stride_signed: (ptrdiff_t)output_stride ≡ output_stride;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_signed"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_store_span",
+          "description": "assert\n  transpose_store_span:\n    (((W - bw) * OS + (H - bh)) + 1) + (vl - 1) * OS ≤ W * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_store_span"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_original_separation",
+          "description": "assert\n  transpose_original_separation:\n    \\separated(src0 + (0 .. H * IS), dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_original_separation"
+          ]
+        }
+      ]
+    },
+    {
+      "goal": "typed_raw_fma_test_rvv_call___riscv_vsse32_v_u32m8_riscv_vsse32_v_u32m8_requires",
+      "property": "riscv_vsse32_v_u32m8_requires_5",
+      "description": "status of 'requires\nvl ≤ 32' of __riscv_vsse32_v_u32m8 at stmt 291",
+      "dependencies": [
+        {
+          "property": "test_rvv_requires_mod_width",
+          "description": "requires\nmod_width: 0 < block_width ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_height",
+          "description": "requires\nmod_height: 0 < block_height ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_stride",
+          "description": "requires\nmod_input_stride:\n  4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_stride",
+          "description": "requires\nmod_output_stride:\n  4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_row",
+          "description": "requires\nmod_input_row: block_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_row",
+          "description": "requires\nmod_output_row: block_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_extent",
+          "description": "requires\nmod_input_extent:\n  block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_extent",
+          "description": "requires\nmod_output_extent:\n  block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_memory",
+          "description": "requires\nmod_input_memory:\n  \\valid_read(input + (0 .. block_height * (input_stride / 4)))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_memory",
+          "description": "requires\nmod_output_memory:\n  \\valid(output + (0 .. block_width * (output_stride / 4) - 1))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_separated",
+          "description": "requires\nmod_separated:\n  \\separated(\n    input + (0 .. block_height * (input_stride / 4)),\n    output + (0 .. block_width * (output_stride / 4) - 1)\n    )",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires",
+          "description": "requires\n0 < block_width ≤ 18446744073709551615UL / 32 ∧\n0 < block_height ≤ 18446744073709551615UL / 32 ∧\n4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0 ∧\n4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0 ∧\nblock_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8 ∧\nblock_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8 ∧\n(mod_input_extent:\n   block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8) ∧\n(mod_output_extent:\n   block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8) ∧\n(mod_input_memory:\n   \\valid_read(input + (0 .. block_height * (input_stride / 4)))) ∧\n(mod_output_memory:\n   \\valid(output + (0 .. block_width * (output_stride / 4) - 1))) ∧\n(mod_separated:\n   \\separated(\n     input + (0 .. block_height * (input_stride / 4)),\n     output + (0 .. block_width * (output_stride / 4) - 1)\n     ))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_loop_assigns",
+          "description": "assigns bw, input, output, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_assigns_2",
+          "description": "assigns bh, i, o, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_2_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_assert",
+          "description": "assert input_stride ≡ 4 * IS ∧ output_stride ≡ 4 * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant",
+          "description": "loop invariant 0 ≤ bw ≤ W;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_established",
+            "typed_raw_fma_test_rvv_loop_invariant_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_input_allocation",
+          "description": "loop invariant\n  integration_input_allocation: \\valid_read(src0 + (0 .. H * IS));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_output_allocation",
+          "description": "loop invariant\n  integration_output_allocation: \\valid(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns",
+          "description": "loop invariant\n  integration_future_columns:\n    ∀ ℤ c, ℤ r;\n      W - bw ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_input_pointer",
+          "description": "loop invariant pilot_outer_input_pointer: input ≡ src0 + (W - bw);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_output_pointer",
+          "description": "loop invariant pilot_outer_output_pointer: output ≡ dst0 + (W - bw) * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_2",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_2_established",
+            "typed_raw_fma_test_rvv_loop_invariant_2_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_3",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_3_established",
+            "typed_raw_fma_test_rvv_loop_invariant_3_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_exact",
+          "description": "assert integration_vl_exact: vl ≡ (bw < 32 ? bw : 32);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_exact"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_positive",
+          "description": "assert integration_vl_positive: 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_positive"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_4",
+          "description": "loop invariant 0 ≤ bh ≤ H;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_4_established",
+            "typed_raw_fma_test_rvv_loop_invariant_4_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_completed_columns",
+          "description": "loop invariant\n  integration_completed_columns:\n    ∀ ℤ c, ℤ r;\n      0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n      *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns_inner",
+          "description": "loop invariant\n  integration_future_columns_inner:\n    ∀ ℤ c, ℤ r;\n      (W - bw) + vl ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_5",
+          "description": "loop invariant 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_5_established",
+            "typed_raw_fma_test_rvv_loop_invariant_5_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_input_pointer",
+          "description": "loop invariant\n  pilot_inner_input_pointer: bh > 0 ⇒ i ≡ (src0 + (W - bw)) + (H - bh) * IS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_output_pointer",
+          "description": "loop invariant\n  pilot_inner_output_pointer: o ≡ (dst0 + (W - bw) * OS) + (H - bh);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_6",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ 0 ≤ r < H - bh ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_6_established",
+            "typed_raw_fma_test_rvv_loop_invariant_6_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_7",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_7_established",
+            "typed_raw_fma_test_rvv_loop_invariant_7_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_range",
+          "description": "assert transpose_stride_range: 0 < output_stride ≤ 9223372036854775807L;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_range"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_quotient",
+          "description": "assert transpose_stride_quotient: OS ≡ output_stride / 4;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_quotient"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_signed",
+          "description": "assert transpose_stride_signed: (ptrdiff_t)output_stride ≡ output_stride;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_signed"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_store_span",
+          "description": "assert\n  transpose_store_span:\n    (((W - bw) * OS + (H - bh)) + 1) + (vl - 1) * OS ≤ W * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_store_span"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_original_separation",
+          "description": "assert\n  transpose_original_separation:\n    \\separated(src0 + (0 .. H * IS), dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_original_separation"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_load_origin",
+          "description": "assert\n  transpose_load_origin:\n    ∀ ℤ j;\n      0 ≤ j < vl ⇒\n      v.lane[j] ≡\n      \\at(*(src0 + ((H - bh) * IS + ((W - bw) + j))),TransposeBeforeLoad);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_load_origin"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_input_output_separated",
+          "description": "assert\n  transpose_input_output_separated:\n    \\separated(\n      src0 + (0 .. H * IS), o + (0 .. (vl - 1) * (output_stride / 4))\n      );",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_input_output_separated"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_vector_output_separated",
+          "description": "assert\n  transpose_vector_output_separated:\n    \\separated(&v.lane[0 .. 31], o + (0 .. (vl - 1) * (output_stride / 4)));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_vector_output_separated"
+          ]
+        }
+      ]
+    },
+    {
+      "goal": "typed_raw_fma_test_rvv_call___riscv_vsse32_v_u32m8_riscv_vsse32_v_u32m8_requires_2",
+      "property": "riscv_vsse32_v_u32m8_requires_6",
+      "description": "status of 'requires\n0 < stride ≤ 9223372036854775807L ∧ vl * stride ≤ 9223372036854775807L ∧\nstride % 4 ≡ 0' of __riscv_vsse32_v_u32m8 at stmt 291",
+      "dependencies": [
+        {
+          "property": "test_rvv_requires_mod_width",
+          "description": "requires\nmod_width: 0 < block_width ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_height",
+          "description": "requires\nmod_height: 0 < block_height ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_stride",
+          "description": "requires\nmod_input_stride:\n  4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_stride",
+          "description": "requires\nmod_output_stride:\n  4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_row",
+          "description": "requires\nmod_input_row: block_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_row",
+          "description": "requires\nmod_output_row: block_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_extent",
+          "description": "requires\nmod_input_extent:\n  block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_extent",
+          "description": "requires\nmod_output_extent:\n  block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_memory",
+          "description": "requires\nmod_input_memory:\n  \\valid_read(input + (0 .. block_height * (input_stride / 4)))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_memory",
+          "description": "requires\nmod_output_memory:\n  \\valid(output + (0 .. block_width * (output_stride / 4) - 1))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_separated",
+          "description": "requires\nmod_separated:\n  \\separated(\n    input + (0 .. block_height * (input_stride / 4)),\n    output + (0 .. block_width * (output_stride / 4) - 1)\n    )",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires",
+          "description": "requires\n0 < block_width ≤ 18446744073709551615UL / 32 ∧\n0 < block_height ≤ 18446744073709551615UL / 32 ∧\n4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0 ∧\n4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0 ∧\nblock_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8 ∧\nblock_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8 ∧\n(mod_input_extent:\n   block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8) ∧\n(mod_output_extent:\n   block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8) ∧\n(mod_input_memory:\n   \\valid_read(input + (0 .. block_height * (input_stride / 4)))) ∧\n(mod_output_memory:\n   \\valid(output + (0 .. block_width * (output_stride / 4) - 1))) ∧\n(mod_separated:\n   \\separated(\n     input + (0 .. block_height * (input_stride / 4)),\n     output + (0 .. block_width * (output_stride / 4) - 1)\n     ))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_loop_assigns",
+          "description": "assigns bw, input, output, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_assigns_2",
+          "description": "assigns bh, i, o, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_2_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_assert",
+          "description": "assert input_stride ≡ 4 * IS ∧ output_stride ≡ 4 * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant",
+          "description": "loop invariant 0 ≤ bw ≤ W;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_established",
+            "typed_raw_fma_test_rvv_loop_invariant_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_input_allocation",
+          "description": "loop invariant\n  integration_input_allocation: \\valid_read(src0 + (0 .. H * IS));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_output_allocation",
+          "description": "loop invariant\n  integration_output_allocation: \\valid(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns",
+          "description": "loop invariant\n  integration_future_columns:\n    ∀ ℤ c, ℤ r;\n      W - bw ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_input_pointer",
+          "description": "loop invariant pilot_outer_input_pointer: input ≡ src0 + (W - bw);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_output_pointer",
+          "description": "loop invariant pilot_outer_output_pointer: output ≡ dst0 + (W - bw) * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_2",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_2_established",
+            "typed_raw_fma_test_rvv_loop_invariant_2_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_3",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_3_established",
+            "typed_raw_fma_test_rvv_loop_invariant_3_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_exact",
+          "description": "assert integration_vl_exact: vl ≡ (bw < 32 ? bw : 32);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_exact"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_positive",
+          "description": "assert integration_vl_positive: 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_positive"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_4",
+          "description": "loop invariant 0 ≤ bh ≤ H;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_4_established",
+            "typed_raw_fma_test_rvv_loop_invariant_4_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_completed_columns",
+          "description": "loop invariant\n  integration_completed_columns:\n    ∀ ℤ c, ℤ r;\n      0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n      *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns_inner",
+          "description": "loop invariant\n  integration_future_columns_inner:\n    ∀ ℤ c, ℤ r;\n      (W - bw) + vl ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_5",
+          "description": "loop invariant 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_5_established",
+            "typed_raw_fma_test_rvv_loop_invariant_5_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_input_pointer",
+          "description": "loop invariant\n  pilot_inner_input_pointer: bh > 0 ⇒ i ≡ (src0 + (W - bw)) + (H - bh) * IS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_output_pointer",
+          "description": "loop invariant\n  pilot_inner_output_pointer: o ≡ (dst0 + (W - bw) * OS) + (H - bh);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_6",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ 0 ≤ r < H - bh ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_6_established",
+            "typed_raw_fma_test_rvv_loop_invariant_6_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_7",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_7_established",
+            "typed_raw_fma_test_rvv_loop_invariant_7_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_range",
+          "description": "assert transpose_stride_range: 0 < output_stride ≤ 9223372036854775807L;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_range"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_quotient",
+          "description": "assert transpose_stride_quotient: OS ≡ output_stride / 4;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_quotient"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_signed",
+          "description": "assert transpose_stride_signed: (ptrdiff_t)output_stride ≡ output_stride;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_signed"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_store_span",
+          "description": "assert\n  transpose_store_span:\n    (((W - bw) * OS + (H - bh)) + 1) + (vl - 1) * OS ≤ W * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_store_span"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_original_separation",
+          "description": "assert\n  transpose_original_separation:\n    \\separated(src0 + (0 .. H * IS), dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_original_separation"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_load_origin",
+          "description": "assert\n  transpose_load_origin:\n    ∀ ℤ j;\n      0 ≤ j < vl ⇒\n      v.lane[j] ≡\n      \\at(*(src0 + ((H - bh) * IS + ((W - bw) + j))),TransposeBeforeLoad);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_load_origin"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_input_output_separated",
+          "description": "assert\n  transpose_input_output_separated:\n    \\separated(\n      src0 + (0 .. H * IS), o + (0 .. (vl - 1) * (output_stride / 4))\n      );",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_input_output_separated"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_vector_output_separated",
+          "description": "assert\n  transpose_vector_output_separated:\n    \\separated(&v.lane[0 .. 31], o + (0 .. (vl - 1) * (output_stride / 4)));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_vector_output_separated"
+          ]
+        }
+      ]
+    },
+    {
+      "goal": "typed_raw_fma_test_rvv_call___riscv_vsse32_v_u32m8_riscv_vsse32_v_u32m8_requires_3",
+      "property": "riscv_vsse32_v_u32m8_requires_7",
+      "description": "status of 'requires\n\\valid(p + (0 .. (vl - 1) * (stride / 4)))' of __riscv_vsse32_v_u32m8 at stmt 291",
+      "dependencies": [
+        {
+          "property": "test_rvv_requires_mod_width",
+          "description": "requires\nmod_width: 0 < block_width ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_height",
+          "description": "requires\nmod_height: 0 < block_height ≤ 18446744073709551615UL / 32",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_stride",
+          "description": "requires\nmod_input_stride:\n  4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_stride",
+          "description": "requires\nmod_output_stride:\n  4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_row",
+          "description": "requires\nmod_input_row: block_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_row",
+          "description": "requires\nmod_output_row: block_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_extent",
+          "description": "requires\nmod_input_extent:\n  block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_extent",
+          "description": "requires\nmod_output_extent:\n  block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_input_memory",
+          "description": "requires\nmod_input_memory:\n  \\valid_read(input + (0 .. block_height * (input_stride / 4)))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_output_memory",
+          "description": "requires\nmod_output_memory:\n  \\valid(output + (0 .. block_width * (output_stride / 4) - 1))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires_mod_separated",
+          "description": "requires\nmod_separated:\n  \\separated(\n    input + (0 .. block_height * (input_stride / 4)),\n    output + (0 .. block_width * (output_stride / 4) - 1)\n    )",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_requires",
+          "description": "requires\n0 < block_width ≤ 18446744073709551615UL / 32 ∧\n0 < block_height ≤ 18446744073709551615UL / 32 ∧\n4 ≤ input_stride ≤ 9223372036854775807L ∧ input_stride % 4 ≡ 0 ∧\n4 ≤ output_stride ≤ 9223372036854775807L ∧ output_stride % 4 ≡ 0 ∧\nblock_width ≤ input_stride / 4 ≤ 18446744073709551615UL / 8 ∧\nblock_height ≤ output_stride / 4 ≤ 18446744073709551615UL / 8 ∧\n(mod_input_extent:\n   block_height * (input_stride / 4) + 1 ≤ 18446744073709551615UL / 8) ∧\n(mod_output_extent:\n   block_width * (output_stride / 4) ≤ 18446744073709551615UL / 8) ∧\n(mod_input_memory:\n   \\valid_read(input + (0 .. block_height * (input_stride / 4)))) ∧\n(mod_output_memory:\n   \\valid(output + (0 .. block_width * (output_stride / 4) - 1))) ∧\n(mod_separated:\n   \\separated(\n     input + (0 .. block_height * (input_stride / 4)),\n     output + (0 .. block_width * (output_stride / 4) - 1)\n     ))",
+          "selected_goal_ids": []
+        },
+        {
+          "property": "test_rvv_loop_assigns",
+          "description": "assigns bw, input, output, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_assigns_2",
+          "description": "assigns bh, i, o, *(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_assigns_2_part1",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part2",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part3",
+            "typed_raw_fma_test_rvv_loop_assigns_2_part4"
+          ]
+        },
+        {
+          "property": "test_rvv_assert",
+          "description": "assert input_stride ≡ 4 * IS ∧ output_stride ≡ 4 * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant",
+          "description": "loop invariant 0 ≤ bw ≤ W;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_established",
+            "typed_raw_fma_test_rvv_loop_invariant_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_input_allocation",
+          "description": "loop invariant\n  integration_input_allocation: \\valid_read(src0 + (0 .. H * IS));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_input_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_output_allocation",
+          "description": "loop invariant\n  integration_output_allocation: \\valid(dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_output_allocation_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns",
+          "description": "loop invariant\n  integration_future_columns:\n    ∀ ℤ c, ℤ r;\n      W - bw ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_input_pointer",
+          "description": "loop invariant pilot_outer_input_pointer: input ≡ src0 + (W - bw);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_outer_output_pointer",
+          "description": "loop invariant pilot_outer_output_pointer: output ≡ dst0 + (W - bw) * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_outer_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_2",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_2_established",
+            "typed_raw_fma_test_rvv_loop_invariant_2_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_3",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    0 ≤ c < W ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_3_established",
+            "typed_raw_fma_test_rvv_loop_invariant_3_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_exact",
+          "description": "assert integration_vl_exact: vl ≡ (bw < 32 ? bw : 32);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_exact"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_integration_vl_positive",
+          "description": "assert integration_vl_positive: 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_integration_vl_positive"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_4",
+          "description": "loop invariant 0 ≤ bh ≤ H;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_4_established",
+            "typed_raw_fma_test_rvv_loop_invariant_4_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_completed_columns",
+          "description": "loop invariant\n  integration_completed_columns:\n    ∀ ℤ c, ℤ r;\n      0 ≤ c < W - bw ∧ 0 ≤ r < H ⇒\n      *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_completed_columns_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_integration_future_columns_inner",
+          "description": "loop invariant\n  integration_future_columns_inner:\n    ∀ ℤ c, ℤ r;\n      (W - bw) + vl ≤ c < W ∧ 0 ≤ r < OS ⇒\n      *(dst0 + (c * OS + r)) ≡\n      *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_established",
+            "typed_raw_fma_test_rvv_loop_invariant_integration_future_columns_inner_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_5",
+          "description": "loop invariant 0 < vl ≤ bw ∧ vl ≤ 32;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_5_established",
+            "typed_raw_fma_test_rvv_loop_invariant_5_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_input_pointer",
+          "description": "loop invariant\n  pilot_inner_input_pointer: bh > 0 ⇒ i ≡ (src0 + (W - bw)) + (H - bh) * IS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_input_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_pilot_inner_output_pointer",
+          "description": "loop invariant\n  pilot_inner_output_pointer: o ≡ (dst0 + (W - bw) * OS) + (H - bh);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_established",
+            "typed_raw_fma_test_rvv_loop_invariant_pilot_inner_output_pointer_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_6",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ 0 ≤ r < H - bh ⇒\n    *(dst0 + (c * OS + r)) ≡ *(src0 + (r * IS + c));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_6_established",
+            "typed_raw_fma_test_rvv_loop_invariant_6_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_loop_invariant_7",
+          "description": "loop invariant\n  ∀ ℤ c, ℤ r;\n    W - bw ≤ c < W ∧ c < (W - bw) + vl ∧ H ≤ r < OS ⇒\n    *(dst0 + (c * OS + r)) ≡\n    *(\\at(output,IntegrationRvvEntry) + (c * OS + r));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_loop_invariant_7_established",
+            "typed_raw_fma_test_rvv_loop_invariant_7_preserved"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_range",
+          "description": "assert transpose_stride_range: 0 < output_stride ≤ 9223372036854775807L;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_range"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_quotient",
+          "description": "assert transpose_stride_quotient: OS ≡ output_stride / 4;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_quotient"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_stride_signed",
+          "description": "assert transpose_stride_signed: (ptrdiff_t)output_stride ≡ output_stride;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_stride_signed"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_store_span",
+          "description": "assert\n  transpose_store_span:\n    (((W - bw) * OS + (H - bh)) + 1) + (vl - 1) * OS ≤ W * OS;",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_store_span"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_original_separation",
+          "description": "assert\n  transpose_original_separation:\n    \\separated(src0 + (0 .. H * IS), dst0 + (0 .. W * OS - 1));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_original_separation"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_load_origin",
+          "description": "assert\n  transpose_load_origin:\n    ∀ ℤ j;\n      0 ≤ j < vl ⇒\n      v.lane[j] ≡\n      \\at(*(src0 + ((H - bh) * IS + ((W - bw) + j))),TransposeBeforeLoad);",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_load_origin"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_input_output_separated",
+          "description": "assert\n  transpose_input_output_separated:\n    \\separated(\n      src0 + (0 .. H * IS), o + (0 .. (vl - 1) * (output_stride / 4))\n      );",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_input_output_separated"
+          ]
+        },
+        {
+          "property": "test_rvv_assert_transpose_vector_output_separated",
+          "description": "assert\n  transpose_vector_output_separated:\n    \\separated(&v.lane[0 .. 31], o + (0 .. (vl - 1) * (output_stride / 4)));",
+          "selected_goal_ids": [
+            "typed_raw_fma_test_rvv_assert_transpose_vector_output_separated"
+          ]
+        }
+      ]
+    }
+  ],
+  "explicit_global_lemmas": [],
+  "scope": "Wpo table includes structural terminates/exits records that need not be scheduled into raw JSON. These are inventory counts, not successful proof counts. Annotation dependency links are direct metadata, not a certified complete transitive proof closure.",
+  "next_shortest_scope": {
+    "functions": [
+      "__riscv_vsetvl_e32m8",
+      "__riscv_vle32_v_u32m8",
+      "__riscv_vsse32_v_u32m8",
+      "proof_transpose_algebra",
+      "proof_transpose_subrange"
+    ],
+    "Wpo_table_records": 46,
+    "reason": "All five real callees used by test_rvv. Verify their complete bodies/RTE/assigns/variants before asking whether the kernel can use their contracts. Strided store still contains the unchanged char-pointer cast, so this checks that remaining abstraction boundary first."
+  },
+  "subsequent_connections": {
+    "test_rvv_callpre_count": 11,
+    "then": "All test_rvv body goals, retaining RTE/frame/post/termination obligations. The already checked nine pointer VCs may be reused only for this exact frozen candidate/model. Original uintptr C and NEON remain outside this pilot."
+  }
+}

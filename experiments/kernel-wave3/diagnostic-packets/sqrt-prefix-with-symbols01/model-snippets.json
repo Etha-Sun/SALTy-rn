@@ -1,0 +1,47 @@
+[
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/lib/frama-c-wp/core/LogicBuiltins.ml",
+    "sha256": "8c1bac515e807d6a030d7fc3433af7965aadb9e73f99d392c0b5a7c5ce7734dd",
+    "runtime_pin": "8c1bac515e807d6a030d7fc3433af7965aadb9e73f99d392c0b5a7c5ce7734dd",
+    "runtime_pin_matches": true,
+    "line": 225,
+    "start_line": 221,
+    "text": "\nlet add_alias ~source name kinds ~alias () =\n  register ~source name kinds (lookup alias kinds)\n\nlet add_logic ~source result name kinds ~library ?category ~link () =\n  let sort = skind result in\n  let params = List.map skind kinds in\n  let lfun = Lang.extern_s ~library ?category ~sort ~params ~link name in\n  register ~source name kinds (LFUN lfun)\n\nlet add_predicate ~source name kinds ~library ~link () ="
+  },
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/lib/frama-c-wp/core/MemBytes.ml",
+    "sha256": "3de8c76038b4a959dc62197d43e928d99bc2ea2823b605cbf8de9ebd018de57f",
+    "runtime_pin": "3de8c76038b4a959dc62197d43e928d99bc2ea2823b605cbf8de9ebd018de57f",
+    "runtime_pin_matches": true,
+    "line": 423,
+    "start_line": 419,
+    "text": "end\n\nlet codec32_encode =\n  Lang.extern_f ~library:\"cfloat\" ~result:Lang.t_int \"repr_encode32\"\nlet codec32_decode =\n  Lang.extern_f ~library:\"cfloat\"\n    ~result:(Cfloat.tau_of_float Float32) \"repr_decode32\"\nlet codec32_is_nan = Lang.extern_fp ~library:\"cfloat\" \"is_NaN_f32\"\n\nlet float_to_int fkind f =\n  match fkind with"
+  },
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/lib/frama-c-wp/core/MemBytes.ml",
+    "sha256": "3de8c76038b4a959dc62197d43e928d99bc2ea2823b605cbf8de9ebd018de57f",
+    "runtime_pin": "3de8c76038b4a959dc62197d43e928d99bc2ea2823b605cbf8de9ebd018de57f",
+    "runtime_pin_matches": true,
+    "line": 425,
+    "start_line": 421,
+    "text": "let codec32_encode =\n  Lang.extern_f ~library:\"cfloat\" ~result:Lang.t_int \"repr_encode32\"\nlet codec32_decode =\n  Lang.extern_f ~library:\"cfloat\"\n    ~result:(Cfloat.tau_of_float Float32) \"repr_decode32\"\nlet codec32_is_nan = Lang.extern_fp ~library:\"cfloat\" \"is_NaN_f32\"\n\nlet float_to_int fkind f =\n  match fkind with\n  | Float64 -> Wp_parameters.fatal \"Experimental byte codec supports binary32 only\"\n  | Float32 ->"
+  },
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/lib/frama-c-wp/core/MemBytes.ml",
+    "sha256": "3de8c76038b4a959dc62197d43e928d99bc2ea2823b605cbf8de9ebd018de57f",
+    "runtime_pin": "3de8c76038b4a959dc62197d43e928d99bc2ea2823b605cbf8de9ebd018de57f",
+    "runtime_pin_matches": true,
+    "line": 434,
+    "start_line": 430,
+    "text": "  | Float64 -> Wp_parameters.fatal \"Experimental byte codec supports binary32 only\"\n  | Float32 ->\n    let choice = Lang.freshvar ~basename:\"nan_store_bits\" Lang.t_int in\n    let bits = Cint.convert UInt32 (e_var choice) in\n    let is_nan_bits = e_prop (p_call codec32_is_nan [e_fun codec32_decode [bits]]) in\n    let nan_bits = e_if is_nan_bits bits (e_int 0x7fc00000) in\n    e_if (e_prop (p_call codec32_is_nan [f])) nan_bits\n      (e_fun codec32_encode [f])\n\nlet int_to_float fkind bits =\n  match fkind with"
+  },
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/lib/frama-c-wp/core/MemBytes.ml",
+    "sha256": "3de8c76038b4a959dc62197d43e928d99bc2ea2823b605cbf8de9ebd018de57f",
+    "runtime_pin": "3de8c76038b4a959dc62197d43e928d99bc2ea2823b605cbf8de9ebd018de57f",
+    "runtime_pin_matches": true,
+    "line": 442,
+    "start_line": 438,
+    "text": "\nlet int_to_float fkind bits =\n  match fkind with\n  | Float64 -> Wp_parameters.fatal \"Experimental byte codec supports binary32 only\"\n  | Float32 -> e_fun codec32_decode [bits]\n\nlet load_int_raw memory kind addr =\n  let read = match kind with\n    | CBool -> WBytes.read_uint8\n    | UInt8 -> WBytes.read_uint8\n    | SInt8 -> WBytes.read_sint8"
+  }
+]

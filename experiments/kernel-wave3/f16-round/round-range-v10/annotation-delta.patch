@@ -1,0 +1,42 @@
+--- a/rvv.c
++++ b/rvv.c
+@@ -30,6 +30,7 @@
+     size_t vl = __riscv_vsetvl_e32m8(n);
+     /*@ assert integration_vl_exact: vl==(n<RVV_CAP?n:RVV_CAP); */
+     /*@ assert integration_vl_positive: 0<vl && vl<=n && vl<=RVV_CAP; */
++    /*@ assert round_offset_cast: (size_t)(total-n)==total-n; */
+     vfloat32m8_t vx = __riscv_vle32_v_f32m8(input, vl);
+ 
+     vfloat32m8_t vabsx = __riscv_vfabs_v_f32m8(vx, vl);
+@@ -97,3 +98,18 @@
+         \select(H),\param("P1",X-OFF),\children(RoundStoreValue)),RoundStoreValue;
+     \wp::proof RoundStoreBoth: round_store_values;
+ */
++
++/*@ \wp::strategy RoundSourcePoint:
++      \tactic("Wp.instance",
++        \ingoal(P_same_value(A[I],L_unary_value(repr_decode32(read_uint32(M,shift_float32(P,I+to_uint64(OFF))))))),
++        \incontext(H:(\forall integer J; _ ==> P_same_value(A[J],L_unary_value(repr_decode32(read_uint32(M,shift_float32(P,\any(J+OFF,OFF+J)))))))),
++        \select(H),\param("P1",I),\children(RoundRangeSMT)),RoundRangeSMT;
++    \wp::strategy RoundWrittenPoint:
++      \tactic("Wp.instance",
++        \ingoal(P_same_float(repr_decode32(read_uint32(M,shift_float32(P,I+to_uint64(OFF)))),A[I])),
++        \incontext(H:(\forall integer J; _ ==> P_same_float(repr_decode32(read_uint32(M,shift_float32(P,\any(J+OFF,OFF+J)))),A[J]))),
++        \select(H),\param("P1",I),\children(RoundRangeSMT)),RoundRangeSMT;
++    \wp::proof RoundSourcePoint: round_store_source;
++    \wp::proof RoundWrittenPoint: round_store_written;
++    \wp::proof RoundRangeSMT: round_offset_cast;
++*/
+--- a/unit.c
++++ b/unit.c
+@@ -548,8 +548,8 @@
+     ensures same_value(o_base[off+0],unary_value(i_base[off+0])); @/
+ void proof_store1_join(const float *i_base,float *o_base,float32x2_t vy_lo,size_t off) {}
+ 
+-/@ requires \forall integer j; 0<=j<vl ==> same_value(vy.lane[j],unary_value(i_base[off+j]));
+-    requires \forall integer j; 0<=j<vl ==> same_float(o_base[off+j],vy.lane[j]);
++/@ requires round_store_source: \forall integer j; 0<=j<vl ==> same_value(vy.lane[j],unary_value(i_base[off+j]));
++    requires round_store_written: \forall integer j; 0<=j<vl ==> same_float(o_base[off+j],vy.lane[j]);
+     terminates \true; assigns \nothing;
+     ensures round_store_values: \forall integer j; 0<=j<vl ==> same_value(o_base[off+j],unary_value(i_base[off+j])); @/
+ void proof_store_join(const float *i_base,float *o_base,vfloat32m8_t vy,size_t off,size_t vl) {}

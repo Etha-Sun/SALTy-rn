@@ -1,0 +1,130 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-range-v9/.build/prepare01/annotated/extensions.driver", "-wp-prover", "tip", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "16", "-wp-auto-depth", "4", "-wp-debug", "1", "-wp-msg-key", "shell,strategy,tactical", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-range-v9/diagnostics/store01/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-range-v9/diagnostics/store01/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-range-v9/diagnostics/store01/.session", "-wp-print", "-wp-fct", "proof_store_join", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-range-v9/.build/prepare01/annotated/unit.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function proof_store_join
+[wp] [Valid] Goal proof_store_join_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_store_join_terminates (Cfg) (Trivial)
+[wp] 2 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_proof_store_join_assigns (Qed)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values] Strategy RoundStoreBoth: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values] Trying
+    \tactic("Wp.instance",
+      \ingoal(P_same_value(repr_decode32(read_uint32(M, shift_float32(P, X))),
+                L_unary_value(repr_decode32(read_uint32(M, shift_float32(Q, X)))))),
+      \incontext(H:\forall ℤ J;
+                     _
+                       ==> P_same_float(repr_decode32(read_uint32(M,
+                                                        shift_float32(P,
+                                                          \any((J + OFF),
+                                                            (OFF + J))))),
+                             A[J])),
+      \select(H),
+      \param("P1",(X + -1*OFF)),
+      \children(RoundStoreValue)
+      )
+[wp:tactical] 
+  [found] \ingoal(P_same_value(repr_decode32(read_uint32(M,
+                                               shift_float32(P, X))),
+                    L_unary_value(repr_decode32(read_uint32(M,
+                                                  shift_float32(Q, X))))))
+[wp:tactical] 
+  [found] \incontext(H:\forall ℤ J;
+                         _
+                           ==> P_same_float(repr_decode32(read_uint32(M,
+                                                            shift_float32(P,
+                                                              \any((J + OFF),
+                                                                (OFF + J))))),
+                                 A[J]))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values] success (1 children) (at depth 1/4)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values] Strategy RoundStoreBoth: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values-0] Strategy RoundStoreValue: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values-0] Trying
+    \tactic("Wp.instance",
+      \ingoal(P_same_value(repr_decode32(read_uint32(M, shift_float32(P, X))),
+                L_unary_value(repr_decode32(read_uint32(M, shift_float32(Q, X)))))),
+      \incontext(H:\forall ℤ J;
+                     _
+                       ==> P_same_value(A[J],
+                             L_unary_value(repr_decode32(read_uint32(M,
+                                                           shift_float32(Q,
+                                                             \any((J + OFF),
+                                                               (OFF + J)))))))),
+      \select(H),
+      \param("P1",(X + -1*OFF)),
+      \children(RoundStoreSMT)
+      )
+[wp:tactical] 
+  [found] \ingoal(P_same_value(repr_decode32(read_uint32(M,
+                                               shift_float32(P, X))),
+                    L_unary_value(repr_decode32(read_uint32(M,
+                                                  shift_float32(Q, X))))))
+[wp:tactical] 
+  [found] \incontext(H:\forall ℤ J;
+                         _
+                           ==> P_same_value(A[J],
+                                 L_unary_value(repr_decode32(read_uint32(M,
+                                                               shift_float32(Q,
+                                                                 \any((J + OFF),
+                                                                   (OFF + J))))))))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values-0] success (1 children) (at depth 2/4)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values-0] Strategy RoundStoreValue: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values-1] Strategy RoundStoreSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values-1] Strategy RoundStoreSMT: proved
+[wp] [Valid] bytes_extensions_acsl-bits_proof_store_join_ensures_round_store_values (Tactics 2) (Qed 10ms) (CVC5 1.2s) (Cache miss 1)
+[wp] Proved goals:    4 / 4
+  Terminating:     1
+  Unreachable:     1
+  Qed:             1
+  Script:          1 (Tactics 2) (Qed 10ms) (CVC5 1.2s) (Cache miss 1)
+[wp] Updated session
+   - 1 new valid script
+
+Goal Post-condition 'round_store_values' in 'proof_store_join':
+Let a = vy_0.F18_lane.
+Let x = i + off_0.
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(off_0) /\ is_uint64(vl_0).
+  (* Heap *)
+  Type: (region(i_base_0.base) <= 0) /\ (region(o_base_0.base) <= 0) /\
+      framed(mem_0) /\ sconst(mem_0).
+  (* Goal *)
+  When: (0 <= i) /\ (i < vl_0).
+  (* Pre-condition *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < vl_0) ->
+      P_same_value(a[i_1],
+        L_unary_value(repr_decode32(read_uint32(mem_0,
+                                      shift_float32(i_base_0, off_0 + i_1))))))).
+  (* Pre-condition *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < vl_0) ->
+      P_same_float(repr_decode32(read_uint32(mem_0,
+                                   shift_float32(o_base_0, off_0 + i_1))),
+        a[i_1]))).
+}
+Prove: P_same_value(repr_decode32(read_uint32(mem_0,
+                                    shift_float32(o_base_0, x))),
+         L_unary_value(repr_decode32(read_uint32(mem_0,
+                                       shift_float32(i_base_0, x))))).
+Prover Script returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_store_join':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+[wp] Logging keys: tactical,strategy,shell.

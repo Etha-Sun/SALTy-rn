@@ -1,0 +1,100 @@
+{
+  "status": "preflight only; actual body/callpre solver result pending",
+  "source_sha256": "15dbf2b8150d51b15c37cb32e2d33b7f94ada2c7953f3dbad4025caf220c9774",
+  "clang_command": [
+    "clang",
+    "-std=c11",
+    "-Xclang",
+    "-ast-dump=json",
+    "-fsyntax-only",
+    "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/word-lane-prototype-v5/case/prototype.c"
+  ],
+  "clang_exit": 0,
+  "clang_ast_sha256": "981fe23d45549e592c8298a89adff5436b8e289fa2b00c64907133fce7c9e2ea",
+  "selected_functions": [
+    "wl_load_word",
+    "wl_decode",
+    "wl_encode_value",
+    "proof_abs_mask_shift",
+    "proof_abs_shift_arithmetic",
+    "proof_abs_mask_arithmetic",
+    "wl_abs_word",
+    "proof_encode_observation",
+    "proof_abs_congruence",
+    "proof_abs_encode_connection",
+    "wl_abs_value",
+    "wl_abs_encode_word",
+    "wl_abs_word_pipeline",
+    "wl_abs_load_store",
+    "control_pipeline_negative_zero",
+    "control_pipeline_nan_sign",
+    "control_pipeline_byte_load",
+    "wrong_false",
+    "wrong_nan_inverse"
+  ],
+  "C_callgraph_for_selected": {
+    "wl_load_word": [
+      "memcpy"
+    ],
+    "wl_decode": [
+      "memcpy"
+    ],
+    "wl_encode_value": [
+      "memcpy"
+    ],
+    "wl_abs_word": [],
+    "wl_abs_value": [
+      "fabsf"
+    ],
+    "wl_abs_encode_word": [
+      "wl_abs_value",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "wl_abs_word_pipeline": [
+      "wl_abs_encode_word",
+      "wl_abs_word"
+    ],
+    "wl_abs_load_store": [
+      "wl_abs_word_pipeline",
+      "wl_load_word"
+    ],
+    "control_pipeline_negative_zero": [
+      "wl_abs_word_pipeline"
+    ],
+    "control_pipeline_nan_sign": [
+      "wl_abs_word_pipeline"
+    ],
+    "control_pipeline_byte_load": [
+      "memcpy",
+      "wl_abs_load_store"
+    ],
+    "wrong_false": [],
+    "wrong_nan_inverse": [
+      "wl_decode",
+      "wl_encode_value"
+    ]
+  },
+  "unselected_internal_C_callees": [],
+  "external_C_callees": [
+    "fabsf",
+    "memcpy"
+  ],
+  "ghost_helper_definitions": [
+    "proof_abs_mask_shift",
+    "proof_abs_shift_arithmetic",
+    "proof_abs_mask_arithmetic",
+    "proof_encode_observation",
+    "proof_abs_congruence",
+    "proof_abs_encode_connection"
+  ],
+  "ghost_call_targets": [
+    "proof_abs_mask_arithmetic",
+    "proof_abs_encode_connection"
+  ],
+  "all_ghost_helper_bodies_selected": true,
+  "all_ghost_call_targets_selected": true,
+  "no_inverse_helper": true,
+  "solver_acceptance": false,
+  "original_kernel_vc_net_closed": 0
+}

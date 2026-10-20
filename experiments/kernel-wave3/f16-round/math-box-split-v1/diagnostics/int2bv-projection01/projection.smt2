@@ -1,0 +1,6 @@
+(set-logic ALL)
+(declare-const a Int)
+(assert (<= 0 a))
+(assert (< a 4294967296))
+(assert (distinct (bv2nat ((_ int2bv 32) a)) a))
+(check-sat)

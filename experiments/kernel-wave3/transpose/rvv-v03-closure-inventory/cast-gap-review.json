@@ -1,0 +1,38 @@
+{
+  "four_exact_goal_packets": [
+    {
+      "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3",
+      "packet": "experiments/kernel-wave3/transpose/rvv-v03-closure-inventory/packets/store-assigns",
+      "evidence_sha256": "6a2b85b68d6a78d1cf6ad38433cdfb9f911a26dfef410604be8d1931b6150031",
+      "exact_sequent_sha256": "beb26517b4d8aa6e9e5c80c800ba2aadb18384115c5fffd7c9b8f71c274e3b64"
+    },
+    {
+      "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved",
+      "packet": "experiments/kernel-wave3/transpose/rvv-v03-closure-inventory/packets/store-padding",
+      "evidence_sha256": "adf67cae8d41a7bc44437b6d021da2f8486818eba1bb59fa1ca274241b9260a1",
+      "exact_sequent_sha256": "16a9a782f883f5eea6bc8a16d88b9a410445b25821b685abc22ad5021417e9c7"
+    },
+    {
+      "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_mem_access",
+      "packet": "experiments/kernel-wave3/transpose/rvv-v03-closure-inventory/packets/store-rte",
+      "evidence_sha256": "005e779aea2224c37679f68dd9d2a3afeb4746e05b3681131aaee42860891755",
+      "exact_sequent_sha256": "1b27e4d23b48f8f0467379dcec2367b632f37c3fd8fa0730d07eee24ce34c8db"
+    },
+    {
+      "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved",
+      "packet": "experiments/kernel-wave3/transpose/rvv-v03-closure-inventory/packets/store-write-map",
+      "evidence_sha256": "b01029f81909b6a00ed1ccef442d9c7a5cfdb231323a8a8dcb103b353cbb2f68",
+      "exact_sequent_sha256": "395b5004c79c9a757a48c97324b9698b566259e8789bbf854a88be42506c29fd"
+    }
+  ],
+  "callee01_raw": {
+    "passed": 32,
+    "total": 36,
+    "seconds": 63.75
+  },
+  "remaining_all_in": "__riscv_vsse32_v_u32m8",
+  "new_public_preconditions_required_for_typed_stride": false,
+  "reason": "The existing private strided-store requires stride%4==0, stride>0, vl*stride<=PTRDIFF_MAX and valid typed span. The typed store p[i*(stride/4)] uses exactly those unchanged preconditions; no new helper function or domain strengthening needed.",
+  "next_candidate_delta": "Only the uint32m8 strided-store private C body changes from a char-pointer byte path to a typed uint32 element index. RVV address pilot changes remain separately marked; original RVV and original shim preserved. No claim of formal old/new equivalence.",
+  "scope_boundary": "9pointer prior results refer to v03 only; changing the shim starts a fresh snapshot and does not inherit any proof counts. Main/kernel/NEON remain unproved."
+}
