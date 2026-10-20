@@ -1,0 +1,68 @@
+# Patched WP underlying invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/conversion/model-typed-plus-v2/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-wp-par", "24", "-wp-prover", "tip,cvc5,z3", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-cache", "none", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/conversion/qu8-f32-vcvt-v1/logs/full01/session", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/conversion/qu8-f32-vcvt-v1/logs/full01/raw.json", "-wp-model", "Typed+float", "-warn-special-float", "none", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/conversion/model-typed-plus-v2/.build/wp-share", "unit.c", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/conversion/model-typed-plus-v2/libc -I.", "-cpp-frama-c-compliant", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-fma/fma.driver,integer.driver"]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function __riscv_vadd_vx_u16m4
+[rte:annot] annotating function __riscv_vfcvt_f_x_v_f32m8
+[rte:annot] annotating function __riscv_vfmul_vf_f32m8
+[rte:annot] annotating function __riscv_vle8_v_u8m2
+[rte:annot] annotating function __riscv_vreinterpret_v_u16m4_i16m4
+[rte:annot] annotating function __riscv_vse32_v_f32m8
+[rte:annot] annotating function __riscv_vsetvl_e8m2
+[rte:annot] annotating function __riscv_vsext_vf2_i32m8
+[rte:annot] annotating function __riscv_vzext_vf2_u16m4
+[rte:annot] annotating function check_fp_mul_congruence
+[rte:annot] annotating function check_qcvt_scale_congruence
+[rte:annot] annotating function check_same_float_refl
+[rte:annot] annotating function check_same_float_trans
+[rte:annot] annotating function check_same_value_trans
+[rte:annot] annotating function equivalent
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/assert.h:20: Warning: 
+  Neither code nor explicit exits and terminates for function __FC_assert,
+  generating default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function proof_mul_join
+[rte:annot] annotating function proof_mul_scale_replace
+[rte:annot] annotating function proof_qcvt_join
+[rte:annot] annotating function proof_qcvt_rebase
+[rte:annot] annotating function proof_qu8_center
+[rte:annot] annotating function proof_qu8_transport
+[rte:annot] annotating function proof_tail8
+[rte:annot] annotating function vaddw_u8
+[rte:annot] annotating function vcvtq_f32_s32
+[rte:annot] annotating function vdupq_n_f32
+[rte:annot] annotating function vdupq_n_s16
+[rte:annot] annotating function vget_high_f32
+[rte:annot] annotating function vget_high_s16
+[rte:annot] annotating function vget_low_f32
+[rte:annot] annotating function vget_low_s16
+[rte:annot] annotating function vld1_u8
+[rte:annot] annotating function vmovl_s16
+[rte:annot] annotating function vmulq_f32
+[rte:annot] annotating function vreinterpretq_s16_u16
+[rte:annot] annotating function vreinterpretq_u16_s16
+[rte:annot] annotating function vst1_f32
+[rte:annot] annotating function vst1_lane_f32
+[rte:annot] annotating function vst1q_f32
+[wp] Computing [100 goals...]
+[wp] Computing [200 goals...]
+[wp] Computing [300 goals...]
+[wp] Computing [400 goals...]
+[wp] Computing [500 goals...]
+[wp] Computing [600 goals...]
+[wp] Computing [700 goals...]
+[wp] Computing [800 goals...]
+[wp] Computing [900 goals...]
+[wp] 897 goals scheduled
+[wp] [Timeout] typed_fma_integer_equivalent_loop_invariant_30_preserved (Qed 9.5s) (CVC5)
+[wp] Proved goals:  968 / 969
+  Terminating:    36
+  Unreachable:    36
+  Qed:           532 (0.54ms-1.4s-31s)
+  CVC5 1.2.1:    356 (16ms-1s-27s)
+  Script:          8 (Tactics 9) (Qed 4/16 1'42s) (CVC5 10/16 34.2s) (Z3 1/16 845ms)
+  Timeout:         1
+[wp] Updated session
+   - 8 new valid scripts
+   - 1 new script to complete

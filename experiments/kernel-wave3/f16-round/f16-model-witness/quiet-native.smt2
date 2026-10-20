@@ -1,0 +1,5 @@
+(set-logic QF_BV)
+(declare-const u (_ BitVec 32))
+(define-fun v () (_ BitVec 32) (bvor u #x00400000))
+(assert (not (and (= (bvlshr v #x00000017) (bvlshr u #x00000017)) (bvule u v))))
+(check-sat)

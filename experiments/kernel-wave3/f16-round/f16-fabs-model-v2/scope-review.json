@@ -1,0 +1,43 @@
+{
+  "scope": "New external-contract model and internal derived-logic representation only; no old-model proof-only or whole-kernel acceptance.",
+  "original_proof_sha256": "b1258ac37cc6921c6a64e4fc53870b94afad4bd6ea465acda9e2d4448bae1aee",
+  "candidate_proof_sha256": "443cb4aa9d24f1bbf4e8d7f7750817733d2b24b97d245384feaa61f904f9197e",
+  "sole_proof_delta": {
+    "checked_exact": true,
+    "before": "logic float L_fabsf(float x)=(\\is_NaN(x)?x:(float)\\abs(x));",
+    "after": "logic float L_fabsf(float x)=fc_ieee_fabs32(x);"
+  },
+  "definition_location": "Original v04 proof.patch:21; generated shim.h:23. Absent from frozen unannotated shim.h and spec.h.",
+  "goal_property_multiset_unchanged": true,
+  "old_raw": {
+    "total": 95,
+    "passed": 93
+  },
+  "new_raw": {
+    "total": 95,
+    "passed": 95
+  },
+  "changed_verdicts": [
+    {
+      "function": "__riscv_vfabs_v_f32m8",
+      "property": "riscv_vfabs_v_f32m8_loop_invariant_2",
+      "old_verdict": "timeout",
+      "new_verdict": "valid"
+    },
+    {
+      "function": "vabsq_f32",
+      "property": "vabsq_f32_loop_invariant_2",
+      "old_verdict": "timeout",
+      "new_verdict": "valid"
+    }
+  ],
+  "no_new_helpers_calls_or_call_preconditions": true,
+  "public_spec_sha256": "4e5d97bb05dc51280088f2312ebf6bee0e9f4f2190dfac513a29b283cee754c8",
+  "C_tokens": 14517,
+  "public_final_target": "Original NEON/RVV equality contract in frozen spec.h unchanged; proof-local L_f16 definitions only appear in internal proof annotations.",
+  "controls_sources_match_prior_frozen_qualification": {
+    "controls-libc.c": true,
+    "controls-native.c": true
+  },
+  "old_real_abs_bridge_not_proved": true
+}

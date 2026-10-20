@@ -1,0 +1,21 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/prep/original/extensions.driver", "-wp-fct", "equivalent", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-msg-key", "shell", "-wp-memlimit", "1024", "-wp-par", "16", "-wp-auto-depth", "12", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/filter-points-v04/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/filter-points-v04", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/filter-points-v04-session", "-wp-cache", "none", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/v04-filter-annotated/unit.c", "-wp-prop", "sqrt_harness_all,sqrt_harness_point,sqrt_last_lane,sqrt_last_store,sqrt_last_value,sqrt_rvv_store,sqrt_rvv_prefix", "-wp-print", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function equivalent
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/assert.h:20: Warning: 
+  Neither code nor explicit exits and terminates for function __FC_assert,
+  generating default clauses. See -generated-spec-* options for more info.
+[wp] neon.c:13: Warning: Statement specifications not yet supported (skipped).
+[wp] rvv.c:7: Warning: Statement specifications not yet supported (skipped).
+[wp] 8 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_equivalent_loop_invariant_sqrt_rvv_prefix_established (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_equivalent_assert_sqrt_last_store (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_equivalent_assert_sqrt_harness_point (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_equivalent_assert_sqrt_last_lane (Qed 889ms) (CVC5 1.8s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_equivalent_assert_sqrt_rvv_store (Qed 2.3s) (CVC5 3.2s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_equivalent_loop_invariant_sqrt_rvv_prefix_preserved (Tactics 3) (Qed 5.8s) (CVC5 3s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_equivalent_assert_sqrt_harness_all (Tactics 2) (Qed 3.2s) (CVC5 28.1s) (Cache miss 1)

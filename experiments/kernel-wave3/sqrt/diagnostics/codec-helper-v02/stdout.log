@@ -1,0 +1,354 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/prep/original/extensions.driver", "-wp-fct", "float_bits,bits_float,proof_sqrt_point,proof_sqrt_transport,proof_sqrt_join", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-msg-key", "shell", "-wp-memlimit", "1024", "-wp-par", "16", "-wp-auto-depth", "12", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/codec-helper-v02/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/codec-helper-v02", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/codec-helper-v02-session", "-wp-cache", "none", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/v02-annotated/unit.c", "-wp-print", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function float_bits
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/string.h:137: Warning: 
+  Neither code nor explicit exits and terminates for function memcpy,
+  generating default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function bits_float
+[rte:annot] annotating function proof_sqrt_point
+[rte:annot] annotating function proof_sqrt_transport
+[rte:annot] annotating function proof_sqrt_join
+[wp] [Valid] Goal proof_sqrt_point_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_sqrt_point_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal proof_sqrt_transport_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_sqrt_transport_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal proof_sqrt_join_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_sqrt_join_terminates (Cfg) (Trivial)
+[wp] 25 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_float_bits_call_memcpy_requires_separation (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_float_bits_assigns_exit (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_float_bits_exits (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_float_bits_terminates (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_assigns_exit (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_exits (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_terminates (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_point_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_call_memcpy_requires_separation (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_transport_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_float_bits_call_memcpy_requires_valid_src (Qed 2ms) (CVC5 21ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_float_bits_call_memcpy_requires_valid_dest (Qed 2ms) (CVC5 22ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_float_bits_assigns_normal (Qed 3ms) (CVC5 797ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_float_bits_assert_copied_value (Qed 4ms) (CVC5 515ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_float_bits_ensures (Qed 4ms) (CVC5 811ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_join_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_call_memcpy_requires_valid_src (Qed 2ms) (CVC5 16ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_call_memcpy_requires_valid_dest (Qed 2ms) (CVC5 18ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_assigns_normal (Qed 4ms) (CVC5 705ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_transport_ensures_sqrt_transport_result (Qed 2ms) (CVC5 127ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_join_ensures_sqrt_join_result (Qed 2ms) (CVC5 134ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_ensures (Qed 5ms) (CVC5 794ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_assert_word_copied (Qed 4ms) (CVC5 1.5s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_point_ensures_sqrt_point_result (Qed 2ms) (CVC5 2.6s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_float_bits_assert_bits_copied (Qed 3ms) (CVC5 4.9s) (Cache miss 1)
+[wp] Proved goals:   31 / 31
+  Terminating:     3
+  Unreachable:     3
+  Qed:            11
+  CVC5:           14
+
+Goal Termination-condition (generated by kernel from "representation.c", lines 3-5) in 'float_bits':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("extensions.h", line 29) in 'float_bits':
+Let a = global(L_u_1958).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let x = read_uint32(a_2, a).
+Let r = repr_decode32(x).
+Let a_3 = global(P_x_1957).
+Let m = alloc_0[P_x_1957 <- 4][L_u_1958 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ bytes(a_2) /\ is_uint32(x).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+  (* Assertion 'bits_copied' *)
+  Have: read_uint32(a_2, a_3) = x.
+  (* Assertion 'copied_value' *)
+  Have: P_same_float(r, repr_decode32(x)).
+}
+Prove: P_same_float(r, repr_decode32(read_uint32(mem_0, a_3))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "representation.c", lines 3-5) in 'float_bits':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'bits_copied' ("representation.c", line 3):
+Let a = global(L_u_1958).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_x_1957).
+Let m = alloc_0[P_x_1957 <- 4][L_u_1958 <- 4].
+Let x = read_uint32(a_2, a).
+Let x_1 = read_uint32(a_2, a_3).
+Assume {
+  Type: bytes(mem_0) /\ bytes(a_2) /\ is_uint32(x) /\ is_uint32(x_1).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: x_1 = x.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'copied_value' ("representation.c", line 4):
+Let a = global(L_u_1958).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_x_1957).
+Let x = read_uint32(a_2, a_3).
+Let x_1 = read_uint32(a_2, a).
+Let m = alloc_0[P_x_1957 <- 4][L_u_1958 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ bytes(a_2) /\ is_uint32(x_1) /\ is_uint32(x).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+  (* Assertion 'bits_copied' *)
+  Have: x = x_1.
+}
+Prove: P_same_float(repr_decode32(x_1), repr_decode32(x)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'float_bits':
+Call Effect at line 3
+Let a = global(L_u_1958).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_x_1957).
+Let m = alloc_0[P_x_1957 <- 4][L_u_1958 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ bytes(a_2) /\ is_uint32(read_uint32(a_2, a)) /\
+      is_uint32(read_uint32(a_2, a_3)).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: invalid(alloc_0, a_1, 4).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'float_bits':
+Call Effect at line 3
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_dest' in 'memcpy'' in 'float_bits' at call 'memcpy' ("representation.c", line 3)
+:
+Assume { (* Heap *) Type: linked(alloc_0). }
+Prove: P_valid_or_empty(alloc_0[P_x_1957 <- 4][L_u_1958 <- 4],
+         global(L_u_1958), 4).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_src' in 'memcpy'' in 'float_bits' at call 'memcpy' ("representation.c", line 3)
+:
+Assume { (* Heap *) Type: linked(alloc_0). }
+Prove: P_valid_read_or_empty(alloc_0[P_x_1957 <- 4][L_u_1958 <- 4],
+         global(P_x_1957), 4).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'separation' in 'memcpy'' in 'float_bits' at call 'memcpy' ("representation.c", line 3)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by kernel from "representation.c", line 6) in 'bits_float':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("extensions.h", line 31) in 'bits_float':
+Let a = global(L_x_1962).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_u_1961).
+Let x = read_uint32(a_2, a_3).
+Let x_1 = read_uint32(a_2, a).
+Let m = alloc_0[P_u_1961 <- 4][L_x_1962 <- 4].
+Let x_2 = read_uint32(mem_0, a_3).
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(x_2) /\ bytes(a_2) /\ is_uint32(x_1) /\
+      is_uint32(x).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+  (* Assertion 'word_copied' *)
+  Have: x = x_1.
+}
+Prove: P_same_float(repr_decode32(x_1), repr_decode32(x_2)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "representation.c", line 6) in 'bits_float':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'word_copied' ("representation.c", line 6):
+Let a = global(L_x_1962).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_u_1961).
+Let m = alloc_0[P_u_1961 <- 4][L_x_1962 <- 4].
+Let x = read_uint32(a_2, a).
+Let x_1 = read_uint32(a_2, a_3).
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(read_uint32(mem_0, a_3)) /\ bytes(a_2) /\
+      is_uint32(x) /\ is_uint32(x_1).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: x_1 = x.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'bits_float':
+Call Effect at line 6
+Let a = global(L_x_1962).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_u_1961).
+Let m = alloc_0[P_u_1961 <- 4][L_x_1962 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(read_uint32(mem_0, a_3)) /\ bytes(a_2) /\
+      is_uint32(read_uint32(a_2, a)) /\ is_uint32(read_uint32(a_2, a_3)).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: invalid(alloc_0, a_1, 4).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'bits_float':
+Call Effect at line 6
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_dest' in 'memcpy'' in 'bits_float' at call 'memcpy' ("representation.c", line 6)
+:
+Assume { (* Heap *) Type: linked(alloc_0). }
+Prove: P_valid_or_empty(alloc_0[P_u_1961 <- 4][L_x_1962 <- 4],
+         global(L_x_1962), 4).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_src' in 'memcpy'' in 'bits_float' at call 'memcpy' ("representation.c", line 6)
+:
+Assume { (* Heap *) Type: linked(alloc_0). }
+Prove: P_valid_read_or_empty(alloc_0[P_u_1961 <- 4][L_x_1962 <- 4],
+         global(P_u_1961), 4).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'separation' in 'memcpy'' in 'bits_float' at call 'memcpy' ("representation.c", line 6)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_point_result' in 'proof_sqrt_point':
+Assume {
+  (* Pre-condition 'sqrt_point_source' *)
+  Have: P_same_float(x, y).
+  (* Pre-condition 'sqrt_point_value' *)
+  Have: P_same_value(r, sqrt_f32(x)).
+}
+Prove: P_same_value(r, sqrt_f32(y)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_point':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_transport_result' in 'proof_sqrt_transport':
+Let r_1 = sqrt_f32(x).
+Assume {
+  (* Pre-condition 'sqrt_transport_store' *)
+  Have: P_same_float(r, lane_0).
+  (* Pre-condition 'sqrt_transport_value' *)
+  Have: P_same_value(lane_0, r_1).
+}
+Prove: P_same_value(r, r_1).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_transport':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_join_result' in 'proof_sqrt_join':
+Let r = sqrt_f32(x).
+Assume {
+  (* Pre-condition 'sqrt_join_left' *)
+  Have: P_same_value(a, r).
+  (* Pre-condition 'sqrt_join_right' *)
+  Have: P_same_value(b, r).
+}
+Prove: P_same_value(a, b).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_join':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

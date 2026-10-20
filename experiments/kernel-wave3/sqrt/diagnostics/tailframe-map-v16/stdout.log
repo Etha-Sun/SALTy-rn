@@ -1,0 +1,242 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/prep/original/extensions.driver", "-wp-fct", "equivalent", "-wp-prover", "none", "-wp-timeout", "30", "-wp-msg-key", "shell", "-wp-memlimit", "1024", "-wp-par", "1", "-wp-auto-depth", "12", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/tailframe-map-v16/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/tailframe-map-v16", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/tailframe-map-v16-session", "-wp-cache", "none", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/v16-tailframe-annotated/unit.c", "-wp-prop", "sqrt_tail_input2_read,sqrt_tail_input2_separated", "-wp-print", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function equivalent
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/assert.h:20: Warning: 
+  Neither code nor explicit exits and terminates for function __FC_assert,
+  generating default clauses. See -generated-spec-* options for more info.
+[wp] neon.c:13: Warning: Statement specifications not yet supported (skipped).
+[wp] rvv.c:7: Warning: Statement specifications not yet supported (skipped).
+
+Goal Assertion 'sqrt_tail_input2_read' ("neon.c", line 64):
+Let m = alloc_0[L_params_4436 <- 1].
+Let x = batch_0 / 4.
+Let x_1 = -x.
+Let x_2 = 4 * n.
+Let x_3 = to_uint64(x_2).
+Let x_4 = x_3 / 4.
+Let x_5 = x_4 - x.
+Let a = shift_float32(o_base_0, x_5).
+Let a_1 = shift_float32(o_base_0, 0).
+Let x_6 = 4 * x_4.
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, x_6).
+Let a_3 = memcpy(a_2, a, mem_undef_1, a, 8).
+Let a_4 = vy_lo_0.F17_lane.
+Let a_5 = shift_float32(i_base_0, x_5).
+Let a_6 = vsqrtq_f32_0.F16_lane.
+Let a_7 = vld1q_f32_0.F16_lane.
+Let x_7 = (batch_0 % 8) / 4.
+Let a_8 = shift_float32(i_base_0, 0).
+Let x_8 = 12 + x_2.
+Let a_9 = shift_float32(right_0, 0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(batch_0) /\ is_uint64(n) /\ bytes(a_2) /\
+      bytes(a_3).
+  (* Heap *)
+  Type: (region(i_base_0.base) <= 0) /\ (region(o_base_0.base) <= 0) /\
+      (region(right_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: (0 < n) /\ (n <= 4611686018427387900).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_1, x_2).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_9, x_2).
+  (* Pre-condition *)
+  Have: separated(a_1, x_2, a_9, x_2).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, a_8, x_8) /\ separated(a_1, x_2, a_8, x_8) /\
+      separated(a_9, x_2, a_8, x_8).
+  (* Initializer *)
+  Init: read_sint8(mem_0,
+          shiftfield_F4_xnn_f32_default_params_unused(global(L_params_4436)))
+          = 0.
+  (* Call '__FC_assert' *)
+  Have: x_3 != 0.
+  (* Call '__FC_assert' *)
+  Have: a_8 != null.
+  (* Call '__FC_assert' *)
+  Have: a_1 != null.
+  (* Invariant *)
+  Have: ((x_3 % 4) = 0) /\ (x_3 <= x_6).
+  (* Invariant *)
+  Have: valid_rw(m, a_1, x_6).
+  (* Invariant *)
+  Have: ((batch_0 % 4) = 0) /\ (0 <= batch_0) /\ (batch_0 <= x_6).
+  (* Invariant *)
+  Have: valid_rw(m, a, 4 * x).
+  (* Invariant *)
+  Have: forall i : Z. ((0 <= i) -> (((i + x) < x_4) ->
+      P_same_value(repr_decode32(read_uint32(a_2, shift_float32(o_base_0, i))),
+        sqrt_f32(repr_decode32(read_uint32(a_2, shift_float32(i_base_0, i))))))).
+  (* Else *)
+  Have: batch_0 <= 15.
+  (* Assertion *)
+  Have: (batch_0 = 4) \/ (batch_0 = 8) \/ (batch_0 = 12).
+  (* Call 'proof_f32_tail_bits' *)
+  Have: (((batch_0 = 4) \/ (batch_0 = 12)) <-> bit_test(batch_0, 2)) /\
+      ((if ((batch_0 = 4) | (batch_0 = 12)) then 1 else 0) = x_7) /\
+      (x = (2 + x_7)) /\
+      (x = (2 + (if ((batch_0 = 4) | (batch_0 = 12)) then 1 else 0))) /\
+      bit_test(batch_0, 3).
+  (* Then *)
+  Have: batch_0 != 0.
+  (* Call 'vld1q_f32' *)
+  Have: valid_rd(m, a_5, 16) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 3) ->
+       P_same_float(a_7[i],
+         repr_decode32(read_uint32(a_2, shift_float32(i_base_0, i + x_4 - x))))))).
+  (* Call 'vsqrtq_f32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      P_same_value(a_6[i], sqrt_f32(a_7[i])))).
+  (* Call 'vget_low_f32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 1) ->
+      P_same_float(a_4[i], a_6[i]))).
+  (* Then *)
+  Have: (batch_0 = 8) \/ (batch_0 = 12).
+  (* Call 'proof_sqrt2_input' *)
+  Have: valid_rd(m, a_5, 8) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 1) ->
+       P_same_value(a_6[i], sqrt_f32(a_7[i]))))) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 1) ->
+       P_same_float(a_7[i],
+         repr_decode32(read_uint32(a_2, shift_float32(i_base_0, i + x_4 - x))))))).
+  (* Assertion 'sqrt_neon2_values' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 1) ->
+      P_same_value(a_4[i],
+        sqrt_f32(repr_decode32(read_uint32(a_2,
+                                 shift_float32(i_base_0, i + x_4 - x))))))).
+  (* Call 'vst1_f32' *)
+  Have: valid_rw(m, a, 8) /\
+      (forall a_10 : addr. (valid_rd(m, a_10, 4) ->
+       (separated(a_10, 4, a, 8) ->
+       P_same_float(repr_decode32(read_uint32(a_3, a_10)),
+         repr_decode32(read_uint32(a_2, a_10)))))) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 1) ->
+       P_same_float(repr_decode32(read_uint32(a_3,
+                                    shift_float32(o_base_0, i + x_4 - x))),
+         a_4[i])))).
+}
+Prove: valid_rd(m, shift_float32(i_base_0, 2 + x_4 - x), 4).
+
+------------------------------------------------------------
+
+Goal Assertion 'sqrt_tail_input2_separated' ("neon.c", line 65):
+Let m = alloc_0[L_params_4436 <- 1].
+Let x = batch_0 / 4.
+Let x_1 = -x.
+Let x_2 = 4 * n.
+Let x_3 = to_uint64(x_2).
+Let x_4 = x_3 / 4.
+Let a = shift_float32(i_base_0, 2 + x_4 - x).
+Let x_5 = x_4 - x.
+Let a_1 = shift_float32(o_base_0, x_5).
+Let a_2 = shift_float32(o_base_0, 0).
+Let x_6 = 4 * x_4.
+Let a_3 = memcpy(mem_0, a_2, mem_undef_0, a_2, x_6).
+Let a_4 = memcpy(a_3, a_1, mem_undef_1, a_1, 8).
+Let a_5 = vy_lo_0.F17_lane.
+Let a_6 = shift_float32(i_base_0, x_5).
+Let a_7 = vsqrtq_f32_0.F16_lane.
+Let a_8 = vld1q_f32_0.F16_lane.
+Let x_7 = (batch_0 % 8) / 4.
+Let a_9 = shift_float32(i_base_0, 0).
+Let x_8 = 12 + x_2.
+Let a_10 = shift_float32(right_0, 0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(batch_0) /\ is_uint64(n) /\ bytes(a_3) /\
+      bytes(a_4).
+  (* Heap *)
+  Type: (region(i_base_0.base) <= 0) /\ (region(o_base_0.base) <= 0) /\
+      (region(right_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: (0 < n) /\ (n <= 4611686018427387900).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_2, x_2).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_10, x_2).
+  (* Pre-condition *)
+  Have: separated(a_2, x_2, a_10, x_2).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, a_9, x_8) /\ separated(a_2, x_2, a_9, x_8) /\
+      separated(a_10, x_2, a_9, x_8).
+  (* Initializer *)
+  Init: read_sint8(mem_0,
+          shiftfield_F4_xnn_f32_default_params_unused(global(L_params_4436)))
+          = 0.
+  (* Call '__FC_assert' *)
+  Have: x_3 != 0.
+  (* Call '__FC_assert' *)
+  Have: a_9 != null.
+  (* Call '__FC_assert' *)
+  Have: a_2 != null.
+  (* Invariant *)
+  Have: ((x_3 % 4) = 0) /\ (x_3 <= x_6).
+  (* Invariant *)
+  Have: valid_rw(m, a_2, x_6).
+  (* Invariant *)
+  Have: ((batch_0 % 4) = 0) /\ (0 <= batch_0) /\ (batch_0 <= x_6).
+  (* Invariant *)
+  Have: valid_rw(m, a_1, 4 * x).
+  (* Invariant *)
+  Have: forall i : Z. ((0 <= i) -> (((i + x) < x_4) ->
+      P_same_value(repr_decode32(read_uint32(a_3, shift_float32(o_base_0, i))),
+        sqrt_f32(repr_decode32(read_uint32(a_3, shift_float32(i_base_0, i))))))).
+  (* Else *)
+  Have: batch_0 <= 15.
+  (* Assertion *)
+  Have: (batch_0 = 4) \/ (batch_0 = 8) \/ (batch_0 = 12).
+  (* Call 'proof_f32_tail_bits' *)
+  Have: (((batch_0 = 4) \/ (batch_0 = 12)) <-> bit_test(batch_0, 2)) /\
+      ((if ((batch_0 = 4) | (batch_0 = 12)) then 1 else 0) = x_7) /\
+      (x = (2 + x_7)) /\
+      (x = (2 + (if ((batch_0 = 4) | (batch_0 = 12)) then 1 else 0))) /\
+      bit_test(batch_0, 3).
+  (* Then *)
+  Have: batch_0 != 0.
+  (* Call 'vld1q_f32' *)
+  Have: valid_rd(m, a_6, 16) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 3) ->
+       P_same_float(a_8[i],
+         repr_decode32(read_uint32(a_3, shift_float32(i_base_0, i + x_4 - x))))))).
+  (* Call 'vsqrtq_f32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      P_same_value(a_7[i], sqrt_f32(a_8[i])))).
+  (* Call 'vget_low_f32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 1) ->
+      P_same_float(a_5[i], a_7[i]))).
+  (* Then *)
+  Have: (batch_0 = 8) \/ (batch_0 = 12).
+  (* Call 'proof_sqrt2_input' *)
+  Have: valid_rd(m, a_6, 8) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 1) ->
+       P_same_value(a_7[i], sqrt_f32(a_8[i]))))) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 1) ->
+       P_same_float(a_8[i],
+         repr_decode32(read_uint32(a_3, shift_float32(i_base_0, i + x_4 - x))))))).
+  (* Assertion 'sqrt_neon2_values' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 1) ->
+      P_same_value(a_5[i],
+        sqrt_f32(repr_decode32(read_uint32(a_3,
+                                 shift_float32(i_base_0, i + x_4 - x))))))).
+  (* Call 'vst1_f32' *)
+  Have: valid_rw(m, a_1, 8) /\
+      (forall a_11 : addr. (valid_rd(m, a_11, 4) ->
+       (separated(a_11, 4, a_1, 8) ->
+       P_same_float(repr_decode32(read_uint32(a_4, a_11)),
+         repr_decode32(read_uint32(a_3, a_11)))))) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 1) ->
+       P_same_float(repr_decode32(read_uint32(a_4,
+                                    shift_float32(o_base_0, i + x_4 - x))),
+         a_5[i])))).
+  (* Assertion 'sqrt_tail_input2_read' *)
+  Have: valid_rd(m, a, 4).
+}
+Prove: separated(a, 4, a_1, 8).
+
+------------------------------------------------------------

@@ -1,0 +1,70 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/prep/original/extensions.driver", "-wp-fct", "sqrt_context_true,sqrt_context_false,sqrt_context_arbitrary_equal", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-msg-key", "shell", "-wp-memlimit", "1024", "-wp-par", "8", "-wp-auto-depth", "12", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/context-controls-v22/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/context-controls-v22", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/context-controls-v22-session", "-wp-cache", "none", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/v22-context-control.c", "-wp-print", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing v22-context-control.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function sqrt_context_true
+[rte:annot] annotating function sqrt_context_false
+[rte:annot] annotating function sqrt_context_arbitrary_equal
+[wp] [Valid] Goal sqrt_context_true_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal sqrt_context_true_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal sqrt_context_false_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal sqrt_context_false_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal sqrt_context_arbitrary_equal_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal sqrt_context_arbitrary_equal_terminates (Cfg) (Trivial)
+[wp] 6 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_sqrt_context_false_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_sqrt_context_true_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_sqrt_context_true_ensures (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_sqrt_context_arbitrary_equal_assigns (Qed)
+[wp] [Unsuccess] bytes_extensions_acsl-bits_sqrt_context_false_ensures (Qed 0.90ms) (Z3) (Cache miss 2)
+[wp] [Unsuccess] bytes_extensions_acsl-bits_sqrt_context_arbitrary_equal_ensures (Qed 2ms) (Z3) (Cache miss 2)
+[wp] Proved goals:   10 / 12
+  Terminating:     3
+  Unreachable:     3
+  Qed:             4
+  Unsuccess:       2
+[wp] Updated session
+   - 2 new scripts to complete
+
+Goal Post-condition ("v22-context-control.c", line 2) in 'sqrt_context_true':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'sqrt_context_true':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("v22-context-control.c", line 4) in 'sqrt_context_false':
+Prove: false.
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+Prover Script returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'sqrt_context_false':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("v22-context-control.c", line 6) in 'sqrt_context_arbitrary_equal':
+Prove: P_same_value(a, b).
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+Prover Script returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'sqrt_context_arbitrary_equal':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

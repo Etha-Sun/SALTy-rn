@@ -1,0 +1,17 @@
+--- a/libc/math.h
++++ b/libc/math.h
+@@ -1413,7 +1413,13 @@
+ */
+ extern double fabs(double x);
+ 
+-/*@
++/*@ logic float fc_ieee_fabs32(float x); */
++/*@
++  ensures native_abs_value:
++    \eq_float(\result,fc_ieee_fabs32(x)) ||
++    (\is_NaN(\result) && \is_NaN(fc_ieee_fabs32(x)));
++  ensures native_abs_sign:
++    !\is_NaN(\result) ==> \sign(\result)==\sign(fc_ieee_fabs32(x));
+   assigns \result \from x;
+   behavior normal_argument:
+     assumes finite_arg: \is_finite(x);

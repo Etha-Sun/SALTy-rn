@@ -1,0 +1,99 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/prep/original/extensions.driver", "-wp-fct", "proof_sqrt_double_cast,proof_sqrt_double_square,proof_sqrt_search_initial", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-msg-key", "shell", "-wp-memlimit", "1024", "-wp-par", "12", "-wp-auto-depth", "12", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/double-bodies-v10/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/double-bodies-v10", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/double-bodies-v10-session", "-wp-cache", "none", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/v10-double-annotated/unit.c", "-wp-print", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function proof_sqrt_double_cast
+[rte:annot] annotating function proof_sqrt_double_square
+[rte:annot] annotating function proof_sqrt_search_initial
+[wp] [Valid] Goal proof_sqrt_double_cast_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_sqrt_double_cast_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal proof_sqrt_double_square_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_sqrt_double_square_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal proof_sqrt_search_initial_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_sqrt_search_initial_terminates (Cfg) (Trivial)
+[wp] 8 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_search_initial_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_double_square_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_double_cast_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_double_cast_ensures_sqrt_double_cast_same (Qed 1ms) (CVC5 102ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_search_initial_ensures_sqrt_search_positive (Qed 1ms) (CVC5 592ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_search_initial_ensures_sqrt_search_initial_upper (Qed 1ms) (CVC5 655ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_double_square_ensures_sqrt_double_square_non_nan (Qed 1ms) (CVC5 937ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_double_square_ensures_sqrt_double_square_same (Qed 1ms) (CVC5 1.2s) (Cache miss 1)
+[wp] Proved goals:   14 / 14
+  Terminating:     3
+  Unreachable:     3
+  Qed:             3
+  CVC5:            5
+
+Goal Post-condition 'sqrt_double_cast_same' in 'proof_sqrt_double_cast':
+Assume { (* Pre-condition *) Have: P_same_float(a, b). }
+Prove: P_same_double(cast_f32_f64(a), cast_f32_f64(b)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_double_cast':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_double_square_same' in 'proof_sqrt_double_square':
+Assume { (* Pre-condition *) Have: P_same_double(a, b). }
+Prove: P_same_double(mul_f64(a, a), mul_f64(b, b)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_double_square_non_nan' in 'proof_sqrt_double_square':
+Assume {
+  (* Goal *)
+  When: is_NaN_f64(mul_f64(a, a)).
+  (* Pre-condition *)
+  Have: P_same_double(a, b).
+}
+Prove: is_NaN_f64(a).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_double_square':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_search_positive' in 'proof_sqrt_search_initial':
+Assume {
+  (* Pre-condition *)
+  Have: (!is_NaN_f32(x)) /\ (!is_infinite_f32(x)).
+  (* Pre-condition *)
+  Have: (sign_f32(to_f32(1.0)) = sign_f32(x)) /\ (!eq_f32(x, to_f32(.0))).
+}
+Prove: lt_f64(to_f64(.0), cast_f32_f64(x)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_search_initial_upper' in 'proof_sqrt_search_initial':
+Let r = repr_decode32(1602224128).
+Assume {
+  (* Pre-condition *)
+  Have: (!is_NaN_f32(x)) /\ (!is_infinite_f32(x)).
+  (* Pre-condition *)
+  Have: (sign_f32(to_f32(1.0)) = sign_f32(x)) /\ (!eq_f32(x, to_f32(.0))).
+}
+Prove: lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_search_initial':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

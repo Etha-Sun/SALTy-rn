@@ -1,0 +1,587 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/prep/original/extensions.driver", "-wp-fct", "control_reencode,control_float_bits,control_bits_float,control_true,control_false,control_add,control_negative_zero,control_word_copy", "-wp-prover", "z3,cvc5", "-wp-timeout", "30", "-wp-msg-key", "shell", "-wp-memlimit", "1024", "-wp-par", "8", "-wp-auto-depth", "12", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/control03/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/control03", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/control03-session", "-wp-cache", "none", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-control.c", "-wp-print", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing model-control.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function control_reencode
+[rte:annot] annotating function control_float_bits
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/string.h:137: Warning: 
+  Neither code nor explicit exits and terminates for function memcpy,
+  generating default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function control_bits_float
+[rte:annot] annotating function control_true
+[rte:annot] annotating function control_false
+[rte:annot] annotating function control_add
+[rte:annot] annotating function control_negative_zero
+[rte:annot] annotating function control_word_copy
+[wp] [Valid] Goal control_reencode_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal control_reencode_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal control_true_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal control_true_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal control_false_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal control_false_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal control_add_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal control_add_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal control_negative_zero_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal control_negative_zero_terminates (Cfg) (Trivial)
+[wp] 42 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_terminates (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_reencode_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_exits (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_ensures_decoded (Qed 4ms) (CVC5 746ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_ensures_encoded_non_nan (Qed 4ms) (CVC5 737ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_assigns_normal_part1 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_assigns_exit_part1 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_assert_control_decoded (Qed 3ms) (CVC5 1.2s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_assigns_normal_part2 (Qed 2ms) (CVC5 759ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_assigns_exit_part2 (Qed 2ms) (CVC5 700ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_call_memcpy_requires_valid_dest (Qed 1ms) (Z3 11ms) (Cache miss 2)
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_call_memcpy_requires_separation (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_call_memcpy_requires_valid_src (Qed 1ms) (Z3 8ms) (Cache miss 2)
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_call_control_reencode_requires_2 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_bits_float_terminates (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_bits_float_exits (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_call_control_reencode_requires (Qed 3ms) (Z3 134ms) (Cache miss 2)
+[wp] [Valid] bytes_extensions_acsl-bits_control_float_bits_assert_control_word_copied (Qed 2ms) (CVC5 4.5s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_control_bits_float_ensures_decoded (Qed 3ms) (CVC5 1.3s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_control_bits_float_assigns_exit (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_bits_float_assigns_normal (Qed 2ms) (CVC5 760ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_control_bits_float_call_memcpy_requires_separation (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_bits_float_call_memcpy_requires_valid_src (Qed 0.78ms) (Z3 11ms) (Cache miss 2)
+[wp] [Valid] bytes_extensions_acsl-bits_control_bits_float_call_memcpy_requires_valid_dest (Qed 1ms) (Z3 19ms) (Cache miss 2)
+[wp] [Valid] bytes_extensions_acsl-bits_control_true_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_true_ensures (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_false_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_add_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_add_ensures (Qed 0.79ms) (CVC5 10ms) (Cache miss 2)
+[wp] [Valid] bytes_extensions_acsl-bits_control_negative_zero_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_word_copy_terminates (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_negative_zero_ensures (Qed 1ms) (Z3 8ms) (Cache miss 2)
+[wp] [Valid] bytes_extensions_acsl-bits_control_word_copy_exits (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_bits_float_assert_control_bits_copied (Qed 4ms) (CVC5 1.5s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_control_word_copy_assigns_exit (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_word_copy_call_memcpy_requires_valid_dest (Qed 0.94ms) (Z3 9ms) (Cache miss 2)
+[wp] [Valid] bytes_extensions_acsl-bits_control_word_copy_call_memcpy_requires_valid_src (Qed 1ms) (Z3 8ms) (Cache miss 2)
+[wp] [Valid] bytes_extensions_acsl-bits_control_word_copy_call_memcpy_requires_separation (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_control_word_copy_assigns_normal (Qed 2ms) (CVC5 797ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_control_word_copy_ensures (Qed 3ms) (CVC5 1.2s) (Cache miss 1)
+[wp] [Unsuccess] bytes_extensions_acsl-bits_control_reencode_ensures (Qed 0.81ms) (Z3) (Cache miss 2)
+[wp] [Unsuccess] bytes_extensions_acsl-bits_control_false_ensures (Z3) (Cache miss 2)
+[wp] Proved goals:   50 / 52
+  Terminating:     5
+  Unreachable:     5
+  Qed:            20
+  CVC5:           12
+  Z3:              8
+  Unsuccess:       2
+
+Goal Post-condition ("model-control.c", line 16) in 'control_reencode':
+Assume {
+  Type: is_uint32(word_0).
+  (* Goal *)
+  When: !is_NaN_f32(x).
+  (* Pre-condition *)
+  Have: (0 <= word_0) /\ (word_0 <= 4294967295).
+  (* Pre-condition *)
+  Have: P_same_float(repr_decode32(word_0), x).
+}
+Prove: repr_encode32(x) = word_0.
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_reencode':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by kernel from "model-control.c", lines 23-30) in 'control_float_bits':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'decoded' in 'control_float_bits':
+Let a = global(L_word_1036).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let x = read_uint32(a_2, a).
+Let a_3 = repr_decode32(x).
+Let r = repr_decode32(x).
+Let a_4 = global(P_x_1033).
+Let m = alloc_0[P_x_1033 <- 4][L_word_1036 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ bytes(a_2) /\ is_uint32(x).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_4, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_4, 4).
+  (* Assertion 'control_word_copied' *)
+  Have: read_uint32(a_2, a_4) = x.
+  (* Assertion 'control_decoded' *)
+  Have: P_same_float(r, a_3).
+  (* Call 'control_reencode' *)
+  Have: (0 <= x) /\ (x <= 4294967295) /\
+      (((!is_NaN_f32(a_3)) -> (repr_encode32(a_3) = x))).
+}
+Prove: P_same_float(r, repr_decode32(read_uint32(mem_0, a_4))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'encoded_non_nan' in 'control_float_bits':
+Let a = global(L_word_1036).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let x = read_uint32(a_2, a).
+Let a_3 = repr_decode32(x).
+Let a_4 = global(P_x_1033).
+Let m = alloc_0[P_x_1033 <- 4][L_word_1036 <- 4].
+Let a_5 = repr_decode32(read_uint32(mem_0, a_4)).
+Assume {
+  Type: bytes(mem_0) /\ bytes(a_2) /\ is_uint32(x).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Goal *)
+  When: !is_NaN_f32(a_5).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_4, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_4, 4).
+  (* Assertion 'control_word_copied' *)
+  Have: read_uint32(a_2, a_4) = x.
+  (* Assertion 'control_decoded' *)
+  Have: P_same_float(repr_decode32(x), a_3).
+  (* Call 'control_reencode' *)
+  Have: (0 <= x) /\ (x <= 4294967295) /\
+      (((!is_NaN_f32(a_3)) -> (repr_encode32(a_3) = x))).
+}
+Prove: x = repr_encode32(a_5).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "model-control.c", lines 23-30) in 'control_float_bits':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'control_word_copied' ("model-control.c", line 26):
+Let a = global(L_word_1036).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_x_1033).
+Let m = alloc_0[P_x_1033 <- 4][L_word_1036 <- 4].
+Let x = read_uint32(a_2, a).
+Let x_1 = read_uint32(a_2, a_3).
+Assume {
+  Type: bytes(mem_0) /\ bytes(a_2) /\ is_uint32(x) /\ is_uint32(x_1).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: x_1 = x.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'control_decoded' ("model-control.c", line 27):
+Let a = global(L_word_1036).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_x_1033).
+Let x = read_uint32(a_2, a_3).
+Let x_1 = read_uint32(a_2, a).
+Let m = alloc_0[P_x_1033 <- 4][L_word_1036 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ bytes(a_2) /\ is_uint32(x_1) /\ is_uint32(x).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+  (* Assertion 'control_word_copied' *)
+  Have: x = x_1.
+}
+Prove: P_same_float(repr_decode32(x_1), repr_decode32(x)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_float_bits' (1/2):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_float_bits' (2/2):
+Call Effect at line 25
+Let a = global(L_word_1036).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_x_1033).
+Let m = alloc_0[P_x_1033 <- 4][L_word_1036 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ bytes(a_2) /\ is_uint32(read_uint32(a_2, a)) /\
+      is_uint32(read_uint32(a_2, a_3)).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: invalid(alloc_0, a_1, 4).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_float_bits' (1/2):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_float_bits' (2/2):
+Call Effect at line 25
+Let a = global(L_word_1036).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_x_1033).
+Let m = alloc_0[P_x_1033 <- 4][L_word_1036 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ bytes(a_2) /\ is_uint32(read_uint32(a_2, a)) /\
+      is_uint32(read_uint32(a_2, a_3)).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: invalid(alloc_0, a_1, 4).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_dest' in 'memcpy'' in 'control_float_bits' at call 'memcpy' ("model-control.c", line 25)
+:
+Assume { (* Heap *) Type: linked(alloc_0). }
+Prove: P_valid_or_empty(alloc_0[P_x_1033 <- 4][L_word_1036 <- 4],
+         global(L_word_1036), 4).
+Prover CVC5 returns Valid
+Prover Z3 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_src' in 'memcpy'' in 'control_float_bits' at call 'memcpy' ("model-control.c", line 25)
+:
+Assume { (* Heap *) Type: linked(alloc_0). }
+Prove: P_valid_read_or_empty(alloc_0[P_x_1033 <- 4][L_word_1036 <- 4],
+         global(P_x_1033), 4).
+Prover CVC5 returns Valid
+Prover Z3 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'separation' in 'memcpy'' in 'control_float_bits' at call 'memcpy' ("model-control.c", line 25)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("model-control.c", line 13) in 'control_reencode'' in 'control_float_bits' at call 'control_reencode' ("model-control.c", line 28)
+:
+Let a = global(L_word_1036).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let x = read_uint32(a_2, a).
+Let a_3 = global(P_x_1033).
+Let x_1 = read_uint32(a_2, a_3).
+Let m = alloc_0[P_x_1033 <- 4][L_word_1036 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ bytes(a_2) /\ is_uint32(x) /\ is_uint32(x_1).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+  (* Assertion 'control_word_copied' *)
+  Have: x_1 = x.
+  (* Assertion 'control_decoded' *)
+  Have: P_same_float(repr_decode32(x), repr_decode32(x_1)).
+}
+Prove: (0 <= x) /\ (x <= 4294967295).
+Prover CVC5 returns Valid
+Prover Z3 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("model-control.c", line 14) in 'control_reencode'' in 'control_float_bits' at call 'control_reencode' ("model-control.c", line 28)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by kernel from "model-control.c", lines 34-39) in 'control_bits_float':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'decoded' in 'control_bits_float':
+Let a = global(L_x_1042).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_word_1039).
+Let x = read_uint32(a_2, a_3).
+Let x_1 = read_uint32(a_2, a).
+Let m = alloc_0[P_word_1039 <- 4][L_x_1042 <- 4].
+Let x_2 = read_uint32(mem_0, a_3).
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(x_2) /\ bytes(a_2) /\ is_uint32(x_1) /\
+      is_uint32(x).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+  (* Assertion 'control_bits_copied' *)
+  Have: x = x_1.
+}
+Prove: P_same_float(repr_decode32(x_1), repr_decode32(x_2)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "model-control.c", lines 34-39) in 'control_bits_float':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'control_bits_copied' ("model-control.c", line 37):
+Let a = global(L_x_1042).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_word_1039).
+Let m = alloc_0[P_word_1039 <- 4][L_x_1042 <- 4].
+Let x = read_uint32(a_2, a).
+Let x_1 = read_uint32(a_2, a_3).
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(read_uint32(mem_0, a_3)) /\ bytes(a_2) /\
+      is_uint32(x) /\ is_uint32(x_1).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: x_1 = x.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_bits_float':
+Call Effect at line 36
+Let a = global(L_x_1042).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_word_1039).
+Let m = alloc_0[P_word_1039 <- 4][L_x_1042 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(read_uint32(mem_0, a_3)) /\ bytes(a_2) /\
+      is_uint32(read_uint32(a_2, a)) /\ is_uint32(read_uint32(a_2, a_3)).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: invalid(alloc_0, a_1, 4).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_bits_float':
+Call Effect at line 36
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_dest' in 'memcpy'' in 'control_bits_float' at call 'memcpy' ("model-control.c", line 36)
+:
+Assume { (* Heap *) Type: linked(alloc_0). }
+Prove: P_valid_or_empty(alloc_0[P_word_1039 <- 4][L_x_1042 <- 4],
+         global(L_x_1042), 4).
+Prover CVC5 returns Valid
+Prover Z3 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_src' in 'memcpy'' in 'control_bits_float' at call 'memcpy' ("model-control.c", line 36)
+:
+Assume { (* Heap *) Type: linked(alloc_0). }
+Prove: P_valid_read_or_empty(alloc_0[P_word_1039 <- 4][L_x_1042 <- 4],
+         global(P_word_1039), 4).
+Prover CVC5 returns Valid
+Prover Z3 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'separation' in 'memcpy'' in 'control_bits_float' at call 'memcpy' ("model-control.c", line 36)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("model-control.c", line 41) in 'control_true':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_true':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("model-control.c", line 44) in 'control_false':
+Prove: false.
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_false':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("model-control.c", line 47) in 'control_add':
+Prove: P_same_float(add_f32(cast_f64_f32(to_f64(1.0)),
+                      cast_f64_f32(to_f64(2.0))), to_f32(3.0)).
+Prover CVC5 returns Valid
+Prover Z3 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_add':
+Effect at line 48
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("model-control.c", line 50) in 'control_negative_zero':
+Prove: sign_f32(neg_f32(to_f32(.0))) = sign_f32(to_f32(-1.0)).
+Prover CVC5 returns Valid
+Prover Z3 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_negative_zero':
+Effect at line 51
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by kernel from "model-control.c", lines 54-58) in 'control_word_copy':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("model-control.c", line 53) in 'control_word_copy':
+Let a = global(L_result_1062).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_word_1059).
+Let m = alloc_0[P_word_1059 <- 4][L_result_1062 <- 4].
+Let x = read_uint32(mem_0, a_3).
+Let x_1 = read_uint32(a_2, a).
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(x) /\ bytes(a_2) /\ is_uint32(x_1).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: x_1 = x.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "model-control.c", lines 54-58) in 'control_word_copy':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_word_copy':
+Call Effect at line 56
+Let a = global(L_result_1062).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_word_1059).
+Let m = alloc_0[P_word_1059 <- 4][L_result_1062 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(read_uint32(mem_0, a_3)) /\ bytes(a_2) /\
+      is_uint32(read_uint32(a_2, a)).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: invalid(alloc_0, a_1, 4).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_word_copy':
+Call Effect at line 56
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_dest' in 'memcpy'' in 'control_word_copy' at call 'memcpy' ("model-control.c", line 56)
+:
+Assume { (* Heap *) Type: linked(alloc_0). }
+Prove: P_valid_or_empty(alloc_0[P_word_1059 <- 4][L_result_1062 <- 4],
+         global(L_result_1062), 4).
+Prover CVC5 returns Valid
+Prover Z3 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_src' in 'memcpy'' in 'control_word_copy' at call 'memcpy' ("model-control.c", line 56)
+:
+Assume { (* Heap *) Type: linked(alloc_0). }
+Prove: P_valid_read_or_empty(alloc_0[P_word_1059 <- 4][L_result_1062 <- 4],
+         global(P_word_1059), 4).
+Prover CVC5 returns Valid
+Prover Z3 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'separation' in 'memcpy'' in 'control_word_copy' at call 'memcpy' ("model-control.c", line 56)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

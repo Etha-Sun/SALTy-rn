@@ -1,0 +1,65 @@
+void test_rvv(
+    const uint32_t* input,
+    uint32_t* output,
+    size_t input_stride,
+    size_t output_stride,
+    size_t block_width,
+    size_t block_height) XNN_OOB_READS
+{
+  /*@ ghost const uint32_t *src0=input; */
+  /*@ ghost uint32_t *dst0=output; */
+  /*@ ghost size_t W=block_width,H=block_height,IS=input_stride/4,OS=output_stride/4; */
+  /*@ ghost IntegrationRvvEntry: ; */
+  /*@ assert input_stride==4*IS && output_stride==4*OS; */
+#line 9 "./rvv.c"
+  assert(block_width == 1 || output_stride >= block_height * sizeof(uint32_t));
+#line 10 "./rvv.c"
+  assert(block_height == 1 || input_stride >= block_width * sizeof(uint32_t));
+
+  size_t bw = block_width;
+  /*@ loop invariant 0<=bw<=W;
+      loop invariant integration_input_allocation: \valid_read(src0+(0..H*IS));
+      loop invariant integration_output_allocation: \valid(dst0+(0..W*OS-1));
+      loop invariant integration_future_columns: \forall integer c,r; W-bw<=c<W && 0<=r<OS ==> dst0[c*OS+r]==\at(output,IntegrationRvvEntry)[c*OS+r];
+      loop invariant input==src0+(W-bw);
+      loop invariant output==dst0+(W-bw)*OS;
+      loop invariant \forall integer c,r; 0<=c<W-bw && 0<=r<H ==> dst0[c*OS+r]==src0[r*IS+c];
+      loop invariant \forall integer c,r; 0<=c<W && H<=r<OS ==> dst0[c*OS+r]==\at(output,IntegrationRvvEntry)[c*OS+r];
+      loop assigns bw,input,output,dst0[0..W*OS-1];
+      loop variant bw;
+  */
+  while (bw > 0) {
+    size_t vl = __riscv_vsetvl_e32m8(bw);
+    /*@ assert integration_vl_exact: vl==(bw<32?bw:32); */
+    /*@ assert integration_vl_positive: 0<vl && vl<=bw && vl<=32; */
+    const uint32_t* i = input;
+    uint32_t* o = output;
+    size_t bh = block_height;
+    
+    /*@ loop invariant 0<=bh<=H;
+        loop invariant integration_completed_columns: \forall integer c,r; 0<=c<W-bw && 0<=r<H ==> dst0[c*OS+r]==src0[r*IS+c];
+        loop invariant integration_future_columns_inner: \forall integer c,r; W-bw+vl<=c<W && 0<=r<OS ==> dst0[c*OS+r]==\at(output,IntegrationRvvEntry)[c*OS+r];
+        loop invariant 0<vl<=bw && vl<=32;
+        loop invariant i==src0+(W-bw)+(H-bh)*IS;
+        loop invariant o==dst0+(W-bw)*OS+(H-bh);
+        loop invariant \forall integer c,r; W-bw<=c<W && c<W-bw+vl && 0<=r<H-bh ==> dst0[c*OS+r]==src0[r*IS+c];
+        loop invariant \forall integer c,r; W-bw<=c<W && c<W-bw+vl && H<=r<OS ==> dst0[c*OS+r]==\at(output,IntegrationRvvEntry)[c*OS+r];
+        loop assigns bh,i,o,dst0[0..W*OS-1];
+        loop variant bh;
+    */
+    while (bh > 0) {
+      vuint32m8_t v = __riscv_vle32_v_u32m8(i, vl);
+      __riscv_vsse32_v_u32m8(o, output_stride, v, vl);
+      /*@ assert integration_transpose_row: \forall integer j; 0<=j<vl ==> dst0[(W-bw+j)*OS+(H-bh)]==src0[(H-bh)*IS+(W-bw+j)]; */
+      
+      i = (const uint32_t*) ((uintptr_t) i + input_stride);
+      /*@ assert i==src0+(W-bw)+(H-bh+1)*IS; */
+      o += 1;
+      bh -= 1;
+    }
+    
+    input += vl;
+    output = (uint32_t*) ((uintptr_t) output + vl * output_stride);
+    bw -= vl;
+  }
+}

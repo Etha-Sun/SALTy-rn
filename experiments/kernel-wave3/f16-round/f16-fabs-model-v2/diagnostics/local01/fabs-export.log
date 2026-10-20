@@ -1,0 +1,273 @@
+# Independent fabsf-contract-v2 invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/f16-fabs-model-v2/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-wp-par", "24", "-wp-prover", "none", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-cache", "none", "-wp-model", "Typed+float", "-warn-special-float", "none", "/tmp/f16-fabs-model-v2-kernel-local01/annotated/unit.c", "-wp-fct", "vabsq_f32,__riscv_vfabs_v_f32m8", "-wp-report-json", "/tmp/f16-fabs-model-v2-kernel-local01/fabs-export-raw.json", "-wp-print", "-wp-prop", "@invariant", "-wp-out", "/tmp/f16-fabs-model-v2-kernel-local01/export", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/f16-fabs-model-v2/.build/wp-share", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/f16-fabs-model-v2/libc -I.", "-cpp-frama-c-compliant", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-fma/fma.driver,/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/f16-fabs-model-v2/fabs.driver"]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function vabsq_f32
+[kernel:annot:missing-spec] /srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/f16-fabs-model-v2/libc/math.h:1438: Warning: 
+  Neither code nor explicit exits and terminates for function fabsf, generating
+  default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function __riscv_vfabs_v_f32m8
+
+Goal Establishment of Invariant ("integer-f32-f16-vcvt.c", line 299):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant ("integer-f32-f16-vcvt.c", line 299):
+Let a_1 = a.F14_lane.
+Let a_2 = a_1[i].
+Let r = of_f32(v_1).
+Let r_1 = native_abs_f32(a_2).
+Let r_2 = of_f32(a_2).
+Assume {
+  Type: is_uint64(i).
+  (* Invariant *)
+  Have: (0 <= i) /\ (i <= 4).
+  (* Invariant *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < i) ->
+      P_same_float(v[i_1], L_L_fabsf(a_1[i_1])))).
+  (* Invariant *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < i) ->
+      (L_L_bits32(L_L_fabsf(a_1[i_1])) = L_L_bits32(v[i_1])))).
+  (* Then *)
+  Have: i <= 3.
+  (* Call 'fabsf' *)
+  Have: ((is_finite_f32(a_2) -> (.0 <= r))) /\
+      ((is_finite_f32(a_2) -> is_finite_f32(v_1))) /\
+      ((is_NaN_f32(a_2) -> is_NaN_f32(v_1))) /\
+      ((is_infinite_f32(a_2) -> is_positive_infinite_f32(v_1))) /\
+      (((!is_NaN_f32(v_1)) -> (sign_f32(r_1) = sign_f32(v_1)))) /\
+      ((is_finite_f32(a_2) -> ((r_2 = r) \/ ((r + r_2) = .0)))) /\
+      (eq_f32(v_1, r_1) \/ (is_NaN_f32(v_1) /\ is_NaN_f32(r_1))).
+}
+Prove: to_uint64(1 + i) <= 4.
+
+------------------------------------------------------------
+
+Goal Establishment of Invariant ("integer-f32-f16-vcvt.c", line 300):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant ("integer-f32-f16-vcvt.c", line 300):
+Let x = to_uint64(1 + i).
+Let a_1 = a.F14_lane.
+Let a_2 = a_1[i].
+Let r = of_f32(v_1).
+Let r_1 = native_abs_f32(a_2).
+Let r_2 = of_f32(a_2).
+Assume {
+  Type: is_uint64(i).
+  (* Goal *)
+  When: (0 <= i_1) /\ (i_1 < x).
+  (* Invariant *)
+  Have: (0 <= i) /\ (i <= 4).
+  (* Invariant *)
+  Have: forall i_2 : Z. ((0 <= i_2) -> ((i_2 < i) ->
+      P_same_float(v[i_2], L_L_fabsf(a_1[i_2])))).
+  (* Invariant *)
+  Have: forall i_2 : Z. ((0 <= i_2) -> ((i_2 < i) ->
+      (L_L_bits32(L_L_fabsf(a_1[i_2])) = L_L_bits32(v[i_2])))).
+  (* Then *)
+  Have: i <= 3.
+  (* Call 'fabsf' *)
+  Have: ((is_finite_f32(a_2) -> (.0 <= r))) /\
+      ((is_finite_f32(a_2) -> is_finite_f32(v_1))) /\
+      ((is_NaN_f32(a_2) -> is_NaN_f32(v_1))) /\
+      ((is_infinite_f32(a_2) -> is_positive_infinite_f32(v_1))) /\
+      (((!is_NaN_f32(v_1)) -> (sign_f32(r_1) = sign_f32(v_1)))) /\
+      ((is_finite_f32(a_2) -> ((r_2 = r) \/ ((r + r_2) = .0)))) /\
+      (eq_f32(v_1, r_1) \/ (is_NaN_f32(v_1) /\ is_NaN_f32(r_1))).
+  (* Invariant *)
+  Have: x <= 4.
+}
+Prove: P_same_float(v[i <- v_1][i_1], L_L_fabsf(a_1[i_1])).
+
+------------------------------------------------------------
+
+Goal Establishment of Invariant ("integer-f32-f16-vcvt.c", line 301):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant ("integer-f32-f16-vcvt.c", line 301):
+Let x = to_uint64(1 + i_1).
+Let m = v[i_1 <- v_1].
+Let a_1 = a.F14_lane.
+Let a_2 = a_1[i_1].
+Let r = of_f32(v_1).
+Let r_1 = native_abs_f32(a_2).
+Let r_2 = of_f32(a_2).
+Assume {
+  Type: is_uint64(i_1).
+  (* Goal *)
+  When: (0 <= i) /\ (i < x).
+  (* Invariant *)
+  Have: (0 <= i_1) /\ (i_1 <= 4).
+  (* Invariant *)
+  Have: forall i_2 : Z. ((0 <= i_2) -> ((i_2 < i_1) ->
+      P_same_float(v[i_2], L_L_fabsf(a_1[i_2])))).
+  (* Invariant *)
+  Have: forall i_2 : Z. ((0 <= i_2) -> ((i_2 < i_1) ->
+      (L_L_bits32(L_L_fabsf(a_1[i_2])) = L_L_bits32(v[i_2])))).
+  (* Then *)
+  Have: i_1 <= 3.
+  (* Call 'fabsf' *)
+  Have: ((is_finite_f32(a_2) -> (.0 <= r))) /\
+      ((is_finite_f32(a_2) -> is_finite_f32(v_1))) /\
+      ((is_NaN_f32(a_2) -> is_NaN_f32(v_1))) /\
+      ((is_infinite_f32(a_2) -> is_positive_infinite_f32(v_1))) /\
+      (((!is_NaN_f32(v_1)) -> (sign_f32(r_1) = sign_f32(v_1)))) /\
+      ((is_finite_f32(a_2) -> ((r_2 = r) \/ ((r + r_2) = .0)))) /\
+      (eq_f32(v_1, r_1) \/ (is_NaN_f32(v_1) /\ is_NaN_f32(r_1))).
+  (* Invariant *)
+  Have: x <= 4.
+  (* Invariant *)
+  Have: forall i_2 : Z. ((0 <= i_2) -> ((i_2 < x) ->
+      P_same_float(m[i_2], L_L_fabsf(a_1[i_2])))).
+}
+Prove: L_L_bits32(L_L_fabsf(a_1[i])) = L_L_bits32(m[i]).
+
+------------------------------------------------------------
+
+Goal Establishment of Invariant ("integer-f32-f16-vcvt.c", line 560):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant ("integer-f32-f16-vcvt.c", line 560):
+Let a_1 = a.F21_lane.
+Let a_2 = a_1[i].
+Let r = of_f32(v_1).
+Let r_1 = native_abs_f32(a_2).
+Let r_2 = of_f32(a_2).
+Assume {
+  Type: is_uint64(i) /\ is_uint64(vl_0).
+  (* Pre-condition *)
+  Have: vl_0 <= 32.
+  (* Invariant *)
+  Have: 0 <= vl_0.
+  (* Invariant *)
+  Have: (0 <= i) /\ (i <= vl_0).
+  (* Invariant *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < i) ->
+      P_same_float(v[i_1], L_L_fabsf(a_1[i_1])))).
+  (* Invariant *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < i) ->
+      (L_L_bits32(L_L_fabsf(a_1[i_1])) = L_L_bits32(v[i_1])))).
+  (* Then *)
+  Have: i < vl_0.
+  (* Assertion 'rte,index_bound' *)
+  Have: i <= 31.
+  (* Call 'fabsf' *)
+  Have: ((is_finite_f32(a_2) -> (.0 <= r))) /\
+      ((is_finite_f32(a_2) -> is_finite_f32(v_1))) /\
+      ((is_NaN_f32(a_2) -> is_NaN_f32(v_1))) /\
+      ((is_infinite_f32(a_2) -> is_positive_infinite_f32(v_1))) /\
+      (((!is_NaN_f32(v_1)) -> (sign_f32(r_1) = sign_f32(v_1)))) /\
+      ((is_finite_f32(a_2) -> ((r_2 = r) \/ ((r + r_2) = .0)))) /\
+      (eq_f32(v_1, r_1) \/ (is_NaN_f32(v_1) /\ is_NaN_f32(r_1))).
+}
+Prove: to_uint64(1 + i) <= vl_0.
+
+------------------------------------------------------------
+
+Goal Establishment of Invariant ("integer-f32-f16-vcvt.c", line 561):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant ("integer-f32-f16-vcvt.c", line 561):
+Let x = to_uint64(1 + i).
+Let a_1 = a.F21_lane.
+Let a_2 = a_1[i].
+Let r = of_f32(v_1).
+Let r_1 = native_abs_f32(a_2).
+Let r_2 = of_f32(a_2).
+Assume {
+  Type: is_uint64(i) /\ is_uint64(vl_0).
+  (* Goal *)
+  When: (0 <= i_1) /\ (i_1 < x).
+  (* Pre-condition *)
+  Have: vl_0 <= 32.
+  (* Invariant *)
+  Have: 0 <= vl_0.
+  (* Invariant *)
+  Have: (0 <= i) /\ (i <= vl_0).
+  (* Invariant *)
+  Have: forall i_2 : Z. ((0 <= i_2) -> ((i_2 < i) ->
+      P_same_float(v[i_2], L_L_fabsf(a_1[i_2])))).
+  (* Invariant *)
+  Have: forall i_2 : Z. ((0 <= i_2) -> ((i_2 < i) ->
+      (L_L_bits32(L_L_fabsf(a_1[i_2])) = L_L_bits32(v[i_2])))).
+  (* Then *)
+  Have: i < vl_0.
+  (* Assertion 'rte,index_bound' *)
+  Have: i <= 31.
+  (* Call 'fabsf' *)
+  Have: ((is_finite_f32(a_2) -> (.0 <= r))) /\
+      ((is_finite_f32(a_2) -> is_finite_f32(v_1))) /\
+      ((is_NaN_f32(a_2) -> is_NaN_f32(v_1))) /\
+      ((is_infinite_f32(a_2) -> is_positive_infinite_f32(v_1))) /\
+      (((!is_NaN_f32(v_1)) -> (sign_f32(r_1) = sign_f32(v_1)))) /\
+      ((is_finite_f32(a_2) -> ((r_2 = r) \/ ((r + r_2) = .0)))) /\
+      (eq_f32(v_1, r_1) \/ (is_NaN_f32(v_1) /\ is_NaN_f32(r_1))).
+  (* Invariant *)
+  Have: x <= vl_0.
+}
+Prove: P_same_float(v[i <- v_1][i_1], L_L_fabsf(a_1[i_1])).
+
+------------------------------------------------------------
+
+Goal Establishment of Invariant ("integer-f32-f16-vcvt.c", line 562):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant ("integer-f32-f16-vcvt.c", line 562):
+Let x = to_uint64(1 + i_1).
+Let m = v[i_1 <- v_1].
+Let a_1 = a.F21_lane.
+Let a_2 = a_1[i_1].
+Let r = of_f32(v_1).
+Let r_1 = native_abs_f32(a_2).
+Let r_2 = of_f32(a_2).
+Assume {
+  Type: is_uint64(i_1) /\ is_uint64(vl_0).
+  (* Goal *)
+  When: (0 <= i) /\ (i < x).
+  (* Pre-condition *)
+  Have: vl_0 <= 32.
+  (* Invariant *)
+  Have: 0 <= vl_0.
+  (* Invariant *)
+  Have: (0 <= i_1) /\ (i_1 <= vl_0).
+  (* Invariant *)
+  Have: forall i_2 : Z. ((0 <= i_2) -> ((i_2 < i_1) ->
+      P_same_float(v[i_2], L_L_fabsf(a_1[i_2])))).
+  (* Invariant *)
+  Have: forall i_2 : Z. ((0 <= i_2) -> ((i_2 < i_1) ->
+      (L_L_bits32(L_L_fabsf(a_1[i_2])) = L_L_bits32(v[i_2])))).
+  (* Then *)
+  Have: i_1 < vl_0.
+  (* Assertion 'rte,index_bound' *)
+  Have: i_1 <= 31.
+  (* Call 'fabsf' *)
+  Have: ((is_finite_f32(a_2) -> (.0 <= r))) /\
+      ((is_finite_f32(a_2) -> is_finite_f32(v_1))) /\
+      ((is_NaN_f32(a_2) -> is_NaN_f32(v_1))) /\
+      ((is_infinite_f32(a_2) -> is_positive_infinite_f32(v_1))) /\
+      (((!is_NaN_f32(v_1)) -> (sign_f32(r_1) = sign_f32(v_1)))) /\
+      ((is_finite_f32(a_2) -> ((r_2 = r) \/ ((r + r_2) = .0)))) /\
+      (eq_f32(v_1, r_1) \/ (is_NaN_f32(v_1) /\ is_NaN_f32(r_1))).
+  (* Invariant *)
+  Have: x <= vl_0.
+  (* Invariant *)
+  Have: forall i_2 : Z. ((0 <= i_2) -> ((i_2 < x) ->
+      P_same_float(m[i_2], L_L_fabsf(a_1[i_2])))).
+}
+Prove: L_L_bits32(L_L_fabsf(a_1[i])) = L_L_bits32(m[i]).
+
+------------------------------------------------------------

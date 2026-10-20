@@ -1,0 +1,37 @@
+{
+  "baseline": "1b5c4625",
+  "scope": "Selected memory entry obligations, preserved Typed+raw+float environment. No model/C/spec/proof change beyond relocation. Not a complete kernel replay.",
+  "proof_sha256": "644999c0665328e8eae4e589c1f06062e361b203eeeac5da31b5e9ae4f630c55",
+  "sourceguard": {
+    "passed": true,
+    "tokens": 2826
+  },
+  "raw_obligations": {
+    "passed": 9,
+    "total": 12
+  },
+  "pending": [
+    {
+      "goal": "typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_a_entry_valid_2_established",
+      "file": "rvv.c",
+      "line": 32,
+      "verdict": "failed"
+    },
+    {
+      "goal": "typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_b_entry_valid_2_established",
+      "file": "rvv.c",
+      "line": 33,
+      "verdict": "failed"
+    },
+    {
+      "goal": "typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_o_entry_valid_2_established",
+      "file": "rvv.c",
+      "line": 34,
+      "verdict": "failed"
+    }
+  ],
+  "net_new_closures_claimed": 0,
+  "interpretation": "The three RVV entry allocation conditions still fail after NEON execution. The printed sequents retain explicit allocation-array updates and parameter-address heap state. This diagnostic does not establish a kernel bug or a countermodel. The separately archived nonzero-address affine bridge limitation also remains.",
+  "unchanged_public_sources": true,
+  "feedback": "Inspect actual loop/frame and allocation transitions before new exit cuts; any added cut and call precondition must be checked. More solver parallelism did not close these three obligations."
+}

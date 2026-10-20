@@ -1,0 +1,463 @@
+# Patched WP underlying invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/conversion/model-typed-plus-v2/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-wp-par", "24", "-wp-prover", "tip,cvc5,z3", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-cache", "none", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/conversion/qu8-f32-vcvt-v2/logs/memory01/session", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/conversion/qu8-f32-vcvt-v2/logs/memory01/raw.json", "-wp-model", "Typed+float", "-warn-special-float", "none", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/conversion/model-typed-plus-v2/.build/wp-share", "-wp-prop", "qu8_final_memory_prefix,qu8_final_memory_point", "-wp-print", "unit.c", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/conversion/model-typed-plus-v2/libc -I.", "-cpp-frama-c-compliant", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-fma/fma.driver,integer.driver"]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function __riscv_vadd_vx_u16m4
+[rte:annot] annotating function __riscv_vfcvt_f_x_v_f32m8
+[rte:annot] annotating function __riscv_vfmul_vf_f32m8
+[rte:annot] annotating function __riscv_vle8_v_u8m2
+[rte:annot] annotating function __riscv_vreinterpret_v_u16m4_i16m4
+[rte:annot] annotating function __riscv_vse32_v_f32m8
+[rte:annot] annotating function __riscv_vsetvl_e8m2
+[rte:annot] annotating function __riscv_vsext_vf2_i32m8
+[rte:annot] annotating function __riscv_vzext_vf2_u16m4
+[rte:annot] annotating function check_fp_mul_congruence
+[rte:annot] annotating function check_qcvt_scale_congruence
+[rte:annot] annotating function check_same_float_refl
+[rte:annot] annotating function check_same_float_trans
+[rte:annot] annotating function check_same_value_trans
+[rte:annot] annotating function equivalent
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/assert.h:20: Warning: 
+  Neither code nor explicit exits and terminates for function __FC_assert,
+  generating default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function proof_mul_join
+[rte:annot] annotating function proof_mul_scale_replace
+[rte:annot] annotating function proof_qcvt_join
+[rte:annot] annotating function proof_qcvt_rebase
+[rte:annot] annotating function proof_qu8_center
+[rte:annot] annotating function proof_qu8_transport
+[rte:annot] annotating function proof_tail8
+[rte:annot] annotating function vaddw_u8
+[rte:annot] annotating function vcvtq_f32_s32
+[rte:annot] annotating function vdupq_n_f32
+[rte:annot] annotating function vdupq_n_s16
+[rte:annot] annotating function vget_high_f32
+[rte:annot] annotating function vget_high_s16
+[rte:annot] annotating function vget_low_f32
+[rte:annot] annotating function vget_low_s16
+[rte:annot] annotating function vld1_u8
+[rte:annot] annotating function vmovl_s16
+[rte:annot] annotating function vmulq_f32
+[rte:annot] annotating function vreinterpretq_s16_u16
+[rte:annot] annotating function vreinterpretq_u16_s16
+[rte:annot] annotating function vst1_f32
+[rte:annot] annotating function vst1_lane_f32
+[rte:annot] annotating function vst1q_f32
+[wp] 3 goals scheduled
+[wp] Proved goals:    3 / 3
+  Qed:             2 (7.6s)
+  Script:          1 (Tactic) (Qed 1/2 22.8s) (CVC5 1/2 2s)
+[wp] Updated session
+   - 1 new valid script
+------------------------------------------------------------
+  Function equivalent
+------------------------------------------------------------
+
+Goal Establishment of Invariant 'qu8_final_memory_prefix' ("neon.c", line 195):
+Prove: true.
+Prover Qed returns Valid (78ms)
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant 'qu8_final_memory_prefix' ("neon.c", line 195):
+Let x = to_uint64(1 + k_5).
+Let a = shiftfield_F33_xnn_qu8_f32_cvt_params_scalar(params_0).
+Let a_1 = shiftfield_F34_scale(a).
+Let a_2 = Mf32_1[a_1].
+Let a_3 = Mf32_0[a_1].
+Let a_4 = shift_float32(output_base_0, k_5).
+Let a_5 = Mf32_0[a_4].
+Let a_6 = shift_uint8(input_base_0, k_5).
+Let x_1 = Mint_0[a_6].
+Let a_7 = shiftfield_F34_zero_point(a).
+Let x_2 = Mint_1[a_7].
+Let a_8 = shift_float32(output_base_0, 0).
+Let a_9 = memcpy(Mf32_1, a_8, Mf32_undef_0, a_8, total_3).
+Let a_10 = shift_uint8(input_base_0, 0).
+Let a_11 = shift_float32(right_0, 0).
+Let x_3 = 7 + total_3.
+Assume {
+  Type: IsS10(tmp_16_0) /\ IsS10(tmp_18_0) /\ IsS3(tmp_11_0) /\
+      IsS5(tmp_15_0) /\ IsS5(tmp_17_0) /\ IsS6(tmp_14_0) /\
+      IsS6(vminus_zero_point_0) /\ IsS8(tmp_12_0) /\ IsS8(tmp_13_0) /\
+      is_sint32_chunk(Mint_1) /\ is_uint8_chunk(Mint_0) /\
+      is_uint64(batch_0) /\ is_uint64(batch_1) /\ is_uint64(done_0) /\
+      is_uint64(done_1) /\ is_uint64(done_2) /\ is_uint64(done_3) /\
+      is_uint64(done_4) /\ is_uint64(done_5) /\ is_uint64(k) /\
+      is_uint64(k_1) /\ is_uint64(k_2) /\ is_uint64(k_3) /\ is_uint64(k_4) /\
+      is_uint64(k_5) /\ is_uint64(total_0) /\ is_uint64(total_1) /\
+      is_uint64(total_2) /\ is_uint64(total_3) /\ is_uint8(x_1) /\
+      is_sint32(x_2).
+  (* Heap *)
+  Type: (region(input_base_0.base) <= 0) /\
+      (region(output_base_0.base) <= 0) /\ (region(params_0.base) <= 0) /\
+      (region(right_0.base) <= 0) /\ linked(Malloc_0).
+  (* Goal *)
+  When: (0 <= i) /\ (i < x).
+  (* Pre-condition *)
+  Have: 0 < total_3.
+  (* Pre-condition *)
+  Have: total_3 <= 4611686018427387896.
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, a_10, x_3).
+  (* Pre-condition *)
+  Have: valid_rw(Malloc_0, a_8, total_3).
+  (* Pre-condition *)
+  Have: valid_rw(Malloc_0, a_11, total_3).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, params_0, 2).
+  (* Pre-condition *)
+  Have: separated(a_8, total_3, a_11, total_3).
+  (* Pre-condition *)
+  Have: separated(a_8, total_3, a_10, x_3).
+  (* Pre-condition *)
+  Have: separated(a_8, total_3, params_0, 2).
+  (* Pre-condition *)
+  Have: separated(a_11, total_3, a_10, x_3).
+  (* Pre-condition *)
+  Have: separated(a_11, total_3, params_0, 2).
+  (* Pre-condition *)
+  Have: x_2 != (-2147483648).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(Malloc_0, a_7, 1).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(Malloc_0, a_1, 1).
+  (* Call '__FC_assert' *)
+  Have: a_10 != null.
+  (* Call '__FC_assert' *)
+  Have: a_8 != null.
+  (* Assertion 'rte,signed_overflow' *)
+  Have: (-2147483647) <= x_2.
+  (* Call 'vdupq_n_s16' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 7) ->
+      ((vminus_zero_point_0.F6_lane)[i_1] = to_sint16(-x_2)))).
+  (* Call 'vdupq_n_f32' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+      P_same_float((vscale_0.F14_lane)[i_1], a_2))).
+  (* Invariant *)
+  Have: P_same_float(a_2, a_2).
+  (* Invariant *)
+  Have: (0 <= batch_1) /\ (batch_1 <= total_3).
+  (* Invariant *)
+  Have: P_same_float(a_9[a_1], a_2).
+  (* Invariant *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> (((batch_1 + i_1) < total_3) ->
+      P_same_value(a_9[shift_float32(output_base_0, i_1)],
+        L_qcvt(Mint_0[shift_uint8(input_base_0, i_1)], x_2, a_2)))).
+  (* Else *)
+  Have: batch_1 <= 7.
+  (* Call 'proof_tail8' *)
+  Have: (((if bit_testb(batch_1, 0) then 1 else 0)
+          + (if bit_testb(batch_1, 1) then 2 else 0)
+          + (if bit_testb(batch_1, 2) then 4 else 0)) = batch_1) /\
+      ((bit_test(batch_1, 0) -> ((batch_1 % 2) = 1))) /\
+      ((bit_test(batch_1, 2) -> (4 <= batch_1))) /\
+      ((bit_test(batch_1, 1) -> (2 <= (batch_1 % 4)))).
+  If batch_1 != 0
+  Then {
+    Let a_12 = vy_2.F14_lane.
+    Let a_13 = vy_0.F14_lane.
+    Let x_4 = -batch_0.
+    Let a_14 = before_mul3_0.F14_lane.
+    Let a_15 = tmp_16_0.F10_lane.
+    Let a_16 = tmp_18_0.F10_lane.
+    Let a_17 = tmp_17_0.F5_lane.
+    Let a_18 = tmp_14_0.F6_lane.
+    Let a_19 = tmp_15_0.F5_lane.
+    Let a_20 = tmp_13_0.F8_lane.
+    Let a_21 = tmp_11_0.F3_lane.
+    Let a_22 = tmp_12_0.F8_lane.
+    Have: total_3 = total_2.
+    (* Call '__FC_assert' *)
+    Have: 0 < batch_0.
+    (* Call 'vld1_u8' *)
+    Have: valid_rd(Malloc_0, shift_uint8(input_base_0, total_2 - batch_0), 8) /\
+        (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 7) ->
+         (Mint_0[shift_uint8(input_base_0, total_2 + i_1 - batch_0)] =
+          a_21[i_1])))).
+    (* Call 'vreinterpretq_u16_s16' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 7) ->
+        (a_22[i_1] = to_uint16((vminus_zero_point_0.F6_lane)[i_1])))).
+    (* Call 'vaddw_u8' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 7) ->
+        (a_20[i_1] = to_uint16(a_21[i_1] + a_22[i_1])))).
+    (* Call 'vreinterpretq_s16_u16' *)
+    Have: forall i_1 : Z. let a_23 = a_20[i_1] in ((0 <= i_1) ->
+        ((i_1 <= 7) ->
+        (a_18[i_1] =
+         (if (a_23 <= 32767) then to_sint16(a_23)
+          else to_sint16(-1 - to_sint32(65535 - a_23)))))).
+    (* Assertion *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 7) ->
+        (a_18[i_1] =
+         L_centered(Mint_0
+                      [shift_uint8(input_base_0, total_2 + i_1 - batch_0)],
+           x_2)))).
+    (* Call 'vget_low_s16' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+        (a_19[i_1] = a_18[i_1]))).
+    (* Call 'vmovl_s16' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+        (a_15[i_1] = a_19[i_1]))).
+    (* Assertion *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+        (a_15[i_1] =
+         L_centered(Mint_0
+                      [shift_uint8(input_base_0, total_2 + i_1 - batch_0)],
+           x_2)))).
+    (* Call 'vget_high_s16' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+        (a_18[4 + i_1] = a_17[i_1]))).
+    (* Call 'vmovl_s16' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+        (a_16[i_1] = a_17[i_1]))).
+    (* Assertion *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+        (a_16[i_1] =
+         L_centered(Mint_0
+                      [shift_uint8(input_base_0, 4 + total_2 + i_1 - batch_0)],
+           x_2)))).
+    (* Call 'vcvtq_f32_s32' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+        P_same_float(a_14[i_1], to_f32(real_of_int(a_15[i_1]))))).
+    (* Assertion *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+        P_same_float(a_14[i_1],
+          to_f32(real_of_int(L_centered(Mint_0
+                                          [shift_uint8(input_base_0, total_2
+                                             + i_1 - batch_0)], x_2)))))).
+    (* Call 'vmulq_f32' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+        P_same_value(a_13[i_1], mul_f32(a_14[i_1], (vscale_1.F14_lane)[i_1])))).
+    (* Invariant *)
+    Have: (0 <= k) /\ (k <= 4).
+    (* Invariant *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < k) ->
+        P_same_value(a_13[i_1],
+          L_qcvt(Mint_0[shift_uint8(input_base_0, total_2 + i_1 - batch_0)],
+            x_2, a_2)))).
+    (* Else *)
+    Have: 4 <= k.
+    Have: (batch_1 = batch_0) /\ (vscale_0 = vscale_1).
+    If bit_test(batch_0, 2)
+    Then {
+      Let a_23 = before_mul4_0.F14_lane.
+      Let a_24 = memcpy(Mf32_2, output_0, Mf32_undef_1, output_0, 4).
+      Let x_5 = 4 + done_5.
+      Let a_25 = vy_1.F14_lane.
+      Let x_6 = batch_0 + done_4 - 4.
+      Let x_7 = batch_0 + done_4.
+      Let x_8 = done_4 - 4.
+      Have: (vy_0 = vy_1) /\ (x_7 = (4 + total_1)) /\
+          (x_7 = (4 + total_2)) /\ (to_uint64(x_8) = done_5) /\
+          (to_uint64(x_5) = done_4) /\
+          (shift_float32(output_base_0, x_8) = output_0) /\
+          (memcpy(Mf32_1, a_8, Mf32_undef_0, a_8, x_6) = Mf32_2).
+      (* Assertion *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+          P_same_value(a_25[i_1],
+            L_qcvt(Mint_0[shift_uint8(input_base_0, done_5 + i_1)], x_2, a_2)))).
+      (* Assertion *)
+      Have: separated(a_1, 1, a_8, x_6).
+      (* Call 'vst1q_f32' *)
+      Have: valid_rw(Malloc_0, output_0, 4) /\
+          (forall a_26 : addr. (valid_rd(Malloc_0, a_26, 1) ->
+           (separated(a_26, 1, output_0, 4) ->
+           P_same_float(Mf32_3[a_26], Mf32_2[a_26])))) /\
+          (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+           P_same_float(Mf32_3
+                          [shift_float32(output_base_0, done_4 + i_1 - 4)],
+             a_25[i_1])))).
+      (* Call Effects *)
+      Have: a_24 = Mf32_3.
+      (* Assertion *)
+      Have: P_same_float(a_24[a_1], a_2).
+      (* Invariant *)
+      Have: (0 <= k_1) /\ (k_1 <= x_5).
+      (* Invariant *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < k_1) ->
+          P_same_value(a_24[shift_float32(output_base_0, i_1)],
+            L_qcvt(Mint_0[shift_uint8(input_base_0, i_1)], x_2, a_2)))).
+      (* Else *)
+      Have: done_4 <= k_1.
+      (* Call 'vcvtq_f32_s32' *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+          P_same_float(a_23[i_1], to_f32(real_of_int(a_16[i_1]))))).
+      (* Assertion *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+          P_same_float(a_23[i_1],
+            to_f32(real_of_int(L_centered(Mint_0
+                                            [shift_uint8(input_base_0, done_4
+                                               + i_1)], x_2)))))).
+      (* Call 'vmulq_f32' *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+          P_same_value(a_12[i_1],
+            mul_f32(a_23[i_1], (vscale_1.F14_lane)[i_1])))).
+      (* Invariant *)
+      Have: (0 <= k_2) /\ (k_2 <= 4).
+      (* Invariant *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < k_2) ->
+          P_same_value(a_12[i_1],
+            L_qcvt(Mint_0[shift_uint8(input_base_0, done_4 + i_1)], x_2, a_2)))).
+      (* Else *)
+      Have: 4 <= k_2.
+    }
+    Else {
+      Have: (vy_0 = vy_2) /\ (x_7 = total_2) /\
+          (memcpy(Mf32_1, a_8, Mf32_undef_0, a_8, x_7) = Mf32_3).
+    }
+    (* Assertion 'qu8_tail_after4_index' *)
+    Have: (total_0 + (if bit_testb(batch_0, 2) then 4 else 0)) = x_7.
+    (* Assertion 'qu8_tail_after4_values' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 3) ->
+        P_same_value(a_12[i_1],
+          L_qcvt(Mint_0[shift_uint8(input_base_0, done_4 + i_1)], x_2, a_2)))).
+    (* Call 'vget_low_f32' *)
+    Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+        P_same_float((vget_low_f32_0.F13_lane)[i_1], a_12[i_1]))).
+    If bit_test(batch_0, 1)
+    Then {
+      Let x_9 = 2 + done_4.
+      Let a_26 = vget_low_f32_0.F13_lane.
+      Have: (Mf32_3 = Mf32_4) /\ (done_3 = done_2) /\ (done_4 = done_2) /\
+          (done_4 = done_3) /\
+          (shift_float32(output_base_0, done_4) = output_1).
+      (* Assertion 'qu8_tail2_values' *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+          P_same_value(a_26[i_1],
+            L_qcvt(Mint_0[shift_uint8(input_base_0, done_4 + i_1)], x_2, a_2)))).
+      (* Assertion *)
+      Have: separated(a_1, 1, a_8, batch_0 + done_4
+              - (if bit_testb(batch_0, 2) then 4 else 0)).
+      (* Call 'vst1_f32' *)
+      Have: valid_rw(Malloc_0, output_1, 2) /\
+          (forall a_27 : addr. (valid_rd(Malloc_0, a_27, 1) ->
+           (separated(a_27, 1, output_1, 2) ->
+           P_same_float(Mf32_5[a_27], Mf32_4[a_27])))) /\
+          (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+           P_same_float(Mf32_5[shift_float32(output_base_0, done_4 + i_1)],
+             a_26[i_1])))).
+      (* Call Effects *)
+      Have: memcpy(Mf32_4, output_1, Mf32_undef_2, output_1, 2) = Mf32_5.
+      (* Assertion *)
+      Have: P_same_float(Mf32_5[a_1], a_2).
+      (* Invariant *)
+      Have: (-2) <= done_4.
+      (* Invariant *)
+      Have: (0 <= k_3) /\ (k_3 <= x_9).
+      (* Invariant *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < k_3) ->
+          P_same_value(Mf32_5[shift_float32(output_base_0, i_1)],
+            L_qcvt(Mint_0[shift_uint8(input_base_0, i_1)], x_2, a_2)))).
+      (* Else *)
+      Have: x_9 <= k_3.
+      Have: shift_float32(output_base_0, x_9) = output_2.
+      Have: (x_9 = done_1) /\ (x_9 = to_uint64(x_9)).
+      (* Call 'vget_high_f32' *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+          P_same_float((vy_lo_0.F13_lane)[i_1], a_12[2 + i_1]))).
+    }
+    Else {
+      Have: (Mf32_3 = Mf32_5) /\ (done_4 = done_1) /\
+          (vy_lo_0 = vget_low_f32_0) /\
+          (shift_float32(output_base_0, done_1) = output_2).
+    }
+    If bit_test(batch_0, 0)
+    Then {
+      Let x_10 = 1 + done_0.
+      Let m = Mf32_6[output_2 <- v].
+      Let a_27 = vy_lo_0.F13_lane.
+      Have: (Mf32_5 = Mf32_6) /\ (done_1 = done_0) /\
+          ((done_4 + (if bit_testb(batch_0, 1) then 2 else 0)) = done_0).
+      If bit_test(batch_0, 1)
+      Then {
+        Let a_28 = a_27[0].
+        Let a_29 = (vy_3.F14_lane)[2].
+        Let a_30 = shift_uint8(input_base_0, done_0).
+        Let a_31 = L_qcvt(Mint_0[a_30], x_2, a_2).
+        Have: vy_2 = vy_3.
+        (* Assertion 'rte,mem_access' *)
+        Have: valid_rd(Malloc_0, a_30, 1).
+        (* Call 'proof_qu8_transport' *)
+        Have: P_same_float(a_28, a_29) /\ P_same_value(a_29, a_31) /\
+            P_same_value(a_28, a_31).
+      }
+      Else {
+        Let a_32 = (vy_4.F14_lane)[0].
+        Have: vy_2 = vy_4.
+        (* Assertion 'rte,mem_access' *)
+        Have: valid_rd(Malloc_0, a_30, 1).
+        (* Call 'proof_qu8_transport' *)
+        Have: P_same_float(a_28, a_32) /\ P_same_value(a_32, a_31) /\
+            P_same_value(a_28, a_31).
+      }
+      (* Assertion 'qu8_tail1_values' *)
+      Have: forall i_1 : Z. ((i_1 <= 0) -> ((0 <= i_1) ->
+          P_same_value(a_27[i_1],
+            L_qcvt(Mint_0[shift_uint8(input_base_0, done_0 + i_1)], x_2, a_2)))).
+      (* Assertion *)
+      Have: separated(a_1, 1, a_8, batch_0 + done_0
+              - (if bit_testb(batch_0, 1) then 2 else 0)
+              - (if bit_testb(batch_0, 2) then 4 else 0)).
+      (* Call 'vst1_lane_f32' *)
+      Have: valid_rw(Malloc_0, output_2, 1) /\ P_same_float(v, a_28) /\
+          (forall a_33 : addr. ((a_33 != output_2) ->
+           (valid_rd(Malloc_0, a_33, 1) ->
+           P_same_float(m[a_33], Mf32_6[a_33])))).
+      (* Call Effects *)
+      Have: m = Mf32_0.
+      (* Invariant *)
+      Have: (-1) <= done_0.
+      (* Invariant *)
+      Have: (0 <= k_4) /\ (k_4 <= x_10).
+      (* Invariant *)
+      Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < k_4) ->
+          P_same_value(m[shift_float32(output_base_0, i_1)],
+            L_qcvt(Mint_0[shift_uint8(input_base_0, i_1)], x_2, a_2)))).
+      (* Else *)
+      Have: to_uint64(x_10) <= k_4.
+    }
+    Else { Have: Mf32_5 = Mf32_0. }
+  }
+  Else { Have: (total_3 = total_0) /\ (a_9 = Mf32_0). }
+  (* Assertion *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < total_0) ->
+      P_same_value(Mf32_0[shift_float32(output_base_0, i_1)],
+        L_qcvt(Mint_0[shift_uint8(input_base_0, i_1)], x_2, a_2)))).
+  (* Assertion *)
+  Have: P_same_float(a_3, a_2).
+  (* Invariant *)
+  Have: 0 <= total_0.
+  (* Invariant *)
+  Have: (0 <= k_5) /\ (k_5 <= total_0).
+  (* Invariant 'qu8_final_memory_prefix' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < k_5) ->
+      P_same_value(Mf32_0[shift_float32(output_base_0, i_1)],
+        L_qcvt(Mint_0[shift_uint8(input_base_0, i_1)], x_2, a_3)))).
+  (* Then *)
+  Have: k_5 < total_0.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(Malloc_0, a_4, 1).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(Malloc_0, a_6, 1).
+  (* Call 'proof_qcvt_rebase' *)
+  Have: P_same_float(a_2, a_3) /\ P_same_value(a_5, L_qcvt(x_1, x_2, a_3)) /\
+      P_same_value(a_5, L_qcvt(x_1, x_2, a_2)).
+  (* Invariant *)
+  Have: x <= total_0.
+}
+Prove: P_same_value(Mf32_0[shift_float32(output_base_0, i)],
+         L_qcvt(Mint_0[shift_uint8(input_base_0, i)], x_2, a_3)).
+Prover CVC5 1.2.1 returns Timeout (Qed:14.2s) (30s)
+Prover Z3 4.12.5 returns Timeout (Qed:14.2s) (30s)
+Prover Script returns Valid (Qed:22.8s) (2s)
+
+------------------------------------------------------------
+
+Goal Assertion 'qu8_final_memory_point' ("neon.c", line 199):
+Prove: true.
+Prover Qed returns Valid (258ms)
+
+------------------------------------------------------------

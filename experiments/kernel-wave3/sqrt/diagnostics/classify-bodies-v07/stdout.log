@@ -1,0 +1,101 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/prep/original/extensions.driver", "-wp-fct", "proof_sqrt_magnitude_mod,proof_sqrt_decode_cases", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-msg-key", "shell", "-wp-memlimit", "1024", "-wp-par", "12", "-wp-auto-depth", "12", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/classify-bodies-v07/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/classify-bodies-v07", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/classify-bodies-v07-session", "-wp-cache", "none", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/v07-classify-annotated/unit.c", "-wp-print", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function proof_sqrt_magnitude_mod
+[rte:annot] annotating function proof_sqrt_decode_cases
+[wp] [Valid] Goal proof_sqrt_magnitude_mod_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_sqrt_magnitude_mod_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal proof_sqrt_decode_cases_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_sqrt_decode_cases_terminates (Cfg) (Trivial)
+[wp] 7 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_decode_cases_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_magnitude_mod_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_decode_cases_ensures_sqrt_decode_sign (Qed 2ms) (CVC5 1.2s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_decode_cases_ensures_sqrt_decode_zero (Qed 1ms) (CVC5 4.3s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_magnitude_mod_ensures_sqrt_magnitude_mod (Tactic) (Qed 2/2)
+[wp] [Unsuccess] bytes_extensions_acsl-bits_proof_sqrt_decode_cases_ensures_sqrt_decode_inf (Qed 1ms) (CVC5) (Cache miss 2)
+[wp] [Unsuccess] bytes_extensions_acsl-bits_proof_sqrt_decode_cases_ensures_sqrt_decode_nan (Qed 1ms) (CVC5) (Cache miss 2)
+[wp] Proved goals:    9 / 11
+  Terminating:     2
+  Unreachable:     2
+  Qed:             2
+  CVC5:            2
+  Script:          1 (Tactic) (Qed 2/4 4ms) (CVC5) (Cache miss 4)
+  Unsuccess:       2
+[wp] Updated session
+   - 3 new scripts to complete
+
+Goal Post-condition 'sqrt_magnitude_mod' in 'proof_sqrt_magnitude_mod':
+Assume { Type: is_uint32(u). }
+Prove: (u % 2147483648) = land(2147483647, u).
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+Prover Script returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_magnitude_mod':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_decode_nan' in 'proof_sqrt_decode_cases':
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition 'sqrt_decode_source' *)
+  Have: P_same_float(repr_decode32(u), x).
+}
+Prove: is_NaN_f32(x) <-> (2139095041 <= (u % 2147483648)).
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+Prover Script returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_decode_zero' in 'proof_sqrt_decode_cases':
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition 'sqrt_decode_source' *)
+  Have: P_same_float(repr_decode32(u), x).
+}
+Prove: eq_f32(x, to_f32(.0)) <-> ((u % 2147483648) = 0).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_decode_inf' in 'proof_sqrt_decode_cases':
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition 'sqrt_decode_source' *)
+  Have: P_same_float(repr_decode32(u), x).
+}
+Prove: is_infinite_f32(x) <-> ((u % 2147483648) = 2139095040).
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+Prover Script returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_decode_sign' in 'proof_sqrt_decode_cases':
+Assume {
+  Type: is_uint32(u).
+  (* Goal *)
+  When: !is_NaN_f32(x).
+  (* Pre-condition 'sqrt_decode_source' *)
+  Have: P_same_float(repr_decode32(u), x).
+}
+Prove: (2147483648 <= u) <-> (sign_f32(to_f32(-1.0)) = sign_f32(x)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_decode_cases':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

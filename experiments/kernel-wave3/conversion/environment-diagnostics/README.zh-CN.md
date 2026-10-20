@@ -1,0 +1,5 @@
+初期只在 /tmp 运行的环境/策略诊断，现保存原始记录。这里的share是旧本机handoff IEEE基础，尚未加入原model-plus的Cint与libc覆盖；不是正式新模型验收。selected01的15项目标只用于反馈策略，不得与后来的Typed+plus候选拼总通过数。
+
+control.log与control03.log显示Why3配置位于prover参数之后的Unknown prover；control04把配置移到前面后暴露沙箱Unix socket的EPERM；control05使用预批准bwrap成功完成正反检查。
+
+原始命令的/tmp路径保留用于溯源。编译的unit及六份C/header与qu8-f32-vcvt-v1/snapshots/selected02一致；这组临时control01.c仅在unit后添加true/false两个函数，没有正确NaN与mod控制。新模型的完整控制与真正候选结果均在qu8-f32-vcvt-v1/logs中。

@@ -1,0 +1,416 @@
+{
+  "reviewer": "/root/f16_round_proof",
+  "reviewed_at_utc": "2026-10-20T21:28:54.546288+00:00",
+  "scope": "Read-only independent source/packaging/dependency/model review; no new WP execution, no admission.",
+  "candidate": "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3",
+  "proof_sha256": "28a24ec2b319db26c4b9aaa707ccb94c3853beac046ac50645d24d8be2b1c61b",
+  "replay_workdir": "/tmp/qu8-v3-peer-kpkc_p6e",
+  "frozen_inputs": {
+    "shim.h": true,
+    "integer-qu8-f32-vcvt.c": true,
+    "neon.c": true,
+    "rvv.c": true,
+    "spec.h": true,
+    "harness.c": true,
+    "interface.json": true,
+    "unit.c": true,
+    "generate_interfaces.py": true,
+    "integer.driver": true,
+    "model_runner.py": true,
+    "float_model_lock.json": true,
+    "closure_checker.py": true,
+    "call_closure.py": true,
+    "frontend_wrapper.py": true
+  },
+  "candidate_freeze": {
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/interface.json": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/control01.c": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/rvv.c": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/spec.h": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/call_closure.py": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/harness.c": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/parse-print01.log": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/model_runner.py": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/generate_interfaces.py": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/integer.driver": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/integer-qu8-f32-vcvt.c": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/neon.c": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/closure_checker.py": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/unit.c": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/annotated/shim.h": true,
+    "experiments/kernel-wave3/conversion/qu8-f32-vcvt-v3/proof.patch": true,
+    "experiments/kernel-wave3/conversion/run_qu8_v3.py": true
+  },
+  "v2_v3_all_annotated_identity": {
+    "interface.json": true,
+    "control01.c": true,
+    "rvv.c": true,
+    "spec.h": true,
+    "call_closure.py": true,
+    "harness.c": true,
+    "parse-print01.log": true,
+    "model_runner.py": true,
+    "generate_interfaces.py": true,
+    "integer.driver": true,
+    "integer-qu8-f32-vcvt.c": true,
+    "neon.c": true,
+    "closure_checker.py": true,
+    "unit.c": true,
+    "shim.h": true
+  },
+  "v1_v3_math_delta": {
+    "harness.c": "--- v1\n+++ v3\n@@ -67,3 +67,16 @@\n */\n \n /*@ \\wp::proof Qu8FilteredSMT: qu8_lane_index_lower,qu8_lane_index_upper,qu8_lane_base_exact,qu8_lane_index_exact,qu8_center_modular,qu8_transport_result,qu8_transport_same,qu8_transport_value,qu8_tail1_index; */\n+\n+/*@\n+    \\wp::strategy Qu8MemoryInstance:\n+    \\tactic(\"Wp.instance\",\\ingoal(P_same_value(M[shift_float32(P,J)],T)),\n+      \\when(Fact:(\\forall integer K; 0<=K && K<N ==> P_same_value(M[shift_float32(P,K)],E))),\n+      \\select(Fact),\\param(\"P1\",J),\\children(Qu8PrefixSMT)),Qu8PrefixSMT;\n+    \\wp::strategy Qu8MemoryPoint:\n+    \\tactic(\"Wp.cut\",\\ingoal(P_same_value(M[shift_float32(P,J)],T)),\n+      \\incontext(P_same_value(M[shift_float32(P,I)],L_qcvt(X,Z,S))),\\incontext(is_uint64(I)),\n+      \\param(\"case\",\"CASES\"),\\param(\"clause\",J==I),\\children(Qu8MemoryInstance)),Qu8MemoryInstance;\n+    \\wp::proof Qu8MemoryPoint: qu8_final_memory_prefix;\n+    \\wp::proof Qu8FilteredSMT: qu8_final_memory_point;\n+*/\n",
+    "neon.c": "--- v1\n+++ v3\n@@ -323,10 +323,11 @@\n   /*@ assert same_float(params->scalar.scale,scale0); */\n   /*@ ghost\n   /@ loop invariant 0<=k<=total;\n-     loop invariant \\forall integer j; 0<=j<k ==> same_value(output_base[j],qcvt(input_base[j],params->scalar.zero_point,params->scalar.scale));\n+     loop invariant qu8_final_memory_prefix: \\forall integer j; 0<=j<k ==> same_value(output_base[j],qcvt(input_base[j],params->scalar.zero_point,params->scalar.scale));\n      loop assigns k; loop variant total-k; @/\n   for(size_t k=0;k<total;k++) {\n     proof_qcvt_rebase(output_base[k],input_base[k],zp0,scale0,params->scalar.zero_point,params->scalar.scale);\n+    /@ assert qu8_final_memory_point: same_value(output_base[k],qcvt(input_base[k],params->scalar.zero_point,params->scalar.scale)); @/\n   }\n   */\n   /*@ assert \\forall integer j; 0<=j<total ==> same_value(output_base[j],qcvt(input_base[j],params->scalar.zero_point,params->scalar.scale)); */\n"
+  },
+  "delta_assessment": "Only names final-memory-prefix invariant and adds checked same_value point after existing proof_qcvt_rebase. No new helper/call premise/public contract/global logic/strategy/model assumption. v2 memory01 covers named invariant establishment, preservation and the new point assertion.",
+  "eof": {
+    "v2": {
+      "patch_sha256": "5ad73d9ad261c831aa83e76c11fed4a4f3b0f5df5c644d2776293cc883a31a93",
+      "no_newline_markers": 0,
+      "strict_exit": 2,
+      "stdout": "patching file harness.c\npatching file integer-qu8-f32-vcvt.c\npatching file neon.c\npatching file rvv.c\n",
+      "stderr": "patch: **** malformed patch at line 896: --- a/shim.h\n\n",
+      "replay_annotated_identity": {
+        "unit.c": false,
+        "rvv.c": false,
+        "interface.json": true,
+        "call_closure.py": true,
+        "spec.h": true,
+        "neon.c": true,
+        "harness.c": true,
+        "model_runner.py": true,
+        "generate_interfaces.py": true,
+        "integer-qu8-f32-vcvt.c": true,
+        "shim.h": false,
+        "integer.driver": true,
+        "closure_checker.py": true
+      }
+    },
+    "v3": {
+      "patch_sha256": "28a24ec2b319db26c4b9aaa707ccb94c3853beac046ac50645d24d8be2b1c61b",
+      "no_newline_markers": 1,
+      "strict_exit": 0,
+      "stdout": "patching file harness.c\npatching file integer-qu8-f32-vcvt.c\npatching file neon.c\npatching file rvv.c\npatching file shim.h\npatching file unit.c\n",
+      "stderr": "",
+      "replay_annotated_identity": {
+        "unit.c": true,
+        "rvv.c": true,
+        "interface.json": true,
+        "call_closure.py": true,
+        "spec.h": true,
+        "neon.c": true,
+        "harness.c": true,
+        "model_runner.py": true,
+        "generate_interfaces.py": true,
+        "integer-qu8-f32-vcvt.c": true,
+        "shim.h": true,
+        "integer.driver": true,
+        "closure_checker.py": true
+      }
+    },
+    "scope": "v2 malformed is packaging failure retained, not evidence of proof failure or success."
+  },
+  "ordinary_tokens": {
+    "rvv.c": true,
+    "spec.h": true,
+    "harness.c": true,
+    "integer-qu8-f32-vcvt.c": true,
+    "neon.c": true,
+    "unit.c": true,
+    "shim.h": true
+  },
+  "canonical_line_delta": {
+    "rvv.c": {
+      "live_sha256": "fb63b845fb50f29089f8afefc04bbb370dd904803f626565aae7a7b6ee6d079f",
+      "canonical_sha256": "59ab3061be9a5c581dcc760227149a61c787840773da966e84ce6af420715a5f",
+      "line_directives_only": true
+    },
+    "neon.c": {
+      "live_sha256": "94275700b7e066eb06439a2cf95cad2946f679b769ace82d976f708858da1650",
+      "canonical_sha256": "385df32bb665013381f4a0f1be1e1df936a97b340a37d437debebcfa71d15938",
+      "line_directives_only": true
+    }
+  },
+  "preprocessed_tokens": {
+    "same": true,
+    "count": 12417
+  },
+  "spec_bytes_same": true,
+  "llvm_sha256": {
+    "plain": {
+      "exit": 0,
+      "sha256": "6618745ffdee06bcfdceab8ca5dcecc59feb2f507fe7028116358fd811a92b38",
+      "stderr": ""
+    },
+    "replay": {
+      "exit": 0,
+      "sha256": "6618745ffdee06bcfdceab8ca5dcecc59feb2f507fe7028116358fd811a92b38",
+      "stderr": ""
+    },
+    "canonical": {
+      "exit": 0,
+      "sha256": "6618745ffdee06bcfdceab8ca5dcecc59feb2f507fe7028116358fd811a92b38",
+      "stderr": ""
+    }
+  },
+  "llvm_identical": true,
+  "call_closure": {
+    "roots": [
+      "equivalent",
+      "check_fp_mul_congruence",
+      "check_qcvt_scale_congruence",
+      "check_same_float_refl",
+      "check_same_float_trans",
+      "check_same_value_trans",
+      "proof_mul_join",
+      "proof_mul_scale_replace",
+      "proof_qcvt_join",
+      "proof_qcvt_rebase",
+      "proof_qu8_center",
+      "proof_qu8_transport",
+      "proof_tail8"
+    ],
+    "functions": [
+      "__riscv_vadd_vx_u16m4",
+      "__riscv_vfcvt_f_x_v_f32m8",
+      "__riscv_vfmul_vf_f32m8",
+      "__riscv_vle8_v_u8m2",
+      "__riscv_vreinterpret_v_u16m4_i16m4",
+      "__riscv_vse32_v_f32m8",
+      "__riscv_vsetvl_e8m2",
+      "__riscv_vsext_vf2_i32m8",
+      "__riscv_vzext_vf2_u16m4",
+      "check_fp_mul_congruence",
+      "check_qcvt_scale_congruence",
+      "check_same_float_refl",
+      "check_same_float_trans",
+      "check_same_value_trans",
+      "equivalent",
+      "proof_mul_join",
+      "proof_mul_scale_replace",
+      "proof_qcvt_join",
+      "proof_qcvt_rebase",
+      "proof_qu8_center",
+      "proof_qu8_transport",
+      "proof_tail8",
+      "test_neon",
+      "test_rvv",
+      "vaddw_u8",
+      "vcvtq_f32_s32",
+      "vdupq_n_f32",
+      "vdupq_n_s16",
+      "vget_high_f32",
+      "vget_high_s16",
+      "vget_low_f32",
+      "vget_low_s16",
+      "vld1_u8",
+      "vmovl_s16",
+      "vmulq_f32",
+      "vreinterpretq_s16_u16",
+      "vreinterpretq_u16_s16",
+      "vst1_f32",
+      "vst1_lane_f32",
+      "vst1q_f32"
+    ],
+    "external_models": [
+      "__assert_fail"
+    ],
+    "unreachable_definitions": [],
+    "ghost_roots": [
+      "check_fp_mul_congruence",
+      "check_qcvt_scale_congruence",
+      "check_same_float_refl",
+      "check_same_float_trans",
+      "check_same_value_trans",
+      "proof_mul_join",
+      "proof_mul_scale_replace",
+      "proof_qcvt_join",
+      "proof_qcvt_rebase",
+      "proof_qu8_center",
+      "proof_qu8_transport",
+      "proof_tail8"
+    ],
+    "scope": "Direct-call graph only; temporary ghost C is never used as implementation or WP input.",
+    "same_as_record": true
+  },
+  "records": {
+    "v1-selected04": {
+      "raw_sha256": "2270854a67d4860c6b1526d11632be2b5328be1382e4c8a82edf556af067a2bf",
+      "exit": 0,
+      "total": 44,
+      "passed": 44,
+      "pending": [],
+      "pinned_inputs": 10066,
+      "post_mismatches": [],
+      "model": "Typed+float",
+      "filters": {
+        "-wp-prop": "qu8_rvv_prefix,qu8_rvv_result,qu8_rvv_centered,qu8_rvv_converted,qu8_neon_high_prefix,qu8_tail2_values,qu8_tail1_values,qu8_neon_high_point,qu8_rvv_point,output_same,equal,@lemma,qu8_tail_after4_index,qu8_tail_after4_values,qu8_tail_after2_index,qu8_center_prefix,qu8_center_nonmin,qu8_center_modular,qu8_center_signed,qu8_center_lane,qu8_center_lemma_point,qu8_loaded_point,qu8_extended_point,qu8_modular_point,qu8_signed_point,qu8_converted_prefix,qu8_center_source_point,qu8_convert_source_point,qu8_converted_point,qu8_lane_index_lower,qu8_lane_index_upper,qu8_lane_base_exact,qu8_lane_index_exact,qu8_transport_result,qu8_transport_same,qu8_transport_value,qu8_tail1_index"
+      }
+    },
+    "v1-full01": {
+      "raw_sha256": "4df71604dbacabba5391cb2a7b8093d9d356e6c486e7c24378edde52b0a46096",
+      "exit": 0,
+      "total": 897,
+      "passed": 896,
+      "pending": [
+        {
+          "property": "equivalent_loop_invariant_30",
+          "function": "equivalent",
+          "verdict": "timeout"
+        }
+      ],
+      "pinned_inputs": 10066,
+      "post_mismatches": [],
+      "model": "Typed+float",
+      "filters": {}
+    },
+    "v2-memory01": {
+      "raw_sha256": "00170ef9a9fa837314f7e191af354b1db506938ae1a4c902fa05a2b00105a066",
+      "exit": 0,
+      "total": 3,
+      "passed": 3,
+      "pending": [],
+      "pinned_inputs": 10066,
+      "post_mismatches": [],
+      "model": "Typed+float",
+      "filters": {
+        "-wp-prop": "qu8_final_memory_prefix,qu8_final_memory_point"
+      }
+    },
+    "v1-controls03": {
+      "raw_sha256": "c739529af7d46ce769ed6d01067403fe9d5297329760a5c3106ef56a2d60e276",
+      "exit": 0,
+      "total": 20,
+      "passed": 18,
+      "pending": [
+        {
+          "property": "wrong_false_ensures",
+          "function": "wrong_false",
+          "verdict": "timeout"
+        },
+        {
+          "property": "wrong_nan_ensures",
+          "function": "wrong_nan",
+          "verdict": "timeout"
+        }
+      ],
+      "pinned_inputs": 10066,
+      "post_mismatches": [],
+      "model": "Typed+float",
+      "filters": {
+        "-wp-fct": "correct_nan,wrong_nan,wrong_false,correct_mod,shim_control_true"
+      }
+    }
+  },
+  "body_and_premise_evidence": {
+    "scope": "v1 original body/logic bytes unchanged in v3; narrow evidence, whole v3 validation pending.",
+    "new_helper_body": [
+      {
+        "function": "proof_qu8_center",
+        "property": "proof_qu8_center_ensures_qu8_center_lane",
+        "passed": true
+      },
+      {
+        "function": "proof_qu8_center",
+        "property": "proof_qu8_center_assert_qu8_center_lemma_point",
+        "passed": true
+      },
+      {
+        "function": "proof_qu8_transport",
+        "property": "proof_qu8_transport_ensures_qu8_transport_result",
+        "passed": true
+      }
+    ],
+    "new_call_premises": [
+      {
+        "property": "proof_qu8_transport_requires_qu8_transport_same",
+        "passed": true
+      },
+      {
+        "property": "proof_qu8_transport_requires_qu8_transport_value",
+        "passed": true
+      },
+      {
+        "property": "proof_qu8_transport_requires_qu8_transport_same_2",
+        "passed": true
+      },
+      {
+        "property": "proof_qu8_transport_requires_qu8_transport_value_2",
+        "passed": true
+      },
+      {
+        "property": "proof_qu8_center_requires_qu8_center_nonmin",
+        "passed": true
+      },
+      {
+        "property": "proof_qu8_center_requires_qu8_center_modular",
+        "passed": true
+      },
+      {
+        "property": "proof_qu8_center_requires_qu8_center_signed",
+        "passed": true
+      }
+    ]
+  },
+  "model": {
+    "source_delta_review": "experiments/kernel-wave3/f16-round/qu8-independent-review.json",
+    "source_delta_sha256": "e3f16cc6bee29b01002b06cc07309fc4c1bce2f885b3f9aee5531d2c6845cb81",
+    "scope": "Original Typed+plus CInt and math; cfloat unchanged; no Bytes inheritance or inverse law.",
+    "official_pins": 10052,
+    "post_mismatches": []
+  },
+  "official_control": {
+    "total": 4,
+    "passed": 3,
+    "ensures": [
+      {
+        "property": "shim_control_false_ensures",
+        "passed": false
+      },
+      {
+        "property": "shim_control_true_ensures",
+        "passed": true
+      }
+    ],
+    "scope": "Regression gate only, not consistency theorem."
+  },
+  "full_status": {
+    "candidate-v3": {
+      "raw_present": false,
+      "result_present": false
+    },
+    "official": {
+      "raw_present": false,
+      "result_present": false
+    }
+  },
+  "conclusion": "Source/public-contract/packaging checks pass for an old-seed alternative proof of already-admitted qu8-f32-vcvt. Current manifest16 unchanged. v3 full records, if completed, are diagnostic/reproof evidence only; this review neither adds nor replaces admitted evidence. Earlier admission framing is corrected by classification_correction.",
+  "classification_correction": {
+    "classification": "Old-seed reproof / alternative proof diagnosis, not a new kernel or admission candidate",
+    "manifest_path": "verified/manifest.json",
+    "manifest_sha256": "750ffd14d40dd9866ea15184ca0bb0416a040f7992fa3103aa83827f2c2d2fb2",
+    "current_admitted_count": 16,
+    "existing_entry": "qu8-f32-vcvt",
+    "existing_status": "proved_under_declared_c_model",
+    "existing_raw": {
+      "passed": 994,
+      "total": 994
+    },
+    "existing_evidence": "verified/qu8-f32-vcvt/logs/canonical01-summary.json",
+    "existing_frozen": "verified/qu8-f32-vcvt/frozen.json",
+    "ordinary_source_spec_driver_identity": {
+      "shim.h": true,
+      "integer-qu8-f32-vcvt.c": true,
+      "neon.c": true,
+      "rvv.c": true,
+      "spec.h": true,
+      "harness.c": true,
+      "interface.json": true,
+      "unit.c": true,
+      "integer.driver": true
+    },
+    "admitted_count_change": 0,
+    "manifest_or_admitted_package_changed": false,
+    "prior_admission_framing": "Superseded: pending full runs are useful alternative-proof diagnostics only; no new-kernel admission and no 16-to-17 increment."
+  }
+}

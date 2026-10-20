@@ -1,0 +1,13 @@
+{
+  "baseline": "1b5c4625",
+  "kernel": "f32-f16-vcvt",
+  "classification": "model abstraction counterexample; not an actual C kernel counterexample",
+  "external_fabsf_contract": "experiments/shim-c-v2/model-fma/libc/math.h",
+  "external_fabsf_contract_sha256": "297612494f69c018622bdcff7989c72a2d36f69276572ade0cb84ececa71d1e9",
+  "historical_analysis": "experiments/integration-wave2/noncomplex/f32-f16-vcvt/v03/fabs-model-gap.json",
+  "proof_only_obstruction": "Finite fabsf postconditions allow +/-0 for either zero input. fabsf abstract return -0 causes absbits > 0x7f800000, so unsigned f16 output changes to 0x7e00. Weakening only same_float cannot retain final uint16 equality.",
+  "public_spec_changed": false,
+  "frozen_model_changed": false,
+  "kernel_changed": false,
+  "kernel_vc_net_closed": 0
+}

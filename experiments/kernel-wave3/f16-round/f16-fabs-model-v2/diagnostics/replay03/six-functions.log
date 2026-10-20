@@ -1,0 +1,23 @@
+# Independent fabsf-contract-v2 invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/f16-fabs-model-v2/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-wp-par", "24", "-wp-prover", "z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-cache", "none", "-wp-model", "Typed+float", "-warn-special-float", "none", "/tmp/f16-fabs-model-v2-kernel-replay03/annotated/unit.c", "-wp-fct", "vaddq_f32,vmulq_f32,vabsq_f32,__riscv_vfadd_vv_f32m8,__riscv_vfmul_vf_f32m8,__riscv_vfabs_v_f32m8", "-wp-report-json", "/tmp/f16-fabs-model-v2-kernel-replay03/six-functions-raw.json", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/f16-fabs-model-v2/.build/wp-share", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/f16-fabs-model-v2/libc -I.", "-cpp-frama-c-compliant", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-fma/fma.driver,/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/f16-fabs-model-v2/fabs.driver"]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function vaddq_f32
+[rte:annot] annotating function vmulq_f32
+[rte:annot] annotating function vabsq_f32
+[kernel:annot:missing-spec] /srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/f16-fabs-model-v2/libc/math.h:1438: Warning: 
+  Neither code nor explicit exits and terminates for function fabsf, generating
+  default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function __riscv_vfmul_vf_f32m8
+[rte:annot] annotating function __riscv_vfadd_vv_f32m8
+[rte:annot] annotating function __riscv_vfabs_v_f32m8
+[wp] Computing [100 goals...]
+[wp] 95 goals scheduled
+[wp] Proved goals:  103 / 103
+  Terminating:     4
+  Unreachable:     4
+  Qed:            59 (5ms-3ms-11ms)
+  CVC5 1.2.1:     10 (19ms-73ms-113ms)
+  Z3 4.12.5:      26 (8ms-25ms-79ms)

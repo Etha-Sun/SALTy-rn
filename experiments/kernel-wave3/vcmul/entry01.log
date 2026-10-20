@@ -1,0 +1,30 @@
+# Patched WP underlying invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-model-front/why3.conf", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-wp-model", "Typed+raw+float", "-warn-special-float", "none", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-model-front/wp-share", "-wp-no-why3-detect", "-wp-prover", "tip,z3,cvc5", "-wp-fct", "equivalent", "-wp-prop", "memory_a_entry_valid,memory_b_entry_valid,memory_o_entry_valid", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/vcmul/.build/seed01/annotated/unit.c", "-wp-timeout", "30", "-wp-par", "32", "-wp-memlimit", "1024", "-wp-cache", "none", "-wp-auto-depth", "16", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/vcmul/entry01.json", "-wp-msg-key", "shell", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-fma/libc -I.", "-cpp-frama-c-compliant", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-fma/fma.driver,/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/vcmul/.build/seed01/annotated/complex_fp.driver"]
+# frama-c -wp -wp-rte -wp-model 'Typed (Raw)' -wp-timeout 30 [...]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function equivalent
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/assert.h:20: Warning: 
+  Neither code nor explicit exits and terminates for function __FC_assert,
+  generating default clauses. See -generated-spec-* options for more info.
+[wp] 12 goals scheduled
+[wp] [Valid] typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_o_entry_valid_2_preserved (Qed)
+[wp] [Valid] typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_b_entry_valid_2_preserved (Qed)
+[wp] [Valid] typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_a_entry_valid_2_preserved (Qed)
+[wp] [Valid] typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_o_entry_valid_preserved (Qed)
+[wp] [Valid] typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_b_entry_valid_preserved (Qed)
+[wp] [Valid] typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_a_entry_valid_preserved (Qed)
+[wp] [Valid] typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_o_entry_valid_established (Qed 35ms) (CVC5 499ms) (Cache miss 1)
+[wp] [Valid] typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_a_entry_valid_established (Qed 33ms) (CVC5 415ms) (Cache miss 1)
+[wp] [Valid] typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_b_entry_valid_established (Qed 34ms) (CVC5 539ms) (Cache miss 1)
+[wp] [Failure] typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_o_entry_valid_2_established (CVC5)
+[wp] [Failure] typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_a_entry_valid_2_established (CVC5)
+[wp] [Failure] typed_raw_fma_complex_fp_equivalent_loop_invariant_memory_b_entry_valid_2_established (CVC5)
+[wp] Proved goals:    9 / 12
+  Qed:             6
+  CVC5:            3
+  Failed:          3
+[wp] Updated session
+   - 3 new scripts to complete

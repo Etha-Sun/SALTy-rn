@@ -1,0 +1,25 @@
+# Patched WP underlying invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/conversion/model-typed-plus-v2/why3.conf", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-wp-par", "32", "-wp-prover", "tip,cvc5,z3", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/audit/qu8-official/logs/root-full01-model-control.json", "-wp-model", "Typed+float", "-warn-special-float", "none", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/audit/qu8-official/logs/root-full01-model-control.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/conversion/model-typed-plus-v2/.build/wp-share", "-wp-no-why3-detect", "-wp-fct", "shim_control_false,shim_control_true", "-wp-msg-key", "shell", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/conversion/model-typed-plus-v2/libc -I.", "-cpp-frama-c-compliant", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-fma/fma.driver,/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/audit/qu8-official/.build/root-full01/annotated/integer.driver"]
+# frama-c -wp -wp-rte -wp-model 'Typed' -wp-timeout 30 [...]
+[kernel] Parsing /srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/audit/qu8-official/logs/root-full01-model-control.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function shim_control_false
+[rte:annot] annotating function shim_control_true
+[wp] [Valid] Goal shim_control_false_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal shim_control_false_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal shim_control_true_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal shim_control_true_terminates (Cfg) (Trivial)
+[wp] 4 goals scheduled
+[wp] [Valid] typed_fma_integer_shim_control_true_assigns (Qed)
+[wp] [Valid] typed_fma_integer_shim_control_true_ensures (Qed)
+[wp] [Valid] typed_fma_integer_shim_control_false_assigns (Qed)
+[wp] [Unsuccess] typed_fma_integer_shim_control_false_ensures (Z3) (Cache miss 2)
+[wp] Proved goals:    7 / 8
+  Terminating:     2
+  Unreachable:     2
+  Qed:             3
+  Unsuccess:       1
+[wp] Updated session
+   - 1 new script to complete
