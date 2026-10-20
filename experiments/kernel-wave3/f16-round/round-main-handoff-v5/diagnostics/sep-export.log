@@ -1,0 +1,559 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-machdep", "gcc_x86_64", "-wp", "-wp-rte", "-wp-model", "Bytes", "-warn-special-float", "none", "-wp-prover", "none", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "64", "-wp-cache", "none", "-wp-driver", "/tmp/round-main-handoff-v5/annotated/extensions.driver", "/tmp/round-main-handoff-v5/annotated/unit.c", "-wp-report-json", "/tmp/round-main-handoff-v5/sep-export-raw.json", "-wp-session", "/tmp/round-main-handoff-v5/sep-export-session", "-wp-fct", "equivalent", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp-prop", "round_frame_separated_2,round_frame_separated_3", "-wp-print", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function equivalent
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/assert.h:20: Warning: 
+  Neither code nor explicit exits and terminates for function __FC_assert,
+  generating default clauses. See -generated-spec-* options for more info.
+[wp] rvv.c:7: Warning: Statement specifications not yet supported (skipped).
+[wp] neon.c:13: Warning: Statement specifications not yet supported (skipped).
+
+Goal Assertion 'round_frame_separated_2' ("neon.c", line 91):
+Let a = shift_float32(o_base_0, 0).
+Let x = 4 * n.
+Let x_1 = to_uint64(x).
+Let x_2 = x_1 / 4.
+Let x_3 = 4 * x_2.
+Let a_1 = memcpy(mem_0, a, mem_undef_0, a, x_3).
+Let x_4 = batch_0 / 4.
+Let x_5 = to_uint64(x_2 - to_uint64(x_4)).
+Let x_6 = 3 + x_5.
+Let a_2 = shift_float32(i_base_0, x_6).
+Let a_3 = repr_decode32(read_uint32(a_1, a_2)).
+Let a_4 = tmp_7_0.F16_lane.
+Let a_5 = a_4[3].
+Let x_7 = 2 + x_5.
+Let a_6 = shift_float32(i_base_0, x_7).
+Let a_7 = repr_decode32(read_uint32(a_1, a_6)).
+Let a_8 = a_4[2].
+Let a_9 = vget_low_f32_0.F17_lane.
+Let a_10 = shift_float32(i_base_0, x_5).
+Let a_11 = repr_decode32(read_uint32(a_1, a_10)).
+Let a_12 = L_unary_value(a_11).
+Let x_8 = 1 + x_5.
+Let a_13 = shift_float32(i_base_0, x_8).
+Let a_14 = repr_decode32(read_uint32(a_1, a_13)).
+Let a_15 = L_unary_value(a_14).
+Let a_16 = tmp_12_0.F16_lane.
+Let a_17 = a_16[0].
+Let a_18 = vorrq_u32_0.F7_lane.
+Let a_19 = a_18[3].
+Let a_20 = vmagic_number_0.F16_lane.
+Let a_21 = a_20[3].
+Let r = repr_decode32(1258291200).
+Let a_22 = vaddq_f32_0.F16_lane.
+Let a_23 = a_22[3].
+Let a_24 = tmp_8_0.F16_lane.
+Let a_25 = a_24[3].
+Let a_26 = vrndabsx_0.F16_lane.
+Let a_27 = a_26[3].
+Let a_28 = a_16[3].
+Let m = alloc_0[L_params_5023 <- 1].
+Let a_29 = a_18[2].
+Let a_30 = a_20[2].
+Let a_31 = a_22[2].
+Let a_32 = a_24[2].
+Let a_33 = a_26[2].
+Let a_34 = a_16[2].
+Let a_35 = a_18[1].
+Let a_36 = a_20[1].
+Let a_37 = a_4[1].
+Let a_38 = a_22[1].
+Let a_39 = a_24[1].
+Let a_40 = a_26[1].
+Let a_41 = a_16[1].
+Let a_42 = a_18[0].
+Let a_43 = a_20[0].
+Let a_44 = a_4[0].
+Let a_45 = a_22[0].
+Let a_46 = a_24[0].
+Let a_47 = a_26[0].
+Let a_48 = tmp_11_0.F7_lane.
+Let a_49 = vcaltq_f32_0.F7_lane.
+Let x_9 = (batch_0 % 8) / 4.
+Let a_50 = shift_float32(i_base_0, 0).
+Let x_10 = 12 + x_3.
+Let a_51 = tmp_0.F7_lane.
+Let x_11 = 12 + x.
+Let a_52 = shift_float32(right_0, 0).
+Assume {
+  Type: IsS7(tmp_0) /\ IsS7(tmp_11_0) /\ IsS7(vcaltq_f32_0) /\
+      IsS7(vorrq_u32_0) /\ bytes(mem_0) /\ is_uint64(batch_0) /\
+      is_uint64(n) /\ is_uint32(a_42) /\ is_uint32(a_35) /\
+      is_uint32(a_29) /\ is_uint32(a_19) /\ bytes(a_1).
+  (* Heap *)
+  Type: (region(i_base_0.base) <= 0) /\ (region(o_base_0.base) <= 0) /\
+      (region(right_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: (0 < n) /\ (n <= 4611686018427387900).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a, x).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_52, x).
+  (* Pre-condition *)
+  Have: separated(a, x, a_52, x).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, a_50, x_11) /\ separated(a, x, a_50, x_11) /\
+      separated(a_52, x, a_50, x_11).
+  (* Initializer *)
+  Init: read_sint8(mem_0,
+          shiftfield_F4_xnn_f32_default_params_unused(global(L_params_5023)))
+          = 0.
+  (* Call '__FC_assert' *)
+  Have: x_1 != 0.
+  (* Call '__FC_assert' *)
+  Have: a_50 != null.
+  (* Call '__FC_assert' *)
+  Have: a != null.
+  (* Call 'vmovq_n_u32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) -> (a_51[i] = 1258291200))).
+  (* Call 'vreinterpretq_f32_u32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      P_same_float(a_20[i], repr_decode32(a_51[i])))).
+  (* Assertion *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) -> P_same_float(a_20[i], r))).
+  (* Invariant *)
+  Have: ((x_1 % 4) = 0) /\ (x_1 <= x_3).
+  (* Invariant 'round_neon_output_allocation' *)
+  Have: valid_rw(m, a, x_3).
+  (* Invariant *)
+  Have: ((batch_0 % 4) = 0) /\ (0 <= batch_0) /\ (batch_0 <= x_3).
+  (* Invariant 'round_neon_input_allocation' *)
+  Have: valid_rd(m, a_50, x_10).
+  (* Invariant 'round_neon_separation' *)
+  Have: separated(a, x_3, a_50, x_10).
+  (* Invariant *)
+  Have: x_2 = (x_4 + x_5).
+  (* Invariant *)
+  Have: forall i : Z. ((0 <= i) -> (((i + x_4) < x_2) ->
+      P_same_value(repr_decode32(read_uint32(a_1, shift_float32(o_base_0, i))),
+        L_unary_value(repr_decode32(read_uint32(a_1,
+                                      shift_float32(i_base_0, i))))))).
+  (* Else *)
+  Have: batch_0 <= 15.
+  (* Assertion *)
+  Have: (batch_0 = 4) \/ (batch_0 = 8) \/ (batch_0 = 12).
+  (* Call 'proof_f32_tail_bits' *)
+  Have: (((batch_0 = 4) \/ (batch_0 = 12)) <-> bit_test(batch_0, 2)) /\
+      ((if ((batch_0 = 4) | (batch_0 = 12)) then 1 else 0) = x_9) /\
+      (x_4 = (2 + x_9)) /\
+      (x_4 = (2 + (if ((batch_0 = 4) | (batch_0 = 12)) then 1 else 0))) /\
+      bit_test(batch_0, 3).
+  (* Then *)
+  Have: batch_0 != 0.
+  (* Assertion 'round_tail_total_bound' *)
+  Have: x_1 <= 18446744073709551603.
+  (* Assertion 'round_tail_off_range' *)
+  Have: x_5 < x_2.
+  (* Assertion 'round_tail_index_1' *)
+  Have: x_8 = to_uint64(x_8).
+  (* Assertion 'round_tail_index_2' *)
+  Have: x_7 = to_uint64(x_7).
+  (* Assertion 'round_tail_index_3' *)
+  Have: x_6 = to_uint64(x_6).
+  (* Call 'vld1q_f32' *)
+  Have: valid_rd(m, a_10, 16) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 3) ->
+       P_same_float(a_4[i],
+         repr_decode32(read_uint32(a_1, shift_float32(i_base_0, i + x_5))))))).
+  (* Call 'vabsq_f32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      P_same_float(a_24[i], L_unary_abs(a_4[i])))).
+  (* Call 'vcaltq_f32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      (a_49[i] =
+       (if lt_f32b(L_unary_abs(a_20[i]), L_unary_abs(a_4[i])) then 4294967295
+        else 0)))).
+  (* Call 'vaddq_f32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      P_same_float(a_22[i], add_f32(a_24[i], a_20[i])))).
+  (* Call 'vmovq_n_u32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) -> (a_48[i] = 2147483648))).
+  (* Call 'vorrq_u32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      (a_18[i] = lor(a_48[i], a_49[i])))).
+  (* Call 'vsubq_f32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      P_same_float(a_26[i], L_fp_sub32(a_22[i], a_20[i])))).
+  (* Call 'vbslq_f32' *)
+  Have: forall i : Z. let a_53 = a_18[i] in let a_54 = a_26[i] in
+      let a_55 = a_16[i] in let a_56 = a_4[i] in ((0 <= i) -> ((i <= 3) ->
+      ((((a_53 = 2147483648) -> (is_NaN_f32(a_54) -> is_NaN_f32(a_55)))) /\
+       (((a_53 = 4294967295) -> P_same_float(a_55, a_56))) /\
+       (((a_53 = 0) -> P_same_float(a_55, a_54))) /\
+       (((!is_NaN_f32(a_56)) -> ((!is_NaN_f32(a_54)) ->
+        P_same_float(a_55,
+          repr_decode32(lor(land(lnot(a_53), repr_encode32(a_54)),
+            land(repr_encode32(a_56), a_53)))))))))).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(m, a_10, 4).
+  (* Call 'proof_neon_lane' *)
+  Have: (a_42 =
+         (if lt_f32b(L_unary_abs(a_43), L_unary_abs(a_44)) then 4294967295
+          else 2147483648)) /\ P_same_float(a_43, r) /\
+      P_same_float(a_45, add_f32(a_46, a_43)) /\
+      P_same_float(a_47, L_fp_sub32(a_45, a_43)) /\
+      P_same_float(a_44, a_11) /\ P_same_float(a_46, L_unary_abs(a_11)) /\
+      (((a_42 = 2147483648) -> (is_NaN_f32(a_47) -> is_NaN_f32(a_17)))) /\
+      (((a_42 = 4294967295) -> P_same_float(a_17, a_44))) /\
+      (((a_42 = 2147483648) -> ((!is_NaN_f32(a_44)) ->
+       ((!is_NaN_f32(a_47)) ->
+       P_same_float(a_17,
+         repr_decode32(lor(land(2147483647, repr_encode32(a_47)),
+           land(2147483648, repr_encode32(a_44))))))))).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(m, a_13, 4).
+  (* Call 'proof_neon_lane' *)
+  Have: (a_35 =
+         (if lt_f32b(L_unary_abs(a_36), L_unary_abs(a_37)) then 4294967295
+          else 2147483648)) /\ P_same_float(a_36, r) /\
+      P_same_float(a_38, add_f32(a_39, a_36)) /\
+      P_same_float(a_40, L_fp_sub32(a_38, a_36)) /\
+      P_same_float(a_37, a_14) /\ P_same_value(a_41, a_15) /\
+      P_same_float(a_39, L_unary_abs(a_14)) /\
+      (((a_35 = 2147483648) -> (is_NaN_f32(a_40) -> is_NaN_f32(a_41)))) /\
+      (((a_35 = 4294967295) -> P_same_float(a_41, a_37))) /\
+      (((a_35 = 2147483648) -> ((!is_NaN_f32(a_37)) ->
+       ((!is_NaN_f32(a_40)) ->
+       P_same_float(a_41,
+         repr_decode32(lor(land(2147483647, repr_encode32(a_40)),
+           land(2147483648, repr_encode32(a_37))))))))).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(m, a_6, 4).
+  (* Call 'proof_neon_lane' *)
+  Have: (a_29 =
+         (if lt_f32b(L_unary_abs(a_30), L_unary_abs(a_8)) then 4294967295
+          else 2147483648)) /\ P_same_float(a_30, r) /\
+      P_same_float(a_31, add_f32(a_32, a_30)) /\
+      P_same_float(a_33, L_fp_sub32(a_31, a_30)) /\ P_same_float(a_8, a_7) /\
+      P_same_value(a_34, L_unary_value(a_7)) /\
+      P_same_float(a_32, L_unary_abs(a_7)) /\
+      (((a_29 = 2147483648) -> (is_NaN_f32(a_33) -> is_NaN_f32(a_34)))) /\
+      (((a_29 = 4294967295) -> P_same_float(a_34, a_8))) /\
+      (((a_29 = 2147483648) -> ((!is_NaN_f32(a_8)) -> ((!is_NaN_f32(a_33)) ->
+       P_same_float(a_34,
+         repr_decode32(lor(land(2147483647, repr_encode32(a_33)),
+           land(2147483648, repr_encode32(a_8))))))))).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(m, a_2, 4).
+  (* Call 'proof_neon_lane' *)
+  Have: (a_19 =
+         (if lt_f32b(L_unary_abs(a_21), L_unary_abs(a_5)) then 4294967295
+          else 2147483648)) /\ P_same_float(a_21, r) /\
+      P_same_float(a_23, add_f32(a_25, a_21)) /\
+      P_same_float(a_27, L_fp_sub32(a_23, a_21)) /\ P_same_float(a_5, a_3) /\
+      P_same_value(a_28, L_unary_value(a_3)) /\
+      P_same_float(a_25, L_unary_abs(a_3)) /\
+      (((a_19 = 2147483648) -> (is_NaN_f32(a_27) -> is_NaN_f32(a_28)))) /\
+      (((a_19 = 4294967295) -> P_same_float(a_28, a_5))) /\
+      (((a_19 = 2147483648) -> ((!is_NaN_f32(a_5)) -> ((!is_NaN_f32(a_27)) ->
+       P_same_float(a_28,
+         repr_decode32(lor(land(2147483647, repr_encode32(a_27)),
+           land(2147483648, repr_encode32(a_5))))))))).
+  (* Assertion 'round_tail_value_0' *)
+  Have: P_same_value(a_17, a_12).
+  (* Assertion 'round_tail_values' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      P_same_value(a_16[i],
+        L_unary_value(repr_decode32(read_uint32(a_1,
+                                      shift_float32(i_base_0, i + x_5))))))).
+  (* Call 'vget_low_f32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 1) ->
+      P_same_float(a_9[i], a_16[i]))).
+  (* Call 'proof_vget2_join' *)
+  Have: P_same_value(a_9[0], a_12) /\ P_same_value(a_9[1], a_15) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 1) ->
+       P_same_value(a_16[i],
+         L_unary_value(repr_decode32(read_uint32(a_1,
+                                       shift_float32(i_base_0, i + x_5)))))))).
+  (* Then *)
+  Have: (batch_0 = 8) \/ (batch_0 = 12).
+  (* Assertion 'round_two_store_bound' *)
+  Have: x_7 <= x_2.
+  (* Assertion 'round_frame_source_pre_2' *)
+  Have: P_same_float(a_7, a_8).
+  (* Assertion 'round_frame_source_pre_3' *)
+  Have: P_same_float(a_3, a_5).
+}
+Prove: separated(a_6, 4, shift_float32(o_base_0, x_5), 8).
+
+------------------------------------------------------------
+
+Goal Assertion 'round_frame_separated_3' ("neon.c", line 94):
+Let x = batch_0 / 4.
+Let x_1 = 4 * n.
+Let x_2 = to_uint64(x_1).
+Let x_3 = x_2 / 4.
+Let x_4 = to_uint64(x_3 - to_uint64(x)).
+Let x_5 = 2 + x_4.
+Let a = shift_float32(i_base_0, x_5).
+Let a_1 = shift_float32(o_base_0, x_4).
+Let a_2 = shift_float32(o_base_0, 0).
+Let x_6 = 4 * x_3.
+Let a_3 = memcpy(mem_0, a_2, mem_undef_0, a_2, x_6).
+Let x_7 = 3 + x_4.
+Let a_4 = shift_float32(i_base_0, x_7).
+Let a_5 = repr_decode32(read_uint32(a_3, a_4)).
+Let a_6 = tmp_7_0.F16_lane.
+Let a_7 = a_6[3].
+Let a_8 = repr_decode32(read_uint32(a_3, a)).
+Let a_9 = a_6[2].
+Let a_10 = vget_low_f32_0.F17_lane.
+Let a_11 = shift_float32(i_base_0, x_4).
+Let a_12 = repr_decode32(read_uint32(a_3, a_11)).
+Let a_13 = L_unary_value(a_12).
+Let x_8 = 1 + x_4.
+Let a_14 = shift_float32(i_base_0, x_8).
+Let a_15 = repr_decode32(read_uint32(a_3, a_14)).
+Let a_16 = L_unary_value(a_15).
+Let a_17 = tmp_12_0.F16_lane.
+Let a_18 = a_17[0].
+Let a_19 = vorrq_u32_0.F7_lane.
+Let a_20 = a_19[3].
+Let a_21 = vmagic_number_0.F16_lane.
+Let a_22 = a_21[3].
+Let r = repr_decode32(1258291200).
+Let a_23 = vaddq_f32_0.F16_lane.
+Let a_24 = a_23[3].
+Let a_25 = tmp_8_0.F16_lane.
+Let a_26 = a_25[3].
+Let a_27 = vrndabsx_0.F16_lane.
+Let a_28 = a_27[3].
+Let a_29 = a_17[3].
+Let m = alloc_0[L_params_5023 <- 1].
+Let a_30 = a_19[2].
+Let a_31 = a_21[2].
+Let a_32 = a_23[2].
+Let a_33 = a_25[2].
+Let a_34 = a_27[2].
+Let a_35 = a_17[2].
+Let a_36 = a_19[1].
+Let a_37 = a_21[1].
+Let a_38 = a_6[1].
+Let a_39 = a_23[1].
+Let a_40 = a_25[1].
+Let a_41 = a_27[1].
+Let a_42 = a_17[1].
+Let a_43 = a_19[0].
+Let a_44 = a_21[0].
+Let a_45 = a_6[0].
+Let a_46 = a_23[0].
+Let a_47 = a_25[0].
+Let a_48 = a_27[0].
+Let a_49 = tmp_11_0.F7_lane.
+Let a_50 = vcaltq_f32_0.F7_lane.
+Let x_9 = (batch_0 % 8) / 4.
+Let a_51 = shift_float32(i_base_0, 0).
+Let x_10 = 12 + x_6.
+Let a_52 = tmp_0.F7_lane.
+Let x_11 = 12 + x_1.
+Let a_53 = shift_float32(right_0, 0).
+Assume {
+  Type: IsS7(tmp_0) /\ IsS7(tmp_11_0) /\ IsS7(vcaltq_f32_0) /\
+      IsS7(vorrq_u32_0) /\ bytes(mem_0) /\ is_uint64(batch_0) /\
+      is_uint64(n) /\ is_uint32(a_43) /\ is_uint32(a_36) /\
+      is_uint32(a_30) /\ is_uint32(a_20) /\ bytes(a_3).
+  (* Heap *)
+  Type: (region(i_base_0.base) <= 0) /\ (region(o_base_0.base) <= 0) /\
+      (region(right_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: (0 < n) /\ (n <= 4611686018427387900).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_2, x_1).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a_53, x_1).
+  (* Pre-condition *)
+  Have: separated(a_2, x_1, a_53, x_1).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, a_51, x_11) /\ separated(a_2, x_1, a_51, x_11) /\
+      separated(a_53, x_1, a_51, x_11).
+  (* Initializer *)
+  Init: read_sint8(mem_0,
+          shiftfield_F4_xnn_f32_default_params_unused(global(L_params_5023)))
+          = 0.
+  (* Call '__FC_assert' *)
+  Have: x_2 != 0.
+  (* Call '__FC_assert' *)
+  Have: a_51 != null.
+  (* Call '__FC_assert' *)
+  Have: a_2 != null.
+  (* Call 'vmovq_n_u32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) -> (a_52[i] = 1258291200))).
+  (* Call 'vreinterpretq_f32_u32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      P_same_float(a_21[i], repr_decode32(a_52[i])))).
+  (* Assertion *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) -> P_same_float(a_21[i], r))).
+  (* Invariant *)
+  Have: ((x_2 % 4) = 0) /\ (x_2 <= x_6).
+  (* Invariant 'round_neon_output_allocation' *)
+  Have: valid_rw(m, a_2, x_6).
+  (* Invariant *)
+  Have: ((batch_0 % 4) = 0) /\ (0 <= batch_0) /\ (batch_0 <= x_6).
+  (* Invariant 'round_neon_input_allocation' *)
+  Have: valid_rd(m, a_51, x_10).
+  (* Invariant 'round_neon_separation' *)
+  Have: separated(a_2, x_6, a_51, x_10).
+  (* Invariant *)
+  Have: x_3 = (x + x_4).
+  (* Invariant *)
+  Have: forall i : Z. ((0 <= i) -> (((i + x) < x_3) ->
+      P_same_value(repr_decode32(read_uint32(a_3, shift_float32(o_base_0, i))),
+        L_unary_value(repr_decode32(read_uint32(a_3,
+                                      shift_float32(i_base_0, i))))))).
+  (* Else *)
+  Have: batch_0 <= 15.
+  (* Assertion *)
+  Have: (batch_0 = 4) \/ (batch_0 = 8) \/ (batch_0 = 12).
+  (* Call 'proof_f32_tail_bits' *)
+  Have: (((batch_0 = 4) \/ (batch_0 = 12)) <-> bit_test(batch_0, 2)) /\
+      ((if ((batch_0 = 4) | (batch_0 = 12)) then 1 else 0) = x_9) /\
+      (x = (2 + x_9)) /\
+      (x = (2 + (if ((batch_0 = 4) | (batch_0 = 12)) then 1 else 0))) /\
+      bit_test(batch_0, 3).
+  (* Then *)
+  Have: batch_0 != 0.
+  (* Assertion 'round_tail_total_bound' *)
+  Have: x_2 <= 18446744073709551603.
+  (* Assertion 'round_tail_off_range' *)
+  Have: x_4 < x_3.
+  (* Assertion 'round_tail_index_1' *)
+  Have: x_8 = to_uint64(x_8).
+  (* Assertion 'round_tail_index_2' *)
+  Have: x_5 = to_uint64(x_5).
+  (* Assertion 'round_tail_index_3' *)
+  Have: x_7 = to_uint64(x_7).
+  (* Call 'vld1q_f32' *)
+  Have: valid_rd(m, a_11, 16) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 3) ->
+       P_same_float(a_6[i],
+         repr_decode32(read_uint32(a_3, shift_float32(i_base_0, i + x_4))))))).
+  (* Call 'vabsq_f32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      P_same_float(a_25[i], L_unary_abs(a_6[i])))).
+  (* Call 'vcaltq_f32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      (a_50[i] =
+       (if lt_f32b(L_unary_abs(a_21[i]), L_unary_abs(a_6[i])) then 4294967295
+        else 0)))).
+  (* Call 'vaddq_f32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      P_same_float(a_23[i], add_f32(a_25[i], a_21[i])))).
+  (* Call 'vmovq_n_u32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) -> (a_49[i] = 2147483648))).
+  (* Call 'vorrq_u32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      (a_19[i] = lor(a_49[i], a_50[i])))).
+  (* Call 'vsubq_f32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      P_same_float(a_27[i], L_fp_sub32(a_23[i], a_21[i])))).
+  (* Call 'vbslq_f32' *)
+  Have: forall i : Z. let a_54 = a_19[i] in let a_55 = a_27[i] in
+      let a_56 = a_17[i] in let a_57 = a_6[i] in ((0 <= i) -> ((i <= 3) ->
+      ((((a_54 = 2147483648) -> (is_NaN_f32(a_55) -> is_NaN_f32(a_56)))) /\
+       (((a_54 = 4294967295) -> P_same_float(a_56, a_57))) /\
+       (((a_54 = 0) -> P_same_float(a_56, a_55))) /\
+       (((!is_NaN_f32(a_57)) -> ((!is_NaN_f32(a_55)) ->
+        P_same_float(a_56,
+          repr_decode32(lor(land(lnot(a_54), repr_encode32(a_55)),
+            land(repr_encode32(a_57), a_54)))))))))).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(m, a_11, 4).
+  (* Call 'proof_neon_lane' *)
+  Have: (a_43 =
+         (if lt_f32b(L_unary_abs(a_44), L_unary_abs(a_45)) then 4294967295
+          else 2147483648)) /\ P_same_float(a_44, r) /\
+      P_same_float(a_46, add_f32(a_47, a_44)) /\
+      P_same_float(a_48, L_fp_sub32(a_46, a_44)) /\
+      P_same_float(a_45, a_12) /\ P_same_float(a_47, L_unary_abs(a_12)) /\
+      (((a_43 = 2147483648) -> (is_NaN_f32(a_48) -> is_NaN_f32(a_18)))) /\
+      (((a_43 = 4294967295) -> P_same_float(a_18, a_45))) /\
+      (((a_43 = 2147483648) -> ((!is_NaN_f32(a_45)) ->
+       ((!is_NaN_f32(a_48)) ->
+       P_same_float(a_18,
+         repr_decode32(lor(land(2147483647, repr_encode32(a_48)),
+           land(2147483648, repr_encode32(a_45))))))))).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(m, a_14, 4).
+  (* Call 'proof_neon_lane' *)
+  Have: (a_36 =
+         (if lt_f32b(L_unary_abs(a_37), L_unary_abs(a_38)) then 4294967295
+          else 2147483648)) /\ P_same_float(a_37, r) /\
+      P_same_float(a_39, add_f32(a_40, a_37)) /\
+      P_same_float(a_41, L_fp_sub32(a_39, a_37)) /\
+      P_same_float(a_38, a_15) /\ P_same_value(a_42, a_16) /\
+      P_same_float(a_40, L_unary_abs(a_15)) /\
+      (((a_36 = 2147483648) -> (is_NaN_f32(a_41) -> is_NaN_f32(a_42)))) /\
+      (((a_36 = 4294967295) -> P_same_float(a_42, a_38))) /\
+      (((a_36 = 2147483648) -> ((!is_NaN_f32(a_38)) ->
+       ((!is_NaN_f32(a_41)) ->
+       P_same_float(a_42,
+         repr_decode32(lor(land(2147483647, repr_encode32(a_41)),
+           land(2147483648, repr_encode32(a_38))))))))).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(m, a, 4).
+  (* Call 'proof_neon_lane' *)
+  Have: (a_30 =
+         (if lt_f32b(L_unary_abs(a_31), L_unary_abs(a_9)) then 4294967295
+          else 2147483648)) /\ P_same_float(a_31, r) /\
+      P_same_float(a_32, add_f32(a_33, a_31)) /\
+      P_same_float(a_34, L_fp_sub32(a_32, a_31)) /\ P_same_float(a_9, a_8) /\
+      P_same_value(a_35, L_unary_value(a_8)) /\
+      P_same_float(a_33, L_unary_abs(a_8)) /\
+      (((a_30 = 2147483648) -> (is_NaN_f32(a_34) -> is_NaN_f32(a_35)))) /\
+      (((a_30 = 4294967295) -> P_same_float(a_35, a_9))) /\
+      (((a_30 = 2147483648) -> ((!is_NaN_f32(a_9)) -> ((!is_NaN_f32(a_34)) ->
+       P_same_float(a_35,
+         repr_decode32(lor(land(2147483647, repr_encode32(a_34)),
+           land(2147483648, repr_encode32(a_9))))))))).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(m, a_4, 4).
+  (* Call 'proof_neon_lane' *)
+  Have: (a_20 =
+         (if lt_f32b(L_unary_abs(a_22), L_unary_abs(a_7)) then 4294967295
+          else 2147483648)) /\ P_same_float(a_22, r) /\
+      P_same_float(a_24, add_f32(a_26, a_22)) /\
+      P_same_float(a_28, L_fp_sub32(a_24, a_22)) /\ P_same_float(a_7, a_5) /\
+      P_same_value(a_29, L_unary_value(a_5)) /\
+      P_same_float(a_26, L_unary_abs(a_5)) /\
+      (((a_20 = 2147483648) -> (is_NaN_f32(a_28) -> is_NaN_f32(a_29)))) /\
+      (((a_20 = 4294967295) -> P_same_float(a_29, a_7))) /\
+      (((a_20 = 2147483648) -> ((!is_NaN_f32(a_7)) -> ((!is_NaN_f32(a_28)) ->
+       P_same_float(a_29,
+         repr_decode32(lor(land(2147483647, repr_encode32(a_28)),
+           land(2147483648, repr_encode32(a_7))))))))).
+  (* Assertion 'round_tail_value_0' *)
+  Have: P_same_value(a_18, a_13).
+  (* Assertion 'round_tail_values' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      P_same_value(a_17[i],
+        L_unary_value(repr_decode32(read_uint32(a_3,
+                                      shift_float32(i_base_0, i + x_4))))))).
+  (* Call 'vget_low_f32' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 1) ->
+      P_same_float(a_10[i], a_17[i]))).
+  (* Call 'proof_vget2_join' *)
+  Have: P_same_value(a_10[0], a_13) /\ P_same_value(a_10[1], a_16) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 1) ->
+       P_same_value(a_17[i],
+         L_unary_value(repr_decode32(read_uint32(a_3,
+                                       shift_float32(i_base_0, i + x_4)))))))).
+  (* Then *)
+  Have: (batch_0 = 8) \/ (batch_0 = 12).
+  (* Assertion 'round_two_store_bound' *)
+  Have: x_5 <= x_3.
+  (* Assertion 'round_frame_source_pre_2' *)
+  Have: P_same_float(a_8, a_9).
+  (* Assertion 'round_frame_source_pre_3' *)
+  Have: P_same_float(a_5, a_7).
+  (* Assertion 'round_frame_separated_2' *)
+  Have: separated(a, 4, a_1, 8).
+}
+Prove: separated(a_4, 4, a_1, 8).
+
+------------------------------------------------------------

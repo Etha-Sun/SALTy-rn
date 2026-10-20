@@ -1,0 +1,463 @@
+Goal Establishment of Invariant 'memory_a_entry_valid' ("rvv.c", line 32):
+Let a = Mptr_0[global(L_out_i_3311)].
+Let a_1 = Mptr_0[global(L_cx_o_3305)].
+Let x = Mint_0[global(L_n_3312)].
+Let x_1 = -x.
+Let x_2 = Mint_0[global(L_cx_total_3302)].
+Let x_3 = 2 * x_2.
+Let x_4 = x_3 - x.
+Let a_2 = Mptr_0[global(L_out_r_3310)].
+Let x_5 = x_2 - x.
+Let a_3 = Mptr_0[global(L_bi_3309)].
+Let a_4 = Mptr_0[global(L_cx_b_3304)].
+Let a_5 = Mptr_0[global(L_br_3308)].
+Let a_6 = Mptr_0[global(L_ai_3307)].
+Let a_7 = Mptr_0[global(L_cx_a_3303)].
+Let a_8 = Mptr_0[global(L_ar_3306)].
+Let a_9 = Mptr_0[global(L_output_3300)].
+Let x_6 = Mint_0[global(L_batch_3297)].
+Let a_10 = Mptr_0[global(L_input_b_3299)].
+Let a_11 = Mptr_0[global(L_input_a_3298)].
+Let a_12 = global(L_params_2855).
+Let a_13 = global(P_right_2854).
+Let a_14 = global(P_b_2852).
+Let a_15 = global(P_a_2851).
+Let a_16 = global(L_batch_3255).
+Let x_7 = Mint_0[a_16].
+Let x_8 = Mint_0[global(L_cx_total_3260)].
+Let a_17 = global(L_cx_o_3263).
+Let a_18 = Mptr_0[a_17].
+Let a_19 = global(L_cx_a_3261).
+Let a_20 = Mptr_0[a_19].
+Let a_21 = global(L_cx_b_3262).
+Let a_22 = Mptr_0[a_21].
+Let a_23 = Mptr_1[a_17].
+Let a_24 = shift_float32(a_23, 0).
+Let x_9 = 2 * x_8.
+Let a_25 = memcpy(Mf32_0, a_24, Mf32_undef_0, a_24, x_9).
+Let a_26 = Mptr_1[a_19].
+Let a_27 = Mptr_1[a_21].
+Let x_10 = 2 + x_9.
+Let a_28 = Mptr_1[global(L_oi_3269)].
+Let x_11 = 4 * x_8.
+Let x_12 = x_7 / 4.
+Let a_29 = shift_float32(a_27, 0).
+Let x_13 = 3 + x_9.
+Let a_30 = shift_float32(a_26, 0).
+Let m = Malloc_1[P_n_2850 <- 1][P_a_2851 <- 1][P_b_2852 <- 1][P_left_2853
+          <- 1][P_right_2854 <- 1][L___retres_3103 <- 1][L_params_2855 <- 1]
+          [L_batch_3255 <- 1][L_input_a_3256 <- 1][L_input_b_3257 <- 1]
+          [L_output_3258 <- 1][L_params_3259 <- 1][L_cx_total_3260 <- 1]
+          [L_cx_a_3261 <- 1][L_cx_b_3262 <- 1][L_cx_o_3263 <- 1][L_ar_3264
+          <- 1][L_ai_3265 <- 1][L_br_3266 <- 1][L_bi_3267 <- 1][L_or_3268
+          <- 1][L_oi_3269 <- 1].
+Let x_14 = -x_12.
+Let x_15 = x_9 - x_12.
+Let a_31 = Mptr_1[global(L_or_3268)].
+Let x_16 = x_8 - x_12.
+Let a_32 = Mptr_1[global(L_bi_3267)].
+Let a_33 = Mptr_1[global(L_br_3266)].
+Let a_34 = Mptr_1[global(L_ai_3265)].
+Let a_35 = Mptr_1[global(L_ar_3264)].
+Let a_36 = Mptr_1[global(L_output_3258)].
+Let a_37 = Mptr_1[global(L_input_b_3257)].
+Let a_38 = Mptr_1[global(L_input_a_3256)].
+Let a_39 = Mptr_1[global(P_left_2853)].
+Let a_40 = Mptr_1[a_14].
+Let a_41 = Mptr_1[a_15].
+Let x_17 = Mint_0[global(P_n_2850)].
+Let a_42 = shift_float32(a_40, 0).
+Let x_18 = 2 * x_17.
+Let x_19 = 3 + x_18.
+Let a_43 = shift_float32(a_39, 0).
+Let a_44 = shift_float32(Mptr_1[a_13], 0).
+Let a_45 = shift_float32(a_41, 0).
+Assume {
+  Type: is_uint64_chunk(Mint_0) /\ is_uint64(v) /\
+      is_uint64_chunk(Mint_0[a_16 <- v]) /\ is_uint64(x_7) /\
+      is_uint64(x_6) /\ is_uint64(x_8) /\ is_uint64(x_2) /\ is_uint64(x) /\
+      is_uint64(x_17).
+  (* Heap *)
+  Type: linked(Malloc_1) /\ framed(Mptr_1).
+  (* Pre-condition 'length' *)
+  Have: (0 < x_17) /\ (x_17 <= 1152921504606846972).
+  (* Pre-condition 'a_memory' *)
+  Have: valid_rd(Malloc_1, a_45, x_19).
+  (* Pre-condition 'b_memory' *)
+  Have: valid_rd(Malloc_1, a_42, x_19).
+  (* Pre-condition 'left_memory' *)
+  Have: valid_rw(Malloc_1, a_43, x_18).
+  (* Pre-condition 'right_memory' *)
+  Have: valid_rw(Malloc_1, a_44, x_18).
+  (* Pre-condition 'a_disjoint' *)
+  Have: separated(a_43, x_18, a_44, x_18) /\
+      separated(a_45, x_19, a_43, x_18) /\ separated(a_45, x_19, a_44, x_18).
+  (* Pre-condition 'b_disjoint' *)
+  Have: separated(a_42, x_19, a_43, x_18) /\
+      separated(a_42, x_19, a_44, x_18).
+  (* Initializer *)
+  Init: x_7 = to_uint64(4 * x_17).
+  (* Initializer *)
+  Init: a_41 = a_38.
+  (* Initializer *)
+  Init: a_40 = a_37.
+  (* Initializer *)
+  Init: a_39 = a_36.
+  (* Initializer *)
+  Init: Mptr_1[global(L_params_3259)] = a_12.
+  (* Initializer *)
+  Init: x_8 = to_uint64(x_12).
+  (* Initializer *)
+  Init: a_38 = a_26.
+  (* Initializer *)
+  Init: a_37 = a_27.
+  (* Initializer *)
+  Init: a_36 = a_23.
+  (* Call '__FC_assert' *)
+  Have: x_7 != 0.
+  (* Call '__FC_assert' *)
+  Have: a_38 != null.
+  (* Call '__FC_assert' *)
+  Have: a_37 != null.
+  (* Call '__FC_assert' *)
+  Have: a_36 != null.
+  (* Initializer *)
+  Init: a_38 = a_35.
+  (* Initializer *)
+  Init: a_34 = addr_of_int(to_uint64(x_7 + to_uint64(int_of_addr(a_38)))).
+  (* Initializer *)
+  Init: a_37 = a_33.
+  (* Initializer *)
+  Init: a_32 = addr_of_int(to_uint64(x_7 + to_uint64(int_of_addr(a_37)))).
+  (* Initializer *)
+  Init: a_36 = a_31.
+  (* Initializer *)
+  Init: a_28 = addr_of_int(to_uint64(x_7 + to_uint64(int_of_addr(a_36)))).
+  (* Assertion *)
+  Have: a_34 = shift_float32(a_26, x_8).
+  (* Assertion *)
+  Have: a_32 = shift_float32(a_27, x_8).
+  (* Assertion *)
+  Have: a_28 = shift_float32(a_23, x_8).
+  (* Invariant *)
+  Have: ((x_7 % 4) = 0) /\ (0 <= x_7) /\ (x_7 <= x_11).
+  (* Invariant *)
+  Have: a_35 = shift_float32(a_26, x_16).
+  (* Invariant *)
+  Have: a_34 = shift_float32(a_26, x_15).
+  (* Invariant *)
+  Have: a_33 = shift_float32(a_27, x_16).
+  (* Invariant *)
+  Have: a_32 = shift_float32(a_27, x_15).
+  (* Invariant *)
+  Have: a_31 = shift_float32(a_23, x_16).
+  (* Invariant *)
+  Have: a_28 = shift_float32(a_23, x_15).
+  (* Invariant 'memory_a_entry_valid' *)
+  Have: valid_rd(m, a_30, x_13).
+  (* Invariant 'memory_b_entry_valid' *)
+  Have: valid_rd(m, a_29, x_13).
+  (* Invariant 'memory_o_entry_valid' *)
+  Have: valid_rw(m, a_24, x_9).
+  (* Invariant 'memory_length' *)
+  Have: (0 < x_8) /\ (x_8 <= 1152921504606846972).
+  (* Invariant 'memory_a_separated' *)
+  Have: separated(a_30, x_13, a_24, x_9).
+  (* Invariant 'memory_b_separated' *)
+  Have: separated(a_29, x_13, a_24, x_9).
+  (* Invariant 'memory_a_unchanged' *)
+  Have: forall i : Z. let a_46 = Mf32_0[shift_float32(a_26, i)] in
+      ((0 <= i) -> ((i <= x_10) -> P_cx_same_float(a_46, a_46))).
+  (* Invariant 'memory_b_unchanged' *)
+  Have: forall i : Z. let a_46 = Mf32_0[shift_float32(a_27, i)] in
+      ((0 <= i) -> ((i <= x_10) -> P_cx_same_float(a_46, a_46))).
+  (* Invariant *)
+  Have: forall i : Z. ((0 <= i) -> (((i + x_12) < x_8) ->
+      (P_cx_same_value(Mf32_0[shift_float32(a_23, i)],
+         L_cx_real(Mf32_0, a_26, a_27, x_8, i)) /\
+       P_cx_same_value(Mf32_0[shift_float32(a_23, i + x_8)],
+         L_cx_imag(Mf32_0, a_26, a_27, x_8, i))))).
+  (* Invariant *)
+  Have: ((v % 4) = 0) /\ (0 <= v) /\ (v <= x_11).
+  (* Invariant 'memory_halves_separated' *)
+  Have: separated(a_24, x_8, a_28, x_8).
+  (* Invariant 'memory_a_unchanged' *)
+  Have: forall i : Z. let a_46 = shift_float32(a_26, i) in ((0 <= i) ->
+      ((i <= x_10) -> P_cx_same_float(a_25[a_46], Mf32_0[a_46]))).
+  (* Invariant 'memory_b_unchanged' *)
+  Have: forall i : Z. let a_46 = shift_float32(a_27, i) in ((0 <= i) ->
+      ((i <= x_10) -> P_cx_same_float(a_25[a_46], Mf32_0[a_46]))).
+  (* Invariant *)
+  Have: forall i : Z. ((0 <= i) -> (((i + (v / 4)) < x_8) ->
+      (P_cx_same_value(a_25[shift_float32(a_23, i)],
+         L_cx_real(a_25, a_26, a_27, x_8, i)) /\
+       P_cx_same_value(a_25[shift_float32(a_23, i + x_8)],
+         L_cx_imag(a_25, a_26, a_27, x_8, i))))).
+  (* Else *)
+  Have: v <= 15.
+  If v != 0
+  Then {
+    Let m_1 = m[L_var_3280 <- 4][L_tmp_5_3281 <- 4][L_vai_3282 <- 4]
+                [L_tmp_6_3283 <- 4][L_vbr_3284 <- 4][L_tmp_7_3285 <- 4]
+                [L_vbi_3286 <- 4][L_tmp_8_3287 <- 4][L_vaccr_3288 <- 4]
+                [L_vacci_3289 <- 4][L_vaccr_lo_3290 <- 2][L_vacci_lo_3291
+                <- 2].
+    Let a_46 = global(L_tmp_5_3281).
+    Let a_47 = memcpy(a_25, a_46, Mf32_undef_1, a_46, 4).
+    Let a_48 = global(L_tmp_6_3283).
+    Let a_49 = memcpy(a_47, a_48, Mf32_undef_2, a_48, 4).
+    Let a_50 = global(L_tmp_7_3285).
+    Let a_51 = memcpy(a_49, a_50, Mf32_undef_3, a_50, 4).
+    Let a_52 = global(L_tmp_8_3287).
+    Let a_53 = memcpy(a_51, a_52, Mf32_undef_4, a_52, 4).
+    Let a_54 = global(L_vaccr_3288).
+    Let a_55 = memcpy(a_53, a_54, Mf32_undef_5, a_54, 4).
+    Let a_56 = global(L_vacci_3289).
+    Let a_57 = memcpy(a_55, a_56, Mf32_undef_6, a_56, 4).
+    Let a_58 = memcpy(a_57, a_54, Mf32_undef_7, a_54, 4).
+    Let a_59 = memcpy(a_58, a_56, Mf32_undef_8, a_56, 4).
+    Let a_60 = global(L_vaccr_lo_3290).
+    Let a_61 = memcpy(a_59, a_60, Mf32_undef_9, a_60, 2).
+    Let a_62 = global(L_vacci_lo_3291).
+    Let a_63 = shiftfield_F2_lane(a_56).
+    Let a_64 = shiftfield_F2_lane(a_54).
+    Let a_65 = global(L_vai_3282).
+    Let a_66 = shiftfield_F2_lane(a_65).
+    Let a_67 = global(L_vbr_3284).
+    Let a_68 = shiftfield_F2_lane(a_67).
+    Let a_69 = global(L_vbi_3286).
+    Let a_70 = shiftfield_F2_lane(a_69).
+    Let a_71 = global(L_var_3280).
+    Let a_72 = shiftfield_F2_lane(a_71).
+    Let x_20 = -(v / 4).
+    Let x_21 = x_9 - (v / 4).
+    Let x_22 = x_8 - (v / 4).
+    (* Call 'vld1q_f32' *)
+    Have: (Load_S2(a_71, a_47) = Load_S2(a_46, a_47)) /\
+        valid_rd(m_1, shift_float32(a_26, x_22), 4) /\
+        (forall i : Z. ((0 <= i) -> ((i <= 3) ->
+         P_cx_same_float(a_25[shift_float32(a_72, i)],
+           a_25[shift_float32(a_26, i + x_8 - (v / 4))])))).
+    (* Call 'vld1q_f32' *)
+    Have: (Load_S2(a_65, a_49) = Load_S2(a_48, a_49)) /\
+        valid_rd(m_1, shift_float32(a_26, x_21), 4) /\
+        (forall i : Z. ((0 <= i) -> ((i <= 3) ->
+         P_cx_same_float(a_25[shift_float32(a_66, i)],
+           a_47[shift_float32(a_26, i + x_9 - (v / 4))])))).
+    (* Call 'vld1q_f32' *)
+    Have: (Load_S2(a_67, a_51) = Load_S2(a_50, a_51)) /\
+        valid_rd(m_1, shift_float32(a_27, x_22), 4) /\
+        (forall i : Z. ((0 <= i) -> ((i <= 3) ->
+         P_cx_same_float(a_25[shift_float32(a_68, i)],
+           a_49[shift_float32(a_27, i + x_8 - (v / 4))])))).
+    (* Call 'vld1q_f32' *)
+    Have: (Load_S2(a_69, a_53) = Load_S2(a_52, a_53)) /\
+        valid_rd(m_1, shift_float32(a_27, x_21), 4) /\
+        (forall i : Z. ((0 <= i) -> ((i <= 3) ->
+         P_cx_same_float(a_25[shift_float32(a_70, i)],
+           a_51[shift_float32(a_27, i + x_9 - (v / 4))])))).
+    (* Call 'vmulq_f32' *)
+    Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+        P_cx_same_float(a_55[shift_float32(a_64, i)],
+          mul_f32(a_25[shift_float32(a_72, i)], a_25[shift_float32(a_68, i)])))).
+    (* Call 'vmulq_f32' *)
+    Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+        P_cx_same_float(a_57[shift_float32(a_63, i)],
+          mul_f32(a_25[shift_float32(a_72, i)], a_25[shift_float32(a_70, i)])))).
+    (* Call 'vmlsq_f32' *)
+    Have: forall i : Z. let a_73 = shift_float32(a_64, i) in ((0 <= i) ->
+        ((i <= 3) ->
+        P_cx_same_float(a_58[a_73],
+          sub_f32(a_55[a_73],
+            mul_f32(a_25[shift_float32(a_66, i)],
+              a_25[shift_float32(a_70, i)]))))).
+    (* Call 'vmlaq_f32' *)
+    Have: forall i : Z. let a_73 = shift_float32(a_63, i) in ((0 <= i) ->
+        ((i <= 3) ->
+        P_cx_same_float(a_59[a_73],
+          add_f32(a_57[a_73],
+            mul_f32(a_25[shift_float32(a_66, i)],
+              a_25[shift_float32(a_68, i)]))))).
+    (* Call 'vget_low_f32' *)
+    Have: forall i : Z. ((0 <= i) -> ((i <= 1) ->
+        P_cx_same_float(a_61[shift_float32(shiftfield_F3_lane(a_60), i)],
+          a_58[shift_float32(a_64, i)]))).
+    (* Call 'vget_low_f32' *)
+    Have: forall i : Z. ((0 <= i) -> ((i <= 1) ->
+        P_cx_same_float(memcpy(a_61, a_62, Mf32_undef_10, a_62, 2)
+                          [shift_float32(shiftfield_F3_lane(a_62), i)],
+          a_59[shift_float32(a_63, i)]))).
+    If bit_test(v, 3)
+    Then {
+      Let a_73 = shift_float32(a_23, x_22).
+      Let a_74 = memcpy(memcpy(a_61, a_62, Mf32_undef_10, a_62, 2), a_73,
+                   Mf32_undef_11, a_73, 2).
+      Let a_75 = shift_float32(a_23, x_21).
+      Let a_76 = memcpy(a_74, a_75, Mf32_undef_12, a_75, 2).
+      Let a_77 = memcpy(a_76, a_60, Mf32_undef_13, a_60, 2).
+      Let a_78 = shiftfield_F3_lane(a_62).
+      Let a_79 = shiftfield_F3_lane(a_60).
+      Let a_80 = global(L_oi_3269).
+      Let a_81 = global(L_or_3268).
+      Let a_82 = global(L_bi_3267).
+      Let a_83 = global(L_br_3266).
+      Let a_84 = global(L_ai_3265).
+      Let x_23 = 4 + x_8 - (v / 4).
+      Let x_24 = 4 + x_9 - (v / 4).
+      (* Call 'vst1_f32' *)
+      Have: valid_rw(m_1, a_73, 2) /\
+          (forall i : Z. ((0 <= i) -> ((i <= 1) ->
+           P_cx_same_float(a_74[shift_float32(a_23, i + x_8 - (v / 4))],
+             a_61[shift_float32(a_79, i)])))).
+      (* Call 'vst1_f32' *)
+      Have: valid_rw(m_1, a_75, 2) /\
+          (forall i : Z. ((0 <= i) -> ((i <= 1) ->
+           P_cx_same_float(a_76[shift_float32(a_23, i + x_9 - (v / 4))],
+             a_74[shift_float32(a_78, i)])))).
+      Have: Mptr_1[a_80 <- a_75][a_81 <- a_73][a_82
+              <- shift_float32(a_27, x_21)][a_83
+              <- shift_float32(a_27, x_22)][a_84
+              <- shift_float32(a_26, x_21)][global(L_ar_3264)
+              <- shift_float32(a_26, x_23)][a_84
+              <- shift_float32(a_26, x_24)][a_83
+              <- shift_float32(a_27, x_23)][a_82
+              <- shift_float32(a_27, x_24)][a_81
+              <- shift_float32(a_23, 2 + x_8 - (v / 4))][a_80
+              <- shift_float32(a_23, 2 + x_9 - (v / 4))] = Mptr_0.
+      (* Call 'vget_high_f32' *)
+      Have: forall i : Z. ((0 <= i) -> ((i <= 1) ->
+          P_cx_same_float(a_77[shift_float32(a_79, i)],
+            a_76[shift_float32(a_64, 2 + i)]))).
+      (* Call 'vget_high_f32' *)
+      Have: forall i : Z. ((0 <= i) -> ((i <= 1) ->
+          P_cx_same_float(Mf32_1[shift_float32(a_78, i)],
+            a_76[shift_float32(a_63, 2 + i)]))).
+      (* Return Effects *)
+      Have: memcpy(a_77, a_62, Mf32_undef_14, a_62, 2) = Mf32_1.
+    }
+    Else {
+      Have: (Mptr_1[a_80 <- a_75][a_81 <- a_73][a_82
+               <- shift_float32(a_27, x_21)][a_83
+               <- shift_float32(a_27, x_22)][a_84
+               <- shift_float32(a_26, x_21)][global(L_ar_3264)
+               <- shift_float32(a_26, x_23)][a_84
+               <- shift_float32(a_26, x_24)][a_83
+               <- shift_float32(a_27, x_23)][a_82
+               <- shift_float32(a_27, x_24)] = Mptr_0) /\
+          (memcpy(a_61, a_62, Mf32_undef_10, a_62, 2) = Mf32_1).
+    }
+    If bit_test(v, 2)
+    Then {
+      Let a_85 = Mptr_0[a_81].
+      Let m_2 = Mf32_2[a_85 <- v_1].
+      Let a_86 = Mptr_0[a_80].
+      Have: Mf32_1 = Mf32_2.
+      (* Call 'vst1_lane_f32' *)
+      Have: P_cx_same_float(v_1, Mf32_2[shift_float32(a_79, 0)]) /\
+          valid_rw(m_1, a_85, 1).
+      (* Call 'vst1_lane_f32' *)
+      Have: P_cx_same_float(v_2, m_2[shift_float32(a_78, 0)]) /\
+          valid_rw(m_1, a_86, 1).
+      (* Call Effects *)
+      Have: m_2[a_86 <- v_2] = Mf32_3.
+    }
+    Else { Have: Mf32_1 = Mf32_3. }
+    (* Block Out *)
+    Have: m_1[L_var_3280 <- 0][L_tmp_5_3281 <- 0][L_vai_3282 <- 0]
+            [L_tmp_6_3283 <- 0][L_vbr_3284 <- 0][L_tmp_7_3285 <- 0]
+            [L_vbi_3286 <- 0][L_tmp_8_3287 <- 0][L_vaccr_3288 <- 0]
+            [L_vacci_3289 <- 0][L_vaccr_lo_3290 <- 0][L_vacci_lo_3291 <- 0] =
+        Malloc_0.
+  }
+  Else {
+    Have: (a_25 = Mf32_3) /\
+        (Mptr_1[a_80 <- shift_float32(a_23, x_9)][a_81 <- a_28][a_82
+           <- shift_float32(a_27, x_9)][a_83 <- a_32][a_84
+           <- shift_float32(a_26, x_9)][global(L_ar_3264) <- a_34] = Mptr_0) /\
+        (m = Malloc_0).
+  }
+  (* Assertion *)
+  Have: forall i : Z. ((0 <= i) -> ((i < x_8) ->
+      (P_cx_same_value(Mf32_3[shift_float32(a_18, i)],
+         L_cx_real(Mf32_3, a_20, a_22, x_8, i)) /\
+       P_cx_same_value(Mf32_3[shift_float32(a_18, i + x_8)],
+         L_cx_imag(Mf32_3, a_20, a_22, x_8, i))))).
+  (* Initializer *)
+  Init: x_6 = x_7.
+  (* Initializer *)
+  Init: Mptr_0[a_15] = a_11.
+  (* Initializer *)
+  Init: Mptr_0[a_14] = a_10.
+  (* Initializer *)
+  Init: Mptr_0[a_13] = a_9.
+  (* Initializer *)
+  Init: Mptr_0[global(L_params_3301)] = a_12.
+  (* Initializer *)
+  Init: x_2 = to_uint64(x_6 / 4).
+  (* Initializer *)
+  Init: a_11 = a_7.
+  (* Initializer *)
+  Init: a_10 = a_4.
+  (* Initializer *)
+  Init: a_9 = a_1.
+  (* Call '__FC_assert' *)
+  Have: x_6 != 0.
+  (* Call '__FC_assert' *)
+  Have: to_uint64(x_6 % 4) = 0.
+  (* Call '__FC_assert' *)
+  Have: a_11 != null.
+  (* Call '__FC_assert' *)
+  Have: a_10 != null.
+  (* Call '__FC_assert' *)
+  Have: a_9 != null.
+  (* Initializer *)
+  Init: a_11 = a_8.
+  (* Initializer *)
+  Init: a_6 = addr_of_int(to_uint64(x_6 + to_uint64(int_of_addr(a_11)))).
+  (* Initializer *)
+  Init: a_10 = a_5.
+  (* Initializer *)
+  Init: a_3 = addr_of_int(to_uint64(x_6 + to_uint64(int_of_addr(a_10)))).
+  (* Initializer *)
+  Init: a_9 = a_2.
+  (* Initializer *)
+  Init: a = addr_of_int(to_uint64(x_6 + to_uint64(int_of_addr(a_9)))).
+  (* Initializer *)
+  Init: x = x_2.
+  (* Assertion *)
+  Have: a_6 = shift_float32(a_7, x_2).
+  (* Assertion *)
+  Have: a_3 = shift_float32(a_4, x_2).
+  (* Assertion *)
+  Have: a = shift_float32(a_1, x_2).
+  (* Invariant *)
+  Have: (x <= x_2) /\ (0 <= x).
+  (* Invariant *)
+  Have: a_8 = shift_float32(a_7, x_5).
+  (* Invariant *)
+  Have: a_6 = shift_float32(a_7, x_4).
+  (* Invariant *)
+  Have: a_5 = shift_float32(a_4, x_5).
+  (* Invariant *)
+  Have: a_3 = shift_float32(a_4, x_4).
+  (* Invariant *)
+  Have: a_2 = shift_float32(a_1, x_5).
+  (* Invariant *)
+  Have: a = shift_float32(a_1, x_4).
+}
+Prove: valid_rd(Malloc_0[L_batch_3255 <- 0][L_input_a_3256 <- 0]
+                  [L_input_b_3257 <- 0][L_output_3258 <- 0][L_params_3259
+                  <- 0][L_cx_total_3260 <- 0][L_cx_a_3261 <- 0][L_cx_b_3262
+                  <- 0][L_cx_o_3263 <- 0][L_ar_3264 <- 0][L_ai_3265 <- 0]
+                  [L_br_3266 <- 0][L_bi_3267 <- 0][L_or_3268 <- 0][L_oi_3269
+                  <- 0][L_batch_3297 <- 1][L_input_a_3298 <- 1]
+                  [L_input_b_3299 <- 1][L_output_3300 <- 1][L_params_3301
+                  <- 1][L_cx_total_3302 <- 1][L_cx_a_3303 <- 1][L_cx_b_3304
+                  <- 1][L_cx_o_3305 <- 1][L_ar_3306 <- 1][L_ai_3307 <- 1]
+                  [L_br_3308 <- 1][L_bi_3309 <- 1][L_out_r_3310 <- 1]
+                  [L_out_i_3311 <- 1][L_n_3312 <- 1], shift_float32(a_7, 0),
+         3 + x_3).
+Prover CVC5 returns Failed out of memory
+Prover Z3 returns Failed
+out of memory
+

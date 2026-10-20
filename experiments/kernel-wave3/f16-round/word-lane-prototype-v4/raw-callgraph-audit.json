@@ -1,0 +1,115 @@
+{
+  "kind": "independent source callgraph audit of new word-lane raw scope",
+  "clang_command": [
+    "clang",
+    "-std=c11",
+    "-Xclang",
+    "-ast-dump=json",
+    "-fsyntax-only",
+    "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/word-lane-prototype-v4/case/prototype.c"
+  ],
+  "clang_exit": 0,
+  "clang_ast_sha256": "30fc56fd75913c05469b1329bfc8a65df0f12a5b53ec5bed880670fe99c458fd",
+  "source_sha256": "04c726bd2838d6535a6e6e7b3b843aafb5b616cee0368fb986a0e5d71f40fc04",
+  "selected_functions": [
+    "wl_load_word",
+    "vld1q_f32",
+    "__riscv_vle32_v_f32m8",
+    "vreinterpretq_u32_f32",
+    "vreinterpretq_f32_u32",
+    "__riscv_vreinterpret_v_f32m8_u32m8",
+    "__riscv_vreinterpret_v_u32m8_f32m8",
+    "wl_neon_connection",
+    "wl_rvv_connection",
+    "control_raw_nan_sign",
+    "control_raw_load_nan_sign",
+    "wrong_false"
+  ],
+  "source_callgraph": {
+    "wl_load_word": [
+      "memcpy"
+    ],
+    "vld1q_f32": [
+      "wl_load_word"
+    ],
+    "__riscv_vle32_v_f32m8": [
+      "wl_load_word"
+    ],
+    "vreinterpretq_u32_f32": [],
+    "vreinterpretq_f32_u32": [],
+    "__riscv_vreinterpret_v_f32m8_u32m8": [],
+    "__riscv_vreinterpret_v_u32m8_f32m8": [],
+    "wl_neon_connection": [
+      "vld1q_f32",
+      "vreinterpretq_f32_u32",
+      "vreinterpretq_u32_f32"
+    ],
+    "wl_rvv_connection": [
+      "__riscv_vle32_v_f32m8",
+      "__riscv_vreinterpret_v_f32m8_u32m8",
+      "__riscv_vreinterpret_v_u32m8_f32m8"
+    ],
+    "control_raw_nan_sign": [
+      "vreinterpretq_u32_f32"
+    ],
+    "control_raw_load_nan_sign": [
+      "memcpy",
+      "wl_neon_connection"
+    ],
+    "wrong_false": []
+  },
+  "reachable": [
+    "__riscv_vle32_v_f32m8",
+    "__riscv_vreinterpret_v_f32m8_u32m8",
+    "__riscv_vreinterpret_v_u32m8_f32m8",
+    "control_raw_load_nan_sign",
+    "control_raw_nan_sign",
+    "memcpy",
+    "vld1q_f32",
+    "vreinterpretq_f32_u32",
+    "vreinterpretq_u32_f32",
+    "wl_load_word",
+    "wl_neon_connection",
+    "wl_rvv_connection",
+    "wrong_false"
+  ],
+  "unselected_internal_callees": [],
+  "external_C_callees": [
+    "memcpy"
+  ],
+  "raw_function_bodies_contain_ghost_calls": [],
+  "reaches_abs_decode_encode_or_inverse": false,
+  "candidate_raw": "diagnostics/host-raw01/raw.json",
+  "independent_raw": "diagnostics/root-raw02/raw.json",
+  "goal_multiset_equal": true,
+  "candidate_obligations": 137,
+  "independent_obligations": 137,
+  "only_expected_negative": true,
+  "source_and_model_posthash_match": true,
+  "ordinary_kernel_C_and_public_spec_exact": true,
+  "only_external_TCB": "Existing pinned memcpy contract/byte memory model plus toolchain; LLVM memcpy/memset lowerings are not new C callees",
+  "whole_kernel_proved": false,
+  "original_kernel_vc_net_closed": 0,
+  "raw_generated_goal_categories": {
+    "call_preconditions": {
+      "passed": 14,
+      "total": 14
+    },
+    "rte": {
+      "passed": 10,
+      "total": 10
+    },
+    "loop_variant": {
+      "passed": 12,
+      "total": 12
+    },
+    "loop_invariants": {
+      "passed": 26,
+      "total": 26
+    },
+    "terminates": {
+      "passed": 7,
+      "total": 7
+    }
+  }
+}

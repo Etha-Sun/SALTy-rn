@@ -39,7 +39,7 @@ for p, digest in snapshot.items():
 command = [ENV['frontend'], '-wp-why3-config', ENV['why3_config'], '-wp-no-why3-detect',
            '-machdep', 'gcc_x86_64', '-inline-calls', 'test_neon,test_rvv',
            '-inline-stmt-contracts', '-remove-inlined', 'test_neon,test_rvv',
-           '-wp', '-wp-rte', '-wp-par', '24', '-wp-prover', 'tip,cvc5,z3',
+           '-wp', '-wp-rte', '-wp-par', '64', '-wp-prover', 'tip,cvc5,z3',
            '-wp-timeout', '30', '-wp-memlimit', '1024', '-wp-cache', 'none',
            '-wp-session', str(OUT / 'session'), '-wp-report-json', str(OUT / 'raw.json'),
            '-wp-model', 'Typed+raw', '-wp-share', ENV['share']]
@@ -55,7 +55,7 @@ elif mode == 'selected':
     snapshot[str(prop_file)] = sha(prop_file)
     props = ','.join(json.loads(prop_file.read_text()))
     command += ['-wp-prop', props, '-wp-print', 'unit.c']
-    budget = 600
+    budget = 900
 else:
     raise RuntimeError('Expected formula, controls or selected')
 (OUT / 'command.json').write_text(json.dumps(command, indent=2) + '\n')

@@ -1,0 +1,252 @@
+# New native32/fabs model: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/why3.conf", "-wp-no-why3-detect", "-wp-model", "Bytes", "-machdep", "gcc_x86_64", "-warn-special-float", "none", "-wp", "-wp-rte", "-wp-prover", "none", "-wp-print", "-wp-fct", "wl_load_word,wl_encode_value,wl_nonnan_unique,wl_abs_word", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/word-lane-prototype-v2/case/prototype.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/fabs.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/libc -I.", "-cpp-frama-c-compliant"]
+[kernel] Parsing prototype.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function wl_load_word
+[rte:annot] annotating function wl_encode_value
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/string.h:137: Warning: 
+  Neither code nor explicit exits and terminates for function memcpy,
+  generating default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function wl_nonnan_unique
+[rte:annot] annotating function wl_abs_word
+
+Goal Post-condition ("prototype.c", line 20) in 'wl_load_word':
+Let a = shift_uint8(p, 3).
+Let a_1 = shift_uint8(p, 2).
+Let a_2 = shift_uint8(p, 1).
+Let a_3 = shift_uint8(p, 0).
+Let x = read_uint8(mem_0, a_3).
+Let x_1 = read_uint8(mem_0, a_2).
+Let x_2 = read_uint8(mem_0, a_1).
+Let x_3 = read_uint8(mem_0, a).
+Assume {
+  Type: bytes(mem_0) /\ is_uint8(x) /\ is_uint8(x_1) /\ is_uint8(x_2) /\
+      is_uint8(x_3).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, p, 4).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, a_3, 1).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, a_2, 1).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, a_1, 1).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, a, 1).
+}
+Prove: L_wl_raw(mem_0, p, 0) = lor(x, lor(to_uint32(lsl(x_1, 8)),
+         lor(to_uint32(lsl(x_2, 16)), to_uint32(lsl(x_3, 24))))).
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("prototype.c", lines 23-24):
+Assume {
+  (* Heap *)
+  Type: (region(q.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, q, 4).
+}
+Prove: valid_rd(alloc_0, shift_uint8(q, 0), 1).
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("prototype.c", lines 23-24):
+Assume {
+  (* Heap *)
+  Type: (region(q.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, q, 4).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, shift_uint8(q, 0), 1).
+}
+Prove: valid_rd(alloc_0, shift_uint8(q, 1), 1).
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("prototype.c", lines 23-24):
+Assume {
+  (* Heap *)
+  Type: (region(q.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, q, 4).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, shift_uint8(q, 0), 1).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, shift_uint8(q, 1), 1).
+}
+Prove: valid_rd(alloc_0, shift_uint8(q, 2), 1).
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("prototype.c", lines 23-24):
+Assume {
+  (* Heap *)
+  Type: (region(q.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, q, 4).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, shift_uint8(q, 0), 1).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, shift_uint8(q, 1), 1).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, shift_uint8(q, 2), 1).
+}
+Prove: valid_rd(alloc_0, shift_uint8(q, 3), 1).
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_load_word':
+Effect at line 23
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("prototype.c", line 33) in 'wl_encode_value':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("prototype.c", line 34) in 'wl_encode_value':
+Let a = repr_decode32(read_uint32(mem_0, global(P_x_6021))).
+Assume {
+  Type: bytes(mem_0) /\ bytes(mem_1) /\ is_uint32(retres_0) /\
+      is_uint32(retres_1) /\ is_uint32(wl_encode_value_0).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  If ne_f32(a, a)
+  Then { Have: mem_1 = mem_0. Have: wl_encode_value_0 = 2143289344. }
+  Else {
+    Let a_1 = global(L_u_6024).
+    Let a_2 = shift_sint8(a_1, 0).
+    Let a_3 = global(P_x_6021).
+    Let m = alloc_0[P_x_6021 <- 4][L_u_6024 <- 4].
+    (* Call 'memcpy' *)
+    Have: (L_memcmp(mem_0, mem_1, a_1, a_3, 4) = 0) /\
+        P_valid_or_empty(m, a_1, 4) /\ P_valid_read_or_empty(m, a_3, 4).
+    (* Call Effects *)
+    Have: memcpy(mem_0, a_2, mem_undef_0, a_2, 4) = mem_1.
+    Have: read_uint32(mem_1, a_1) = wl_encode_value_0.
+  }
+}
+Prove: L_wl_encode(a) = wl_encode_value_0.
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "prototype.c", lines 35-38) in 'wl_encode_value':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_encode_value' (1/3):
+Effect at line 36
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_encode_value' (2/3):
+Call Effect at line 37
+Let a = global(L_u_6024).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_x_6021).
+Let m = alloc_0[P_x_6021 <- 4][L_u_6024 <- 4].
+Let a_4 = repr_decode32(read_uint32(mem_0, a_3)).
+Assume {
+  Type: bytes(mem_0) /\ bytes(a_2).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Else *)
+  Have: !ne_f32(a_4, a_4).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: invalid(alloc_0, a_1, 4).
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_encode_value' (3/3):
+Effect at line 37
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_encode_value':
+Call Effect at line 37
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_dest' in 'memcpy'' in 'wl_encode_value' at call 'memcpy' ("prototype.c", line 37)
+:
+Let a = repr_decode32(read_uint32(mem_0, global(P_x_6021))).
+Assume {
+  Type: bytes(mem_0).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Else *)
+  Have: !ne_f32(a, a).
+}
+Prove: P_valid_or_empty(alloc_0[P_x_6021 <- 4][L_u_6024 <- 4],
+         global(L_u_6024), 4).
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_src' in 'memcpy'' in 'wl_encode_value' at call 'memcpy' ("prototype.c", line 37)
+:
+Let a = global(P_x_6021).
+Let a_1 = repr_decode32(read_uint32(mem_0, a)).
+Assume {
+  Type: bytes(mem_0).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Else *)
+  Have: !ne_f32(a_1, a_1).
+}
+Prove: P_valid_read_or_empty(alloc_0[P_x_6021 <- 4][L_u_6024 <- 4], a, 4).
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'separation' in 'memcpy'' in 'wl_encode_value' at call 'memcpy' ("prototype.c", line 37)
+:
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("prototype.c", line 43) in 'wl_nonnan_unique':
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition *)
+  Have: P_wl_same(x, repr_decode32(u)).
+  (* Pre-condition *)
+  Have: !is_NaN_f32(x).
+}
+Prove: repr_encode32(x) = u.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_nonnan_unique':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("prototype.c", line 56) in 'wl_abs_word':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("prototype.c", line 57) in 'wl_abs_word':
+Let x = land(2147483647, u). Assume { Type: is_uint32(u) /\ is_uint32(x). }
+Prove: P_wl_same(repr_decode32(x), native_abs_f32(repr_decode32(u))).
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_abs_word':
+Effect at line 58
+Prove: true.
+
+------------------------------------------------------------

@@ -1,0 +1,34 @@
+# New native32/fabs model: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-wp-model", "Bytes", "-warn-special-float", "none", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "64", "-wp-auto-depth", "12", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/diagnostics/context01/raw.json", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/diagnostics/context01/.session", "-wp-fct", "control_fabs_zero,control_fabs_negative_zero,control_fabs_positive_zero,control_fabs_finite,control_fabs_infinite,control_fabs_nan,control_native_abs,control_true,wrong_false,wrong_fabs_zero_sign,wrong_fabs_negative_one,wrong_fabs_finite_nan", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/diagnostics/context01/controls.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/fabs.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/libc -I.", "-cpp-frama-c-compliant"]
+[kernel] Parsing /srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/diagnostics/context01/controls.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function control_fabs_zero
+[kernel:annot:missing-spec] /srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/libc/math.h:1438: Warning: 
+  Neither code nor explicit exits and terminates for function fabsf, generating
+  default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function control_fabs_negative_zero
+[rte:annot] annotating function control_fabs_positive_zero
+[rte:annot] annotating function control_fabs_finite
+[rte:annot] annotating function control_fabs_infinite
+[rte:annot] annotating function control_fabs_nan
+[rte:annot] annotating function control_true
+[rte:annot] annotating function wrong_false
+[rte:annot] annotating function wrong_fabs_zero_sign
+[rte:annot] annotating function wrong_fabs_negative_one
+[rte:annot] annotating function wrong_fabs_finite_nan
+[rte:annot] annotating function control_native_abs
+[wp] 65 goals scheduled
+[wp] [Timeout] bytes_acsl-bits_fabs_wrong_fabs_negative_one_ensures_wrong_value (Qed 2ms) (Z3)
+[wp] [Timeout] bytes_acsl-bits_fabs_wrong_fabs_zero_sign_ensures_wrong_sign (Qed 2ms) (Z3)
+[wp] [Timeout] bytes_acsl-bits_fabs_wrong_false_ensures (Qed 1ms) (Z3)
+[wp] [Timeout] bytes_acsl-bits_fabs_wrong_fabs_finite_nan_ensures_wrong_nan (Qed 2ms) (Z3)
+[wp] Proved goals:   67 / 71
+  Terminating:     3
+  Unreachable:     3
+  Qed:            53 (1ms-0.39ms-3ms)
+  CVC5 1.2.1:      8 (12ms-46ms)
+  Timeout:         4
+[wp] Updated session
+   - 4 new scripts to complete

@@ -1,0 +1,50 @@
+# New native32/fabs model: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-wp", "-wp-rte", "-wp-model", "Bytes", "-warn-special-float", "none", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "64", "-wp-auto-depth", "12", "-wp-cache", "none", "-wp-report-json", "/tmp/f16-word-lane-host-v2/raw.json", "-wp-session", "/tmp/f16-word-lane-host-v2/.session", "-wp-fct", "wl_decode,wl_encode_value,wl_nonnan_unique,wl_roundtrip,wl_abs_word,wl_load_word,vld1q_f32,__riscv_vle32_v_f32m8,vreinterpretq_u32_f32,vreinterpretq_f32_u32,__riscv_vreinterpret_v_f32m8_u32m8,__riscv_vreinterpret_v_u32m8_f32m8,vabsq_f32,__riscv_vfabs_v_f32m8,wl_neon_connection,wl_rvv_connection,control_raw_nan_sign,control_negative_zero,control_positive_inf,control_canonical_nan,wrong_false,wrong_nan_inverse", "/tmp/f16-word-lane-host-v2/prototype.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/fabs.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/libc -I.", "-cpp-frama-c-compliant"]
+[kernel] Parsing prototype.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function vld1q_f32
+[rte:annot] annotating function vreinterpretq_u32_f32
+[rte:annot] annotating function vreinterpretq_f32_u32
+[rte:annot] annotating function vabsq_f32
+[rte:annot] annotating function __riscv_vle32_v_f32m8
+[rte:annot] annotating function __riscv_vfabs_v_f32m8
+[rte:annot] annotating function __riscv_vreinterpret_v_f32m8_u32m8
+[rte:annot] annotating function __riscv_vreinterpret_v_u32m8_f32m8
+[rte:annot] annotating function wl_load_word
+[rte:annot] annotating function wl_decode
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/string.h:137: Warning: 
+  Neither code nor explicit exits and terminates for function memcpy,
+  generating default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function wl_encode_value
+[rte:annot] annotating function wl_nonnan_unique
+[rte:annot] annotating function wl_roundtrip
+[rte:annot] annotating function wl_abs_word
+[rte:annot] annotating function wl_neon_connection
+[rte:annot] annotating function wl_rvv_connection
+[rte:annot] annotating function control_raw_nan_sign
+[rte:annot] annotating function control_negative_zero
+[rte:annot] annotating function control_positive_inf
+[rte:annot] annotating function control_canonical_nan
+[rte:annot] annotating function wrong_false
+[rte:annot] annotating function wrong_nan_inverse
+[wp] Computing [100 goals...]
+[wp] Computing [200 goals...]
+[wp] 209 goals scheduled
+[wp] [Timeout] bytes_acsl-bits_fabs_vld1q_f32_loop_invariant_2_preserved (Qed 5ms) (CVC5)
+[wp] [Timeout] bytes_acsl-bits_fabs_wl_nonnan_unique_ensures (Qed 0.53ms) (Z3)
+[wp] [Timeout] bytes_acsl-bits_fabs_riscv_vle32_v_f32m8_loop_invariant_2_preserved (Qed 8ms) (CVC5)
+[wp] [Timeout] bytes_acsl-bits_fabs_wrong_nan_inverse_ensures (Qed 2ms) (Z3)
+[wp] [Timeout] bytes_acsl-bits_fabs_wrong_false_ensures (Z3)
+[wp] [Timeout] bytes_acsl-bits_fabs_wl_abs_word_ensures_2 (Qed 2ms) (Z3)
+[wp] [Timeout] bytes_acsl-bits_fabs_wl_encode_value_ensures (Qed 8ms) (CVC5)
+[wp] [Timeout] bytes_acsl-bits_fabs_wl_load_word_ensures (Qed 4ms) (CVC5)
+[wp] Proved goals:  217 / 225
+  Terminating:     8
+  Unreachable:     8
+  Qed:           144 (0.53ms-1ms-17ms)
+  CVC5 1.2.1:     57 (9ms-552ms-8s)
+  Timeout:         8
+[wp] Updated session
+   - 8 new scripts to complete

@@ -1,0 +1,35 @@
+--- tools/shim_c_campaign_modular_v8.py
++++ experiments/kernel-wave3/transpose/modular-v01/modular_v9.py
+@@ -9,9 +9,11 @@
+ import shutil
+ import subprocess
+ import time
++import sys
++ROOT = Path(__file__).resolve().parents[4]
++sys.path.insert(0, str(ROOT / "tools"))
+ import shim_c_call_closure
+ 
+-ROOT = Path(__file__).resolve().parents[1]
+ spec = importlib.util.spec_from_file_location("shared_check", ROOT / "tools/shim_c_check.py")
+ core = importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(core)
+@@ -86,17 +88,15 @@
+                 following = guard.without_comments(after[m.end():])
+                 helper = re.match(r"\s*static\s+(?:inline\s+)?(?:\w+\s+)*(?:\*\s*)?(\w+)\s*\([^;{}]*\)\s*\{", following)
+                 kernel = re.match(r"\s*(?:static\s+)?(?:inline\s+)?void\s+(test_neon|test_rvv)\s*\([^;{}]*\)\s*(?:XNN_OOB_READS\s*)?\{", following)
+-                only_ensures = (bool(re.match(r"/\*@\s*ensures\b", a))
+-                                and not re.search(r"\b(requires|assigns|terminates|behavior|assumes|allocates|frees|exits|returns|breaks|continues|complete|disjoint|decreases)\b", a))
+                 reviewed_contract = False
+                 if kernel and file in {"neon.c", "rvv.c"}:
+                     review_item = data["files"].get("kernel_contracts.json")
+-                    if review_item and review_item["sha256"] == "1e3254275d95345ecfc704a84814b6b55a1338df79085f58bf0f74815d33b61f":
++                    if data["name"] == "x32-transposec" and review_item and review_item["sha256"] == "c1aab12dadeedfa5de2663fc95eb4b1ca131053f023ca38511c011465758be26":
+                         review_path = ROOT / review_item["path"]
+                         approved = json.loads(review_path.read_text())["kernels"].get(data["name"], {})
+                         reviewed_contract = a == approved.get(file)
+                 if not ((helper and helper.group(1) not in {"test_neon", "test_rvv", "equivalent"})
+-                        or (kernel and only_ensures) or reviewed_contract):
++                        or reviewed_contract):
+                     raise RuntimeError("Public contract injection: " + file)
+     a, _ = guard.clang_tokens(plain, "clang-14")
+     b, _ = guard.clang_tokens(annotated, "clang-14")

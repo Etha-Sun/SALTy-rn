@@ -1,0 +1,7 @@
+本版是transpose原普通C与公开spec不变的proof-only诊断。继承modular-v01同一精确v9 kernel合同和原Typed+raw模型，不继承旧proof结果。
+
+两项新ghost helper都有实际body：proof_transpose_algebra给出strided store足迹界和索引分配律；proof_transpose_subrange从整span分离推子span分离。全部helper body/termination/assigns/RTE必须通过，4项新增caller precondition与全部原13目标、2项新cut纳入core选择。未闭合helper或callpre时不得用其合同宣布成功。
+
+严格v9 prepare、2643预处理tokens与公开spec字节一致、实际Frama-C parse已通过。启动controls后再跑helpers与rvv-core；单solver30s/1024MiB、WP64、900s上限。所有诊断runner固定complete=false、admitted=false。
+
+入口：python3 experiments/kernel-wave3/transpose/modular-v02/diagnose.py controls controls01；合格后用helpers helpers01和rvv-core core01。源、proof、guard、runner及模型都后验核对hash，不修改运行输入。

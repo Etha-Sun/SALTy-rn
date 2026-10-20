@@ -1,0 +1,11 @@
+[
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/modular-v01/case/.build/prepare01/annotated/rvv.c",
+    "sha256": "a8d6cbde2812e0f7ea8c7b93fc6e0797349da765ef78f17a26a66eb39263d028",
+    "physical_line": 84,
+    "logical_file": "rvv.c",
+    "logical_line": 54,
+    "start_physical_line": 72,
+    "text": "    */\n    while (bh > 0) {\n      /*@ assert transpose_stride_range: 0<output_stride<=PTRDIFF_MAX; */\n      /*@ assert transpose_stride_quotient: OS==output_stride/4; */\n      /*@ assert transpose_stride_signed: (ptrdiff_t)output_stride==output_stride; */\n      //@ ghost TransposeBeforeLoad: ;\n      vuint32m8_t v = __riscv_vle32_v_u32m8(i, vl);\n      /*@ assert transpose_load_origin: \\forall integer j; 0<=j<vl ==> v.lane[j]==\\at(src0[(H-bh)*IS+(W-bw+j)],TransposeBeforeLoad); */\n      /*@ assert transpose_input_output_separated: \\separated(src0+(0..H*IS),o+(0..(vl-1)*(output_stride/4))); */\n      /*@ assert transpose_vector_output_separated: \\separated(v.lane+(0..31),o+(0..(vl-1)*(output_stride/4))); */\n      //@ ghost TransposeBeforeStore: ;\n      __riscv_vsse32_v_u32m8(o, output_stride, v, vl);\n      /*@ assert transpose_input_frame: \\forall integer j; 0<=j<vl ==> src0[(H-bh)*IS+(W-bw+j)]==\\at(src0[(H-bh)*IS+(W-bw+j)],TransposeBeforeLoad); */\n      /*@ assert transpose_vector_frame: \\forall integer j; 0<=j<vl ==> v.lane[j]==\\at(v.lane[j],TransposeBeforeStore); */\n      /*@ assert transpose_output_index: \\forall integer j; 0<=j<vl ==> (W-bw+j)*OS+(H-bh)==(W-bw)*OS+(H-bh)+j*(output_stride/4); */\n      /*@ assert transpose_input_index: \\forall integer j; 0<=j<vl ==> (H-bh)*IS+(W-bw+j)==(W-bw)+(H-bh)*IS+j; */\n      /*@ assert transpose_store_point: \\forall integer j; 0<=j<vl ==> dst0[(W-bw+j)*OS+(H-bh)]==v.lane[j]; */\n      /*@ assert transpose_load_point: \\forall integer j; 0<=j<vl ==> src0[(H-bh)*IS+(W-bw+j)]==v.lane[j]; */\n      /*@ assert integration_transpose_row: \\forall integer j; 0<=j<vl ==> dst0[(W-bw+j)*OS+(H-bh)]==src0[(H-bh)*IS+(W-bw+j)]; */\n      \n      i = (const uint32_t*) ((uintptr_t) i + input_stride);\n      /*@ assert i==src0+(W-bw)+(H-bh+1)*IS; */\n      o += 1;\n      bh -= 1;\n    }"
+  }
+]

@@ -1,0 +1,67 @@
+{
+  "status": "read_only_review_complete_not_kernel_proof",
+  "runtime_or_model_modified": false,
+  "round_v6_modified": false,
+  "original_kernel_vc_net_closed": 0,
+  "source_posthash": {
+    "experiments/kernel-wave3/f16-native32-fabs-v1/candidate/.build/root-native32-01/annotated/shim.h": true,
+    "experiments/kernel-wave3/f16-native32-fabs-v1/candidate/.build/root-native32-01/annotated/integer-f32-f16-vcvt.c": true,
+    "experiments/kernel-wave3/sqrt/model-native32-direct/.build/source/src/plugins/wp/MemBytes.ml": true,
+    "experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver": true,
+    "experiments/kernel-wave3/sqrt/model-native32-direct/z3.drv": true,
+    "experiments/shared-extension/integer/shared/integer-f32-f16-vcvt.c": true,
+    "experiments/shared-extension/integer/f32-f16-vcvt/neon.c": true,
+    "experiments/shared-extension/integer/f32-f16-vcvt/rvv.c": true,
+    "experiments/shared-extension/integer/f32-f16-vcvt/spec.h": true,
+    "experiments/kernel-wave3/f16-native32-fabs-v1/float_model_lock.json": true
+  },
+  "all_sources_unchanged": true,
+  "unbound_logic": {
+    "path": "candidate/.build/root-native32-01/annotated/shim.h",
+    "lines": [
+      21,
+      22
+    ],
+    "names": [
+      "L_bits32",
+      "L_f32of"
+    ],
+    "driver_bound_names": [
+      "repr32",
+      "from_repr32"
+    ]
+  },
+  "nan_obstruction": {
+    "source": "sqrt/model-native32-direct/.build/source/src/plugins/wp/MemBytes.ml:413-437",
+    "reason": "Each float NaN store may choose any valid NaN encoding; kernels observe original vx encoding sign",
+    "witness": "nan-store-sign-witness.smt2",
+    "actual": "sat",
+    "not_original_c_counterexample": true
+  },
+  "positive_boundary": {
+    "case": "nonnan-store-uniqueness.smt2",
+    "actual": "unsat",
+    "uses_native_equality_not_fp_eq": true
+  },
+  "recommended_variant": {
+    "kind": "explicit_new_C_shim_word_lane_representation",
+    "kernel_C_changes": false,
+    "public_spec_changes": false,
+    "float_definitions_to_change": 13,
+    "new_axioms": false,
+    "required_checks": [
+      "raw byte load to uint32 lane",
+      "four exact integer reinterpret bodies",
+      "decode class and non-NaN exact encode",
+      "word abs body",
+      "four native arithmetic wrappers",
+      "duplicate scalar wrapper",
+      "all call preconditions",
+      "loop/frame/RTE/termination",
+      "complete public halfword equality"
+    ]
+  },
+  "original_vs_new_shim_equivalence_proved": false,
+  "next_scope": "minimal word-lane load/reinterpret body and caller closure, independent directory; no large full run",
+  "readme_sha256": "2b2f962263d8d7277e4dfefc7bca5448c93d625ca7efe8eef4188cbff1c5aa5d"
+}

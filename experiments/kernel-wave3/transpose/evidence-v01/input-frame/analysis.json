@@ -1,0 +1,20 @@
+{
+  "classification": "missing_loop_relation",
+  "hypothesis": "Actual Havoc scripts rewrite the store memcpy, but Assigned branches do not close. Whole input/output separation and bounds of the selected input point inside the whole input span may need explicit checked cuts or minimal-context helper applications. No concrete program failure has been demonstrated.",
+  "supporting_evidence": [
+    {
+      "file": "experiments/kernel-wave3/transpose/modular-v01/diagnostics/core01/session/script/test_rvv_assert_transpose_input_frame.json",
+      "sha256": "12c4a917aded4fa2f21787c16b99fe13d01142cd893f755ce807c655d66f7142",
+      "observation": "First Havoc Unassigned branch Valid by CVC5 2.07s; Assigned subtree remains incomplete. All branches retained."
+    }
+  ],
+  "next_falsifiable_check": "modular-v02 checks algebra/span and subrange helper bodies plus all4 new call preconditions. If separation closes but frame remains unknown, separately prove selected input index range and local vector separation, then expand point separation on the failed Assigned branch.",
+  "allowed_classes": [
+    "missing_loop_relation",
+    "unused_fact_or_instantiation",
+    "model_expression_gap",
+    "program_or_contract_bug",
+    "undetermined"
+  ],
+  "note": "Human/LLM interpretation; separate from immutable evidence."
+}

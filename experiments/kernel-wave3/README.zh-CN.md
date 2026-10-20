@@ -29,6 +29,20 @@
 - `f16-round/f16-model-witness/`：旧 fabsf 合同允许负零的抽象 witness，
   不是实际 kernel 反例；外部合同修复须独立模型版本并保留 TCB 边界。
 - `vcmul/`：入口12条新诊断9/12，没有新增净关闭，精确失败公式保留。
+- `audit/round-v6-independent/`：新纯地址helper及其caller依赖实际闭合，
+  main49/49、body12/12、globals14/14独立复验；同模型原caller1/4→4/4。
+- `sqrt/candidate-native-v25/`：原C算法的native helper独立116/117，
+  该scope唯一未证为完整IEEE关系。同一v26完整scope541/550、main225/233，9项未证；v28仅局部新依赖已闭。
+- `f16-native32-fabs-v1/`：独立Bytes+native fabs定义模型，实际六函数95/95；
+  reinterpret35/43。NaN存储符号丢失的抽象witness不能称作真实C反例。
+- `f16-round/word-lane-prototype-v4/`：显式新shim C版本，kernel C/spec逐字保留；
+  raw接口136/136正义务两路fresh复验，唯一false负控timeout。无abs/inverse依赖，非完整kernel。
+- `audit/round-closure/`：完整79函数scope新跑1580/1710、130待证；
+  49项局部main不能代表完整main，旧1500/1674不跨模型比较。
+- `transpose/modular-v03/`：模块化body候选，入口22项前提在v01实际通过；
+  v02漏打包旧shim注释已行政停止，v03逐文件重建审计后重新检查。
+- `diagnostic-packets/`：真实VC、源码、模型定义及执行反馈的LLM入口；
+  vcmul的1GiB OOM已确认，完全相同的六份导出SMT在4GiB/60s下仍未闭合。
 
 正在运行的记录以完整 raw、退出码和哈希为准。scheduled、实时 Valid、
 局部通过或无最终 raw 的行政超时均不当作整核成功。本轮正式准入数量
@@ -51,3 +65,9 @@ same_value 量词并实例化两个 lane；没有新前提。conversion 用同�
 
 Gappa、Flocq 的 sqrt 分解方法及其接入限制详见 `sqrt/README.zh-CN.md`。
 本轮没有把 Real 近似替代原生 IEEE，也没有因证明困难添加 inverse/地址公理。
+
+开发允许先生成完整带注释C、重组实际checked helper，再导出严格patch。
+普通shim C变更单独保存并注明新variant；公开合法域和最终关系不据证明难度缩小。
+工具方法及实际Z3 trace的限制见 [诊断说明](diagnostic-packets/README.zh-CN.md)。
+
+第二次阶段检查点见 [checkpoint02.json](checkpoint02.json)，所有计数指向实际raw及hash；正式清单未改。

@@ -1,0 +1,23 @@
+{
+  "base_checker_sha256": "03ca2ad949844d5104c78dad20bbf0dfdf52f0c93df7c574afaa1652663c7f07",
+  "new_checker_sha256": "21b290d9a2c198c0fd67a54815be497a1b96d1bc79bc8914fd0e28f37ffe3c7d",
+  "ast_unchanged": {
+    "sha": true,
+    "baseline": true,
+    "run": true
+  },
+  "meaning": "Original complete run builds the reachable real/ghost closure, includes both test_* bodies (no inlining), emits WP/RTE for every selected reachable body without property/function restriction, checks body postcondition coverage and global lemma coverage, rejects any pending/raw absence or changed input. That implementation is unchanged.",
+  "prepare_policy_changes": [
+    "Relocate ROOT and imports to isolated experiment directory",
+    "Replace prior conversion review-file hash with exact transpose review-file hash and require data.name==x32-transposec",
+    "Remove general kernel-only-ensures allowance; full or post-only kernel annotations must be the exact reviewed strings",
+    "Unchanged ordinary-token/spec/unchecked-assumption/external-ghost guards"
+  ],
+  "replay_changes": [
+    "Import the isolated modular_v9 without modifying original tools/v8",
+    "Correct runner identity string",
+    "Additionally reject a failed negative control or explicit Why3/IPC/export errors"
+  ],
+  "guard_probe_report": "guard-negative-probes.json",
+  "body_or_caller_semantic_success_claimed": false
+}

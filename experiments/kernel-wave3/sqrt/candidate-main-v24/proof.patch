@@ -1,0 +1,659 @@
+--- a/base.c
++++ b/base.c
+@@ -6,6 +6,9 @@
+ size_t __riscv_vsetvl_e8m8(size_t n) { return n<RVV_I8M8_CAP ? n : RVV_I8M8_CAP; }
+ int8x16_t vld1q_s8(const int8_t *p) {
+   int8x16_t r;
++  /*@ loop invariant 0<=i<=16;
++      loop invariant \forall integer j; 0<=j<i ==> r.lane[j]==p[j];
++      loop assigns i,r; loop variant 16-i; */
+   for (size_t i=0;i<16;i++) r.lane[i]=p[i];
+   return r;
+ }
+--- a/base.h
++++ b/base.h
+@@ -1,9 +1,17 @@
+ #ifndef SHARED_BASE_H
+ #define SHARED_BASE_H
++/*@ terminates \true; assigns \nothing; ensures \result == RVV_CAP; */
+ size_t __riscv_vsetvlmax_e32m8(void);
++/*@ terminates \true; assigns \nothing; ensures \result == RVV_M1_CAP; */
+ size_t __riscv_vsetvlmax_e32m1(void);
++/*@ terminates \true; assigns \nothing; ensures \result == (n<RVV_CAP ? n : RVV_CAP); */
+ size_t __riscv_vsetvl_e8m2(size_t n);
++/*@ terminates \true; assigns \nothing; ensures \result == (n<RVV_CAP ? n : RVV_CAP); */
+ size_t __riscv_vsetvl_e32m8(size_t n);
++/*@ terminates \true; assigns \nothing; ensures \result == (n<RVV_I8M8_CAP ? n : RVV_I8M8_CAP); */
+ size_t __riscv_vsetvl_e8m8(size_t n);
++/*@ requires \valid_read(p+(0..15));
++    terminates \true; assigns \nothing;
++    ensures \forall integer j; 0<=j<16 ==> \result.lane[j]==p[j]; */
+ int8x16_t vld1q_s8(const int8_t *p);
+ #endif
+--- a/extensions.h
++++ b/extensions.h
+@@ -25,7 +25,10 @@
+ vbool4_t __riscv_vmfne_vv_f32m8_b4(vfloat32m8_t a,vfloat32m8_t b,size_t vl);
+ vfloat32m8_t __riscv_vmerge_vvm_f32m8(vfloat32m8_t a,vfloat32m8_t b,vbool4_t mask,size_t vl);
+ 
++/*@ logic integer repr32(float x); logic float from_repr32(integer u); */
++/*@ assigns \nothing; ensures same_float(from_repr32(\result),x); */
+ uint32_t float_bits(float x);
++/*@ assigns \nothing; ensures same_float(\result,from_repr32(u)); */
+ float bits_float(uint32_t u);
+ float32x4_t vdupq_n_f32(float x);
+ int32x4_t vmovq_n_s32(int32_t x);
+@@ -48,4 +51,135 @@
+ vfloat32m8_t __riscv_vfsgnj_vv_f32m8(vfloat32m8_t a,vfloat32m8_t b,size_t vl);
+ vuint32m8_t __riscv_vor_vx_u32m8(vuint32m8_t a,uint32_t b,size_t vl);
+ float f32_sqrt(float x);
++/*@ logic float fp_sqrt32(float x); */
++/*@ ghost
++/@ requires sqrt_point_source: same_float(x,y);
++    requires sqrt_point_value: same_value(r,fp_sqrt32(x));
++    terminates \true; assigns \nothing;
++    ensures sqrt_point_result: same_value(r,fp_sqrt32(y)); @/
++void proof_sqrt_point(float x,float y,float r) {}
++/@ requires sqrt_transport_store: same_float(r,lane);
++    requires sqrt_transport_value: same_value(lane,fp_sqrt32(x));
++    terminates \true; assigns \nothing;
++    ensures sqrt_transport_result: same_value(r,fp_sqrt32(x)); @/
++void proof_sqrt_transport(float r,float lane,float x) {}
++/@ requires sqrt_join_left: same_value(a,fp_sqrt32(x));
++    requires sqrt_join_right: same_value(b,fp_sqrt32(x));
++    terminates \true; assigns \nothing;
++    ensures sqrt_join_result: same_value(a,b); @/
++void proof_sqrt_join(float a,float b,float x) {}
++*/
++/*@ \wp::strategy SqrtPointSMT: \prover("cvc5",30),\prover("z3",30);
++    \wp::strategy SqrtPointFilter:
++      \tactic("Wp.filter",\children(SqrtPointSMT)),SqrtPointSMT;
++    \wp::proof SqrtPointSMT: proof_sqrt_point,proof_sqrt_transport,proof_sqrt_join;
++    \wp::proof SqrtPointFilter: sqrt_harness_all,sqrt_harness_point,sqrt_last_lane,sqrt_last_store,sqrt_last_value,sqrt_rvv_store,sqrt_rvv_prefix;
++*/
++
++/*@ ghost
++/@ requires sqrt4_read: \valid_read(p+(0..3));
++    requires sqrt4_source: \forall integer j; 0<=j<4 ==> same_float(x.lane[j],p[j]);
++    requires sqrt4_value: \forall integer j; 0<=j<4 ==> same_value(y.lane[j],fp_sqrt32(x.lane[j]));
++    terminates \true; assigns \nothing;
++    ensures sqrt4_points: \forall integer j; 0<=j<4 ==> same_value(y.lane[j],fp_sqrt32(p[j])); @/
++void proof_sqrt4_input(const float *p,float32x4_t x,float32x4_t y) {
++  /@ loop invariant sqrt4_bounds: 0<=j<=4;
++      loop invariant sqrt4_prefix: \forall integer k; 0<=k<j ==> same_value(y.lane[k],fp_sqrt32(p[k]));
++      loop assigns j; loop variant 4-j; @/
++  for(size_t j=0;j<4;j++) proof_sqrt_point(x.lane[j],p[j],y.lane[j]);
++}
++/@ requires sqrt2_read: \valid_read(p+(0..1));
++    requires sqrt2_source: \forall integer j; 0<=j<2 ==> same_float(x.lane[j],p[j]);
++    requires sqrt2_value: \forall integer j; 0<=j<2 ==> same_value(y.lane[j],fp_sqrt32(x.lane[j]));
++    requires sqrt2_low: \forall integer j; 0<=j<2 ==> same_float(low.lane[j],y.lane[j]);
++    terminates \true; assigns \nothing;
++    ensures sqrt2_points: \forall integer j; 0<=j<2 ==> same_value(low.lane[j],fp_sqrt32(p[j])); @/
++void proof_sqrt2_input(const float *p,float32x4_t x,float32x4_t y,float32x2_t low) {
++  /@ loop invariant sqrt2_bounds: 0<=j<=2;
++      loop invariant sqrt2_prefix: \forall integer k; 0<=k<j ==> same_value(low.lane[k],fp_sqrt32(p[k]));
++      loop assigns j; loop variant 2-j; @/
++  for(size_t j=0;j<2;j++) {
++    proof_sqrt_point(x.lane[j],p[j],y.lane[j]);
++    proof_sqrt_transport(low.lane[j],y.lane[j],p[j]);
++  }
++}
++*/
++/*@ ghost
++/@ terminates \true; assigns \nothing;
++    ensures sqrt_magnitude_mod: (u & 2147483647)==u%2147483648; @/
++void proof_sqrt_magnitude_mod(uint32_t u) {}
++/@ requires same_float(from_repr32(u),x);
++    terminates \true; assigns \nothing;
++    ensures sqrt_word_zero: (u%2147483648==0) <==> \eq_float(x,(float)0.0); @/
++void proof_sqrt_word_zero(uint32_t u,float x) {}
++/@ requires same_float(from_repr32(u),x);
++    terminates \true; assigns \nothing;
++    ensures sqrt_word_sign: !\is_NaN(x) ==> ((u>=2147483648) <==> (\sign(x)==\sign((float)-1.0))); @/
++void proof_sqrt_word_sign(uint32_t u,float x) {}
++/@ requires same_float(from_repr32(u),x);
++    terminates \true; assigns \nothing;
++    ensures sqrt_word_nan: (u%2147483648>2139095040) <==> \is_NaN(x); @/
++void proof_sqrt_word_nan(uint32_t u,float x) {
++  if (u<UINT32_C(0x80000000)) {
++    /@ assert sqrt_low_mod: u%2147483648==u; @/
++    if (u>UINT32_C(0x7f800000)) {
++      /@ assert sqrt_low_nan: \is_NaN(x); @/
++    } else {
++      /@ assert sqrt_low_not_nan: !\is_NaN(x); @/
++    }
++  } else {
++    /@ assert sqrt_high_mod: u%2147483648==u-2147483648; @/
++    if (u>UINT32_C(0xff800000)) {
++      /@ assert sqrt_high_nan: \is_NaN(x); @/
++    } else {
++      /@ assert sqrt_high_not_nan: !\is_NaN(x); @/
++    }
++  }
++}
++/@ requires same_float(from_repr32(u),x);
++    terminates \true; assigns \nothing;
++    ensures sqrt_word_inf: (u%2147483648==2139095040) <==> \is_infinite(x); @/
++void proof_sqrt_word_inf(uint32_t u,float x) {
++  if (u<UINT32_C(0x80000000)) {
++    /@ assert sqrt_inf_low_mod: u%2147483648==u; @/
++    if (u==UINT32_C(0x7f800000)) {
++      /@ assert sqrt_low_inf: \is_infinite(x); @/
++    } else {
++      /@ assert sqrt_low_not_inf: !\is_infinite(x); @/
++    }
++  } else {
++    /@ assert sqrt_inf_high_mod: u%2147483648==u-2147483648; @/
++    if (u==UINT32_C(0xff800000)) {
++      /@ assert sqrt_high_inf: \is_infinite(x); @/
++    } else {
++      /@ assert sqrt_high_not_inf: !\is_infinite(x); @/
++    }
++  }
++}
++*/
++/*@ \wp::strategy SqrtClassSMT: \prover("z3",30),\prover("cvc5",30);
++    \wp::strategy SqrtMagnitude:
++      \tactic("Wp.modmask",\ingoal(A & 2147483647),\children(SqrtClassSMT)),SqrtClassSMT;
++    \wp::proof SqrtMagnitude: proof_sqrt_magnitude_mod;
++    \wp::proof SqrtClassSMT: proof_sqrt_word_zero,proof_sqrt_word_sign,proof_sqrt_word_nan,proof_sqrt_word_inf;
++*/
++/*@ ghost
++/@ terminates \true; assigns \nothing;
++    ensures sqrt_word_sign_bit: ((u & 2147483648)!=0) <==> (u>=2147483648); @/
++void proof_sqrt_sign_bit(uint32_t u) {}
++*/
++/*@ \wp::strategy SqrtBitSign:
++      \tactic("Wp.bittestrange",\ingoal(B:bit_test(U,31)),\select(B),\children(SqrtClassSMT)),SqrtClassSMT;
++    \wp::proof SqrtBitSign: proof_sqrt_sign_bit;
++*/
++/*@ lemma fp_sqrt_congruence: \forall float a,b; same_float(a,b) ==> same_value(fp_sqrt32(a), fp_sqrt32(b)); */
++
++/*@ lemma sqrt_codec_non_nan_value:
++      \forall float x; !\is_NaN(x) ==> same_float(from_repr32(repr32(x)),x);
++    \wp::proof SqrtClassSMT: sqrt_codec_non_nan_value;
++*/
++/*@ lemma sqrt_codec_encoding_uint32:
++      \forall float x; 0<=repr32(x)<=4294967295;
++    \wp::proof SqrtClassSMT: sqrt_codec_encoding_uint32;
++*/
+ #endif
+--- a/float_ops.c
++++ b/float_ops.c
+@@ -1,36 +1,80 @@
+ #include "shim.h"
++/*@ \wp::strategy VmemSMT: \prover("cvc5",30),\prover("z3",30);
++ \wp::strategy VmemAddress:
++ \tactic("Wp.unfold",\ingoal(shift_float32(P,I)),\children(VmemAddress)),
++ \tactic("Wp.unfold",\incontext(shift_float32(P,I)),\children(VmemAddress)),VmemSMT;
++ \wp::strategy VmemFrame:
++ \tactic("Wp.unfold",\incontext(separated(P,N,Q,K)),\children(VmemAddress)),VmemAddress;
++ \wp::strategy VmemIncluded:
++ \tactic("Wp.valid",\ingoal(included(P,N,Q,K)),\children(VmemAddress)),VmemFrame;
++ \wp::strategy VmemPoint:
++ \tactic("Wp.cut",\ingoal(P_same_float(R,A[J])),\ingoal(repr_encode32(A[I])),\param("case","CASES"),\param("clause",J==I),\children(VmemIncluded)),VmemIncluded;
++ \wp::strategy VmemExitRewrite:
++ \tactic("Wp.TacRewrite.Left",\ingoal(memcpy(M,P,U,P,4*I)),\incontext(E:I==V),\select(E),\children(VmemPoint)),VmemPoint;
++ \wp::strategy VmemStore:
++ \tactic("Wp.cut",\ingoal(memcpy(M,P,U,P,4*I)),\incontext(I<=V),\incontext(V<=I),\param("clause",I==V),\children(VmemExitRewrite)),VmemPoint;
++ \wp::proof VmemStore:vst1q_f32,vst1_f32,__riscv_vse32_v_f32m8,vst1_lane_f32;
++ \wp::proof VmemIncluded:equivalent;
++ \wp::proof VmemIncluded:"@requires";
++*/
++
++/*@ \wp::proof VmemIncluded: proof_sqrt4_input,proof_sqrt2_input; */
+ 
+ float f32_add(float a, float b) { return a + b; }
+ 
+ float32x4_t vld1q_f32(const float *p) {
+   float32x4_t r;
++  /*@ loop invariant 0 <= i <= 4;
++      loop invariant \forall integer j; 0<=j<i ==> same_float(r.lane[j],p[j]);
++      loop assigns i, r.lane[0..3];
++      loop variant 4-i; */
+   for (size_t i = 0; i < 4; ++i) r.lane[i] = p[i];
+   return r;
+ }
+ 
+ float32x4_t vaddq_f32(float32x4_t a, float32x4_t b) {
+   float32x4_t r;
++  /*@ loop invariant 0 <= i <= 4;
++      loop invariant \forall integer j; 0<=j<i ==> same_value(r.lane[j],fp_add32(a.lane[j],b.lane[j]));
++      loop assigns i, r.lane[0..3];
++      loop variant 4-i; */
+   for (size_t i = 0; i < 4; ++i) r.lane[i] = f32_add(a.lane[i], b.lane[i]);
+   return r;
+ }
+ 
+ void vst1q_f32(float *p, float32x4_t a) {
++  /*@ loop invariant 0 <= i <= 4;
++      loop invariant \forall integer j; 0<=j<i ==> same_float(p[j],a.lane[j]);
++      loop assigns i, p[0..(i<4?i:4)-1];
++      loop variant 4-i; */
+   for (size_t i = 0; i < 4; ++i) p[i] = a.lane[i];
+ }
+ 
+ float32x2_t vget_low_f32(float32x4_t a) {
+   float32x2_t r;
++  /*@ loop invariant 0 <= i <= 2;
++      loop invariant \forall integer j; 0<=j<i ==> same_float(r.lane[j],a.lane[j]);
++      loop assigns i, r.lane[0..1];
++      loop variant 2-i; */
+   for (size_t i = 0; i < 2; ++i) r.lane[i] = a.lane[i];
+   return r;
+ }
+ 
+ float32x2_t vget_high_f32(float32x4_t a) {
+   float32x2_t r;
++  /*@ loop invariant 0 <= i <= 2;
++      loop invariant \forall integer j; 0<=j<i ==> same_float(r.lane[j],a.lane[j+2]);
++      loop assigns i, r.lane[0..1];
++      loop variant 2-i; */
+   for (size_t i = 0; i < 2; ++i) r.lane[i] = a.lane[i+2];
+   return r;
+ }
+ 
+ void vst1_f32(float *p, float32x2_t a) {
++  /*@ loop invariant 0 <= i <= 2;
++      loop invariant \forall integer j; 0<=j<i ==> same_float(p[j],a.lane[j]);
++      loop assigns i, p[0..(i<2?i:2)-1];
++      loop variant 2-i; */
+   for (size_t i = 0; i < 2; ++i) p[i] = a.lane[i];
+ }
+ 
+@@ -38,16 +82,28 @@
+ 
+ vfloat32m8_t __riscv_vle32_v_f32m8(const float *p, size_t vl) {
+   vfloat32m8_t r = {{0}};
++  /*@ loop invariant 0 <= i <= vl;
++      loop invariant \forall integer j; 0<=j<i ==> same_float(r.lane[j],p[j]);
++      loop assigns i, r.lane[0..32-1];
++      loop variant vl-i; */
+   for (size_t i = 0; i < vl; ++i) r.lane[i] = p[i];
+   return r;
+ }
+ 
+ vfloat32m8_t __riscv_vfadd_vv_f32m8(vfloat32m8_t a, vfloat32m8_t b, size_t vl) {
+   vfloat32m8_t r = {{0}};
++  /*@ loop invariant 0 <= i <= vl;
++      loop invariant \forall integer j; 0<=j<i ==> same_value(r.lane[j],fp_add32(a.lane[j],b.lane[j]));
++      loop assigns i, r.lane[0..32-1];
++      loop variant vl-i; */
+   for (size_t i = 0; i < vl; ++i) r.lane[i] = f32_add(a.lane[i], b.lane[i]);
+   return r;
+ }
+ 
+ void __riscv_vse32_v_f32m8(float *p, vfloat32m8_t a, size_t vl) {
++  /*@ loop invariant 0 <= i <= vl;
++      loop invariant \forall integer j; 0<=j<i ==> same_float(p[j],a.lane[j]);
++      loop assigns i, p[0..(i<vl?i:vl)-1];
++      loop variant vl-i; */
+   for (size_t i = 0; i < vl; ++i) p[i] = a.lane[i];
+ }
+--- a/float_ops.h
++++ b/float_ops.h
+@@ -1,14 +1,50 @@
+ #ifndef SHARED_FLOAT_H
+ #define SHARED_FLOAT_H
++/*@
++  logic float fp_add32(float a, float b);
++  logic float f32_read{L}(float *p, integer k) = p[k];
++  predicate same_value(float a, float b) =
++    \eq_float(a,b) || (\is_NaN(a) && \is_NaN(b));
++  predicate same_float(float a, float b) =
++    (\is_NaN(a) && \is_NaN(b)) ||
++    (same_value(a,b) && \sign(a) == \sign(b));
++  lemma same_float_refl: \forall float a; same_float(a,a);
++  lemma same_float_value: \forall float a,b; same_float(a,b) ==> same_value(a,b);
++  lemma same_value_refl: \forall float a; same_value(a,a);
++  lemma same_value_trans: \forall float a,b,c;
++    same_value(a,b) && same_value(b,c) ==> same_value(a,c);
++  lemma fp_add_congruence: \forall float a,b,c,d;
++    same_float(a,c) && same_float(b,d) ==>
++    same_value(fp_add32(a,b),fp_add32(c,d));
++*/
++/*@ ghost
++/@ requires same_value(a,fp_add32(x,y));
++    requires same_value(b,fp_add32(x,y));
++    terminates \true;
++    assigns \nothing;
++    ensures same_value(a,b); @/
++void proof_float_join(float a,float b,float x,float y) {}
++*/
++/*@ assigns \nothing; ensures same_value(\result, fp_add32(a,b)); */
+ float f32_add(float a, float b);
++/*@ requires \valid_read(p+(0..3)); assigns \nothing; ensures \forall integer i; 0<=i<4 ==> same_float(\result.lane[i],p[i]); */
+ float32x4_t vld1q_f32(const float *p);
++/*@ assigns \nothing; ensures \forall integer i; 0<=i<4 ==> same_value(\result.lane[i],fp_add32(a.lane[i],b.lane[i])); */
+ float32x4_t vaddq_f32(float32x4_t a, float32x4_t b);
++/*@ requires \valid(p+(0..3)); assigns p[0..3]; ensures \forall integer i; 0<=i<4 ==> same_float(p[i],a.lane[i]); ensures \forall float *q; \valid_read(q) && \separated(q,p+(0..4-1)) ==> same_float(*q,\old(*q)); */
+ void vst1q_f32(float *p, float32x4_t a);
++/*@ assigns \nothing; ensures \forall integer i; 0<=i<2 ==> same_float(\result.lane[i],a.lane[i]); */
+ float32x2_t vget_low_f32(float32x4_t a);
++/*@ assigns \nothing; ensures \forall integer i; 0<=i<2 ==> same_float(\result.lane[i],a.lane[i+2]); */
+ float32x2_t vget_high_f32(float32x4_t a);
++/*@ requires \valid(p+(0..1)); assigns p[0..1]; ensures \forall integer i; 0<=i<2 ==> same_float(p[i],a.lane[i]); ensures \forall float *q; \valid_read(q) && \separated(q,p+(0..2-1)) ==> same_float(*q,\old(*q)); */
+ void vst1_f32(float *p, float32x2_t a);
++/*@ requires 0<=lane<2; requires \valid(p); assigns *p; ensures same_float(*p,a.lane[lane]); ensures \forall float *q; \valid_read(q) && \separated(q,p+(0..1-1)) ==> same_float(*q,\old(*q)); */
+ void vst1_lane_f32(float *p, float32x2_t a, int lane);
++/*@ requires vl<=32; requires \valid_read(p+(0..vl-1)); assigns \nothing; ensures \forall integer i; 0<=i<vl ==> same_float(\result.lane[i],p[i]); */
+ vfloat32m8_t __riscv_vle32_v_f32m8(const float *p, size_t vl);
++/*@ requires vl<=32; assigns \nothing; ensures \forall integer i; 0<=i<vl ==> same_value(\result.lane[i],fp_add32(a.lane[i],b.lane[i])); */
+ vfloat32m8_t __riscv_vfadd_vv_f32m8(vfloat32m8_t a, vfloat32m8_t b, size_t vl);
++/*@ requires vl<=32; requires \valid(p+(0..vl-1)); assigns p[0..vl-1]; ensures \forall integer i; 0<=i<vl ==> same_float(p[i],a.lane[i]); ensures \forall float *q; \valid_read(q) && \separated(q,p+(0..vl-1)) ==> same_float(*q,\old(*q)); */
+ void __riscv_vse32_v_f32m8(float *p, vfloat32m8_t a, size_t vl);
+ #endif
+--- a/harness.c
++++ b/harness.c
+@@ -3,9 +3,46 @@
+ int equivalent(size_t n,const float *input,float *left,float *right) {
+   struct xnn_f32_default_params params={0};
+   test_neon(n*sizeof(float),input,left,&params);
++  /*@ assert \forall integer j; 0<=j<n ==> same_value(left[j],fp_sqrt32(input[j])); */
++  //@ ghost UnarySecond: ;
+   test_rvv(n*sizeof(float),input,right,&params);
++  /*@ ghost
++    /@ loop invariant 0<=k<=n;
++       loop invariant \forall integer j; 0<=j<k ==> same_value(left[j],right[j]);
++       loop assigns k; loop variant n-k; @/
++    for(size_t k=0;k<n;k++) {
++      /@ assert \valid_read(left+k) && \valid_read(input+k); @/
++      /@ assert \separated(left+k,right+(0..n-1)); @/
++      /@ assert \separated(input+k,right+(0..n-1)); @/
++      /@ assert same_float(left[k],\at(left[\at(k,Here)],UnarySecond)); @/
++      /@ assert same_float(input[k],\at(input[\at(k,Here)],UnarySecond)); @/
++      proof_sqrt_join(left[k],right[k],input[k]);
++      /@ assert sqrt_harness_point: same_value(left[k],right[k]); @/
++    }
++  */
++  /*@ assert sqrt_harness_all: \forall integer j; 0<=j<n ==> same_value(left[j],right[j]); */
++  /*@ loop invariant 0<=i<=n; loop assigns i; loop variant n-i; */
+   for(size_t i=0;i<n;i++) {
+     if (!(left[i]==right[i] || (left[i]!=left[i] && right[i]!=right[i]))) return 0;
+   }
+   return 1;
+ }
++
++/*@ \wp::strategy SqrtMainSMT: \prover("cvc5",30),\prover("z3",30);
++    \wp::strategy SqrtMainPoint:
++      \tactic("Wp.instance",
++        \ingoal(P_same_value(repr_decode32(read_uint32(M,shift_float32(P,K))),sqrt_f32(B))),
++        \incontext(H:(\forall integer J; (0<=J && J<N) ==>
++          P_same_value(repr_decode32(read_uint32(S,shift_float32(P,J))),
++            sqrt_f32(repr_decode32(read_uint32(S,shift_float32(Q,J))))))),
++        \select(H),\param("P1",K),\children(SqrtMainSMT)),SqrtMainSMT;
++    \wp::strategy SqrtMainExitRewrite:
++      \tactic("Wp.TacRewrite.Left",\ingoal(memcpy(M,P,U,P,4*(to_uint64(4*K)/4))),
++        \incontext(E:K==N),\select(E),\children(SqrtMainSMT)),SqrtMainSMT;
++    \wp::strategy SqrtMainExit:
++      \tactic("Wp.cut",\ingoal(memcpy(M,P,U,P,4*(to_uint64(4*K)/4))),
++        \incontext(K<=N),\incontext(N<=K),\param("clause",K==N),
++        \children(SqrtMainExitRewrite)),SqrtMainExitRewrite;
++    \wp::proof SqrtMainPoint: sqrt_join_left,sqrt_last_value;
++    \wp::proof SqrtMainExit: sqrt_harness_all;
++*/
+--- a/neon.c
++++ b/neon.c
+@@ -10,26 +10,118 @@
+     float* output,
+     const struct xnn_f32_default_params* unused_params)
+ {
++  //@ ghost const float *i_base=input;
++  //@ ghost float *o_base=output;
++  //@ ghost size_t total=batch/sizeof(float);
+   assert(batch != 0);
+   assert(batch % sizeof(float) == 0);
+   assert(input != NULL);
+   assert(output != NULL);
+ 
++  /*@ loop invariant 0<=batch<=4*total && batch%4==0;
++      loop invariant input==i_base+(total-batch/4);
++      loop invariant output==o_base+(total-batch/4);
++      loop invariant \valid(output+(0..batch/4-1));
++      loop invariant \forall integer j; 0<=j<total-batch/4 ==> same_value(o_base[j],fp_sqrt32(i_base[j]));
++      loop assigns batch,input,output,o_base[0..total-1]; loop variant batch; */
+   for (; batch >= 4 * sizeof(float); batch -= 4 * sizeof(float)) {
+     float32x4_t vx = vld1q_f32(input); input += 4;
+     float32x4_t vy = vsqrtq_f32(vx);
+-    vst1q_f32(output, vy); output += 4;
++    //@ ghost proof_sqrt4_input(input-4,vx,vy);
++    /*@ assert sqrt_neon4_values: \forall integer j; 0<=j<4 ==> same_value(vy.lane[j],fp_sqrt32(i_base[(total-batch/4)+j])); */
++//@ ghost Unary4: ;
++    vst1q_f32(output, vy);/*@ ghost
++    /@ loop invariant 0<=k<=(total-batch/4)+(4);
++       loop invariant \forall integer j; 0<=j<k ==> same_value(o_base[j],fp_sqrt32(i_base[j]));
++       loop assigns k; loop variant (total-batch/4)+(4)-k; @/
++    for(size_t k=0;k<(total-batch/4)+(4);k++) {
++      /@ assert \valid_read(i_base+k); @/
++      /@ assert \separated(i_base+k,o_base+((total-batch/4)..(total-batch/4)+(4)-1)); @/
++      /@ assert same_float(i_base[k],\at(i_base[\at(k,Here)],Unary4)); @/
++      if(k<(total-batch/4)) {
++        /@ assert \valid_read(o_base+k); @/
++        /@ assert \separated(o_base+k,o_base+((total-batch/4)..(total-batch/4)+(4)-1)); @/
++        /@ assert same_float(o_base[k],\at(o_base[\at(k,Here)],Unary4)); @/
++      } else {
++        /@ assert 0<=k-(total-batch/4)<(4); @/
++        /@ assert same_float(o_base[k],vy.lane[k-(total-batch/4)]); @/
++      }
++      /@ assert same_value(o_base[k],fp_sqrt32(i_base[k])); @/
++    }
++    */ output += 4;
+   }
++  //@ assert batch==0 || batch==4 || batch==8 || batch==12;
++  //@ ghost proof_f32_tail_bits(batch);
+   if (batch != 0) {
+     float32x4_t vx = vld1q_f32(input);
+     float32x4_t vy = vsqrtq_f32(vx);
+     float32x2_t vy_lo = vget_low_f32(vy);
+     if (batch & (2 * sizeof(float))) {
+-      vst1_f32(output, vy_lo); output += 2;
++      //@ ghost proof_sqrt2_input(input,vx,vy,vy_lo);
++      /*@ assert sqrt_neon2_values: \forall integer j; 0<=j<2 ==> same_value(vy_lo.lane[j],fp_sqrt32(i_base[(total-batch/4)+j])); */
++//@ ghost Unary2: ;
++    vst1_f32(output, vy_lo);/*@ ghost
++    /@ loop invariant 0<=k<=(total-batch/4)+(2);
++       loop invariant \forall integer j; 0<=j<k ==> same_value(o_base[j],fp_sqrt32(i_base[j]));
++       loop assigns k; loop variant (total-batch/4)+(2)-k; @/
++    for(size_t k=0;k<(total-batch/4)+(2);k++) {
++      /@ assert \valid_read(i_base+k); @/
++      /@ assert \separated(i_base+k,o_base+((total-batch/4)..(total-batch/4)+(2)-1)); @/
++      /@ assert same_float(i_base[k],\at(i_base[\at(k,Here)],Unary2)); @/
++      if(k<(total-batch/4)) {
++        /@ assert \valid_read(o_base+k); @/
++        /@ assert \separated(o_base+k,o_base+((total-batch/4)..(total-batch/4)+(2)-1)); @/
++        /@ assert same_float(o_base[k],\at(o_base[\at(k,Here)],Unary2)); @/
++      } else {
++        /@ assert 0<=k-(total-batch/4)<(2); @/
++        /@ assert same_float(o_base[k],vy_lo.lane[k-(total-batch/4)]); @/
++      }
++      /@ assert same_value(o_base[k],fp_sqrt32(i_base[k])); @/
++    }
++    */ output += 2;
+       vy_lo = vget_high_f32(vy);
+     }
++    /*@ assert \forall integer j; 0<=j<total-(batch%8)/4 ==> same_value(o_base[j],fp_sqrt32(i_base[j])); */
+     if (batch & (1 * sizeof(float))) {
+-      vst1_lane_f32(output, vy_lo, 0);
++      //@ assert output==o_base+(total-1);
++      /*@ assert ((batch & 8) == 0) ==> (total-batch/4 == total-1); */
++      /*@ assert ((batch & 8) != 0) ==> (total-batch/4 == total-3); */
++      /*@ assert ((batch & 8) == 0) ==> same_float(vy_lo.lane[0], vy.lane[0]); */
++      /*@ assert ((batch & 8) != 0) ==> same_float(vy_lo.lane[0], vy.lane[2]); */
++      /*@ ghost
++      if ((batch & 8) == 0)
++        proof_sqrt_point(vx.lane[0],input[0],vy.lane[0]);
++      else
++        proof_sqrt_point(vx.lane[2],input[2],vy.lane[2]);
++      */
++      /*@ assert sqrt_tail0_value: ((batch & 8) == 0) ==> same_value(vy.lane[0], fp_sqrt32(i_base[total-1])); */
++      /*@ assert sqrt_tail2_value: ((batch & 8) != 0) ==> same_value(vy.lane[2], fp_sqrt32(i_base[total-1])); */
++      /*@ assert ((batch & 8) == 0) ==> same_value(vy_lo.lane[0], fp_sqrt32(i_base[total-1])); */
++      /*@ assert ((batch & 8) != 0) ==> same_value(vy_lo.lane[0], fp_sqrt32(i_base[total-1])); */
++      /*@ assert \forall integer j; 0<=j<1 ==> same_value(vy_lo.lane[j],fp_sqrt32(i_base[(total-1)+j])); */
++//@ ghost Unary1: ;
++    vst1_lane_f32(output, vy_lo, 0);/*@ ghost
++    /@ loop invariant 0<=k<=(total-1)+(1);
++       loop invariant \forall integer j; 0<=j<k ==> same_value(o_base[j],fp_sqrt32(i_base[j]));
++       loop assigns k; loop variant (total-1)+(1)-k; @/
++    for(size_t k=0;k<(total-1)+(1);k++) {
++      /@ assert \valid_read(i_base+k); @/
++      /@ assert \separated(i_base+k,o_base+((total-1)..(total-1)+(1)-1)); @/
++      /@ assert same_float(i_base[k],\at(i_base[\at(k,Here)],Unary1)); @/
++      if(k<(total-1)) {
++        /@ assert \valid_read(o_base+k); @/
++        /@ assert \separated(o_base+k,o_base+((total-1)..(total-1)+(1)-1)); @/
++        /@ assert same_float(o_base[k],\at(o_base[\at(k,Here)],Unary1)); @/
++      } else {
++        /@ assert 0<=k-(total-1)<(1); @/
++        /@ assert integration_last_index: k==total-1; @/
++        /@ assert sqrt_last_lane: same_value(vy_lo.lane[0],fp_sqrt32(i_base[total-1])); @/
++        /@ assert sqrt_last_store: same_float(o_base[k],vy_lo.lane[k-(total-1)]); @/
++      }
++      /@ assert sqrt_last_value: same_value(o_base[k],fp_sqrt32(i_base[k])); @/
++    }
++    */
+     }
+   }
++  /*@ assert \forall integer j; 0<=j<total ==> same_value(o_base[j],fp_sqrt32(i_base[j])); */
+ }
+--- a/representation.c
++++ b/representation.c
+@@ -1,4 +1,6 @@
+ #include "shim.h"
+ /* C-defined representation transport; assumptions are binary32, little endian. */
+-uint32_t float_bits(float x) { uint32_t u; memcpy(&u,&x,4); return u; }
+-float bits_float(uint32_t u) { float x; memcpy(&x,&u,4); return x; }
++uint32_t float_bits(float x) { uint32_t u; memcpy(&u,&x,4); /*@ assert bits_copied: u == *(uint32_t*)&x; */
++/*@ assert copied_value: same_float(from_repr32(u),x); */
++return u; }
++float bits_float(uint32_t u) { float x; memcpy(&x,&u,4); /*@ assert word_copied: *(uint32_t*)&x == u; */ return x; }
+--- a/rvv.c
++++ b/rvv.c
+@@ -4,19 +4,55 @@
+     float* output,
+     const struct xnn_f32_default_params* unused_params)
+ {
++  //@ ghost const float *i_base=input;
++  //@ ghost float *o_base=output;
++  //@ ghost size_t total=batch/sizeof(float);
+   assert(batch != 0);
+   assert(batch % sizeof(float) == 0);
+   assert(input != NULL);
+   assert(output != NULL);
+ 
+   size_t n = batch / sizeof(float);
++  /*@ loop invariant 0<=n<=total;
++      loop invariant input==i_base+(total-n);
++      loop invariant output==o_base+(total-n);
++      loop invariant \valid(output+(0..n-1));
++      loop invariant integration_output_allocation: \valid(o_base+(0..total-1));
++      loop invariant integration_input_allocation: \valid_read(i_base+(0..total+2));
++      loop invariant \forall integer j; 0<=j<total-n ==> same_value(o_base[j],fp_sqrt32(i_base[j]));
++      loop assigns n,input,output,o_base[0..total-1]; loop variant n; */
+   while (n > 0) {
+     size_t vl = __riscv_vsetvl_e32m8(n);
++    //@ assert vl == (n<RVV_CAP ? n : RVV_CAP);
++    //@ assert 0<vl && vl<=n && vl<=RVV_CAP;
+     vfloat32m8_t vx = __riscv_vle32_v_f32m8(input, vl);
+     vfloat32m8_t vy = __riscv_vfsqrt_v_f32m8(vx, vl);
+-    __riscv_vse32_v_f32m8(output, vy, vl);
++    /*@ assert \forall integer j; 0<=j<vl ==> same_float(vx.lane[j],i_base[total-n+j]); */
++    /*@ assert \forall integer j; 0<=j<vl ==> same_value(vy.lane[j],fp_sqrt32(i_base[total-n+j])); */
++    //@ ghost UnaryVL: ;
++    __riscv_vse32_v_f32m8(output, vy, vl);/*@ ghost
++    /@ loop invariant 0<=k<=(total-n)+(vl);
++       loop invariant sqrt_rvv_prefix: \forall integer j; 0<=j<k ==> same_value(o_base[j],fp_sqrt32(i_base[j]));
++       loop assigns k; loop variant (total-n)+(vl)-k; @/
++    for(size_t k=0;k<(total-n)+(vl);k++) {
++      /@ assert \valid_read(i_base+k); @/
++      /@ assert \separated(i_base+k,o_base+((total-n)..(total-n)+(vl)-1)); @/
++      /@ assert same_float(i_base[k],\at(i_base[\at(k,Here)],UnaryVL)); @/
++      if(k<(total-n)) {
++        /@ assert \valid_read(o_base+k); @/
++        /@ assert \separated(o_base+k,o_base+((total-n)..(total-n)+(vl)-1)); @/
++        /@ assert same_float(o_base[k],\at(o_base[\at(k,Here)],UnaryVL)); @/
++      } else {
++        /@ assert 0<=k-(total-n)<(vl); @/
++        /@ assert same_value(vy.lane[k-(total-n)],fp_sqrt32(i_base[k])); @/
++        /@ assert sqrt_rvv_store: same_float(o_base[k],vy.lane[k-(total-n)]); @/
++      }
++      /@ assert same_value(o_base[k],fp_sqrt32(i_base[k])); @/
++    }
++    */
+     input += vl;
+     output += vl;
+     n -= vl;
+   }
++  /*@ assert \forall integer j; 0<=j<total ==> same_value(o_base[j],fp_sqrt32(i_base[j])); */
+ }
+\ No newline at end of file
+--- a/sqrt.c
++++ b/sqrt.c
+@@ -3,13 +3,28 @@
+    A binary32 product has at most 48 significant bits, so double compares
+    the candidate square exactly. Adjacent-float midpoint squares need at
+    most 50 bits and are also exact. No libc calls or errno writes. */
++/*@ assigns \nothing;
++    ensures sqrt_ieee_value: same_value(\result,fp_sqrt32(x));
++    ensures sqrt_nan_case: \is_NaN(x) ==> \is_NaN(\result);
++    ensures sqrt_zero_case: \eq_float(x,(float)0.0) ==> same_float(\result,x);
++    ensures sqrt_negative_case: !\is_NaN(x) && \sign(x)==\sign((float)-1.0) &&
++      !\eq_float(x,(float)0.0) ==> \is_NaN(\result);
++    ensures sqrt_positive_inf_case: \is_infinite(x) && \sign(x)==\sign((float)1.0) ==>
++      same_float(\result,x); */
+ float f32_sqrt(float x) {
+   uint32_t bits=float_bits(x),magnitude=bits&UINT32_C(0x7fffffff);
++  //@ ghost proof_sqrt_magnitude_mod(bits);
++  //@ ghost proof_sqrt_sign_bit(bits);
++  //@ ghost proof_sqrt_word_zero(bits,x);
++  //@ ghost proof_sqrt_word_sign(bits,x);
++  //@ ghost proof_sqrt_word_nan(bits,x);
++  //@ ghost proof_sqrt_word_inf(bits,x);
+   if(magnitude>UINT32_C(0x7f800000)) return x+x;
+   if(magnitude==0) return x;
+   if(bits&UINT32_C(0x80000000)) return bits_float(UINT32_C(0x7fc00000));
+   if(magnitude==UINT32_C(0x7f800000)) return x;
+   uint32_t lo=0,hi=UINT32_C(0x5f800000);
++  /*@ loop invariant 0<=lo<hi<=1602224128; loop assigns lo,hi; loop variant hi-lo; */
+   while(hi-lo>1) {
+     uint32_t mid=(lo+hi)/2;
+     double y=(double)bits_float(mid);
+@@ -22,13 +37,17 @@
+   if((double)x>square) return bits_float(hi);
+   return bits_float((lo&1)?hi:lo);
+ }
++/*@ assigns \nothing; ensures \forall integer j; 0<=j<4 ==> same_value(\result.lane[j],fp_sqrt32(a.lane[j])); */
+ float32x4_t vsqrtq_f32(float32x4_t a) {
+   float32x4_t r;
++  /*@ loop invariant 0<=i<=4; loop invariant \forall integer j; 0<=j<i ==> same_value(r.lane[j],fp_sqrt32(a.lane[j])); loop assigns i,r.lane[0..3]; loop variant 4-i; */
+   for(size_t i=0;i<4;i++) r.lane[i]=f32_sqrt(a.lane[i]);
+   return r;
+ }
++/*@ requires vl<=32; assigns \nothing; ensures \forall integer j; 0<=j<vl ==> same_value(\result.lane[j],fp_sqrt32(a.lane[j])); */
+ vfloat32m8_t __riscv_vfsqrt_v_f32m8(vfloat32m8_t a,size_t vl) {
+   vfloat32m8_t r={{0}};
++  /*@ loop invariant 0<=i<=vl; loop invariant \forall integer j; 0<=j<i ==> same_value(r.lane[j],fp_sqrt32(a.lane[j])); loop assigns i,r.lane[0..31]; loop variant vl-i; */
+   for(size_t i=0;i<vl;i++) r.lane[i]=f32_sqrt(a.lane[i]);
+   return r;
+ }
+--- a/unit.c
++++ b/unit.c
+@@ -1,4 +1,17 @@
+ #include "spec.h"
++/*@ ghost
++/@ requires b==0 || b==4 || b==8 || b==12;
++    terminates \true;
++    assigns \nothing;
++    ensures tail_eight: ((b & 8) != 0) <==> (b==8 || b==12);
++    ensures tail_four: ((b & 4) != 0) <==> (b==4 || b==12);
++    ensures tail_parts: b/4 == ((b & 8) != 0 ? 2 : 0) + ((b & 4) != 0 ? 1 : 0);
++    ensures tail_remaining: (b%8)/4 == ((b & 4) != 0 ? 1 : 0);
++    ensures tail_after_two: b/4 - ((b & 8) != 0 ? 2 : 0) == (b%8)/4; @/
++void proof_f32_tail_bits(size_t b) {
++  switch (b) { case 0: break; case 4: break; case 8: break; case 12: break; }
++}
++*/
+ #include "base.c"
+ #include "float_ops.c"
+ #include "representation.c"

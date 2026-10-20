@@ -1,0 +1,628 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/prep/original/extensions.driver", "-wp-fct", "f32_sqrt", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-msg-key", "shell", "-wp-memlimit", "1024", "-wp-par", "32", "-wp-auto-depth", "12", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/comparator-search-v1/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/comparator-search-v1", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/comparator-search-v1-session", "-wp-cache", "none", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/algorithm-comparator-v1/source/unit.c", "-wp-prop", "@invariant,@variant,@requires,rte", "-wp-print", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function f32_sqrt
+[wp] 16 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_call_f32_sqrt_square_le_requires_sqrt_compare_input (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_call_proof_sqrt_word_inf_requires (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_call_proof_sqrt_word_nan_requires (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_call_proof_sqrt_word_sign_requires (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_call_proof_sqrt_word_zero_requires (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_loop_variant_positive (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_loop_invariant_established (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_call_proof_sqrt_search_initial_requires_2 (Qed 17ms) (CVC5 148ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_call_proof_sqrt_search_initial_requires (Qed 16ms) (CVC5 128ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_loop_invariant_sqrt_upper_square_established (Qed 20ms) (CVC5 26ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_call_f32_sqrt_square_le_requires_sqrt_compare_word (Qed 24ms) (CVC5 1.5s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_loop_invariant_sqrt_lower_square_established (Qed 23ms) (CVC5 1.3s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_loop_variant_decrease (Qed 79ms) (CVC5 5.7s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_loop_invariant_preserved (Qed 73ms) (CVC5 5.5s) (Cache miss 1)
+[wp] [Unsuccess] bytes_extensions_acsl-bits_f32_sqrt_loop_invariant_sqrt_upper_square_preserved (Qed 62ms) (CVC5) (Cache miss 1)
+[wp] [Unsuccess] bytes_extensions_acsl-bits_f32_sqrt_loop_invariant_sqrt_lower_square_preserved (Qed 62ms) (CVC5) (Cache miss 1)
+[wp] Proved goals:   14 / 16
+  Qed:             7
+  CVC5:            7
+  Unsuccess:       2
+[wp] Updated session
+   - 2 new scripts to complete
+
+Goal Establishment of Invariant ("sqrt.c", line 46):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant ("sqrt.c", line 46):
+Let x_1 = bits_0 % 2147483648.
+Let x_2 = to_uint32(hi_2 + lo_2).
+Let r = repr_decode32(x_2 / 2).
+Let r_1 = repr_decode32(hi_2).
+Let r_2 = repr_decode32(lo_2).
+Let r_3 = repr_decode32(1602224128).
+Let r_4 = repr_decode32(0).
+Let a = sign_f32(to_f32(1.0)).
+Let x_3 = land(2147483647, bits_0).
+Assume {
+  Type: bytes(mem_0) /\ bytes(mem_1) /\ is_uint32(bits_0) /\
+      is_uint32(hi_0) /\ is_uint32(hi_1) /\ is_uint32(hi_2) /\
+      is_uint32(lo_0) /\ is_uint32(lo_1) /\ is_uint32(lo_2) /\
+      is_sint32(f32_sqrt_square_le_0) /\ is_uint32(x_3).
+  (* Call 'float_bits' *)
+  Have: P_same_float(repr_decode32(bits_0), x).
+  (* Call 'proof_sqrt_magnitude_mod' *)
+  Have: x_1 = x_3.
+  (* Call 'proof_sqrt_sign_bit' *)
+  Have: !bit_test(bits_0, 31).
+  (* Call 'proof_sqrt_word_zero' *)
+  Have: !eq_f32(x, to_f32(.0)).
+  (* Call 'proof_sqrt_word_sign' *)
+  Have: a != sign_f32(to_f32(-1.0)).
+  (* Call 'proof_sqrt_word_nan' *)
+  Have: !is_NaN_f32(x).
+  (* Call 'proof_sqrt_word_inf' *)
+  Have: !is_infinite_f32(x).
+  (* Else *)
+  Have: x_3 <= 2139095040.
+  (* Else *)
+  Have: x_3 != 0.
+  (* Else *)
+  Have: bits_0 <= 2147483647.
+  (* Else *)
+  Have: x_3 != 2139095040.
+  (* Call 'proof_sqrt_search_initial' *)
+  Have: (x_1 != 0) /\ (x_1 != 2139095040) /\ (a = sign_f32(x)) /\
+      lt_f64(to_f64(.0), cast_f32_f64(x)) /\
+      lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r_3), cast_f32_f64(r_3))).
+  (* Invariant 'sqrt_lower_square' *)
+  Have: le_f64(mul_f64(cast_f32_f64(r_4), cast_f32_f64(r_4)),
+          cast_f32_f64(x)).
+  (* Invariant 'sqrt_upper_square' *)
+  Have: lt_f64(cast_f32_f64(x),
+          mul_f64(cast_f32_f64(r_3), cast_f32_f64(r_3))).
+  (* Invariant *)
+  Have: (0 <= lo_2) /\ (lo_2 < hi_2) /\ (hi_2 <= 1602224128).
+  (* Invariant 'sqrt_lower_square' *)
+  Have: le_f64(mul_f64(cast_f32_f64(r_2), cast_f32_f64(r_2)),
+          cast_f32_f64(x)).
+  (* Invariant 'sqrt_upper_square' *)
+  Have: lt_f64(cast_f32_f64(x),
+          mul_f64(cast_f32_f64(r_1), cast_f32_f64(r_1))).
+  (* Then *)
+  Have: 2 <= to_uint32(hi_2 - lo_2).
+  (* Call 'f32_sqrt_square_le' *)
+  Have: (x_1 <= 2139095040) /\ (x_2 <= 3204448257) /\
+      (((f32_sqrt_square_le_0 = 0) ->
+       lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r), cast_f32_f64(r))))) /\
+      (((f32_sqrt_square_le_0 != 0) ->
+       le_f64(mul_f64(cast_f32_f64(r), cast_f32_f64(r)), cast_f32_f64(x)))) /\
+      ((f32_sqrt_square_le_0 = 0) \/ (f32_sqrt_square_le_0 = 1)).
+  If f32_sqrt_square_le_0 != 0
+  Then {
+    Have: (hi_2 = hi_0) /\ (lo_2 = lo_1) /\
+        ((to_uint32(hi_0 + lo_1) / 2) = lo_0).
+  }
+  Else {
+    Have: (hi_2 = hi_1) /\ (lo_2 = lo_0) /\
+        ((to_uint32(hi_1 + lo_0) / 2) = hi_0).
+  }
+}
+Prove: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Establishment of Invariant 'sqrt_lower_square' ("sqrt.c", lines 47-48):
+Let x_1 = bits_0 % 2147483648.
+Let a = sign_f32(to_f32(1.0)).
+Let r = repr_decode32(1602224128).
+Let x_2 = land(2147483647, bits_0).
+Let r_1 = repr_decode32(0).
+Assume {
+  Type: is_uint32(bits_0) /\ is_uint32(x_2).
+  (* Call 'float_bits' *)
+  Have: P_same_float(repr_decode32(bits_0), x).
+  (* Call 'proof_sqrt_magnitude_mod' *)
+  Have: x_1 = x_2.
+  (* Call 'proof_sqrt_sign_bit' *)
+  Have: !bit_test(bits_0, 31).
+  (* Call 'proof_sqrt_word_zero' *)
+  Have: !eq_f32(x, to_f32(.0)).
+  (* Call 'proof_sqrt_word_sign' *)
+  Have: a != sign_f32(to_f32(-1.0)).
+  (* Call 'proof_sqrt_word_nan' *)
+  Have: !is_NaN_f32(x).
+  (* Call 'proof_sqrt_word_inf' *)
+  Have: !is_infinite_f32(x).
+  (* Else *)
+  Have: x_2 <= 2139095040.
+  (* Else *)
+  Have: x_2 != 0.
+  (* Else *)
+  Have: bits_0 <= 2147483647.
+  (* Else *)
+  Have: x_2 != 2139095040.
+  (* Call 'proof_sqrt_search_initial' *)
+  Have: (x_1 != 0) /\ (x_1 != 2139095040) /\ (a = sign_f32(x)) /\
+      (x_1 <= 2139095040) /\ lt_f64(to_f64(.0), cast_f32_f64(x)) /\
+      lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+}
+Prove: le_f64(mul_f64(cast_f32_f64(r_1), cast_f32_f64(r_1)), cast_f32_f64(x)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant 'sqrt_lower_square' ("sqrt.c", lines 47-48):
+Let x_1 = bits_0 % 2147483648.
+Let x_2 = to_uint32(hi_2 + lo_2).
+Let r = repr_decode32(x_2 / 2).
+Let r_1 = repr_decode32(hi_2).
+Let r_2 = repr_decode32(lo_2).
+Let r_3 = repr_decode32(1602224128).
+Let r_4 = repr_decode32(0).
+Let a = sign_f32(to_f32(1.0)).
+Let x_3 = land(2147483647, bits_0).
+Let r_5 = repr_decode32(lo_0).
+Assume {
+  Type: bytes(mem_0) /\ bytes(mem_1) /\ is_uint32(bits_0) /\
+      is_uint32(hi_0) /\ is_uint32(hi_1) /\ is_uint32(hi_2) /\
+      is_uint32(lo_0) /\ is_uint32(lo_1) /\ is_uint32(lo_2) /\
+      is_sint32(f32_sqrt_square_le_0) /\ is_uint32(x_3).
+  (* Call 'float_bits' *)
+  Have: P_same_float(repr_decode32(bits_0), x).
+  (* Call 'proof_sqrt_magnitude_mod' *)
+  Have: x_1 = x_3.
+  (* Call 'proof_sqrt_sign_bit' *)
+  Have: !bit_test(bits_0, 31).
+  (* Call 'proof_sqrt_word_zero' *)
+  Have: !eq_f32(x, to_f32(.0)).
+  (* Call 'proof_sqrt_word_sign' *)
+  Have: a != sign_f32(to_f32(-1.0)).
+  (* Call 'proof_sqrt_word_nan' *)
+  Have: !is_NaN_f32(x).
+  (* Call 'proof_sqrt_word_inf' *)
+  Have: !is_infinite_f32(x).
+  (* Else *)
+  Have: x_3 <= 2139095040.
+  (* Else *)
+  Have: x_3 != 0.
+  (* Else *)
+  Have: bits_0 <= 2147483647.
+  (* Else *)
+  Have: x_3 != 2139095040.
+  (* Call 'proof_sqrt_search_initial' *)
+  Have: (x_1 != 0) /\ (x_1 != 2139095040) /\ (a = sign_f32(x)) /\
+      lt_f64(to_f64(.0), cast_f32_f64(x)) /\
+      lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r_3), cast_f32_f64(r_3))).
+  (* Invariant 'sqrt_lower_square' *)
+  Have: le_f64(mul_f64(cast_f32_f64(r_4), cast_f32_f64(r_4)),
+          cast_f32_f64(x)).
+  (* Invariant 'sqrt_upper_square' *)
+  Have: lt_f64(cast_f32_f64(x),
+          mul_f64(cast_f32_f64(r_3), cast_f32_f64(r_3))).
+  (* Invariant *)
+  Have: (0 <= lo_2) /\ (lo_2 < hi_2) /\ (hi_2 <= 1602224128).
+  (* Invariant 'sqrt_lower_square' *)
+  Have: le_f64(mul_f64(cast_f32_f64(r_2), cast_f32_f64(r_2)),
+          cast_f32_f64(x)).
+  (* Invariant 'sqrt_upper_square' *)
+  Have: lt_f64(cast_f32_f64(x),
+          mul_f64(cast_f32_f64(r_1), cast_f32_f64(r_1))).
+  (* Then *)
+  Have: 2 <= to_uint32(hi_2 - lo_2).
+  (* Call 'f32_sqrt_square_le' *)
+  Have: (x_1 <= 2139095040) /\ (x_2 <= 3204448257) /\
+      (((f32_sqrt_square_le_0 = 0) ->
+       lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r), cast_f32_f64(r))))) /\
+      (((f32_sqrt_square_le_0 != 0) ->
+       le_f64(mul_f64(cast_f32_f64(r), cast_f32_f64(r)), cast_f32_f64(x)))) /\
+      ((f32_sqrt_square_le_0 = 0) \/ (f32_sqrt_square_le_0 = 1)).
+  If f32_sqrt_square_le_0 != 0
+  Then {
+    Have: (hi_2 = hi_0) /\ (lo_2 = lo_1) /\
+        ((to_uint32(hi_0 + lo_1) / 2) = lo_0).
+  }
+  Else {
+    Have: (hi_2 = hi_1) /\ (lo_2 = lo_0) /\
+        ((to_uint32(hi_1 + lo_0) / 2) = hi_0).
+  }
+  (* Invariant *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+}
+Prove: le_f64(mul_f64(cast_f32_f64(r_5), cast_f32_f64(r_5)), cast_f32_f64(x)).
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Failed
+out of memory
+Prover Script returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Establishment of Invariant 'sqrt_upper_square' ("sqrt.c", lines 49-50):
+Let r = repr_decode32(0).
+Let x_1 = bits_0 % 2147483648.
+Let a = sign_f32(to_f32(1.0)).
+Let r_1 = repr_decode32(1602224128).
+Let x_2 = land(2147483647, bits_0).
+Assume {
+  Type: is_uint32(bits_0) /\ is_uint32(x_2).
+  (* Call 'float_bits' *)
+  Have: P_same_float(repr_decode32(bits_0), x).
+  (* Call 'proof_sqrt_magnitude_mod' *)
+  Have: x_1 = x_2.
+  (* Call 'proof_sqrt_sign_bit' *)
+  Have: !bit_test(bits_0, 31).
+  (* Call 'proof_sqrt_word_zero' *)
+  Have: !eq_f32(x, to_f32(.0)).
+  (* Call 'proof_sqrt_word_sign' *)
+  Have: a != sign_f32(to_f32(-1.0)).
+  (* Call 'proof_sqrt_word_nan' *)
+  Have: !is_NaN_f32(x).
+  (* Call 'proof_sqrt_word_inf' *)
+  Have: !is_infinite_f32(x).
+  (* Else *)
+  Have: x_2 <= 2139095040.
+  (* Else *)
+  Have: x_2 != 0.
+  (* Else *)
+  Have: bits_0 <= 2147483647.
+  (* Else *)
+  Have: x_2 != 2139095040.
+  (* Call 'proof_sqrt_search_initial' *)
+  Have: (x_1 != 0) /\ (x_1 != 2139095040) /\ (a = sign_f32(x)) /\
+      (x_1 <= 2139095040) /\ lt_f64(to_f64(.0), cast_f32_f64(x)) /\
+      lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r_1), cast_f32_f64(r_1))).
+  (* Invariant 'sqrt_lower_square' *)
+  Have: le_f64(mul_f64(cast_f32_f64(r), cast_f32_f64(r)), cast_f32_f64(x)).
+}
+Prove: lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r_1), cast_f32_f64(r_1))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant 'sqrt_upper_square' ("sqrt.c", lines 49-50):
+Let r = repr_decode32(lo_0).
+Let x_1 = bits_0 % 2147483648.
+Let x_2 = to_uint32(hi_2 + lo_2).
+Let r_1 = repr_decode32(x_2 / 2).
+Let r_2 = repr_decode32(hi_2).
+Let r_3 = repr_decode32(lo_2).
+Let r_4 = repr_decode32(1602224128).
+Let r_5 = repr_decode32(0).
+Let a = sign_f32(to_f32(1.0)).
+Let x_3 = land(2147483647, bits_0).
+Let r_6 = repr_decode32(hi_0).
+Assume {
+  Type: bytes(mem_0) /\ bytes(mem_1) /\ is_uint32(bits_0) /\
+      is_uint32(hi_0) /\ is_uint32(hi_1) /\ is_uint32(hi_2) /\
+      is_uint32(lo_0) /\ is_uint32(lo_1) /\ is_uint32(lo_2) /\
+      is_sint32(f32_sqrt_square_le_0) /\ is_uint32(x_3).
+  (* Call 'float_bits' *)
+  Have: P_same_float(repr_decode32(bits_0), x).
+  (* Call 'proof_sqrt_magnitude_mod' *)
+  Have: x_1 = x_3.
+  (* Call 'proof_sqrt_sign_bit' *)
+  Have: !bit_test(bits_0, 31).
+  (* Call 'proof_sqrt_word_zero' *)
+  Have: !eq_f32(x, to_f32(.0)).
+  (* Call 'proof_sqrt_word_sign' *)
+  Have: a != sign_f32(to_f32(-1.0)).
+  (* Call 'proof_sqrt_word_nan' *)
+  Have: !is_NaN_f32(x).
+  (* Call 'proof_sqrt_word_inf' *)
+  Have: !is_infinite_f32(x).
+  (* Else *)
+  Have: x_3 <= 2139095040.
+  (* Else *)
+  Have: x_3 != 0.
+  (* Else *)
+  Have: bits_0 <= 2147483647.
+  (* Else *)
+  Have: x_3 != 2139095040.
+  (* Call 'proof_sqrt_search_initial' *)
+  Have: (x_1 != 0) /\ (x_1 != 2139095040) /\ (a = sign_f32(x)) /\
+      lt_f64(to_f64(.0), cast_f32_f64(x)) /\
+      lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r_4), cast_f32_f64(r_4))).
+  (* Invariant 'sqrt_lower_square' *)
+  Have: le_f64(mul_f64(cast_f32_f64(r_5), cast_f32_f64(r_5)),
+          cast_f32_f64(x)).
+  (* Invariant 'sqrt_upper_square' *)
+  Have: lt_f64(cast_f32_f64(x),
+          mul_f64(cast_f32_f64(r_4), cast_f32_f64(r_4))).
+  (* Invariant *)
+  Have: (0 <= lo_2) /\ (lo_2 < hi_2) /\ (hi_2 <= 1602224128).
+  (* Invariant 'sqrt_lower_square' *)
+  Have: le_f64(mul_f64(cast_f32_f64(r_3), cast_f32_f64(r_3)),
+          cast_f32_f64(x)).
+  (* Invariant 'sqrt_upper_square' *)
+  Have: lt_f64(cast_f32_f64(x),
+          mul_f64(cast_f32_f64(r_2), cast_f32_f64(r_2))).
+  (* Then *)
+  Have: 2 <= to_uint32(hi_2 - lo_2).
+  (* Call 'f32_sqrt_square_le' *)
+  Have: (x_1 <= 2139095040) /\ (x_2 <= 3204448257) /\
+      (((f32_sqrt_square_le_0 = 0) ->
+       lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r_1), cast_f32_f64(r_1))))) /\
+      (((f32_sqrt_square_le_0 != 0) ->
+       le_f64(mul_f64(cast_f32_f64(r_1), cast_f32_f64(r_1)), cast_f32_f64(x)))) /\
+      ((f32_sqrt_square_le_0 = 0) \/ (f32_sqrt_square_le_0 = 1)).
+  If f32_sqrt_square_le_0 != 0
+  Then {
+    Have: (hi_2 = hi_0) /\ (lo_2 = lo_1) /\
+        ((to_uint32(hi_0 + lo_1) / 2) = lo_0).
+  }
+  Else {
+    Have: (hi_2 = hi_1) /\ (lo_2 = lo_0) /\
+        ((to_uint32(hi_1 + lo_0) / 2) = hi_0).
+  }
+  (* Invariant *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+  (* Invariant 'sqrt_lower_square' *)
+  Have: le_f64(mul_f64(cast_f32_f64(r), cast_f32_f64(r)), cast_f32_f64(x)).
+}
+Prove: lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r_6), cast_f32_f64(r_6))).
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Failed
+out of memory
+Prover Script returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Positivity of Loop variant at loop ("sqrt.c", lines 52-55):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Decreasing of Loop variant at loop ("sqrt.c", lines 52-55):
+Let r = repr_decode32(hi_0).
+Let r_1 = repr_decode32(lo_1).
+Let x_1 = bits_0 % 2147483648.
+Let x_2 = to_uint32(hi_1 + lo_0).
+Let r_2 = repr_decode32(x_2 / 2).
+Let r_3 = repr_decode32(hi_1).
+Let r_4 = repr_decode32(lo_0).
+Let r_5 = repr_decode32(1602224128).
+Let r_6 = repr_decode32(0).
+Let a = sign_f32(to_f32(1.0)).
+Let x_3 = land(2147483647, bits_0).
+Assume {
+  Type: bytes(mem_0) /\ bytes(mem_1) /\ is_uint32(bits_0) /\
+      is_uint32(hi_0) /\ is_uint32(hi_2) /\ is_uint32(hi_1) /\
+      is_uint32(lo_1) /\ is_uint32(lo_2) /\ is_uint32(lo_0) /\
+      is_sint32(f32_sqrt_square_le_0) /\ is_uint32(x_3).
+  (* Call 'float_bits' *)
+  Have: P_same_float(repr_decode32(bits_0), x).
+  (* Call 'proof_sqrt_magnitude_mod' *)
+  Have: x_1 = x_3.
+  (* Call 'proof_sqrt_sign_bit' *)
+  Have: !bit_test(bits_0, 31).
+  (* Call 'proof_sqrt_word_zero' *)
+  Have: !eq_f32(x, to_f32(.0)).
+  (* Call 'proof_sqrt_word_sign' *)
+  Have: a != sign_f32(to_f32(-1.0)).
+  (* Call 'proof_sqrt_word_nan' *)
+  Have: !is_NaN_f32(x).
+  (* Call 'proof_sqrt_word_inf' *)
+  Have: !is_infinite_f32(x).
+  (* Else *)
+  Have: x_3 <= 2139095040.
+  (* Else *)
+  Have: x_3 != 0.
+  (* Else *)
+  Have: bits_0 <= 2147483647.
+  (* Else *)
+  Have: x_3 != 2139095040.
+  (* Call 'proof_sqrt_search_initial' *)
+  Have: (x_1 != 0) /\ (x_1 != 2139095040) /\ (a = sign_f32(x)) /\
+      lt_f64(to_f64(.0), cast_f32_f64(x)) /\
+      lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r_5), cast_f32_f64(r_5))).
+  (* Invariant 'sqrt_lower_square' *)
+  Have: le_f64(mul_f64(cast_f32_f64(r_6), cast_f32_f64(r_6)),
+          cast_f32_f64(x)).
+  (* Invariant 'sqrt_upper_square' *)
+  Have: lt_f64(cast_f32_f64(x),
+          mul_f64(cast_f32_f64(r_5), cast_f32_f64(r_5))).
+  (* Invariant *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_1) /\ (hi_1 <= 1602224128).
+  (* Invariant 'sqrt_lower_square' *)
+  Have: le_f64(mul_f64(cast_f32_f64(r_4), cast_f32_f64(r_4)),
+          cast_f32_f64(x)).
+  (* Invariant 'sqrt_upper_square' *)
+  Have: lt_f64(cast_f32_f64(x),
+          mul_f64(cast_f32_f64(r_3), cast_f32_f64(r_3))).
+  (* Then *)
+  Have: 2 <= to_uint32(hi_1 - lo_0).
+  (* Call 'f32_sqrt_square_le' *)
+  Have: (x_1 <= 2139095040) /\ (x_2 <= 3204448257) /\
+      (((f32_sqrt_square_le_0 = 0) ->
+       lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r_2), cast_f32_f64(r_2))))) /\
+      (((f32_sqrt_square_le_0 != 0) ->
+       le_f64(mul_f64(cast_f32_f64(r_2), cast_f32_f64(r_2)), cast_f32_f64(x)))) /\
+      ((f32_sqrt_square_le_0 = 0) \/ (f32_sqrt_square_le_0 = 1)).
+  If f32_sqrt_square_le_0 != 0
+  Then {
+    Have: (hi_1 = hi_0) /\ (lo_0 = lo_2) /\
+        ((to_uint32(hi_0 + lo_2) / 2) = lo_1).
+  }
+  Else {
+    Have: (hi_1 = hi_2) /\ (lo_0 = lo_1) /\
+        ((to_uint32(hi_2 + lo_1) / 2) = hi_0).
+  }
+  (* Invariant *)
+  Have: (0 <= lo_1) /\ (lo_1 < hi_0) /\ (hi_0 <= 1602224128).
+  (* Invariant 'sqrt_lower_square' *)
+  Have: le_f64(mul_f64(cast_f32_f64(r_1), cast_f32_f64(r_1)),
+          cast_f32_f64(x)).
+  (* Invariant 'sqrt_upper_square' *)
+  Have: lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+}
+Prove: (hi_0 + lo_0) < (hi_1 + lo_1).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("extensions.h", line 111) in 'proof_sqrt_word_zero'' in 'f32_sqrt' at call 'proof_sqrt_word_zero' ("sqrt.c", line 36)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("extensions.h", line 115) in 'proof_sqrt_word_sign'' in 'f32_sqrt' at call 'proof_sqrt_word_sign' ("sqrt.c", line 37)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("extensions.h", line 119) in 'proof_sqrt_word_nan'' in 'f32_sqrt' at call 'proof_sqrt_word_nan' ("sqrt.c", line 38)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("extensions.h", line 139) in 'proof_sqrt_word_inf'' in 'f32_sqrt' at call 'proof_sqrt_word_inf' ("sqrt.c", line 39)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("extensions.h", line 188) in 'proof_sqrt_search_initial'' in 'f32_sqrt' at call 'proof_sqrt_search_initial' ("sqrt.c", line 44)
+:
+Let x_1 = land(2147483647, bits_0).
+Let x_2 = bits_0 % 2147483648.
+Assume {
+  Type: is_uint32(bits_0) /\ is_uint32(x_1).
+  (* Call 'float_bits' *)
+  Have: P_same_float(repr_decode32(bits_0), x).
+  (* Call 'proof_sqrt_magnitude_mod' *)
+  Have: x_2 = x_1.
+  (* Call 'proof_sqrt_sign_bit' *)
+  Have: !bit_test(bits_0, 31).
+  (* Call 'proof_sqrt_word_zero' *)
+  Have: eq_f32(x, to_f32(.0)) <-> (x_2 = 0).
+  (* Call 'proof_sqrt_word_sign' *)
+  Have: ((x_2 <= 2139095040) -> (sign_f32(to_f32(-1.0)) != sign_f32(x))).
+  (* Call 'proof_sqrt_word_nan' *)
+  Have: is_NaN_f32(x) <-> (2139095041 <= x_2).
+  (* Call 'proof_sqrt_word_inf' *)
+  Have: is_infinite_f32(x) <-> (x_2 = 2139095040).
+  (* Else *)
+  Have: x_1 <= 2139095040.
+  (* Else *)
+  Have: x_1 != 0.
+  (* Else *)
+  Have: bits_0 <= 2147483647.
+  (* Else *)
+  Have: x_1 != 2139095040.
+}
+Prove: (x_2 != 2139095040) /\ (x_2 <= 2139095040).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("extensions.h", line 189) in 'proof_sqrt_search_initial'' in 'f32_sqrt' at call 'proof_sqrt_search_initial' ("sqrt.c", line 44)
+:
+Let x_1 = land(2147483647, bits_0).
+Let x_2 = bits_0 % 2147483648.
+Let a = sign_f32(x).
+Assume {
+  Type: is_uint32(bits_0) /\ is_uint32(x_1).
+  (* Call 'float_bits' *)
+  Have: P_same_float(repr_decode32(bits_0), x).
+  (* Call 'proof_sqrt_magnitude_mod' *)
+  Have: x_2 = x_1.
+  (* Call 'proof_sqrt_sign_bit' *)
+  Have: !bit_test(bits_0, 31).
+  (* Call 'proof_sqrt_word_zero' *)
+  Have: eq_f32(x, to_f32(.0)) <-> (x_2 = 0).
+  (* Call 'proof_sqrt_word_sign' *)
+  Have: ((x_2 <= 2139095040) -> (sign_f32(to_f32(-1.0)) != a)).
+  (* Call 'proof_sqrt_word_nan' *)
+  Have: is_NaN_f32(x) <-> (2139095041 <= x_2).
+  (* Call 'proof_sqrt_word_inf' *)
+  Have: is_infinite_f32(x) <-> (x_2 = 2139095040).
+  (* Else *)
+  Have: x_1 <= 2139095040.
+  (* Else *)
+  Have: x_1 != 0.
+  (* Else *)
+  Have: bits_0 <= 2147483647.
+  (* Else *)
+  Have: x_1 != 2139095040.
+}
+Prove: (x_2 != 0) /\ (sign_f32(to_f32(1.0)) = a).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'sqrt_compare_word' in 'f32_sqrt_square_le'' in 'f32_sqrt' at call 'f32_sqrt_square_le' ("sqrt.c", line 54)
+:
+Let r = repr_decode32(hi_0).
+Let r_1 = repr_decode32(lo_0).
+Let r_2 = repr_decode32(1602224128).
+Let r_3 = repr_decode32(0).
+Let x_1 = bits_0 % 2147483648.
+Let a = sign_f32(to_f32(1.0)).
+Let x_2 = land(2147483647, bits_0).
+Assume {
+  Type: is_uint32(bits_0) /\ is_uint32(hi_0) /\ is_uint32(lo_0) /\
+      is_uint32(x_2).
+  (* Call 'float_bits' *)
+  Have: P_same_float(repr_decode32(bits_0), x).
+  (* Call 'proof_sqrt_magnitude_mod' *)
+  Have: x_1 = x_2.
+  (* Call 'proof_sqrt_sign_bit' *)
+  Have: !bit_test(bits_0, 31).
+  (* Call 'proof_sqrt_word_zero' *)
+  Have: !eq_f32(x, to_f32(.0)).
+  (* Call 'proof_sqrt_word_sign' *)
+  Have: a != sign_f32(to_f32(-1.0)).
+  (* Call 'proof_sqrt_word_nan' *)
+  Have: !is_NaN_f32(x).
+  (* Call 'proof_sqrt_word_inf' *)
+  Have: !is_infinite_f32(x).
+  (* Else *)
+  Have: x_2 <= 2139095040.
+  (* Else *)
+  Have: x_2 != 0.
+  (* Else *)
+  Have: bits_0 <= 2147483647.
+  (* Else *)
+  Have: x_2 != 2139095040.
+  (* Call 'proof_sqrt_search_initial' *)
+  Have: (x_1 != 0) /\ (x_1 != 2139095040) /\ (a = sign_f32(x)) /\
+      (x_1 <= 2139095040) /\ lt_f64(to_f64(.0), cast_f32_f64(x)) /\
+      lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r_2), cast_f32_f64(r_2))).
+  (* Invariant 'sqrt_lower_square' *)
+  Have: le_f64(mul_f64(cast_f32_f64(r_3), cast_f32_f64(r_3)),
+          cast_f32_f64(x)).
+  (* Invariant 'sqrt_upper_square' *)
+  Have: lt_f64(cast_f32_f64(x),
+          mul_f64(cast_f32_f64(r_2), cast_f32_f64(r_2))).
+  (* Invariant *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+  (* Invariant 'sqrt_lower_square' *)
+  Have: le_f64(mul_f64(cast_f32_f64(r_1), cast_f32_f64(r_1)),
+          cast_f32_f64(x)).
+  (* Invariant 'sqrt_upper_square' *)
+  Have: lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+  (* Then *)
+  Have: 2 <= to_uint32(hi_0 - lo_0).
+}
+Prove: to_uint32(hi_0 + lo_0) <= 3204448257.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'sqrt_compare_input' in 'f32_sqrt_square_le'' in 'f32_sqrt' at call 'f32_sqrt_square_le' ("sqrt.c", line 54)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

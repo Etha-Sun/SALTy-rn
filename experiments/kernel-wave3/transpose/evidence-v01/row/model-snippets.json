@@ -1,0 +1,29 @@
+[
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-model-front/wp-share/why3/frama_c_wp/memory.mlw",
+    "sha256": "89befdbbe079934c8145bf3af8fbfa886a438af9063788eaaab496e6f13c69a9",
+    "runtime_pin": "89befdbbe079934c8145bf3af8fbfa886a438af9063788eaaab496e6f13c69a9",
+    "runtime_pin_matches": true,
+    "line": 30,
+    "start_line": 26,
+    "text": "  predicate eqmem (m1 m2 : map addr 'a) (p:addr) (n:int) =\n    forall q:addr [m1[q]|m2[q]]. included q 1 p n -> m1[q] = m2[q]\n\n  (* copies the [s] bytes from [m1].[b1] into [m0].[m0] *)\n  function memcpy\n    (m0: map addr 'a) (a0:addr)\n    (m1: map addr 'a) (a1:addr) (s:int) : map addr 'a =\n    fun (p:addr) ->\n    if separated p 1 a0 s then m0 p else\n    let offset = a1.offset - a0.offset + p.offset in\n    m1 { a1 with offset = offset }"
+  },
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-model-front/wp-share/why3/frama_c_wp/memory.mlw",
+    "sha256": "89befdbbe079934c8145bf3af8fbfa886a438af9063788eaaab496e6f13c69a9",
+    "runtime_pin": "89befdbbe079934c8145bf3af8fbfa886a438af9063788eaaab496e6f13c69a9",
+    "runtime_pin_matches": true,
+    "line": 62,
+    "start_line": 58,
+    "text": "    forall p q : addr.\n    forall n' : int.\n      separated p 1 q n' -> eqmem m0 (m0[ p <- v ]) q n'\n\n  lemma eqmem_memcpy :\n    forall m0 m1 : map addr 'a.\n    forall p p' q : addr.\n    forall n n' : int.\n      separated p n p' n' -> eqmem m0 (memcpy m0 p m1 q n) p' n'\n\nend"
+  },
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-model-front/wp-share/why3/frama_c_wp/memory.mlw",
+    "sha256": "89befdbbe079934c8145bf3af8fbfa886a438af9063788eaaab496e6f13c69a9",
+    "runtime_pin": "89befdbbe079934c8145bf3af8fbfa886a438af9063788eaaab496e6f13c69a9",
+    "runtime_pin_matches": true,
+    "line": 66,
+    "start_line": 62,
+    "text": "  lemma eqmem_memcpy :\n    forall m0 m1 : map addr 'a.\n    forall p p' q : addr.\n    forall n n' : int.\n      separated p n p' n' -> eqmem m0 (memcpy m0 p m1 q n) p' n'\n\nend"
+  }
+]

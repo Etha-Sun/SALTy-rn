@@ -1,0 +1,11 @@
+[
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/vcmul/.build/seed01/annotated/rvv.c",
+    "sha256": "1282209a406cffa8743487d5878190f00c299e0050ccdfb103d97ba6e3fe86df",
+    "physical_line": 42,
+    "logical_file": "rvv.c",
+    "logical_line": 32,
+    "start_physical_line": 30,
+    "text": "\n  size_t n = batch / sizeof(float);\n  //@ assert ai==cx_a+cx_total;\n  //@ assert bi==cx_b+cx_total;\n  //@ assert out_i==cx_o+cx_total;\n  /*@ loop invariant 0<=n<=cx_total;\n      loop invariant ar==cx_a+(cx_total-n);\n      loop invariant ai==cx_a+cx_total+(cx_total-n);\n      loop invariant br==cx_b+(cx_total-n);\n      loop invariant bi==cx_b+cx_total+(cx_total-n);\n      loop invariant out_r==cx_o+(cx_total-n);\n      loop invariant out_i==cx_o+cx_total+(cx_total-n);\n      loop invariant memory_a_entry_valid: \\valid_read{cx_rvv_entry}(\\at(cx_a,cx_rvv_entry)+(0..2*\\at(cx_total,cx_rvv_entry)+2));\n      loop invariant memory_b_entry_valid: \\valid_read{cx_rvv_entry}(\\at(cx_b,cx_rvv_entry)+(0..2*\\at(cx_total,cx_rvv_entry)+2));\n      loop invariant memory_o_entry_valid: \\valid{cx_rvv_entry}(\\at(cx_o,cx_rvv_entry)+(0..2*\\at(cx_total,cx_rvv_entry)-1));\n      loop invariant memory_length: 0<cx_total<=SIZE_MAX/16-3;\n      loop invariant memory_a_origin: cx_a==\\at(cx_a,cx_rvv_entry);\n      loop invariant memory_b_origin: cx_b==\\at(cx_b,cx_rvv_entry);\n      loop invariant memory_o_origin: cx_o==\\at(cx_o,cx_rvv_entry);\n      loop invariant memory_n_origin: cx_total==\\at(cx_total,cx_rvv_entry);\n      loop invariant memory_a_separated: \\separated(cx_a+(0..2*cx_total+2),cx_o+(0..2*cx_total-1));\n      loop invariant memory_b_separated: \\separated(cx_b+(0..2*cx_total+2),cx_o+(0..2*cx_total-1));\n      loop invariant memory_halves_separated: \\separated(cx_o+(0..cx_total-1),cx_o+(cx_total..2*cx_total-1));\n      loop invariant memory_a_unchanged: \\forall integer j;0<=j<2*cx_total+3 ==> cx_same_float(cx_a[j],\\at(cx_a[j],cx_rvv_entry));\n      loop invariant memory_b_unchanged: \\forall integer j;0<=j<2*cx_total+3 ==> cx_same_float(cx_b[j],\\at(cx_b[j],cx_rvv_entry));"
+  }
+]

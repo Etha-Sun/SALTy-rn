@@ -234,3 +234,129 @@ global **8/8**（5.13 秒）、controls 预期 **4/6**，模型 3418 文件前�
 Frama-C / solver。当前旧 run 未被改动，新 runner 仅经过 py_compile，
 没有为更换管理脚本而盲目重跑已通过 scope。受限 sandbox 可用外层已批准
 bwrap 启动 v2，并传 `--already-in-bwrap`，保存外层调用记录。
+
+
+v23 原 main 选中诊断已完整结束，`main-recommended-v23/raw.json` **0/3**，
+375.271 秒，exit 0、source unchanged；三条 pending 为
+`equivalent_assert_sqrt_harness_all`、`equivalent_assert_sqrt_last_value`、
+`equivalent_call_proof_sqrt_join_requires_sqrt_join_left`。这不是环境失败。
+v24 仅在独立实验快照添加精确 forall 点实例和 checked loop-exit equality
+cut/rewrite 策略，对同三个目标做 WP64 / 行政600秒诊断；推荐包 v23 未变。
+任何新 cut 都必须有自己的 checked children，不能按目标变绿直接计净关闭。
+
+
+v24 策略诊断最终 **1/3**（396.865 秒），原 `sqrt_harness_all` 已关闭。
+raw 明确 `tactics=1, subgoals=2, proved=2`：整数 equality cut 和重写的两个
+children 都已关闭，分别由 Qed、CVC5 完成。其余 `sqrt_last_value` 和
+`sqrt_join_left` 仍未关闭。独立小增量保存为 `candidate-main-v24/`；
+`prepare_main_candidate.py` 已从冻结输入实际重建并通过原 C/spec guard，
+`run_main_candidate.py --scope main` 仅重放成功的单 target，并额外前后核对
+lock 中实际模型文件、管理超时 process group。推荐 v23 不被覆盖。
+
+根据用户允许完整待验证程序和内部接口重构的新授权，新增
+`algorithm-comparator-v1/` 明确保存一个**实际普通 C 实现变更候选**：
+原 scalar sqrt 留在 `original/sqrt.c`，完整可读待验证程序在 `source/`。
+搜索循环把原来的同一 bits_float→double 平方比较提取为私有 int comparator；
+私有前提 !NaN(x)/word 上界要由实际调用点证明，不是公开域限制。
+`comparator-body-v1/raw.json` **36/36**（6.672 秒），覆盖 comparator 实际 body、
+其 native helper body/callpre/frame/RTE 和 bits_float body。搜索 loop 的调用
+连接正在单独检查；源到源等价和完整 IEEE/RNE 仍未证明，绝不算作冻结原版
+kernel 通过。详见该目录 provenance.json / implementation-and-proof.diff。
+
+
+比较器修改实现 v2 的 checked CASES 策略已使搜索连接 **16/16**
+（39.699 秒）：初始界、两条机器平方界保持性、所有私有前提和终止 variant
+都通过。保持性两项各 `tactics=1/subgoals=2/proved=2`，CVC5 children 约
+0.036 秒。v1 的 comparator/helper body 是36/36；尚不能将跨快照数字相加。
+这提示关键是显式分离实际比较结果的两个分支，而不是提高单 solver 内存。
+
+为尝试将方法带回原版，`algorithm-original-case-v1/` 恢复原来的普通 C
+平方比较和二分更新，仅保留 ghost/native helper/不变量/策略。源码审查
+`source-review.json` 已证原 C tokens、4316 Clang tokens、公开 spec bytes
+完全一致；实际原生比较项 B 通过其现有 bits_float decoded relation 定位，
+CASES clause 直接复用 B，不构造未注册 native term。目前只做有限机器 loop
+连接诊断，不把此机器平方夹逼当作实数精确性或最终 IEEE/RNE 结论。
+
+
+原实现的机器平方夹逼：独立快照 `algorithm-original-case-v3/source/` 的
+`original-native-search-v3` 已 **20/20**（68.620 秒）。这包括两条原生 double
+平方界的初始/保持、原整数范围、variant 正性/严格下降，以及所有新增调用前提。
+关键策略绑定现有的 `B:!le_f64(mul_f64(A,A),C)`，再对 B 做 checked CASES；
+上界保持和 variant 下降各自的两个 children 均闭合。v1/v2 decoder-name
+matcher 均未匹配，不把推测的名字映射当作已验证修复。
+
+新增可重建的部分候选 `candidate-native-v25/` 精确保留这21个源文件；
+`prepare_native_candidate.py --name NAME` 已实际零 fuzz 重建，并检查原 C
+raw tokens、4316 Clang tokens和公开 spec bytes完全相同。proof SHA256为
+`ff47eafb717e81dc3cd78287b716164b6f22452c939cc1081ced5f3dd793ddcc`。
+`run_native_candidate.py --build NAME --name RUN --scope native` 可复验完整
+scalar body和native helpers；此组保留原 `sqrt_ieee_value` 待证，不能称为
+完整 sqrt。v25没有合并v24 main策略，不能跨快照相加。
+
+关于实现规格候选的资格审查：当前 WP 的 `ProverWhy3.ml:990–1014` 明确把
+递归 logic function 导出为符号加 `Paxiom` 定义式；recursive predicate 同样
+处理。完整源码hash/精确行号摘录保存在 `recursive-logic-qualification.json`。
+该路径不生成well-foundedness义务，因此本轮不采用未验证递归ACSL定义。
+可另研究31层非递归DAG：原始区间宽小于2^31，每次更新至多ceil(width/2)，
+但必须实际证明原循环至多31次、提前终止时stutter及机器分支/最终round连接。
+这不是任意输入长度的展开，也不是已完成的替代规格；当前优先已可检验的
+原native循环夹逼与终止进展，完整IEEE/RNE后件原样保留。
+
+
+v25最终局部闭包：`original-native-body-v3` **116/117**（70.330 秒），唯一
+pending为 `f32_sqrt_ensures_sqrt_ieee_value`。这117项包含上面的20项；所有新增
+native helper实际body、前提、frame、RTE均闭合。`original-native-globals-v25`
+**8/8**（3.862 秒）；`original-native-controls-v25`为预期 **4/6**（33.635 秒），
+false与任意两float同值后件均未证，control_gate=true；两个新runner记录均实际
+逐项核对3418模型文件前后全同。完整snapshot/raw对应和未复验scope见
+`candidate-native-v25/review.json`。本轮未做整核准入，也未把不同快照结果相加。
+
+
+v26独立合并候选 `candidate-merged-v26/` 以v25 source为基础，只合入v24实际
+闭合的main exit equality/rewrite策略；未匹配的SqrtMainPoint实验策略不合入。
+普通C/4316 Clang tokens/公开spec均相同，无新ghost调用/前提，17个strategy名
+无重复。proof SHA为
+`3ac4e1a9b13b91f64cd4903d907d8034a5275c7be5fcb70c2db7b1c359308a17`。
+`prepare_merged_candidate.py --name NAME` 已实际重建；
+`run_merged_candidate.py --scope closure` 不过滤property，包含33个selected函数，
+覆盖equivalent经两个入口展开后所有30个其余可达body与3个额外helper。
+`--scope main`检查完整equivalent函数，另有native/stores/globals/controls作用域。
+同一v26 globals为8/8（5.063秒），controls预期4/6（34.849秒），各自3418模型
+实际文件前后均相同；不能沿用旧快照的store/native/main数字作整核结论。
+
+可达性诊断 `diagnostics/merged-v26-callgraph/review.json` 来自Clang AST，诊断
+副本显式化ghost C，仅作调用范围审查，不是Frama证明。稳定重建入口为
+`audit_merged_callgraph.py --name NEW --build NAME`。所有32个有body可达函数中
+两个入口被实际WP命令内联，其余30个全在closure选择内，missing=[]。
+外部仅model builtin memcpy和标准assert失败路径__assert_fail。
+
+覆盖边界仍明确：原f32_sqrt合同没有独立terminates声明，本轮有loop variant
+正性/下降VC，不声称产生独立函数级终止VC。现有inline statement contracts在
+neon.c:13/rvv.c:7被WP跳过（cfgAnnot.ml:403–407），不能作为checked合同；展开
+body中的实际assert/loop/RTE仍检查。后端不生成alignment/function-pointer-call
+RTE guards；本case无间接函数调用，alignment不在已生成RTE范围内。完整IEEE
+后件保留，未引入递归logic定义。root正独立复验同一v26 closure/main。
+
+
+`merged-v26-inventory` 使用none prover正常exit0（205.400秒），源/runner/实际
+3418模型文件均前后相同，生成公式完整保存stdout。但WP的none路径不触发
+scheduled-result JSON报告，故没有raw.json；不能把它称为unique-ID枚举或从中
+计算pending。完整unique覆盖应以同snapshot实际closure的raw记录审计。
+
+
+v26 root完整闭包已 **541/550**（885.759秒），main **225/233**（864.741秒）。
+33个selected函数均出现、550 unique IDs无重复；main233 ID集合精确等于closure
+中的equivalent子集，同8pending，另scalar IEEE1，共9unique剩余。
+`candidate-merged-v26/closure-audit.json`逐项列实际源位置/属性。不能再沿用早前
+仅3目标scope称“只差IEEE”。新有限DAG试验见finite-dag-v2/review.json：78/79、
+globals9/9，原C/spec不动、无Rec逻辑；31整数收缩界和单步native summary/stutter
+已过，但两层hi-congruence仍pending，未宣称完整实现关系或展开31层。
+
+
+v27以checked `((size_t)(4*n))/4==n` cut直接关闭原harness:17 frame；两项2/2，
+7.297秒，无tactic children（clear fallback未触发）。v28去掉未用clear策略，并
+增加有body的动态VL point helper。相同v28 helper+point完整20/20（10.155秒）、
+caller7/7（21.243秒）、global8/8（4.070秒）、control预期4/6（33.694秒），每组
+实际3418模型文件及输入前后same。caller7项包含该helper所有4个实际新前提、
+原RVV值transport断言、count cut和left frame，因此两个旧目标有闭合局部依赖。
+详见candidate-vl-v28/review.json；未重复整核，也不从v26总数减2作新全量结论。

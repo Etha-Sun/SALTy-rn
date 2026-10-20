@@ -1,0 +1,430 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/candidates/vl-v28-preflight/annotated/extensions.driver", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "24", "-wp-auto-depth", "12", "-wp-msg-key", "shell", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/vl-helper-v28/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/vl-helper-v28/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/vl-helper-v28/.session", "-wp-print", "-wp-fct", "proof_sqrtvl_input,proof_sqrt_point", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/candidates/vl-v28-preflight/annotated/unit.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing .build/candidates/vl-v28-preflight/annotated/unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function proof_sqrt_point
+[rte:annot] annotating function proof_sqrtvl_input
+[wp] [Valid] Goal proof_sqrt_point_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_sqrt_point_terminates (Cfg) (Trivial)
+[wp] 20 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_assigns_exit_part1 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_assigns_normal (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_loop_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_assert_rte_index_bound_2 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_assert_rte_index_bound (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_loop_invariant_sqrtvl_prefix_established (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_loop_invariant_sqrtvl_bounds_established (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_exits (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_terminates (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_point_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_loop_variant_positive (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_assigns_exit_part2 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_loop_invariant_sqrtvl_bounds_preserved (Qed 6ms) (CVC5 1.2s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_ensures_sqrtvl_points (Qed 6ms) (CVC5 1.2s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_call_proof_sqrt_point_requires_sqrt_point_value (Qed 9ms) (CVC5 1.2s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_call_proof_sqrt_point_requires_sqrt_point_source (Qed 9ms) (CVC5 1.1s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_loop_variant_decrease (Qed 9ms) (CVC5 1.2s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_loop_invariant_sqrtvl_prefix_preserved (Qed 7ms) (CVC5 2.8s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_point_ensures_sqrt_point_result (Qed 1ms) (CVC5 3.5s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrtvl_input_assert_rte_mem_access (Qed 5ms) (CVC5 7.2s) (Cache miss 1)
+[wp] Proved goals:   22 / 22
+  Terminating:     1
+  Unreachable:     1
+  Qed:            12
+  CVC5:            8
+
+Goal Post-condition 'sqrt_point_result' in 'proof_sqrt_point':
+Assume {
+  (* Pre-condition 'sqrt_point_source' *)
+  Have: P_same_float(x, y).
+  (* Pre-condition 'sqrt_point_value' *)
+  Have: P_same_value(r, sqrt_f32(x)).
+}
+Prove: P_same_value(r, sqrt_f32(y)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_point':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Termination-condition (".build/candidates/vl-v28-preflight/annotated/extensions.h", line 112) in 'proof_sqrtvl_input':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrtvl_points' in 'proof_sqrtvl_input':
+Let a = y.F18_lane.
+Let a_1 = x.F18_lane.
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(j) /\ is_uint64(vl_0).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Goal *)
+  When: (0 <= i) /\ (i < vl_0).
+  (* Pre-condition 'sqrtvl_bound' *)
+  Have: vl_0 <= 32.
+  (* Pre-condition 'sqrtvl_read' *)
+  Have: valid_rd(alloc_0, shift_float32(p, 0), 4 * vl_0).
+  (* Pre-condition 'sqrtvl_source' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < vl_0) ->
+      P_same_float(a_1[i_1],
+        repr_decode32(read_uint32(mem_0, shift_float32(p, i_1)))))).
+  (* Pre-condition 'sqrtvl_value' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < vl_0) ->
+      P_same_value(a[i_1], sqrt_f32(a_1[i_1])))).
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: 0 <= vl_0.
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: (0 <= j) /\ (j <= vl_0).
+  (* Invariant 'sqrtvl_prefix' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < j) ->
+      P_same_value(a[i_1],
+        sqrt_f32(repr_decode32(read_uint32(mem_0, shift_float32(p, i_1))))))).
+  (* Else *)
+  Have: vl_0 <= j.
+}
+Prove: P_same_value(a[i],
+         sqrt_f32(repr_decode32(read_uint32(mem_0, shift_float32(p, i))))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from ".build/candidates/vl-v28-preflight/annotated/extensions.h", lines 114-119) in 'proof_sqrtvl_input':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Establishment of Invariant 'sqrtvl_bounds' (".build/candidates/vl-v28-preflight/annotated/extensions.h", line 115):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant 'sqrtvl_bounds' (".build/candidates/vl-v28-preflight/annotated/extensions.h", line 115):
+Let a = y.F18_lane.
+Let a_1 = a[j].
+Let a_2 = x.F18_lane.
+Let a_3 = a_2[j].
+Let a_4 = shift_float32(p, j).
+Let a_5 = repr_decode32(read_uint32(mem_0, a_4)).
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(j) /\ is_uint64(vl_0).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition 'sqrtvl_bound' *)
+  Have: vl_0 <= 32.
+  (* Pre-condition 'sqrtvl_read' *)
+  Have: valid_rd(alloc_0, shift_float32(p, 0), 4 * vl_0).
+  (* Pre-condition 'sqrtvl_source' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < vl_0) ->
+      P_same_float(a_2[i],
+        repr_decode32(read_uint32(mem_0, shift_float32(p, i)))))).
+  (* Pre-condition 'sqrtvl_value' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < vl_0) ->
+      P_same_value(a[i], sqrt_f32(a_2[i])))).
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: 0 <= vl_0.
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: (0 <= j) /\ (j <= vl_0).
+  (* Invariant 'sqrtvl_prefix' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < j) ->
+      P_same_value(a[i],
+        sqrt_f32(repr_decode32(read_uint32(mem_0, shift_float32(p, i))))))).
+  (* Then *)
+  Have: j < vl_0.
+  (* Assertion 'rte,index_bound' *)
+  Have: j <= 31.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, a_4, 4).
+  (* Call 'proof_sqrt_point' *)
+  Have: P_same_value(a_1, sqrt_f32(a_3)) /\ P_same_float(a_3, a_5) /\
+      P_same_value(a_1, sqrt_f32(a_5)).
+}
+Prove: to_uint64(1 + j) <= vl_0.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Establishment of Invariant 'sqrtvl_prefix' (".build/candidates/vl-v28-preflight/annotated/extensions.h", line 116):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant 'sqrtvl_prefix' (".build/candidates/vl-v28-preflight/annotated/extensions.h", line 116):
+Let x_1 = to_uint64(1 + j).
+Let a = y.F18_lane.
+Let a_1 = a[j].
+Let a_2 = x.F18_lane.
+Let a_3 = a_2[j].
+Let a_4 = shift_float32(p, j).
+Let a_5 = repr_decode32(read_uint32(mem_0, a_4)).
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(j) /\ is_uint64(vl_0).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Goal *)
+  When: (0 <= i) /\ (i < x_1).
+  (* Pre-condition 'sqrtvl_bound' *)
+  Have: vl_0 <= 32.
+  (* Pre-condition 'sqrtvl_read' *)
+  Have: valid_rd(alloc_0, shift_float32(p, 0), 4 * vl_0).
+  (* Pre-condition 'sqrtvl_source' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < vl_0) ->
+      P_same_float(a_2[i_1],
+        repr_decode32(read_uint32(mem_0, shift_float32(p, i_1)))))).
+  (* Pre-condition 'sqrtvl_value' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < vl_0) ->
+      P_same_value(a[i_1], sqrt_f32(a_2[i_1])))).
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: 0 <= vl_0.
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: (0 <= j) /\ (j <= vl_0).
+  (* Invariant 'sqrtvl_prefix' *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < j) ->
+      P_same_value(a[i_1],
+        sqrt_f32(repr_decode32(read_uint32(mem_0, shift_float32(p, i_1))))))).
+  (* Then *)
+  Have: j < vl_0.
+  (* Assertion 'rte,index_bound' *)
+  Have: j <= 31.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, a_4, 4).
+  (* Call 'proof_sqrt_point' *)
+  Have: P_same_value(a_1, sqrt_f32(a_3)) /\ P_same_float(a_3, a_5) /\
+      P_same_value(a_1, sqrt_f32(a_5)).
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: x_1 <= vl_0.
+}
+Prove: P_same_value(a[i],
+         sqrt_f32(repr_decode32(read_uint32(mem_0, shift_float32(p, i))))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,index_bound' (".build/candidates/vl-v28-preflight/annotated/extensions.h", line 118):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,index_bound' (".build/candidates/vl-v28-preflight/annotated/extensions.h", line 118):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' (".build/candidates/vl-v28-preflight/annotated/extensions.h", line 118):
+Let a = y.F18_lane.
+Let a_1 = x.F18_lane.
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(j) /\ is_uint64(vl_0).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition 'sqrtvl_bound' *)
+  Have: vl_0 <= 32.
+  (* Pre-condition 'sqrtvl_read' *)
+  Have: valid_rd(alloc_0, shift_float32(p, 0), 4 * vl_0).
+  (* Pre-condition 'sqrtvl_source' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < vl_0) ->
+      P_same_float(a_1[i],
+        repr_decode32(read_uint32(mem_0, shift_float32(p, i)))))).
+  (* Pre-condition 'sqrtvl_value' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < vl_0) ->
+      P_same_value(a[i], sqrt_f32(a_1[i])))).
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: 0 <= vl_0.
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: (0 <= j) /\ (j <= vl_0).
+  (* Invariant 'sqrtvl_prefix' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < j) ->
+      P_same_value(a[i],
+        sqrt_f32(repr_decode32(read_uint32(mem_0, shift_float32(p, i))))))).
+  (* Then *)
+  Have: j < vl_0.
+  (* Assertion 'rte,index_bound' *)
+  Have: j <= 31.
+}
+Prove: valid_rd(alloc_0, shift_float32(p, j), 4).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Loop assigns (".build/candidates/vl-v28-preflight/annotated/extensions.h", line 117):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrtvl_input':
+Effect at line 118
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrtvl_input' (1/2):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrtvl_input' (2/2):
+Effect at line 118
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Positivity of Loop variant at loop (".build/candidates/vl-v28-preflight/annotated/extensions.h", line 118):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Decreasing of Loop variant at loop (".build/candidates/vl-v28-preflight/annotated/extensions.h", line 118):
+Let x_1 = to_uint64(1 + j).
+Let a = y.F18_lane.
+Let a_1 = a[j].
+Let a_2 = x.F18_lane.
+Let a_3 = a_2[j].
+Let a_4 = shift_float32(p, j).
+Let a_5 = repr_decode32(read_uint32(mem_0, a_4)).
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(j) /\ is_uint64(vl_0).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition 'sqrtvl_bound' *)
+  Have: vl_0 <= 32.
+  (* Pre-condition 'sqrtvl_read' *)
+  Have: valid_rd(alloc_0, shift_float32(p, 0), 4 * vl_0).
+  (* Pre-condition 'sqrtvl_source' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < vl_0) ->
+      P_same_float(a_2[i],
+        repr_decode32(read_uint32(mem_0, shift_float32(p, i)))))).
+  (* Pre-condition 'sqrtvl_value' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < vl_0) ->
+      P_same_value(a[i], sqrt_f32(a_2[i])))).
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: 0 <= vl_0.
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: (0 <= j) /\ (j <= vl_0).
+  (* Invariant 'sqrtvl_prefix' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < j) ->
+      P_same_value(a[i],
+        sqrt_f32(repr_decode32(read_uint32(mem_0, shift_float32(p, i))))))).
+  (* Then *)
+  Have: j < vl_0.
+  (* Assertion 'rte,index_bound' *)
+  Have: j <= 31.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, a_4, 4).
+  (* Call 'proof_sqrt_point' *)
+  Have: P_same_value(a_1, sqrt_f32(a_3)) /\ P_same_float(a_3, a_5) /\
+      P_same_value(a_1, sqrt_f32(a_5)).
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: x_1 <= vl_0.
+  (* Invariant 'sqrtvl_prefix' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < x_1) ->
+      P_same_value(a[i],
+        sqrt_f32(repr_decode32(read_uint32(mem_0, shift_float32(p, i))))))).
+}
+Prove: j < x_1.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'sqrt_point_source' in 'proof_sqrt_point'' in 'proof_sqrtvl_input' at call 'proof_sqrt_point' (".build/candidates/vl-v28-preflight/annotated/extensions.h", line 118)
+:
+Let a = shift_float32(p, j).
+Let a_1 = y.F18_lane.
+Let a_2 = x.F18_lane.
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(j) /\ is_uint64(vl_0).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition 'sqrtvl_bound' *)
+  Have: vl_0 <= 32.
+  (* Pre-condition 'sqrtvl_read' *)
+  Have: valid_rd(alloc_0, shift_float32(p, 0), 4 * vl_0).
+  (* Pre-condition 'sqrtvl_source' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < vl_0) ->
+      P_same_float(a_2[i],
+        repr_decode32(read_uint32(mem_0, shift_float32(p, i)))))).
+  (* Pre-condition 'sqrtvl_value' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < vl_0) ->
+      P_same_value(a_1[i], sqrt_f32(a_2[i])))).
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: 0 <= vl_0.
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: (0 <= j) /\ (j <= vl_0).
+  (* Invariant 'sqrtvl_prefix' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < j) ->
+      P_same_value(a_1[i],
+        sqrt_f32(repr_decode32(read_uint32(mem_0, shift_float32(p, i))))))).
+  (* Then *)
+  Have: j < vl_0.
+  (* Assertion 'rte,index_bound' *)
+  Have: j <= 31.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, a, 4).
+}
+Prove: P_same_float(a_2[j], repr_decode32(read_uint32(mem_0, a))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'sqrt_point_value' in 'proof_sqrt_point'' in 'proof_sqrtvl_input' at call 'proof_sqrt_point' (".build/candidates/vl-v28-preflight/annotated/extensions.h", line 118)
+:
+Let a = y.F18_lane.
+Let a_1 = x.F18_lane.
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(j) /\ is_uint64(vl_0).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition 'sqrtvl_bound' *)
+  Have: vl_0 <= 32.
+  (* Pre-condition 'sqrtvl_read' *)
+  Have: valid_rd(alloc_0, shift_float32(p, 0), 4 * vl_0).
+  (* Pre-condition 'sqrtvl_source' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < vl_0) ->
+      P_same_float(a_1[i],
+        repr_decode32(read_uint32(mem_0, shift_float32(p, i)))))).
+  (* Pre-condition 'sqrtvl_value' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < vl_0) ->
+      P_same_value(a[i], sqrt_f32(a_1[i])))).
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: 0 <= vl_0.
+  (* Invariant 'sqrtvl_bounds' *)
+  Have: (0 <= j) /\ (j <= vl_0).
+  (* Invariant 'sqrtvl_prefix' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < j) ->
+      P_same_value(a[i],
+        sqrt_f32(repr_decode32(read_uint32(mem_0, shift_float32(p, i))))))).
+  (* Then *)
+  Have: j < vl_0.
+  (* Assertion 'rte,index_bound' *)
+  Have: j <= 31.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(alloc_0, shift_float32(p, j), 4).
+}
+Prove: P_same_value(a[j], sqrt_f32(a_1[j])).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------

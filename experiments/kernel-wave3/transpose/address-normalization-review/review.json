@@ -1,0 +1,146 @@
+{
+  "scope": "Ordinary C variant design review; no original/variant equivalence theorem or new kernel result",
+  "original_sources": {
+    "neon.c": {
+      "path": "experiments/shared-extension/complex/cases/x32-transposec/neon.c",
+      "sha256": "8493c77a023aa7d43fdbf559c7316a242cb5ed529b56b63c66bc2a7693b2fd3a"
+    },
+    "rvv.c": {
+      "path": "experiments/shared-extension/complex/cases/x32-transposec/rvv.c",
+      "sha256": "313e539b9f40d83c41794dd0c7a5b9f10e386f4799e82e6c6bd0a3fa427abe1f"
+    },
+    "spec.h": {
+      "path": "experiments/shared-extension/complex/cases/x32-transposec/spec.h",
+      "sha256": "15e85c0fad7211b53cc81aab146e264e5ffd053faabd9602aa0b2f6e36296441"
+    }
+  },
+  "uintptr_sites": [
+    {
+      "file": "neon.c",
+      "line": 21,
+      "source": "const uint32_t* i1 = (const uint32_t*) ((uintptr_t) i0 + input_stride);"
+    },
+    {
+      "file": "neon.c",
+      "line": 23,
+      "source": "uint32_t* o1 = (uint32_t*) ((uintptr_t) o0 + output_stride);"
+    },
+    {
+      "file": "neon.c",
+      "line": 31,
+      "source": "const uint32x2_t v1_0 = vld1_u32(i0); i0 = (uint32_t*) ((uintptr_t) i0 + input_offset);"
+    },
+    {
+      "file": "neon.c",
+      "line": 32,
+      "source": "const uint32x2_t v1_1 = vld1_u32(i1); i1 = (uint32_t*) ((uintptr_t) i1 + input_offset);"
+    },
+    {
+      "file": "neon.c",
+      "line": 37,
+      "source": "vst1_u32(o1, v0_0.val[1]); o1 = (uint32_t*) ((uintptr_t) o1 + tile_hbytes);"
+    },
+    {
+      "file": "neon.c",
+      "line": 38,
+      "source": "vst1_u32(o0, v0_0.val[0]); o0 = (uint32_t*) ((uintptr_t) o0 + tile_hbytes);"
+    },
+    {
+      "file": "neon.c",
+      "line": 57,
+      "source": "i0 = (const uint32_t*) ((uintptr_t) i0 + input_reset);"
+    },
+    {
+      "file": "neon.c",
+      "line": 58,
+      "source": "i1 = (const uint32_t*) ((uintptr_t) i0 + input_stride);"
+    },
+    {
+      "file": "neon.c",
+      "line": 59,
+      "source": "o0 = (uint32_t*) ((uintptr_t) o0 + output_reset);"
+    },
+    {
+      "file": "neon.c",
+      "line": 60,
+      "source": "o1 = (uint32_t*) ((uintptr_t) o1 + output_reset);"
+    },
+    {
+      "file": "rvv.c",
+      "line": 23,
+      "source": "i = (const uint32_t*) ((uintptr_t) i + input_stride);"
+    },
+    {
+      "file": "rvv.c",
+      "line": 29,
+      "source": "output = (uint32_t*) ((uintptr_t) output + vl * output_stride);"
+    }
+  ],
+  "site_counts": {
+    "neon": 10,
+    "rvv": 2
+  },
+  "public_spec_and_domain_unchanged": true,
+  "minimal_pilot": {
+    "name": "x32-transposec-rvv-address-pilot",
+    "modified_files": [
+      "rvv.c"
+    ],
+    "neon": "Original ordinary C unchanged, all its proof debt remains.",
+    "changes": [
+      {
+        "line": 23,
+        "before": "i = (const uint32_t*) ((uintptr_t) i + input_stride);",
+        "after": "if (bh > 1) i += input_stride / sizeof(uint32_t);",
+        "guard_reason": "Final unused i can have offset H*IS+column, exceeding one-past for column>1. Guard prevents forming that pointer in the typed variant."
+      },
+      {
+        "line": 29,
+        "before": "output = (uint32_t*) ((uintptr_t) output + vl * output_stride);",
+        "after": "output += vl * (output_stride / sizeof(uint32_t));",
+        "legal_domain_reason": "vl<=remaining width, total W*OS<=SIZE_MAX/8; final output may be exactly one-past."
+      }
+    ],
+    "internal_proof_adjustments": [
+      "Guard inner i pointer invariant by bh>0.",
+      "Guard immediate advance assertion by bh>1.",
+      "Check changed-pointer RTE, establish/preserve pointer invariants, and complete real test_rvv body before any function completion claim."
+    ],
+    "original_relation": "Not proved. New guard changes ordinary C execution; claims apply only to this separately frozen variant."
+  },
+  "neon_followup": [
+    {
+      "sites": [
+        21,
+        58
+      ],
+      "change": "Use i0+IS only when that future row will be read; H==1 must avoid forming unused next-row pointer at later columns."
+    },
+    {
+      "sites": [
+        23,
+        37,
+        38
+      ],
+      "change": "Type o1 base and within-row advances; preserve actual intrinsics and store order."
+    },
+    {
+      "sites": [
+        31,
+        32
+      ],
+      "change": "Advance i0 only for bh>2; i1 only for bh>3, avoiding unused after-final-row pointers."
+    },
+    {
+      "sites": [
+        57,
+        58,
+        59,
+        60
+      ],
+      "change": "Replace unsigned input_reset wrap and output_reset by original base+next-column absolute offsets, only if more tile columns remain; retain 2x2/tail loops."
+    }
+  ],
+  "shared_shim": "Original u32_shim.c retained in pilot. Its byte-cast strided store implementation and all reachable shim body obligations remain explicit closure debt.",
+  "admission_eligible": false
+}

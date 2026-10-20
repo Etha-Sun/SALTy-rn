@@ -1,0 +1,146 @@
+# New native32/fabs model: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/why3.conf", "-wp-no-why3-detect", "-wp-model", "Bytes", "-machdep", "gcc_x86_64", "-warn-special-float", "none", "-wp", "-wp-gen", "-wp-prover", "why3", "-wp-msg-key", "print-generated", "-wp-out", "/tmp/f16-word-lane-v3-why3b", "-wp-fct", "wl_nonnan_unique,wl_abs_word", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/word-lane-prototype-v2/case/prototype.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/fabs.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/libc -I.", "-cpp-frama-c-compliant"]
+[kernel] Parsing prototype.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Missing RTE guards
+[wp] 5 goals scheduled
+[wp] [Generated] Goal bytes_acsl-bits_fabs_wl_abs_word_assigns (Qed)
+---------------------------------------------
+--- Context 'bytes_acsl-bits_fabs_wl_abs_word' Cluster 'Axiomatic13' 
+---------------------------------------------
+theory Axiomatic13
+  
+  (* use why3.BuiltIn.BuiltIn *)
+  
+  (* use bool.Bool *)
+  
+  (* use int.Int *)
+  
+  (* use int.ComputerDivision *)
+  
+  (* use real.RealInfix *)
+  
+  (* use frama_c_wp.qed.Qed *)
+  
+  (* use map.Map *)
+  
+  (* use real.Abs *)
+  
+  (* use frama_c_wp.cmath.Cmath *)
+  
+  (* use real.Square *)
+  
+  (* use frama_c_wp.cmath.Square1 *)
+  
+  (* use frama_c_wp.cfloat.Cfloat *)
+  
+  predicate P_wl_same (a:t) (b:t) =
+    (sign_f32 b = sign_f32 a \/ is_NaN_f32 a /\ is_NaN_f32 b) /\
+    (eq_f32 a b \/ is_NaN_f32 a /\ is_NaN_f32 b)
+  
+end
+[wp:print-generated] 
+  theory WP
+    
+    (* use why3.BuiltIn.BuiltIn *)
+    
+    (* use bool.Bool *)
+    
+    (* use int.Int *)
+    
+    (* use int.ComputerDivision *)
+    
+    (* use real.RealInfix *)
+    
+    (* use frama_c_wp.qed.Qed *)
+    
+    (* use map.Map *)
+    
+    (* use frama_c_wp.cint.Cint *)
+    
+    (* use frama_c_wp.cbits.Cbits *)
+    
+    (* use Axiomatic13 *)
+    
+    goal wp_goal :
+      forall i:int.
+       let x = land 2147483647 i in
+       is_uint32 i ->
+       is_uint32 x ->
+       P_wl_same (repr_decode32 x) (native_abs_f32 (repr_decode32 i))
+    
+  end
+[wp] [Generated] Goal bytes_acsl-bits_fabs_wl_abs_word_ensures (Qed)
+[wp] [Generated] Goal bytes_acsl-bits_fabs_wl_nonnan_unique_assigns (Qed)
+---------------------------------------------
+--- Context 'bytes_acsl-bits_fabs_wl_nonnan_unique' Cluster 'Axiomatic13' 
+---------------------------------------------
+theory Axiomatic131
+  
+  (* use why3.BuiltIn.BuiltIn *)
+  
+  (* use bool.Bool1 *)
+  
+  (* use int.Int1 *)
+  
+  (* use int.ComputerDivision1 *)
+  
+  (* use real.RealInfix1 *)
+  
+  (* use frama_c_wp.qed.Qed1 *)
+  
+  (* use map.Map1 *)
+  
+  (* use real.Abs1 *)
+  
+  (* use frama_c_wp.cmath.Cmath1 *)
+  
+  (* use real.Square2 *)
+  
+  (* use frama_c_wp.cmath.Square3 *)
+  
+  (* use frama_c_wp.cfloat.Cfloat1 *)
+  
+  predicate P_wl_same1 (a:t1) (b:t1) =
+    (sign_f321 b = sign_f321 a \/ is_NaN_f321 a /\ is_NaN_f321 b) /\
+    (eq_f321 a b \/ is_NaN_f321 a /\ is_NaN_f321 b)
+  
+end
+[wp:print-generated] 
+  theory WP1
+    
+    (* use why3.BuiltIn.BuiltIn *)
+    
+    (* use bool.Bool1 *)
+    
+    (* use int.Int1 *)
+    
+    (* use int.ComputerDivision1 *)
+    
+    (* use real.RealInfix1 *)
+    
+    (* use frama_c_wp.qed.Qed1 *)
+    
+    (* use map.Map1 *)
+    
+    (* use real.Abs1 *)
+    
+    (* use frama_c_wp.cmath.Cmath1 *)
+    
+    (* use real.Square2 *)
+    
+    (* use frama_c_wp.cmath.Square3 *)
+    
+    (* use frama_c_wp.cfloat.Cfloat1 *)
+    
+    (* use frama_c_wp.cint.Cint1 *)
+    
+    (* use Axiomatic131 *)
+    
+    goal wp_goal :
+      forall i:int, f:t1.
+       not is_NaN_f321 f ->
+       is_uint321 i -> P_wl_same1 f (repr_decode321 i) -> repr_encode32 f = i
+    
+  end
+[wp] 5 goals generated

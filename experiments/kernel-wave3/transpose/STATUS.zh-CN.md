@@ -1,0 +1,43 @@
+x32-transposec 是当前 manifest 以外的21个实际待证 kernel 之一。本目录只做原行映射缺口的有限诊断，未启动整核。
+
+基线取 integration-wave2/noncomplex/x32-transposec/v07-z3cvc5：proof SHA355235c452370069f0e0aeb272fd3748befe2432f052ed2375fa2eca80c854bd；历史合格控制下 integration_transpose_row 实际0/1。旧v01..v06的异常Alt-Ergo配置不继承。
+
+恢复的 Typed+raw frontend 使用原 model-front share；按原 lock 独立比对68个 share文件全部相同，没有 conversion 的 plus Cint，也没有模型理论修改。运行时另继承 recovered frontend 的全部9975项输入锁。plain/annotated普通与预处理token保持2643，公开spec字节不变。
+
+baseline-v07/formula02 是 none-prover 导出，30.125秒，无raw、0/0，明确不是证明。它给出当前Heap是多层memcpy havoc，load与store后的input和局部vector读需要frame还原。
+
+row-v01 只添加4条checked assertion，原row也单列：
+
+- control01因本agent Why3 Unix socket EPERM，不合格。旧runner曾错误把negative failed记为accepted；原result/raw保留，strict-control-review.json纠正其资格。run_v2.py已修门禁，排除failed negative并扫描执行/导出错误。
+- root host control02实际3/4、33.087秒，唯一false timeout、无IPC/export错误、输入未变，因此合格。这不是完整模型一致性定理。
+- root host selected01实际1/5、287.587秒，输入未变。仅transpose_input_index通过，output_index/store_point/load_point/原row未闭合。日志含Z3达到1024MiB内存限的失败和SMT timeout，不能把unknown计为通过。旧row净关闭0。
+
+row-v02 是新独立候选，proof SHA5ee000acb9d70fdfe64b1758b98ed6f1d47cbb7efaa402b1c26dad4d91517243。保留原5目标，新增stride range/quotient/signed、load-origin、两项separation和input/vector两项frame，共13个目标。使用原生Wp.havoc（深度2）以及已有全称load/store关系的精确lane实例化；每个分支都必须实际关闭，没有挑选“unassigned”分支。Frama-C实际解析通过，严格patch --fuzz=0重放与annotated逐字一致。预处理2643tokens、普通C、公开spec、shim/model均保持原样。
+
+v02 调度 WP64、SMT30秒/1024MiB、总900秒。root host control01 已严格合格：实际3/4、33.586秒、仅false timeout、execution_errors为空、输入未变。selected01 在900.067秒行政预算处结束（exit124），没有raw，0/0不能算作通过；输入未变。日志中4项目标已Unknown，最终13项目标未形成完整raw，不合并v01与v02计数，不称整核通过。官方内置Havoc/Array/Instance方法来源及适用限制见METHODS.zh-CN.md。
+
+
+modular-v01 是独立v9审查候选：只为transpose两个真实kernel加入精确哈希合同，所有11条前置条件由原公开域投影，原spec/C/shim/model不变，strict prepare保持2643tokens。公开源域映射、checker差异及负向guard探针见modular-v01/review。合同仍须由实际kernel body、RTE、frame、termination和helper/global闭包证明。
+
+- 同完整unit的controls01合格：3/4、33.245秒，仅false timeout，错误扫描为空、输入未变。
+- connections01实际22/22、37.466秒，两次kernel调用的全部11项前置条件都关闭，输入未变。这证明调用没有额外缩小原公开输入域；不证明kernel后置条件。
+- rvv-core core01实际6/13、334.808秒，输入未变、执行错误为空。stride三条、load-origin、input-index、vector-frame通过；两个separation、input-frame、output-index、store-point、load-point与原row未证。input-frame四子目标只关闭2项。原row净关闭0。
+- 分离wrapper与body使主要失败目标的Qed准备由旧inline的35–40秒降至约1.3–1.7秒；SMT仍未关闭上述目标。诊断结果不能累加成整核。
+
+modular-v02 使用相同v9策略/公开合同/原模型，另建实际body的ghost algebra/span与subrange辅助函数，并把全部新增callpre纳入selected范围；每个helper的完整body需独立检查。只做严格prepare与实际Frama-C解析已经通过，尚未有本版proof结果。proof SHA11bebc8ccf76470b922ff6297382db5c55554d609577d3b8d292e614a13e3702。任何helper未证或callpre未证均保留债务，不把合同当作已知定理。
+
+modular-v02控制与helper的新run（不能同v01计数相加）：controls01合格3/4、32.777秒，唯一false timeout；helpers01的raw完整5/5、2.814秒，包括pa_span、pa_index、ps_subrange与两项assigns。WP日志还单列两项Terminating与两项Unreachable，故控制台9/9不替代raw5/5。三项数学/分离后置条件CVC5分别80/61/52毫秒实际通过，全部输入hash未变、错误为空。core01仍检查19项原cut/row与新增cut/callpre；未形成结果前不把helper通过当作调用已连接。
+
+modular-v02的core回退已定位为打包错误：导出proof.patch只包含neon/rvv/harness，漏带继承的u32_shim.c原证明注释。actual canonical prepared shim因此缺少vsetvl/load/store合同，默认havoc使Mint_12初始stride与Mint_0当前stride失去连接。此前“ghost pointer可能改变分类”只是中途假设，现已撤回。完整记录见modular-v02/packaging-failure.json；helper5/5不能支持core方法效果判断。
+
+modular-v03补齐所有C/H的diff。fresh严格patch重放全部7源逐字等于intended draft，独立canonical恢复后逐字等于实际prepare，记录packaging-audit.json。唯一相对v02 canonical C/H语义注释变化是补回u32_shim.c，且与v01原annotated byte相同。实际none-prover单目标公式重新变为Prove:true，验证根因；仍非整核proof。v03 proof SHA0aee823c26a39cd570d682ceb2256f1b7551641a11717657f888f166ef5428f9，等待独立fresh controls/helpers/core，不继承v02结果。
+
+modular-v03 fresh controls01严格合格3/4、32.746秒；helpers01 raw5/5、3.034秒、errors空/unchanged，core01仍保留至raw。实际none-prover四条callpre公式定位：ps_original/ps_bounds难点是ghost C实参中多层to_uint64，并非helper逻辑不成立。
+
+modular-v04只重构subrange私有ghost接口，传原始尺寸，合同内部用纯逻辑组合区间；其完整body需重新检查。独立fresh严格patch及canonical全部7源逐字审计通过，2643tokens、公开spec/C/shim/model不变，与v03仅rvv.c注释变化。实际none-prover ps_original和ps_bounds都化简true，pa_stride=true，仅pa_bounds剩H<=OS；这属于公式诊断而非整核proof。proof SHA5d1ec83bfedccd2b118b4e23c7111950100d31e654faa4eb897d522f327a0d33，等待fresh controls/helpers/core。
+
+modular-v03最终core01实际10/19、334.222秒；modular-v04最终core01实际12/19、333.696秒，errors空/unchanged。v04完整5/5 helper与4/4新callpre闭合，raw-dim接口恰好解决v03的2条转换callpre；旧原row仍未证，剩7项cut/row债务与v01一致。
+
+clear-preview-v03在tip-only、无外部SMT下，实际clear13条无关二维forall再精确实例pa_index，output_index raw1/1、13.128秒；Script14 tactics/Qed10.1秒。不是整核或原row结果。clear-preview-v04四目标实际1/4、67.097秒；clear-preview-v05原row0/1，两个当前word实例确已触发但无SMT叶子未闭合。v01/v02 preview是CLI/parse setup错误，保留记录不算proof失败。
+
+modular-v05正式冻结这些策略，保留全部19core及真实body债务。core tip-only+显式SMT叶子、depth32；helpers/controls仍all-solvers。sourceguard2643tokens、全部7源逐字fresh replay/canonical与实际Frama parse通过。proof SHA5477c65e1fa05bf5c8b5b9ee1541f3c6b1c0e2803aea81b03d828d1d3aaff6e6，等待fresh实际checks。

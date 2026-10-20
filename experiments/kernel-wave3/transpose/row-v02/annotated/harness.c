@@ -1,0 +1,33 @@
+#include "spec.h"
+int equivalent(size_t w,size_t h,size_t is,size_t os,const uint32_t *input,uint32_t *left,uint32_t *right) {
+  test_neon(input,left,is*sizeof(uint32_t),os*sizeof(uint32_t),w,h);
+  test_rvv(input,right,is*sizeof(uint32_t),os*sizeof(uint32_t),w,h);
+  /*@ assert \forall integer c,r; 0<=c<w && 0<=r<h ==> left[c*os+r]==right[c*os+r]; */
+  /*@ assert \forall integer c,r; 0<=c<w && h<=r<os ==> left[c*os+r]==right[c*os+r]; */
+  /*@ assert \forall integer j; 0<=j<w*os ==> left[j]==right[j]; */
+  /*@ loop invariant 0<=i<=w*os;
+      loop assigns i;
+      loop variant w*os-i;
+  */
+  for(size_t i=0;i<w*os;i++) if(left[i]!=right[i])return 0;
+  return 1;
+}
+
+/*@ \wp::strategy TransposeSMT: \prover("cvc5",30),\prover("z3",30);
+    \wp::strategy TransposeFilter: \tactic("Wp.filter",\children(TransposeSMT)),TransposeSMT;
+    \wp::strategy TransposeHavoc1:
+      \tactic("Wp.havoc",\ingoal(memcpy(M,A,U,A,N)[P]),\children(TransposeFilter)),TransposeFilter;
+    \wp::strategy TransposeHavoc2:
+      \tactic("Wp.havoc",\ingoal(memcpy(M,A,U,A,N)[P]),\children(TransposeHavoc1)),TransposeHavoc1;
+    \wp::strategy TransposeLoadInstance:
+      \tactic("Wp.instance",\ingoal(M[shift_uint32(shiftfield_F5_lane(V),J)]),
+        \when(Fact:(\forall integer K; C ==> A[shift_uint32(shiftfield_F5_lane(V),K)]==B[shift_uint32(P,E)])),
+        \select(Fact),\param("P1",J),\children(TransposeFilter)),TransposeFilter;
+    \wp::strategy TransposeStoreInstance:
+      \tactic("Wp.instance",\ingoal(M[shift_uint32(shiftfield_F5_lane(V),J)]),
+        \when(Fact:(\forall integer K; C ==> A[shift_uint32(P,E)]==B[shift_uint32(shiftfield_F5_lane(V),K)])),
+        \select(Fact),\param("P1",J),\children(TransposeLoadInstance)),TransposeLoadInstance;
+    \wp::proof TransposeFilter: transpose_output_index,transpose_input_index,integration_transpose_row,transpose_stride_range,transpose_stride_quotient,transpose_stride_signed,transpose_input_output_separated,transpose_vector_output_separated;
+    \wp::proof TransposeHavoc2: transpose_input_frame,transpose_vector_frame;
+    \wp::proof TransposeStoreInstance: transpose_load_origin,transpose_store_point,transpose_load_point;
+*/

@@ -1,0 +1,710 @@
+# Patched WP underlying invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-model-front/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-wp", "-wp-rte", "-wp-par", "64", "-wp-prover", "tip,cvc5,z3", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-cache", "none", "-wp-model", "Typed+raw", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-model-front/wp-share", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/modular-v01/diagnostics/connections01/session", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/modular-v01/diagnostics/connections01/raw.json", "-wp-fct", "equivalent", "-wp-prop", "mod_width,mod_height,mod_input_stride,mod_output_stride,mod_input_row,mod_output_row,mod_input_extent,mod_output_extent,mod_input_memory,mod_output_memory,mod_separated", "-wp-print", "unit.c", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-fma/libc -I.", "-cpp-frama-c-compliant", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-fma/fma.driver"]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function equivalent
+[wp] 22 goals scheduled
+[wp] Proved goals:   22 / 22
+  Qed:            11 (6ms-5ms-30ms)
+  CVC5 1.2.1:      6 (91ms-256ms-747ms)
+  Z3 4.12.5:       5 (642ms-2.5s-3.6s)
+
+Goal Instance of 'Pre-condition 'mod_width' in 'test_neon'' in 'equivalent' at call 'test_neon' ("harness.c", line 3)
+:
+Prove: true.
+Prover Qed returns Valid (2ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_height' in 'test_neon'' in 'equivalent' at call 'test_neon' ("harness.c", line 3)
+:
+Prove: true.
+Prover Qed returns Valid (2ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_input_stride' in 'test_neon'' in 'equivalent' at call 'test_neon' ("harness.c", line 3)
+:
+Let x = Mint_0[global(P_os_2870)].
+Let x_1 = Mint_0[global(P_w_2867)].
+Let x_2 = x * x_1.
+Let a = Mptr_0[global(P_right_2873)].
+Let a_1 = Mptr_0[global(P_left_2872)].
+Let a_2 = shift_uint32(a_1, 0).
+Let a_3 = shift_uint32(a, 0).
+Let a_4 = shift_uint32(Mptr_0[global(P_input_2871)], 0).
+Let x_3 = Mint_0[global(P_h_2868)].
+Let x_4 = Mint_0[global(P_is_2869)].
+Let x_5 = x_3 * x_4.
+Let x_6 = 1 + x_5.
+Let x_7 = to_uint64(4 * x_4).
+Assume {
+  Type: is_uint32_chunk(Mint_1) /\ is_uint64_chunk(Mint_0) /\
+      is_uint64(Mint_0[global(L_i_2879)]) /\ is_uint64(x_3) /\
+      is_uint64(x_4) /\ is_uint64(x) /\ is_uint64(x_1).
+  (* Heap *)
+  Type: linked(Malloc_0) /\ framed(Mptr_0).
+  (* Pre-condition 'width' *)
+  Have: (0 < x_1) /\ (x_1 <= 576460752303423487).
+  (* Pre-condition 'height' *)
+  Have: (0 < x_3) /\ (x_3 <= 576460752303423487).
+  (* Pre-condition 'input_stride' *)
+  Have: (x_1 <= x_4) /\ (x_4 <= 2305843009213693951).
+  (* Pre-condition 'output_stride' *)
+  Have: (x_3 <= x) /\ (x <= 2305843009213693951).
+  (* Pre-condition 'input_extent' *)
+  Have: x_5 <= 2305843009213693950.
+  (* Pre-condition 'output_extent' *)
+  Have: x_2 <= 2305843009213693951.
+  (* Pre-condition 'input_memory' *)
+  Have: valid_rd(Malloc_0, a_4, x_6).
+  (* Pre-condition 'left_memory' *)
+  Have: valid_rw(Malloc_0, a_2, x_2).
+  (* Pre-condition 'right_memory' *)
+  Have: valid_rw(Malloc_0, a_3, x_2).
+  (* Pre-condition 'disjoint' *)
+  Have: separated(a_2, x_2, a_3, x_2) /\ separated(a_4, x_6, a_2, x_2) /\
+      separated(a_4, x_6, a_3, x_2).
+  (* Pre-condition 'initial' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < x_2) ->
+      (Mint_1[shift_uint32(a, i)] = Mint_1[shift_uint32(a_1, i)]))).
+}
+Prove: ((x_7 % 4) = 0) /\ (4 <= x_7) /\ (x_7 <= 9223372036854775807).
+Prover CVC5 1.2.1 returns Valid (Qed:6ms) (135ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_output_stride' in 'test_neon'' in 'equivalent' at call 'test_neon' ("harness.c", line 3)
+:
+Let x = Mint_0[global(P_os_2870)].
+Let x_1 = Mint_0[global(P_w_2867)].
+Let x_2 = x * x_1.
+Let a = Mptr_0[global(P_right_2873)].
+Let a_1 = Mptr_0[global(P_left_2872)].
+Let a_2 = shift_uint32(a_1, 0).
+Let a_3 = shift_uint32(a, 0).
+Let a_4 = shift_uint32(Mptr_0[global(P_input_2871)], 0).
+Let x_3 = Mint_0[global(P_h_2868)].
+Let x_4 = Mint_0[global(P_is_2869)].
+Let x_5 = x_3 * x_4.
+Let x_6 = 1 + x_5.
+Let x_7 = to_uint64(4 * x).
+Assume {
+  Type: is_uint32_chunk(Mint_1) /\ is_uint64_chunk(Mint_0) /\
+      is_uint64(Mint_0[global(L_i_2879)]) /\ is_uint64(x_3) /\
+      is_uint64(x_4) /\ is_uint64(x) /\ is_uint64(x_1).
+  (* Heap *)
+  Type: linked(Malloc_0) /\ framed(Mptr_0).
+  (* Pre-condition 'width' *)
+  Have: (0 < x_1) /\ (x_1 <= 576460752303423487).
+  (* Pre-condition 'height' *)
+  Have: (0 < x_3) /\ (x_3 <= 576460752303423487).
+  (* Pre-condition 'input_stride' *)
+  Have: (x_1 <= x_4) /\ (x_4 <= 2305843009213693951).
+  (* Pre-condition 'output_stride' *)
+  Have: (x_3 <= x) /\ (x <= 2305843009213693951).
+  (* Pre-condition 'input_extent' *)
+  Have: x_5 <= 2305843009213693950.
+  (* Pre-condition 'output_extent' *)
+  Have: x_2 <= 2305843009213693951.
+  (* Pre-condition 'input_memory' *)
+  Have: valid_rd(Malloc_0, a_4, x_6).
+  (* Pre-condition 'left_memory' *)
+  Have: valid_rw(Malloc_0, a_2, x_2).
+  (* Pre-condition 'right_memory' *)
+  Have: valid_rw(Malloc_0, a_3, x_2).
+  (* Pre-condition 'disjoint' *)
+  Have: separated(a_2, x_2, a_3, x_2) /\ separated(a_4, x_6, a_2, x_2) /\
+      separated(a_4, x_6, a_3, x_2).
+  (* Pre-condition 'initial' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < x_2) ->
+      (Mint_1[shift_uint32(a, i)] = Mint_1[shift_uint32(a_1, i)]))).
+}
+Prove: ((x_7 % 4) = 0) /\ (4 <= x_7) /\ (x_7 <= 9223372036854775807).
+Prover CVC5 1.2.1 returns Valid (Qed:6ms) (161ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_input_row' in 'test_neon'' in 'equivalent' at call 'test_neon' ("harness.c", line 3)
+:
+Let x = Mint_0[global(P_os_2870)].
+Let x_1 = Mint_0[global(P_w_2867)].
+Let x_2 = x * x_1.
+Let a = Mptr_0[global(P_right_2873)].
+Let a_1 = Mptr_0[global(P_left_2872)].
+Let a_2 = shift_uint32(a_1, 0).
+Let a_3 = shift_uint32(a, 0).
+Let a_4 = shift_uint32(Mptr_0[global(P_input_2871)], 0).
+Let x_3 = Mint_0[global(P_h_2868)].
+Let x_4 = Mint_0[global(P_is_2869)].
+Let x_5 = x_3 * x_4.
+Let x_6 = 1 + x_5.
+Let x_7 = to_uint64(4 * x_4).
+Assume {
+  Type: is_uint32_chunk(Mint_1) /\ is_uint64_chunk(Mint_0) /\
+      is_uint64(Mint_0[global(L_i_2879)]) /\ is_uint64(x_3) /\
+      is_uint64(x_4) /\ is_uint64(x) /\ is_uint64(x_1).
+  (* Heap *)
+  Type: linked(Malloc_0) /\ framed(Mptr_0).
+  (* Pre-condition 'width' *)
+  Have: (0 < x_1) /\ (x_1 <= 576460752303423487).
+  (* Pre-condition 'height' *)
+  Have: (0 < x_3) /\ (x_3 <= 576460752303423487).
+  (* Pre-condition 'input_stride' *)
+  Have: (x_1 <= x_4) /\ (x_4 <= 2305843009213693951).
+  (* Pre-condition 'output_stride' *)
+  Have: (x_3 <= x) /\ (x <= 2305843009213693951).
+  (* Pre-condition 'input_extent' *)
+  Have: x_5 <= 2305843009213693950.
+  (* Pre-condition 'output_extent' *)
+  Have: x_2 <= 2305843009213693951.
+  (* Pre-condition 'input_memory' *)
+  Have: valid_rd(Malloc_0, a_4, x_6).
+  (* Pre-condition 'left_memory' *)
+  Have: valid_rw(Malloc_0, a_2, x_2).
+  (* Pre-condition 'right_memory' *)
+  Have: valid_rw(Malloc_0, a_3, x_2).
+  (* Pre-condition 'disjoint' *)
+  Have: separated(a_2, x_2, a_3, x_2) /\ separated(a_4, x_6, a_2, x_2) /\
+      separated(a_4, x_6, a_3, x_2).
+  (* Pre-condition 'initial' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < x_2) ->
+      (Mint_1[shift_uint32(a, i)] = Mint_1[shift_uint32(a_1, i)]))).
+}
+Prove: (x_1 <= (x_7 / 4)) /\ (x_7 <= 9223372036854775807).
+Prover CVC5 1.2.1 returns Valid (Qed:6ms) (108ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_output_row' in 'test_neon'' in 'equivalent' at call 'test_neon' ("harness.c", line 3)
+:
+Let x = Mint_0[global(P_os_2870)].
+Let x_1 = Mint_0[global(P_w_2867)].
+Let x_2 = x * x_1.
+Let a = Mptr_0[global(P_right_2873)].
+Let a_1 = Mptr_0[global(P_left_2872)].
+Let a_2 = shift_uint32(a_1, 0).
+Let a_3 = shift_uint32(a, 0).
+Let a_4 = shift_uint32(Mptr_0[global(P_input_2871)], 0).
+Let x_3 = Mint_0[global(P_h_2868)].
+Let x_4 = Mint_0[global(P_is_2869)].
+Let x_5 = x_3 * x_4.
+Let x_6 = 1 + x_5.
+Let x_7 = to_uint64(4 * x).
+Assume {
+  Type: is_uint32_chunk(Mint_1) /\ is_uint64_chunk(Mint_0) /\
+      is_uint64(Mint_0[global(L_i_2879)]) /\ is_uint64(x_3) /\
+      is_uint64(x_4) /\ is_uint64(x) /\ is_uint64(x_1).
+  (* Heap *)
+  Type: linked(Malloc_0) /\ framed(Mptr_0).
+  (* Pre-condition 'width' *)
+  Have: (0 < x_1) /\ (x_1 <= 576460752303423487).
+  (* Pre-condition 'height' *)
+  Have: (0 < x_3) /\ (x_3 <= 576460752303423487).
+  (* Pre-condition 'input_stride' *)
+  Have: (x_1 <= x_4) /\ (x_4 <= 2305843009213693951).
+  (* Pre-condition 'output_stride' *)
+  Have: (x_3 <= x) /\ (x <= 2305843009213693951).
+  (* Pre-condition 'input_extent' *)
+  Have: x_5 <= 2305843009213693950.
+  (* Pre-condition 'output_extent' *)
+  Have: x_2 <= 2305843009213693951.
+  (* Pre-condition 'input_memory' *)
+  Have: valid_rd(Malloc_0, a_4, x_6).
+  (* Pre-condition 'left_memory' *)
+  Have: valid_rw(Malloc_0, a_2, x_2).
+  (* Pre-condition 'right_memory' *)
+  Have: valid_rw(Malloc_0, a_3, x_2).
+  (* Pre-condition 'disjoint' *)
+  Have: separated(a_2, x_2, a_3, x_2) /\ separated(a_4, x_6, a_2, x_2) /\
+      separated(a_4, x_6, a_3, x_2).
+  (* Pre-condition 'initial' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < x_2) ->
+      (Mint_1[shift_uint32(a, i)] = Mint_1[shift_uint32(a_1, i)]))).
+}
+Prove: (x_3 <= (x_7 / 4)) /\ (x_7 <= 9223372036854775807).
+Prover CVC5 1.2.1 returns Valid (Qed:6ms) (91ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_input_extent' in 'test_neon'' in 'equivalent' at call 'test_neon' ("harness.c", line 3)
+:
+Let x = Mint_0[global(P_os_2870)].
+Let x_1 = Mint_0[global(P_w_2867)].
+Let x_2 = x * x_1.
+Let a = Mptr_0[global(P_right_2873)].
+Let a_1 = Mptr_0[global(P_left_2872)].
+Let a_2 = shift_uint32(a_1, 0).
+Let a_3 = shift_uint32(a, 0).
+Let a_4 = shift_uint32(Mptr_0[global(P_input_2871)], 0).
+Let x_3 = Mint_0[global(P_h_2868)].
+Let x_4 = Mint_0[global(P_is_2869)].
+Let x_5 = x_3 * x_4.
+Let x_6 = 1 + x_5.
+Assume {
+  Type: is_uint32_chunk(Mint_1) /\ is_uint64_chunk(Mint_0) /\
+      is_uint64(Mint_0[global(L_i_2879)]) /\ is_uint64(x_3) /\
+      is_uint64(x_4) /\ is_uint64(x) /\ is_uint64(x_1).
+  (* Heap *)
+  Type: linked(Malloc_0) /\ framed(Mptr_0).
+  (* Pre-condition 'width' *)
+  Have: (0 < x_1) /\ (x_1 <= 576460752303423487).
+  (* Pre-condition 'height' *)
+  Have: (0 < x_3) /\ (x_3 <= 576460752303423487).
+  (* Pre-condition 'input_stride' *)
+  Have: (x_1 <= x_4) /\ (x_4 <= 2305843009213693951).
+  (* Pre-condition 'output_stride' *)
+  Have: (x_3 <= x) /\ (x <= 2305843009213693951).
+  (* Pre-condition 'input_extent' *)
+  Have: x_5 <= 2305843009213693950.
+  (* Pre-condition 'output_extent' *)
+  Have: x_2 <= 2305843009213693951.
+  (* Pre-condition 'input_memory' *)
+  Have: valid_rd(Malloc_0, a_4, x_6).
+  (* Pre-condition 'left_memory' *)
+  Have: valid_rw(Malloc_0, a_2, x_2).
+  (* Pre-condition 'right_memory' *)
+  Have: valid_rw(Malloc_0, a_3, x_2).
+  (* Pre-condition 'disjoint' *)
+  Have: separated(a_2, x_2, a_3, x_2) /\ separated(a_4, x_6, a_2, x_2) /\
+      separated(a_4, x_6, a_3, x_2).
+  (* Pre-condition 'initial' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < x_2) ->
+      (Mint_1[shift_uint32(a, i)] = Mint_1[shift_uint32(a_1, i)]))).
+}
+Prove: ((to_uint64(4 * x_4) / 4) * x_3) <= 2305843009213693950.
+Prover CVC5 1.2.1 returns Timeout (Qed:6ms) (30s)
+Prover Z3 4.12.5 returns Valid (Qed:6ms) (2.7s)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_output_extent' in 'test_neon'' in 'equivalent' at call 'test_neon' ("harness.c", line 3)
+:
+Let x = Mint_0[global(P_os_2870)].
+Let x_1 = Mint_0[global(P_w_2867)].
+Let x_2 = x * x_1.
+Let a = Mptr_0[global(P_right_2873)].
+Let a_1 = Mptr_0[global(P_left_2872)].
+Let a_2 = shift_uint32(a_1, 0).
+Let a_3 = shift_uint32(a, 0).
+Let a_4 = shift_uint32(Mptr_0[global(P_input_2871)], 0).
+Let x_3 = Mint_0[global(P_h_2868)].
+Let x_4 = Mint_0[global(P_is_2869)].
+Let x_5 = x_3 * x_4.
+Let x_6 = 1 + x_5.
+Assume {
+  Type: is_uint32_chunk(Mint_1) /\ is_uint64_chunk(Mint_0) /\
+      is_uint64(Mint_0[global(L_i_2879)]) /\ is_uint64(x_3) /\
+      is_uint64(x_4) /\ is_uint64(x) /\ is_uint64(x_1).
+  (* Heap *)
+  Type: linked(Malloc_0) /\ framed(Mptr_0).
+  (* Pre-condition 'width' *)
+  Have: (0 < x_1) /\ (x_1 <= 576460752303423487).
+  (* Pre-condition 'height' *)
+  Have: (0 < x_3) /\ (x_3 <= 576460752303423487).
+  (* Pre-condition 'input_stride' *)
+  Have: (x_1 <= x_4) /\ (x_4 <= 2305843009213693951).
+  (* Pre-condition 'output_stride' *)
+  Have: (x_3 <= x) /\ (x <= 2305843009213693951).
+  (* Pre-condition 'input_extent' *)
+  Have: x_5 <= 2305843009213693950.
+  (* Pre-condition 'output_extent' *)
+  Have: x_2 <= 2305843009213693951.
+  (* Pre-condition 'input_memory' *)
+  Have: valid_rd(Malloc_0, a_4, x_6).
+  (* Pre-condition 'left_memory' *)
+  Have: valid_rw(Malloc_0, a_2, x_2).
+  (* Pre-condition 'right_memory' *)
+  Have: valid_rw(Malloc_0, a_3, x_2).
+  (* Pre-condition 'disjoint' *)
+  Have: separated(a_2, x_2, a_3, x_2) /\ separated(a_4, x_6, a_2, x_2) /\
+      separated(a_4, x_6, a_3, x_2).
+  (* Pre-condition 'initial' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < x_2) ->
+      (Mint_1[shift_uint32(a, i)] = Mint_1[shift_uint32(a_1, i)]))).
+}
+Prove: ((to_uint64(4 * x) / 4) * x_1) <= 2305843009213693951.
+Prover CVC5 1.2.1 returns Timeout (Qed:6ms) (30s)
+Prover Z3 4.12.5 returns Valid (Qed:6ms) (3.1s)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_input_memory' in 'test_neon'' in 'equivalent' at call 'test_neon' ("harness.c", line 3)
+:
+Let x = Mint_0[global(P_os_2870)].
+Let x_1 = Mint_0[global(P_w_2867)].
+Let x_2 = x * x_1.
+Let a = Mptr_0[global(P_right_2873)].
+Let a_1 = Mptr_0[global(P_left_2872)].
+Let a_2 = shift_uint32(a_1, 0).
+Let a_3 = shift_uint32(a, 0).
+Let a_4 = shift_uint32(Mptr_0[global(P_input_2871)], 0).
+Let x_3 = Mint_0[global(P_h_2868)].
+Let x_4 = Mint_0[global(P_is_2869)].
+Let x_5 = x_3 * x_4.
+Let x_6 = 1 + x_5.
+Assume {
+  Type: is_uint32_chunk(Mint_1) /\ is_uint64_chunk(Mint_0) /\
+      is_uint64(Mint_0[global(L_i_2879)]) /\ is_uint64(x_3) /\
+      is_uint64(x_4) /\ is_uint64(x) /\ is_uint64(x_1).
+  (* Heap *)
+  Type: linked(Malloc_0) /\ framed(Mptr_0).
+  (* Pre-condition 'width' *)
+  Have: (0 < x_1) /\ (x_1 <= 576460752303423487).
+  (* Pre-condition 'height' *)
+  Have: (0 < x_3) /\ (x_3 <= 576460752303423487).
+  (* Pre-condition 'input_stride' *)
+  Have: (x_1 <= x_4) /\ (x_4 <= 2305843009213693951).
+  (* Pre-condition 'output_stride' *)
+  Have: (x_3 <= x) /\ (x <= 2305843009213693951).
+  (* Pre-condition 'input_extent' *)
+  Have: x_5 <= 2305843009213693950.
+  (* Pre-condition 'output_extent' *)
+  Have: x_2 <= 2305843009213693951.
+  (* Pre-condition 'input_memory' *)
+  Have: valid_rd(Malloc_0, a_4, x_6).
+  (* Pre-condition 'left_memory' *)
+  Have: valid_rw(Malloc_0, a_2, x_2).
+  (* Pre-condition 'right_memory' *)
+  Have: valid_rw(Malloc_0, a_3, x_2).
+  (* Pre-condition 'disjoint' *)
+  Have: separated(a_2, x_2, a_3, x_2) /\ separated(a_4, x_6, a_2, x_2) /\
+      separated(a_4, x_6, a_3, x_2).
+  (* Pre-condition 'initial' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < x_2) ->
+      (Mint_1[shift_uint32(a, i)] = Mint_1[shift_uint32(a_1, i)]))).
+}
+Prove: valid_rd(Malloc_0[P_w_2867 <- 1][P_h_2868 <- 1][P_is_2869 <- 1]
+                  [P_os_2870 <- 1][P_input_2871 <- 1][P_left_2872 <- 1]
+                  [P_right_2873 <- 1][L___retres_2881 <- 1], a_4, 1
+         + ((to_uint64(4 * x_4) / 4) * x_3)).
+Prover CVC5 1.2.1 returns Timeout (Qed:6ms) (30s)
+Prover Z3 4.12.5 returns Valid (Qed:6ms) (2.6s)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_output_memory' in 'test_neon'' in 'equivalent' at call 'test_neon' ("harness.c", line 3)
+:
+Let x = Mint_0[global(P_os_2870)].
+Let x_1 = Mint_0[global(P_w_2867)].
+Let x_2 = x * x_1.
+Let a = Mptr_0[global(P_right_2873)].
+Let a_1 = Mptr_0[global(P_left_2872)].
+Let a_2 = shift_uint32(a_1, 0).
+Let a_3 = shift_uint32(a, 0).
+Let a_4 = shift_uint32(Mptr_0[global(P_input_2871)], 0).
+Let x_3 = Mint_0[global(P_h_2868)].
+Let x_4 = Mint_0[global(P_is_2869)].
+Let x_5 = x_3 * x_4.
+Let x_6 = 1 + x_5.
+Assume {
+  Type: is_uint32_chunk(Mint_1) /\ is_uint64_chunk(Mint_0) /\
+      is_uint64(Mint_0[global(L_i_2879)]) /\ is_uint64(x_3) /\
+      is_uint64(x_4) /\ is_uint64(x) /\ is_uint64(x_1).
+  (* Heap *)
+  Type: linked(Malloc_0) /\ framed(Mptr_0).
+  (* Pre-condition 'width' *)
+  Have: (0 < x_1) /\ (x_1 <= 576460752303423487).
+  (* Pre-condition 'height' *)
+  Have: (0 < x_3) /\ (x_3 <= 576460752303423487).
+  (* Pre-condition 'input_stride' *)
+  Have: (x_1 <= x_4) /\ (x_4 <= 2305843009213693951).
+  (* Pre-condition 'output_stride' *)
+  Have: (x_3 <= x) /\ (x <= 2305843009213693951).
+  (* Pre-condition 'input_extent' *)
+  Have: x_5 <= 2305843009213693950.
+  (* Pre-condition 'output_extent' *)
+  Have: x_2 <= 2305843009213693951.
+  (* Pre-condition 'input_memory' *)
+  Have: valid_rd(Malloc_0, a_4, x_6).
+  (* Pre-condition 'left_memory' *)
+  Have: valid_rw(Malloc_0, a_2, x_2).
+  (* Pre-condition 'right_memory' *)
+  Have: valid_rw(Malloc_0, a_3, x_2).
+  (* Pre-condition 'disjoint' *)
+  Have: separated(a_2, x_2, a_3, x_2) /\ separated(a_4, x_6, a_2, x_2) /\
+      separated(a_4, x_6, a_3, x_2).
+  (* Pre-condition 'initial' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < x_2) ->
+      (Mint_1[shift_uint32(a, i)] = Mint_1[shift_uint32(a_1, i)]))).
+}
+Prove: valid_rw(Malloc_0[P_w_2867 <- 1][P_h_2868 <- 1][P_is_2869 <- 1]
+                  [P_os_2870 <- 1][P_input_2871 <- 1][P_left_2872 <- 1]
+                  [P_right_2873 <- 1][L___retres_2881 <- 1], a_2,
+         (to_uint64(4 * x) / 4) * x_1).
+Prover CVC5 1.2.1 returns Valid (Qed:6ms) (292ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_separated' in 'test_neon'' in 'equivalent' at call 'test_neon' ("harness.c", line 3)
+:
+Let x = Mint_0[global(P_os_2870)].
+Let x_1 = Mint_0[global(P_w_2867)].
+Let x_2 = x * x_1.
+Let a = Mptr_0[global(P_right_2873)].
+Let a_1 = Mptr_0[global(P_left_2872)].
+Let a_2 = shift_uint32(a_1, 0).
+Let a_3 = shift_uint32(a, 0).
+Let a_4 = shift_uint32(Mptr_0[global(P_input_2871)], 0).
+Let x_3 = Mint_0[global(P_h_2868)].
+Let x_4 = Mint_0[global(P_is_2869)].
+Let x_5 = x_3 * x_4.
+Let x_6 = 1 + x_5.
+Assume {
+  Type: is_uint32_chunk(Mint_1) /\ is_uint64_chunk(Mint_0) /\
+      is_uint64(Mint_0[global(L_i_2879)]) /\ is_uint64(x_3) /\
+      is_uint64(x_4) /\ is_uint64(x) /\ is_uint64(x_1).
+  (* Heap *)
+  Type: linked(Malloc_0) /\ framed(Mptr_0).
+  (* Pre-condition 'width' *)
+  Have: (0 < x_1) /\ (x_1 <= 576460752303423487).
+  (* Pre-condition 'height' *)
+  Have: (0 < x_3) /\ (x_3 <= 576460752303423487).
+  (* Pre-condition 'input_stride' *)
+  Have: (x_1 <= x_4) /\ (x_4 <= 2305843009213693951).
+  (* Pre-condition 'output_stride' *)
+  Have: (x_3 <= x) /\ (x <= 2305843009213693951).
+  (* Pre-condition 'input_extent' *)
+  Have: x_5 <= 2305843009213693950.
+  (* Pre-condition 'output_extent' *)
+  Have: x_2 <= 2305843009213693951.
+  (* Pre-condition 'input_memory' *)
+  Have: valid_rd(Malloc_0, a_4, x_6).
+  (* Pre-condition 'left_memory' *)
+  Have: valid_rw(Malloc_0, a_2, x_2).
+  (* Pre-condition 'right_memory' *)
+  Have: valid_rw(Malloc_0, a_3, x_2).
+  (* Pre-condition 'disjoint' *)
+  Have: separated(a_2, x_2, a_3, x_2) /\ separated(a_4, x_6, a_2, x_2) /\
+      separated(a_4, x_6, a_3, x_2).
+  (* Pre-condition 'initial' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < x_2) ->
+      (Mint_1[shift_uint32(a, i)] = Mint_1[shift_uint32(a_1, i)]))).
+}
+Prove: separated(a_4, 1 + ((to_uint64(4 * x_4) / 4) * x_3), a_2,
+         (to_uint64(4 * x) / 4) * x_1).
+Prover CVC5 1.2.1 returns Valid (Qed:6ms) (747ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_width' in 'test_rvv'' in 'equivalent' at call 'test_rvv' ("harness.c", line 4)
+:
+Prove: true.
+Prover Qed returns Valid (4ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_height' in 'test_rvv'' in 'equivalent' at call 'test_rvv' ("harness.c", line 4)
+:
+Prove: true.
+Prover Qed returns Valid (4ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_input_stride' in 'test_rvv'' in 'equivalent' at call 'test_rvv' ("harness.c", line 4)
+:
+Prove: true.
+Prover Qed returns Valid (4ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_output_stride' in 'test_rvv'' in 'equivalent' at call 'test_rvv' ("harness.c", line 4)
+:
+Prove: true.
+Prover Qed returns Valid (4ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_input_row' in 'test_rvv'' in 'equivalent' at call 'test_rvv' ("harness.c", line 4)
+:
+Prove: true.
+Prover Qed returns Valid (4ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_output_row' in 'test_rvv'' in 'equivalent' at call 'test_rvv' ("harness.c", line 4)
+:
+Prove: true.
+Prover Qed returns Valid (4ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_input_extent' in 'test_rvv'' in 'equivalent' at call 'test_rvv' ("harness.c", line 4)
+:
+Prove: true.
+Prover Qed returns Valid (4ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_output_extent' in 'test_rvv'' in 'equivalent' at call 'test_rvv' ("harness.c", line 4)
+:
+Prove: true.
+Prover Qed returns Valid (4ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_input_memory' in 'test_rvv'' in 'equivalent' at call 'test_rvv' ("harness.c", line 4)
+:
+Prove: true.
+Prover Qed returns Valid (4ms)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_output_memory' in 'test_rvv'' in 'equivalent' at call 'test_rvv' ("harness.c", line 4)
+:
+Let x = Mint_0[global(P_is_2869)].
+Let x_1 = to_uint64(4 * x).
+Let x_2 = Mint_0[global(P_os_2870)].
+Let x_3 = to_uint64(4 * x_2).
+Let x_4 = Mint_0[global(P_w_2867)].
+Let x_5 = x_1 / 4.
+Let x_6 = Mint_0[global(P_h_2868)].
+Let x_7 = x_3 / 4.
+Let x_8 = x_5 * x_6.
+Let x_9 = x_7 * x_4.
+Let m = Malloc_0[P_w_2867 <- 1][P_h_2868 <- 1][P_is_2869 <- 1][P_os_2870
+          <- 1][P_input_2871 <- 1][P_left_2872 <- 1][P_right_2873 <- 1]
+          [L___retres_2881 <- 1].
+Let a = Mptr_0[global(P_left_2872)].
+Let a_1 = shift_uint32(a, 0).
+Let a_2 = Mptr_0[global(P_input_2871)].
+Let a_3 = shift_uint32(a_2, 0).
+Let x_10 = 1 + x_8.
+Let a_4 = memcpy(Mint_1, a_1, Mint_undef_0, a_1, x_9).
+Let x_11 = x_2 * x_4.
+Let a_5 = Mptr_0[global(P_right_2873)].
+Let a_6 = shift_uint32(a_5, 0).
+Let x_12 = x_6 * x.
+Let x_13 = 1 + x_12.
+Assume {
+  Type: is_uint32_chunk(Mint_1) /\ is_uint64_chunk(Mint_0) /\
+      is_uint64(Mint_0[global(L_i_2879)]) /\ is_uint64(x_6) /\
+      is_uint64(x) /\ is_uint64(x_2) /\ is_uint64(x_4) /\
+      is_uint32_chunk(a_4).
+  (* Heap *)
+  Type: linked(Malloc_0) /\ framed(Mptr_0).
+  (* Pre-condition 'width' *)
+  Have: (0 < x_4) /\ (x_4 <= 576460752303423487).
+  (* Pre-condition 'height' *)
+  Have: (0 < x_6) /\ (x_6 <= 576460752303423487).
+  (* Pre-condition 'input_stride' *)
+  Have: (x_4 <= x) /\ (x <= 2305843009213693951).
+  (* Pre-condition 'output_stride' *)
+  Have: (x_6 <= x_2) /\ (x_2 <= 2305843009213693951).
+  (* Pre-condition 'input_extent' *)
+  Have: x_12 <= 2305843009213693950.
+  (* Pre-condition 'output_extent' *)
+  Have: x_11 <= 2305843009213693951.
+  (* Pre-condition 'input_memory' *)
+  Have: valid_rd(Malloc_0, a_3, x_13).
+  (* Pre-condition 'left_memory' *)
+  Have: valid_rw(Malloc_0, a_1, x_11).
+  (* Pre-condition 'right_memory' *)
+  Have: valid_rw(Malloc_0, a_6, x_11).
+  (* Pre-condition 'disjoint' *)
+  Have: separated(a_1, x_11, a_6, x_11) /\ separated(a_3, x_13, a_1, x_11) /\
+      separated(a_3, x_13, a_6, x_11).
+  (* Pre-condition 'initial' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < x_11) ->
+      (Mint_1[shift_uint32(a_5, i)] = Mint_1[shift_uint32(a, i)]))).
+  (* Call 'test_neon' *)
+  Have: ((x_1 % 4) = 0) /\ ((x_3 % 4) = 0) /\ (x_4 <= x_5) /\ (x_6 <= x_7) /\
+      (4 <= x_1) /\ (4 <= x_3) /\ (x_1 <= 9223372036854775807) /\
+      (x_3 <= 9223372036854775807) /\ (x_8 <= 2305843009213693950) /\
+      (x_9 <= 2305843009213693951) /\ valid_rw(m, a_1, x_9) /\
+      valid_rd(m, a_3, x_10) /\ separated(a_3, x_10, a_1, x_9) /\
+      (forall i : Z. let a_7 = shift_uint32(a_2, i) in ((0 <= i) ->
+       ((i <= x_8) -> (a_4[a_7] = Mint_1[a_7])))) /\
+      (forall i_1,i : Z. ((0 <= i_1) -> ((0 <= i) -> ((i_1 < x_4) ->
+       ((i < x_6) ->
+       (a_4[shift_uint32(a, i + (i_1 * x_7))] =
+        Mint_1[shift_uint32(a_2, i_1 + (i * x_5))])))))) /\
+      (forall i_1,i : Z. let a_7 = shift_uint32(a, i + (i_1 * x_7)) in
+       ((0 <= i_1) -> ((i_1 < x_4) -> ((x_6 <= i) -> ((i < x_7) ->
+       (a_4[a_7] = Mint_1[a_7])))))).
+}
+Prove: valid_rw(m, a_6, x_9).
+Prover CVC5 1.2.1 returns Timeout (Qed:18ms) (30s)
+Prover Z3 4.12.5 returns Valid (Qed:18ms) (3.6s)
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'mod_separated' in 'test_rvv'' in 'equivalent' at call 'test_rvv' ("harness.c", line 4)
+:
+Let x = Mint_0[global(P_is_2869)].
+Let x_1 = to_uint64(4 * x).
+Let x_2 = Mint_0[global(P_os_2870)].
+Let x_3 = to_uint64(4 * x_2).
+Let x_4 = Mint_0[global(P_w_2867)].
+Let x_5 = x_1 / 4.
+Let x_6 = Mint_0[global(P_h_2868)].
+Let x_7 = x_3 / 4.
+Let x_8 = x_5 * x_6.
+Let x_9 = x_7 * x_4.
+Let m = Malloc_0[P_w_2867 <- 1][P_h_2868 <- 1][P_is_2869 <- 1][P_os_2870
+          <- 1][P_input_2871 <- 1][P_left_2872 <- 1][P_right_2873 <- 1]
+          [L___retres_2881 <- 1].
+Let a = Mptr_0[global(P_left_2872)].
+Let a_1 = shift_uint32(a, 0).
+Let a_2 = Mptr_0[global(P_input_2871)].
+Let a_3 = shift_uint32(a_2, 0).
+Let x_10 = 1 + x_8.
+Let a_4 = memcpy(Mint_1, a_1, Mint_undef_0, a_1, x_9).
+Let x_11 = x_2 * x_4.
+Let a_5 = Mptr_0[global(P_right_2873)].
+Let a_6 = shift_uint32(a_5, 0).
+Let x_12 = x_6 * x.
+Let x_13 = 1 + x_12.
+Assume {
+  Type: is_uint32_chunk(Mint_1) /\ is_uint64_chunk(Mint_0) /\
+      is_uint64(Mint_0[global(L_i_2879)]) /\ is_uint64(x_6) /\
+      is_uint64(x) /\ is_uint64(x_2) /\ is_uint64(x_4) /\
+      is_uint32_chunk(a_4).
+  (* Heap *)
+  Type: linked(Malloc_0) /\ framed(Mptr_0).
+  (* Pre-condition 'width' *)
+  Have: (0 < x_4) /\ (x_4 <= 576460752303423487).
+  (* Pre-condition 'height' *)
+  Have: (0 < x_6) /\ (x_6 <= 576460752303423487).
+  (* Pre-condition 'input_stride' *)
+  Have: (x_4 <= x) /\ (x <= 2305843009213693951).
+  (* Pre-condition 'output_stride' *)
+  Have: (x_6 <= x_2) /\ (x_2 <= 2305843009213693951).
+  (* Pre-condition 'input_extent' *)
+  Have: x_12 <= 2305843009213693950.
+  (* Pre-condition 'output_extent' *)
+  Have: x_11 <= 2305843009213693951.
+  (* Pre-condition 'input_memory' *)
+  Have: valid_rd(Malloc_0, a_3, x_13).
+  (* Pre-condition 'left_memory' *)
+  Have: valid_rw(Malloc_0, a_1, x_11).
+  (* Pre-condition 'right_memory' *)
+  Have: valid_rw(Malloc_0, a_6, x_11).
+  (* Pre-condition 'disjoint' *)
+  Have: separated(a_1, x_11, a_6, x_11) /\ separated(a_3, x_13, a_1, x_11) /\
+      separated(a_3, x_13, a_6, x_11).
+  (* Pre-condition 'initial' *)
+  Have: forall i : Z. ((0 <= i) -> ((i < x_11) ->
+      (Mint_1[shift_uint32(a_5, i)] = Mint_1[shift_uint32(a, i)]))).
+  (* Call 'test_neon' *)
+  Have: ((x_1 % 4) = 0) /\ ((x_3 % 4) = 0) /\ (x_4 <= x_5) /\ (x_6 <= x_7) /\
+      (4 <= x_1) /\ (4 <= x_3) /\ (x_1 <= 9223372036854775807) /\
+      (x_3 <= 9223372036854775807) /\ (x_8 <= 2305843009213693950) /\
+      (x_9 <= 2305843009213693951) /\ valid_rw(m, a_1, x_9) /\
+      valid_rd(m, a_3, x_10) /\ separated(a_3, x_10, a_1, x_9) /\
+      (forall i : Z. let a_7 = shift_uint32(a_2, i) in ((0 <= i) ->
+       ((i <= x_8) -> (a_4[a_7] = Mint_1[a_7])))) /\
+      (forall i_1,i : Z. ((0 <= i_1) -> ((0 <= i) -> ((i_1 < x_4) ->
+       ((i < x_6) ->
+       (a_4[shift_uint32(a, i + (i_1 * x_7))] =
+        Mint_1[shift_uint32(a_2, i_1 + (i * x_5))])))))) /\
+      (forall i_1,i : Z. let a_7 = shift_uint32(a, i + (i_1 * x_7)) in
+       ((0 <= i_1) -> ((i_1 < x_4) -> ((x_6 <= i) -> ((i < x_7) ->
+       (a_4[a_7] = Mint_1[a_7])))))).
+}
+Prove: separated(a_3, x_10, a_6, x_9).
+Prover CVC5 1.2.1 returns Timeout (Qed:30ms) (30s)
+Prover Z3 4.12.5 returns Valid (Qed:30ms) (642ms)
+
+------------------------------------------------------------

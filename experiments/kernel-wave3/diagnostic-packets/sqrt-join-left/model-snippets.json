@@ -1,0 +1,20 @@
+[
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share/why3/frama_c_wp/cfloat.mlw",
+    "sha256": "212da12506882071583fe4e4d16e575008851314dba3c06c8d5170904d065099",
+    "runtime_pin": "212da12506882071583fe4e4d16e575008851314dba3c06c8d5170904d065099",
+    "runtime_pin_matches": true,
+    "line": 123,
+    "start_line": 119,
+    "text": "  function div_f64 (x:f64) (y:f64) : f64 = F64.(./) x y\n\n  (* Square Root *)\n\n  function sqrt_f32 (x: f32) : f32 = F32.sqrt Rounding.RNE x\n  function sqrt_f64 (x: f64) : f64 = F64.sqrt Rounding.RNE x\n\n  (* Models *)\n\n  function model_f32 (f:f32) : real\n  function delta_f32 (f:f32) : real = abs( of_f32 f -. model_f32 f )"
+  },
+  {
+    "file": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share/why3/frama_c_wp/cfloat.mlw",
+    "sha256": "212da12506882071583fe4e4d16e575008851314dba3c06c8d5170904d065099",
+    "runtime_pin": "212da12506882071583fe4e4d16e575008851314dba3c06c8d5170904d065099",
+    "runtime_pin_matches": true,
+    "line": 144,
+    "start_line": 140,
+    "text": "  function sign_f32 (f:f32) : sign = if F32.is_negative f then Negative else Positive\n  function sign_f64 (f:f64) : sign = if F64.is_negative f then Negative else Positive\n\n  (* Native decoder and non-NaN encoder; no inverse axioms. *)\n  function repr_decode32 int : f32\n  function repr_encode32 f32 : int\n\nend"
+  }
+]

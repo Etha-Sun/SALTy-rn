@@ -1,0 +1,231 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v1/source/extensions.driver", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "24", "-wp-auto-depth", "12", "-wp-msg-key", "shell", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v1/diagnostics/arithmetic01/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v1/diagnostics/arithmetic01/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v1/diagnostics/arithmetic01/.session", "-wp-print", "-wp-fct", "proof_dag_capacity_step,dag_width31", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v1/prototype.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing prototype.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function proof_dag_capacity_step
+[rte:annot] annotating function dag_width31
+[wp] [Valid] Goal proof_dag_capacity_step_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_dag_capacity_step_terminates (Cfg) (Trivial)
+[wp] 17 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_dag_width31_assigns_exit_part2 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_width31_assigns_exit_part1 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_width31_assigns_normal (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_width31_loop_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_width31_loop_invariant_established (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_width31_exits (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_width31_terminates (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_dag_capacity_step_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_width31_call_proof_dag_capacity_step_requires (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_width31_loop_variant_positive (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_width31_loop_invariant_2_established (Qed 2ms) (CVC5 129ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_width31_ensures_dag_31_width (Qed 3ms) (CVC5 137ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_dag_capacity_step_ensures_dag_capacity_positive (Qed 1ms) (CVC5 105ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_dag_capacity_step_ensures_dag_capacity_half (Qed 1ms) (CVC5 169ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_width31_loop_invariant_preserved (Qed 10ms) (CVC5 1.4s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_width31_loop_invariant_2_preserved (Qed 11ms) (CVC5 1.7s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_width31_loop_variant_decrease (Qed 11ms) (CVC5 1.5s) (Cache miss 1)
+[wp] Proved goals:   19 / 19
+  Terminating:     1
+  Unreachable:     1
+  Qed:            10
+  CVC5:            7
+
+Goal Post-condition 'dag_capacity_half' in 'proof_dag_capacity_step':
+Assume { Type: is_uint32(k). (* Pre-condition *) Have: (0 <= k) /\ (k <= 30).
+}
+Prove: (2 * L_dag_cap(1 + k)) = L_dag_cap(k).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'dag_capacity_positive' in 'proof_dag_capacity_step':
+Assume { Type: is_uint32(k). (* Pre-condition *) Have: (0 <= k) /\ (k <= 30).
+}
+Prove: 0 < L_dag_cap(1 + k).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_dag_capacity_step':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Termination-condition ("prototype.c", line 109) in 'dag_width31':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'dag_31_width' in 'dag_width31':
+Assume {
+  Type: is_uint32(d) /\ is_uint32(dag_width31_0) /\ is_uint32(k).
+  (* Pre-condition *)
+  Have: (0 < d) /\ (d <= 1602224128).
+  (* Invariant *)
+  Have: d <= L_dag_cap(0).
+  (* Invariant *)
+  Have: (0 <= k) /\ (k <= 31).
+  (* Invariant *)
+  Have: (0 < dag_width31_0) /\ (dag_width31_0 <= L_dag_cap(k)).
+  (* Else *)
+  Have: 31 <= k.
+}
+Prove: dag_width31_0 = 1.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "prototype.c", lines 112-121) in 'dag_width31':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Establishment of Invariant ("prototype.c", line 113):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant ("prototype.c", line 113):
+Let x = 1 + k.
+Let x_1 = L_dag_cap(x).
+Let x_2 = 2 * x_1.
+Assume {
+  Type: is_uint32(d) /\ is_uint32(d_1) /\ is_uint32(k).
+  (* Pre-condition *)
+  Have: (0 < d_1) /\ (d_1 <= 1602224128).
+  (* Invariant *)
+  Have: d_1 <= L_dag_cap(0).
+  (* Invariant *)
+  Have: (0 <= k) /\ (k <= 31).
+  (* Invariant *)
+  Have: (0 < d) /\ (d <= x_2).
+  (* Then *)
+  Have: k <= 30.
+  (* Call 'proof_dag_capacity_step' *)
+  Have: (x_2 = L_dag_cap(k)) /\ (0 < x_1).
+}
+Prove: to_uint32(x) <= 31.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Establishment of Invariant ("prototype.c", line 114):
+Assume {
+  Type: is_uint32(d).
+  (* Pre-condition *)
+  Have: (0 < d) /\ (d <= 1602224128).
+}
+Prove: d <= L_dag_cap(0).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant ("prototype.c", line 114):
+Let x = 1 + k.
+Let x_1 = to_uint32(x).
+Let x_2 = L_dag_cap(x).
+Let x_3 = 2 * x_2.
+Assume {
+  Type: is_uint32(d) /\ is_uint32(d_1) /\ is_uint32(d_2) /\ is_uint32(d_3) /\
+      is_uint32(k).
+  (* Pre-condition *)
+  Have: (0 < d_3) /\ (d_3 <= 1602224128).
+  (* Invariant *)
+  Have: d_3 <= L_dag_cap(0).
+  (* Invariant *)
+  Have: (0 <= k) /\ (k <= 31).
+  (* Invariant *)
+  Have: (0 < d_2) /\ (d_2 <= x_3).
+  (* Then *)
+  Have: k <= 30.
+  (* Call 'proof_dag_capacity_step' *)
+  Have: (x_3 = L_dag_cap(k)) /\ (0 < x_2).
+  If 2 <= d_2
+  Then { Have: d_2 = d_1. Have: (to_uint32(1 + d_1) / 2) = d. }
+  Else { Have: d = 1. }
+  (* Invariant *)
+  Have: x_1 <= 31.
+}
+Prove: (0 < d) /\ (d <= L_dag_cap(x_1)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Loop assigns ("prototype.c", line 115):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'dag_width31':
+Effect at line 116
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'dag_width31' (1/2):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'dag_width31' (2/2):
+Effect at line 116
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Positivity of Loop variant at loop ("prototype.c", lines 116-119):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Decreasing of Loop variant at loop ("prototype.c", lines 116-119):
+Let x = 1 + k.
+Let x_1 = to_uint32(x).
+Let x_2 = L_dag_cap(x).
+Let x_3 = 2 * x_2.
+Assume {
+  Type: is_uint32(d) /\ is_uint32(d_1) /\ is_uint32(d_2) /\ is_uint32(d_3) /\
+      is_uint32(k).
+  (* Pre-condition *)
+  Have: (0 < d_3) /\ (d_3 <= 1602224128).
+  (* Invariant *)
+  Have: d_3 <= L_dag_cap(0).
+  (* Invariant *)
+  Have: (0 <= k) /\ (k <= 31).
+  (* Invariant *)
+  Have: (0 < d_2) /\ (d_2 <= x_3).
+  (* Then *)
+  Have: k <= 30.
+  (* Call 'proof_dag_capacity_step' *)
+  Have: (x_3 = L_dag_cap(k)) /\ (0 < x_2).
+  If 2 <= d_2
+  Then { Have: d_2 = d_1. Have: (to_uint32(1 + d_1) / 2) = d. }
+  Else { Have: d = 1. }
+  (* Invariant *)
+  Have: x_1 <= 31.
+  (* Invariant *)
+  Have: (0 < d) /\ (d <= L_dag_cap(x_1)).
+}
+Prove: k < x_1.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("prototype.c", line 102) in 'proof_dag_capacity_step'' in 'dag_width31' at call 'proof_dag_capacity_step' ("prototype.c", line 117)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

@@ -1,0 +1,127 @@
+{
+  "name": "x32-transposec",
+  "files": {
+    "neon.c": {
+      "path": "experiments/shared-extension/complex/cases/x32-transposec/neon.c",
+      "sha256": "8493c77a023aa7d43fdbf559c7316a242cb5ed529b56b63c66bc2a7693b2fd3a"
+    },
+    "rvv.c": {
+      "path": "experiments/shared-extension/complex/cases/x32-transposec/rvv.c",
+      "sha256": "313e539b9f40d83c41794dd0c7a5b9f10e386f4799e82e6c6bd0a3fa427abe1f"
+    },
+    "spec.h": {
+      "path": "experiments/shared-extension/complex/cases/x32-transposec/spec.h",
+      "sha256": "15e85c0fad7211b53cc81aab146e264e5ffd053faabd9602aa0b2f6e36296441"
+    },
+    "harness.c": {
+      "path": "experiments/shared-extension/complex/cases/x32-transposec/harness.c",
+      "sha256": "d97c92586a59d69f4eef50b4e461c7358ee90f8575263d24c7c48fa9d89a55fa"
+    },
+    "unit.c": {
+      "path": "experiments/shared-extension/complex/cases/x32-transposec/unit.c",
+      "sha256": "44ce202adf936dcb2cd4eac55ede6704ed1d21a9fb646f836c37f85840c77fe1"
+    },
+    "u32_shim.h": {
+      "path": "experiments/shared-extension/complex/shared/u32_shim.h",
+      "sha256": "08f39fad2fa1012e274e9cb81df24b601398910dc4136e2182b7f64ed4323217"
+    },
+    "u32_shim.c": {
+      "path": "experiments/shared-extension/complex/shared/u32_shim.c",
+      "sha256": "608464204358c0287f0585c697b675ce445ba9b90e4230a048371dc42e8bfa4f"
+    },
+    "model_runner.py": {
+      "path": "experiments/kernel-wave3/transpose/modular-v05/replay_v9.py",
+      "sha256": "597a0272a85890f66d9f7cb30a797a0a6be0f1ca70b0a0dd6156bf6a10fddab0"
+    },
+    "private_checker.py": {
+      "path": "tools/shim_c_campaign_private.py",
+      "sha256": "9218f285c82231d85e4dcc5a49e0b15d953cb1a44fbb82ed286c4e74a6cf8127"
+    },
+    "float_model_lock.json": {
+      "path": "experiments/kernel-wave3/transpose/modular-v05/model-lock.json",
+      "sha256": "9af42a05dffa66633e0b3ee71f232efd8bb3b31603eda9aceb71a299b09c6bca"
+    },
+    "closure_checker.py": {
+      "path": "experiments/kernel-wave3/transpose/modular-v05/modular_v9.py",
+      "sha256": "21b290d9a2c198c0fd67a54815be497a1b96d1bc79bc8914fd0e28f37ffe3c7d"
+    },
+    "frontend_wrapper.py": {
+      "path": "experiments/kernel-wave3/transpose/modular-v05/frama_c.py",
+      "sha256": "8d2c372a6cbfd060c4515ab77315d646befbf274c08d843c344878cb6b747943"
+    },
+    "kernel_contracts.json": {
+      "path": "experiments/kernel-wave3/transpose/modular-v05/review/kernel-contracts-v9.json",
+      "sha256": "c1aab12dadeedfa5de2663fc95eb4b1ca131053f023ca38511c011465758be26"
+    }
+  },
+  "proof_patches": [
+    "experiments/kernel-wave3/transpose/modular-v05/case/proof.patch"
+  ],
+  "model": "Typed",
+  "wp_model_variant": "Typed+raw",
+  "previous_version": "experiments/shim-c-v2/complex-v3/x32-transposec",
+  "reason": "Independent probe shows Typed+raw retains aggregate-array initializer constraints; implementation and public spec byte-identical",
+  "scope_v2": "C, spec, wrapper and driver unchanged; proof annotations isolated from preserved v1.",
+  "proof_stage": "Private subrange helper receives original scalar dimensions; pointer intervals compose only inside logic contract, no computed unsigned C arguments. Real helper body and all caller preconditions still required.",
+  "swarm_migration": {
+    "source": "experiments/shim-c-v2/complex-v3-next/x32-transposec",
+    "source_frozen_sha256": "96c49d4ea03098b3d0f82bf5d5927e1fdbe802151365d91b09f2a9a21b89775a",
+    "change": "Ordered proof concatenation and explicitly approved config-only model migration; no proof/C/spec edits",
+    "old_results_inherited": false
+  },
+  "wp_share": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-model-front/wp-share",
+  "wp_why3_config": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-model-front/why3.conf",
+  "integration_wave2": {
+    "seed": "experiments/deepseek-swarm-v1/kernel-tasks/x32-transposec/attempts/0019/.build/verify01/annotated",
+    "only": "Proof annotations; source/spec/model/driver records unchanged"
+  },
+  "previous_candidate": "experiments/integration-wave2/noncomplex/x32-transposec/v03",
+  "wp_provers": "tip,cvc5,z3",
+  "solver_configuration_migration": {
+    "source": "experiments/integration-wave2/noncomplex/x32-transposec/v04/case",
+    "change": "Root-approved removal of broken Alt-Ergo prover only. Same C/spec/model/driver/checker/proof and original10s/1024MiB.",
+    "old_results_inherited": false
+  },
+  "wp_timeout": 30,
+  "wp_budget": 900,
+  "v9_proposal": {
+    "base_checker": "tools/shim_c_campaign_modular_v8.py",
+    "base_checker_sha256": "03ca2ad949844d5104c78dad20bbf0dfdf52f0c93df7c574afaa1652663c7f07",
+    "base_replay": "tools/shim_c_campaign_v8.py",
+    "base_replay_sha256": "bdc1821b8bbf1b952bb95b66ba1779f131b1b2d7c0cd0e0a51556d066cc42681",
+    "original_candidate": "experiments/integration-wave2/noncomplex/x32-transposec/v07-z3cvc5/case/frozen.json",
+    "original_candidate_sha256": "d59aca40829b9a2623d0c1c969f8931f44201b177a12ba9fefb38e1e54e1b844",
+    "contract_domain_review": "experiments/kernel-wave3/transpose/modular-v05/review/contract-domain-map.json",
+    "implementation_spec_model_theories_unchanged": true,
+    "all_kernel_bodies_and_caller_preconditions_required": true,
+    "selected_diagnostics_are_not_admission": true
+  },
+  "packaging_correction": {
+    "previous": "experiments/kernel-wave3/transpose/modular-v02",
+    "error": "v02 patch omitted inherited u32_shim.c proof annotations, causing uncontracted havoc. All original records preserved.",
+    "new_proof_method": false,
+    "all_c_h_differences_exported": [
+      "harness.c",
+      "neon.c",
+      "rvv.c",
+      "u32_shim.c"
+    ],
+    "result_inheritance": false
+  },
+  "private_interface_delta": {
+    "previous": "modular-v03",
+    "helper": "proof_transpose_subrange",
+    "implementation_public_spec_shim_and_model_unchanged": true,
+    "unsigned_computed_actual_arguments_removed": true,
+    "results_inherited": false
+  },
+  "strategy_delta": {
+    "previous": "modular-v04",
+    "changes": "Drop irrelevant two-variable quantified array data hypotheses, instantiate relevant one-variable facts. All selected obligations retained.",
+    "core_only_provers": "tip; leaf explicit cvc5/z3 30s 1024MiB",
+    "body_controls_provers": "tip,cvc5,z3",
+    "auto_depth": 32,
+    "model_theories_unchanged": true,
+    "old_results_inherited": false
+  }
+}

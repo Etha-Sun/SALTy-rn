@@ -1,0 +1,524 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/prep/original/extensions.driver", "-wp-fct", "f32_sqrt_square_le,proof_sqrt_search_square,proof_sqrt_search_upper,bits_float", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-msg-key", "shell", "-wp-memlimit", "1024", "-wp-par", "32", "-wp-auto-depth", "12", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/comparator-body-v1/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/comparator-body-v1", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/comparator-body-v1-session", "-wp-cache", "none", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/algorithm-comparator-v1/source/unit.c", "-wp-print", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function bits_float
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/string.h:137: Warning: 
+  Neither code nor explicit exits and terminates for function memcpy,
+  generating default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function proof_sqrt_search_square
+[rte:annot] annotating function proof_sqrt_search_upper
+[rte:annot] annotating function f32_sqrt_square_le
+[wp] [Valid] Goal proof_sqrt_search_square_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_sqrt_search_square_terminates (Cfg) (Trivial)
+[wp] 36 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_search_upper_assigns_normal (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_search_upper_exits (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_search_upper_terminates (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_search_square_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_call_memcpy_requires_separation (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_assigns_exit (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_exits (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_terminates (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_assigns_exit_part2 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_assigns_exit_part1 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_assigns_normal_part3 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_assigns_normal_part2 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_assigns_normal_part1 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_exits (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_ensures_sqrt_compare_boolean (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_terminates (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_search_upper_call_proof_sqrt_search_square_requires (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_search_upper_assigns_exit (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_call_proof_sqrt_search_upper_requires (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_call_proof_sqrt_search_square_requires (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_search_upper_call_proof_sqrt_search_square_requires_2 (CVC5)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_search_upper_ensures_sqrt_search_upper (Qed 4ms) (CVC5 1.6s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_search_square_ensures_sqrt_search_square_notnan (Qed 2ms) (CVC5 1.6s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_search_square_ensures_sqrt_search_square_same (Qed 2ms) (CVC5 1.2s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_call_memcpy_requires_valid_src (Qed 3ms) (CVC5 20ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_call_memcpy_requires_valid_dest (Qed 3ms) (CVC5 22ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_assigns_normal (Qed 5ms) (CVC5 1.1s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_ensures (Qed 7ms) (CVC5 1.3s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_call_proof_sqrt_search_upper_requires_4 (Qed 6ms) (CVC5 11ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_call_proof_sqrt_search_upper_requires_3 (Qed 5ms) (CVC5 136ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_call_proof_sqrt_search_upper_requires_2 (Qed 5ms) (CVC5 132ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_call_proof_sqrt_search_square_requires_2 (Qed 4ms) (CVC5 119ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_ensures_sqrt_compare_upper (Qed 18ms) (CVC5 1s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_search_square_assert_sqrt_search_word_notnan (Qed 2ms) (CVC5 3.8s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_bits_float_assert_word_copied (Qed 5ms) (CVC5 2.6s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_f32_sqrt_square_le_ensures_sqrt_compare_lower (Qed 16ms) (CVC5 1.4s) (Cache miss 1)
+[wp] Proved goals:   38 / 38
+  Terminating:     1
+  Unreachable:     1
+  Qed:            20
+  CVC5:           16
+
+Goal Termination-condition (generated by kernel from "representation.c", line 6) in 'bits_float':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("extensions.h", line 31) in 'bits_float':
+Let a = global(L_x_2082).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_u_2081).
+Let x = read_uint32(a_2, a_3).
+Let x_1 = read_uint32(a_2, a).
+Let m = alloc_0[P_u_2081 <- 4][L_x_2082 <- 4].
+Let x_2 = read_uint32(mem_0, a_3).
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(x_2) /\ bytes(a_2) /\ is_uint32(x_1) /\
+      is_uint32(x).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+  (* Assertion 'word_copied' *)
+  Have: x = x_1.
+}
+Prove: P_same_float(repr_decode32(x_1), repr_decode32(x_2)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "representation.c", line 6) in 'bits_float':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'word_copied' ("representation.c", line 6):
+Let a = global(L_x_2082).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_u_2081).
+Let m = alloc_0[P_u_2081 <- 4][L_x_2082 <- 4].
+Let x = read_uint32(a_2, a).
+Let x_1 = read_uint32(a_2, a_3).
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(read_uint32(mem_0, a_3)) /\ bytes(a_2) /\
+      is_uint32(x) /\ is_uint32(x_1).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: x_1 = x.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'bits_float':
+Call Effect at line 6
+Let a = global(L_x_2082).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_u_2081).
+Let m = alloc_0[P_u_2081 <- 4][L_x_2082 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(read_uint32(mem_0, a_3)) /\ bytes(a_2) /\
+      is_uint32(read_uint32(a_2, a)) /\ is_uint32(read_uint32(a_2, a_3)).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: invalid(alloc_0, a_1, 4).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'bits_float':
+Call Effect at line 6
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_dest' in 'memcpy'' in 'bits_float' at call 'memcpy' ("representation.c", line 6)
+:
+Assume { (* Heap *) Type: linked(alloc_0). }
+Prove: P_valid_or_empty(alloc_0[P_u_2081 <- 4][L_x_2082 <- 4],
+         global(L_x_2082), 4).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_src' in 'memcpy'' in 'bits_float' at call 'memcpy' ("representation.c", line 6)
+:
+Assume { (* Heap *) Type: linked(alloc_0). }
+Prove: P_valid_read_or_empty(alloc_0[P_u_2081 <- 4][L_x_2082 <- 4],
+         global(P_u_2081), 4).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'separation' in 'memcpy'' in 'bits_float' at call 'memcpy' ("representation.c", line 6)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_search_square_same' in 'proof_sqrt_search_square':
+Let r = repr_decode32(u).
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition *)
+  Have: u <= 1602224128.
+  (* Pre-condition *)
+  Have: P_same_double(y, cast_f32_f64(r)).
+  (* Pre-condition *)
+  Have: P_same_double(y, cast_f32_f64(r)).
+  (* Assertion 'sqrt_search_word_notnan' *)
+  Have: !is_NaN_f32(r).
+}
+Prove: P_same_double(mul_f64(y, y),
+         mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_search_square_notnan' in 'proof_sqrt_search_square':
+Let r = repr_decode32(u).
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition *)
+  Have: u <= 1602224128.
+  (* Pre-condition *)
+  Have: P_same_double(y, cast_f32_f64(r)).
+  (* Pre-condition *)
+  Have: P_same_double(y, cast_f32_f64(r)).
+  (* Assertion 'sqrt_search_word_notnan' *)
+  Have: !is_NaN_f32(r).
+}
+Prove: !is_NaN_f64(mul_f64(y, y)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'sqrt_search_word_notnan' ("extensions.h", line 205):
+Let r = repr_decode32(u).
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition *)
+  Have: u <= 1602224128.
+  (* Pre-condition *)
+  Have: P_same_double(y, cast_f32_f64(r)).
+  (* Pre-condition *)
+  Have: P_same_double(y, cast_f32_f64(r)).
+}
+Prove: !is_NaN_f32(r).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_search_square':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Termination-condition ("extensions.h", line 215) in 'proof_sqrt_search_upper':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_search_upper' in 'proof_sqrt_search_upper':
+Let a = mul_f64(y, y).
+Let r = repr_decode32(u).
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition *)
+  Have: u <= 1602224128.
+  (* Pre-condition *)
+  Have: P_same_double(y, cast_f32_f64(r)).
+  (* Pre-condition *)
+  Have: !is_NaN_f64(x).
+  (* Pre-condition *)
+  Have: !le_f64(a, x).
+  (* Pre-condition *)
+  Have: P_same_double(y, cast_f32_f64(r)).
+  (* Call 'proof_sqrt_search_square' *)
+  Have: (!is_NaN_f64(a)) /\ P_same_double(y, cast_f32_f64(r)) /\
+      P_same_double(a, mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+}
+Prove: lt_f64(x, mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "extensions.h", lines 218-220) in 'proof_sqrt_search_upper':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_search_upper':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_search_upper':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("extensions.h", line 198) in 'proof_sqrt_search_square'' in 'proof_sqrt_search_upper' at call 'proof_sqrt_search_square' ("extensions.h", line 219)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("extensions.h", line 199) in 'proof_sqrt_search_square'' in 'proof_sqrt_search_upper' at call 'proof_sqrt_search_square' ("extensions.h", line 219)
+:
+Let r = repr_decode32(u).
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition *)
+  Have: u <= 1602224128.
+  (* Pre-condition *)
+  Have: P_same_double(y, cast_f32_f64(r)).
+  (* Pre-condition *)
+  Have: !is_NaN_f64(x).
+  (* Pre-condition *)
+  Have: !le_f64(mul_f64(y, y), x).
+  (* Pre-condition *)
+  Have: P_same_double(y, cast_f32_f64(r)).
+}
+Prove: P_same_double(y, cast_f32_f64(r)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Termination-condition ("sqrt.c", line 11) in 'f32_sqrt_square_le':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_compare_boolean' in 'f32_sqrt_square_le':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_compare_lower' in 'f32_sqrt_square_le':
+Let a = cast_f32_f64(bits_float_0).
+Let a_1 = mul_f64(a, a).
+Let r = repr_decode32(word_0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(word_0).
+  (* Heap *)
+  Type: framed(mem_0) /\ sconst(mem_0).
+  (* Goal *)
+  When: le_f64(a_1, cast_f32_f64(x)).
+  (* Pre-condition 'sqrt_compare_word' *)
+  Have: word_0 <= 1602224128.
+  (* Pre-condition 'sqrt_compare_input' *)
+  Have: !is_NaN_f32(x).
+  (* Call 'bits_float' *)
+  Have: P_same_float(bits_float_0, r).
+  (* Call 'proof_sqrt_search_square' *)
+  Have: (!is_NaN_f64(a_1)) /\ P_same_double(a, cast_f32_f64(r)) /\
+      P_same_double(a_1, mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+  If !le_f64(a_1, cast_f32_f64(x))
+  Then {
+    Let a_2 = cast_f32_f64(x).
+    (* Call 'proof_sqrt_search_upper' *)
+    Have: (!is_NaN_f64(a_2)) /\ P_same_double(a, cast_f32_f64(r)) /\
+        (!le_f64(a_1, a_2)) /\
+        lt_f64(a_2, mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+  }
+}
+Prove: le_f64(mul_f64(cast_f32_f64(r), cast_f32_f64(r)), cast_f32_f64(x)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_compare_upper' in 'f32_sqrt_square_le':
+Let a = cast_f32_f64(bits_float_0).
+Let a_1 = mul_f64(a, a).
+Let r = repr_decode32(word_0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(word_0).
+  (* Heap *)
+  Type: framed(mem_0) /\ sconst(mem_0).
+  (* Pre-condition 'sqrt_compare_word' *)
+  Have: word_0 <= 1602224128.
+  (* Pre-condition 'sqrt_compare_input' *)
+  Have: !is_NaN_f32(x).
+  (* Call 'bits_float' *)
+  Have: P_same_float(bits_float_0, r).
+  (* Call 'proof_sqrt_search_square' *)
+  Have: (!is_NaN_f64(a_1)) /\ P_same_double(a, cast_f32_f64(r)) /\
+      P_same_double(a_1, mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+  If !le_f64(a_1, cast_f32_f64(x))
+  Then {
+    Let a_2 = cast_f32_f64(x).
+    (* Call 'proof_sqrt_search_upper' *)
+    Have: (!is_NaN_f64(a_2)) /\ P_same_double(a, cast_f32_f64(r)) /\
+        (!le_f64(a_1, a_2)) /\
+        lt_f64(a_2, mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+  }
+  Have: !le_f64(a_1, cast_f32_f64(x)).
+}
+Prove: lt_f64(cast_f32_f64(x), mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "sqrt.c", lines 17-22) in 'f32_sqrt_square_le':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'f32_sqrt_square_le' (1/3):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'f32_sqrt_square_le' (2/3):
+Call Result at line 18
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'f32_sqrt_square_le' (3/3):
+Effect at line 21
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'f32_sqrt_square_le' (1/2):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'f32_sqrt_square_le' (2/2):
+Call Result at line 18
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("extensions.h", line 198) in 'proof_sqrt_search_square'' in 'f32_sqrt_square_le' at call 'proof_sqrt_search_square' ("sqrt.c", line 19)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("extensions.h", line 199) in 'proof_sqrt_search_square'' in 'f32_sqrt_square_le' at call 'proof_sqrt_search_square' ("sqrt.c", line 19)
+:
+Let r = repr_decode32(word_0).
+Assume {
+  Type: is_uint32(word_0).
+  (* Pre-condition 'sqrt_compare_word' *)
+  Have: word_0 <= 1602224128.
+  (* Pre-condition 'sqrt_compare_input' *)
+  Have: !is_NaN_f32(x).
+  (* Call 'bits_float' *)
+  Have: P_same_float(bits_float_0, r).
+}
+Prove: P_same_double(cast_f32_f64(bits_float_0), cast_f32_f64(r)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("extensions.h", line 211) in 'proof_sqrt_search_upper'' in 'f32_sqrt_square_le' at call 'proof_sqrt_search_upper' ("sqrt.c", line 20)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("extensions.h", line 212) in 'proof_sqrt_search_upper'' in 'f32_sqrt_square_le' at call 'proof_sqrt_search_upper' ("sqrt.c", line 20)
+:
+Let a = cast_f32_f64(bits_float_0).
+Let a_1 = mul_f64(a, a).
+Let r = repr_decode32(word_0).
+Assume {
+  Type: is_uint32(word_0).
+  (* Pre-condition 'sqrt_compare_word' *)
+  Have: word_0 <= 1602224128.
+  (* Pre-condition 'sqrt_compare_input' *)
+  Have: !is_NaN_f32(x).
+  (* Call 'bits_float' *)
+  Have: P_same_float(bits_float_0, r).
+  (* Call 'proof_sqrt_search_square' *)
+  Have: (!is_NaN_f64(a_1)) /\ P_same_double(a, cast_f32_f64(r)) /\
+      P_same_double(a_1, mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+  (* Then *)
+  Have: !le_f64(a_1, cast_f32_f64(x)).
+}
+Prove: P_same_double(a, cast_f32_f64(r)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("extensions.h", line 213) in 'proof_sqrt_search_upper'' in 'f32_sqrt_square_le' at call 'proof_sqrt_search_upper' ("sqrt.c", line 20)
+:
+Let a = cast_f32_f64(bits_float_0).
+Let a_1 = mul_f64(a, a).
+Let r = repr_decode32(word_0).
+Assume {
+  Type: is_uint32(word_0).
+  (* Pre-condition 'sqrt_compare_word' *)
+  Have: word_0 <= 1602224128.
+  (* Pre-condition 'sqrt_compare_input' *)
+  Have: !is_NaN_f32(x).
+  (* Call 'bits_float' *)
+  Have: P_same_float(bits_float_0, r).
+  (* Call 'proof_sqrt_search_square' *)
+  Have: (!is_NaN_f64(a_1)) /\ P_same_double(a, cast_f32_f64(r)) /\
+      P_same_double(a_1, mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+  (* Then *)
+  Have: !le_f64(a_1, cast_f32_f64(x)).
+}
+Prove: !is_NaN_f64(cast_f32_f64(x)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("extensions.h", line 214) in 'proof_sqrt_search_upper'' in 'f32_sqrt_square_le' at call 'proof_sqrt_search_upper' ("sqrt.c", line 20)
+:
+Let a = cast_f32_f64(bits_float_0).
+Let a_1 = mul_f64(a, a).
+Let r = repr_decode32(word_0).
+Assume {
+  Type: is_uint32(word_0).
+  (* Pre-condition 'sqrt_compare_word' *)
+  Have: word_0 <= 1602224128.
+  (* Pre-condition 'sqrt_compare_input' *)
+  Have: !is_NaN_f32(x).
+  (* Call 'bits_float' *)
+  Have: P_same_float(bits_float_0, r).
+  (* Call 'proof_sqrt_search_square' *)
+  Have: (!is_NaN_f64(a_1)) /\ P_same_double(a, cast_f32_f64(r)) /\
+      P_same_double(a_1, mul_f64(cast_f32_f64(r), cast_f32_f64(r))).
+  (* Then *)
+  Have: !le_f64(a_1, cast_f32_f64(x)).
+}
+Prove: !le_f64(a_1, cast_f32_f64(x)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------

@@ -1,0 +1,48 @@
+--- v23/sqrt.c
++++ comparator-v1/sqrt.c
+@@ -3,6 +3,24 @@
+    A binary32 product has at most 48 significant bits, so double compares
+    the candidate square exactly. Adjacent-float midpoint squares need at
+    most 50 bits and are also exact. No libc calls or errno writes. */
++/* Extracted comparator candidate: actual C implementation version v1.
++   This private body is checked separately; the original scalar implementation
++   remains under original/sqrt.c. */
++/*@ requires sqrt_compare_word: word<=1602224128;
++    requires sqrt_compare_input: !\is_NaN(x);
++    terminates \true; assigns \nothing;
++    ensures sqrt_compare_boolean: \result==0 || \result==1;
++    ensures sqrt_compare_lower: \result!=0 ==> \le_double(
++      \mul_double((double)from_repr32(word),(double)from_repr32(word)),(double)x);
++    ensures sqrt_compare_upper: \result==0 ==> \lt_double((double)x,
++      \mul_double((double)from_repr32(word),(double)from_repr32(word))); */
++static int f32_sqrt_square_le(uint32_t word,float x) {
++  double y=(double)bits_float(word);
++  //@ ghost proof_sqrt_search_square(word,y);
++  //@ ghost if(!(y*y<=(double)x)) proof_sqrt_search_upper(word,y,(double)x);
++  return y*y<=(double)x;
++}
++
+ /*@ assigns \nothing;
+     ensures sqrt_ieee_value: same_value(\result,fp_sqrt32(x));
+     ensures sqrt_nan_case: \is_NaN(x) ==> \is_NaN(\result);
+@@ -23,12 +41,17 @@
+   if(magnitude==0) return x;
+   if(bits&UINT32_C(0x80000000)) return bits_float(UINT32_C(0x7fc00000));
+   if(magnitude==UINT32_C(0x7f800000)) return x;
++  //@ ghost proof_sqrt_search_initial(x);
+   uint32_t lo=0,hi=UINT32_C(0x5f800000);
+-  /*@ loop invariant 0<=lo<hi<=1602224128; loop assigns lo,hi; loop variant hi-lo; */
++  /*@ loop invariant 0<=lo<hi<=1602224128;
++      loop invariant sqrt_lower_square: \le_double(
++        \mul_double((double)from_repr32(lo),(double)from_repr32(lo)),(double)x);
++      loop invariant sqrt_upper_square: \lt_double((double)x,
++        \mul_double((double)from_repr32(hi),(double)from_repr32(hi)));
++      loop assigns lo,hi; loop variant hi-lo; */
+   while(hi-lo>1) {
+     uint32_t mid=(lo+hi)/2;
+-    double y=(double)bits_float(mid);
+-    if(y*y<=(double)x) lo=mid; else hi=mid;
++    if(f32_sqrt_square_le(mid,x)) lo=mid; else hi=mid;
+   }
+   double lower=(double)bits_float(lo),upper=(double)bits_float(hi);
+   double midpoint=(lower+upper)*0.5;

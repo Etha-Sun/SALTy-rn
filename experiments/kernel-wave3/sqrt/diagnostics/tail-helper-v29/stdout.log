@@ -1,0 +1,60 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/candidates/tail-v29-preflight/annotated/extensions.driver", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "16", "-wp-auto-depth", "12", "-wp-msg-key", "shell", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/tail-helper-v29/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/tail-helper-v29/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/diagnostics/tail-helper-v29/.session", "-wp-print", "-wp-fct", "proof_sqrt_transport,proof_sqrt_point", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/.build/candidates/tail-v29-preflight/annotated/unit.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing .build/candidates/tail-v29-preflight/annotated/unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function proof_sqrt_point
+[rte:annot] annotating function proof_sqrt_transport
+[wp] [Valid] Goal proof_sqrt_point_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_sqrt_point_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal proof_sqrt_transport_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_sqrt_transport_terminates (Cfg) (Trivial)
+[wp] 4 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_transport_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_point_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_transport_ensures_sqrt_transport_result (Qed 2ms) (CVC5 201ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_sqrt_point_ensures_sqrt_point_result (Qed 1ms) (CVC5 3.0s) (Cache miss 1)
+[wp] Proved goals:    8 / 8
+  Terminating:     2
+  Unreachable:     2
+  Qed:             2
+  CVC5:            2
+
+Goal Post-condition 'sqrt_point_result' in 'proof_sqrt_point':
+Assume {
+  (* Pre-condition 'sqrt_point_source' *)
+  Have: P_same_float(x, y).
+  (* Pre-condition 'sqrt_point_value' *)
+  Have: P_same_value(r, sqrt_f32(x)).
+}
+Prove: P_same_value(r, sqrt_f32(y)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_point':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sqrt_transport_result' in 'proof_sqrt_transport':
+Let r_1 = sqrt_f32(x).
+Assume {
+  (* Pre-condition 'sqrt_transport_store' *)
+  Have: P_same_float(r, lane_0).
+  (* Pre-condition 'sqrt_transport_value' *)
+  Have: P_same_value(lane_0, r_1).
+}
+Prove: P_same_value(r, r_1).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_sqrt_transport':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

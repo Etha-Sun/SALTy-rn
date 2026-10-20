@@ -1,0 +1,153 @@
+{
+  "recorded_utc": "2026-10-20T22:37:11.712818+00:00",
+  "status": "partial proof checkpoint; research continues",
+  "parent_checkpoint_commit": "6e3c0596",
+  "admitted": 16,
+  "newly_admitted": [],
+  "pending_kernels": 21,
+  "missing_targets": 3,
+  "manifest": {
+    "path": "verified/manifest.json",
+    "sha256": "750ffd14d40dd9866ea15184ca0bb0416a040f7992fa3103aa83827f2c2d2fb2"
+  },
+  "scope": "Declared C/shim models, fixed VLEN128. No native ISA-to-shim equivalence established. Local scopes are not summed into kernel completion.",
+  "sqrt_v26": {
+    "closure": [
+      541,
+      550
+    ],
+    "main": [
+      225,
+      233
+    ],
+    "unique_pending": 9,
+    "review": {
+      "path": "experiments/kernel-wave3/sqrt/diagnostics/root-merged-v26-review.json",
+      "sha256": "c29a638979dc416cda5c16e00f20b1b6fb03974a65c5fda533799ad198269a11"
+    }
+  },
+  "sqrt_v28_local": {
+    "helpers": [
+      20,
+      20
+    ],
+    "caller_group": [
+      7,
+      7
+    ],
+    "all_added_call_preconditions_closed": true,
+    "root_reports": [
+      {
+        "path": "experiments/kernel-wave3/sqrt/diagnostics/root-vl-v28-helper/status.json",
+        "sha256": "eebfc37042c8996542fe6c6bdf66d08b588c1c626ebb9afa2b37723dbdf53166"
+      },
+      {
+        "path": "experiments/kernel-wave3/sqrt/diagnostics/root-vl-v28-caller/status.json",
+        "sha256": "ea5d4eb835cab51649a371ab2eb09f88fc91e1a74fb974d93b73a52e56e0c56d"
+      }
+    ],
+    "note": "Two old main obligations have complete local support. A full v28 closure has not been rerun; do not subtract from the v26 pending count."
+  },
+  "round_full": {
+    "closure": [
+      1580,
+      1710
+    ],
+    "unique_pending": 130,
+    "report": {
+      "path": "experiments/kernel-wave3/audit/round-closure/diagnostics/root-round-closure01/status.json",
+      "sha256": "ce8c41507c87d8ee221c411e847c8e05c87528983dd934762d01f56e8a554ef6"
+    },
+    "scope_note": "New native32-direct scope. Old-model1500/1674 is historical, not overwritten."
+  },
+  "round_local": {
+    "original_caller_net_closed": 3,
+    "review": {
+      "path": "experiments/kernel-wave3/audit/round-v6-independent/root-review.json",
+      "sha256": "6e36dd7d27cfa43fea5cf0d384d8d9234baf50a6ef046992007937c39f113c96"
+    },
+    "note": "Local caller dependency support only, not the full main."
+  },
+  "f16_raw_variant": {
+    "positive_obligations": [
+      136,
+      136
+    ],
+    "negative_control": "wrong_false_ensures remains timeout, all other obligations pass",
+    "original_kernel_C_and_public_spec_byte_identical": true,
+    "shim_C_changed": true,
+    "whole_kernel_proved": false,
+    "reports": [
+      {
+        "path": "experiments/kernel-wave3/f16-round/word-lane-prototype-v4/diagnostics/host-raw01/result.json",
+        "sha256": "39bcd76c06d718f9e3a0bba3d85feaafc853d84100a1a990ea51d45b583950ac"
+      },
+      {
+        "path": "experiments/kernel-wave3/f16-round/word-lane-prototype-v4/diagnostics/root-raw02/result.json",
+        "sha256": "ffefa08ca57dba67f859cd6c3a55e914871c91476d22d84d3e7669326390225a"
+      }
+    ],
+    "callgraph": {
+      "path": "experiments/kernel-wave3/f16-round/word-lane-prototype-v4/raw-callgraph-audit.json",
+      "sha256": "49f62b57b67340934f7a2c33fc101b7c85e2b16a5e431295e0dfbd044bbf173e"
+    }
+  },
+  "transpose_v04": {
+    "selected_core": [
+      12,
+      19
+    ],
+    "helper_body": [
+      5,
+      5
+    ],
+    "all_four_new_call_preconditions_closed": true,
+    "original_row_open": true,
+    "report": {
+      "path": "experiments/kernel-wave3/transpose/modular-v04/diagnostics/core01/result.json",
+      "sha256": "c943484b2384739a8eb5b74b0dda347ea2e297657b41b80cd3fe3b9a22013e36"
+    },
+    "next": "v05 hypothesis clear + exact instantiation; separate address-normalized C variant being investigated."
+  },
+  "vcmul": {
+    "best_selected_entry": [
+      9,
+      12
+    ],
+    "original_net_closed": 0,
+    "note": "Two solver OOM at1GiB; identical SMT still times out4GiB/60s. Broad hypothesis clear regressed to6/12 and is not adopted.",
+    "diagnostic": {
+      "path": "experiments/kernel-wave3/diagnostic-packets/vcmul-entry-v3/evidence.json",
+      "sha256": "bd58661bf0694f23a854549832021bd7e325c62fc0ce18e0d0735a07e0c8ace0"
+    }
+  },
+  "solver_comparison": {
+    "upgrade_adopted": false,
+    "report": {
+      "path": "experiments/kernel-wave3/environment/solver-comparison01/result.json",
+      "sha256": "772b1300b2670ba1693307fe5f09071e0bbf36630c631c42453b8eafccb3eed5"
+    },
+    "note": "Same inverse and unique tasks timeout in Z3 4.12.5 and5.3.1. Boundary unsat in both; false task timeout is not a consistency theorem."
+  },
+  "llm_diagnostics": "experiments/kernel-wave3/diagnostic-packets/README.zh-CN.md",
+  "simple_log": "experiments/kernel-wave3/PROGRESS.log",
+  "active_experiments": [
+    "transpose address-normalized RVV C pilot; original NEON left unchanged",
+    "sqrt v29 tail value dependency closure",
+    "f16 split mathematical leaves; A/C passed, B/controls session failure being replayed"
+  ],
+  "new_whole_kernel_proved": false,
+  "transpose_v05": {
+    "selected_core": [
+      13,
+      19
+    ],
+    "helper_body": [
+      5,
+      5
+    ],
+    "all_four_added_call_preconditions_closed": true,
+    "note": "Output index and original row assertions now pass; their point/frame cuts remain open. Vector frame regressed under tactic order, so no complete original dependency chain closed.",
+    "original_row_dependency_chain_net_closed": 0
+  }
+}

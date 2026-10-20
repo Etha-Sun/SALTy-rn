@@ -1,0 +1,268 @@
+Goal Assertion 'transpose_input_frame' ("rvv.c", line 54):
+Let x = Mint_1[global(P_output_stride_2802)].
+Let m = Malloc_0[P_input_2799 <- 1][P_output_2800 <- 1][P_input_stride_2801
+          <- 1][P_output_stride_2802 <- 1][P_block_width_2803 <- 1]
+          [P_block_height_2804 <- 1][L_src0_2813 <- 1][L_dst0_2814 <- 1]
+          [L_W_2815 <- 1][L_H_2816 <- 1][L_IS_2817 <- 1][L_OS_2818 <- 1]
+          [L_tmp_2821 <- 1][L_tmp_0_2824 <- 1][L_bw_2825 <- 1].
+Let m_1 = m[L_vl_2834 <- 1][L_i_2836 <- 1][L_o_2837 <- 1][L_bh_2838 <- 1]
+            [L_v_2849 <- 32].
+Let a = Mptr_0[global(L_dst0_2814)].
+Let x_1 = -v.
+Let x_2 = -v_1.
+Let x_3 = Mint_1[global(L_W_2815)].
+Let x_4 = x_3 - v_1.
+Let x_5 = Mint_1[global(L_OS_2818)].
+Let x_6 = x_4 * x_5.
+Let x_7 = Mint_1[global(L_H_2816)].
+Let a_1 = shift_uint32(a, x_7 + x_6 - v).
+Let x_8 = x / 4.
+Let x_9 = 1 + (((if (v_1 <= 31) then v_1 else 32) - 1) * x_8).
+Let a_2 = shift_uint32(a, 0).
+Let x_10 = x_5 * x_3.
+Let a_3 = memcpy(Mint_0, a_2, Mint_undef_0, a_2, x_10).
+Let a_4 = memcpy(a_3, a_2, Mint_undef_1, a_2, x_10).
+Let a_5 = global(L_v_2849).
+Let a_6 = memcpy(a_4, a_5, Mint_undef_2, a_5, 32).
+Let a_7 = memcpy(a_6, a_1, Mint_undef_3, a_1, x_9).
+Let a_8 = shiftfield_F5_lane(a_5).
+Let a_9 = Mptr_0[global(L_src0_2813)].
+Let a_10 = shift_uint32(a_9, 0).
+Let x_11 = Mint_1[global(L_IS_2817)].
+Let x_12 = 1 + (x_7 * x_11).
+Let x_13 = (x_7 - v) * x_11.
+Let x_14 = (if (v_1 <= 31) then v_1 else 32) + x_3.
+Let a_11 = Mptr_0[global(P_output_2800)].
+Let a_12 = global(L_bh_2838).
+Let x_15 = Mint_1[a_12].
+Let a_13 = Mptr_0[global(L_o_2837)].
+Let x_16 = -x_15.
+Let a_14 = Mptr_0[global(L_i_2836)].
+Let x_17 = Mint_1[global(P_block_height_2804)].
+Let a_15 = global(L_bw_2825).
+Let x_18 = Mint_1[a_15].
+Let x_19 = x_3 - x_18.
+Let a_16 = Mptr_0[global(P_input_2799)].
+Let x_20 = Mint_1[global(P_block_width_2803)].
+Let x_21 = Mint_2[global(L_tmp_0_2824)].
+Let x_22 = Mint_7[global(L_tmp_2821)].
+Let x_23 = Mint_1[global(P_input_stride_2801)].
+Let x_24 = x_23 / 4.
+Let a_17 = shift_uint32(a_16, 0).
+Let x_25 = x_24 * x_17.
+Let x_26 = 1 + x_25.
+Let a_18 = shift_uint32(a_11, 0).
+Let x_27 = x_8 * x_20.
+Let m_2 = Mint_1[a_15 <- v_1].
+Let m_3 = m_2[global(L_vl_2834) <- if (v_1 <= 31) then v_1 else 32].
+Let a_19 = shift_uint32(a_9, i + x_3 + x_13 - v_1).
+Assume {
+  Type: is_sint32_chunk(Mint_2) /\ is_sint32_chunk(Mint_3) /\
+      is_sint32_chunk(Mint_4) /\ is_sint32_chunk(Mint_5) /\
+      is_sint32_chunk(Mint_6) /\ is_sint32_chunk(Mint_7) /\
+      is_sint32_chunk(Mint_8) /\ is_sint32_chunk(Mint_9) /\
+      is_sint32_chunk(Mint_10) /\ is_uint32_chunk(Mint_0) /\
+      is_uint64_chunk(Mint_1) /\ is_uint64(v) /\ is_uint64(v_1) /\
+      is_uint64_chunk(m_2) /\ is_sint32(x_21) /\ is_sint32(x_22) /\
+      is_uint64(x_7) /\ is_uint64(x_11) /\ is_uint64(x_5) /\
+      is_uint64(x_3) /\ is_uint64(x_15) /\ is_uint64(x_18) /\
+      is_uint64(x_17) /\ is_uint64(x_20) /\ is_uint64(x_23) /\
+      is_uint64(x) /\ is_uint64_chunk(m_3) /\
+      is_uint64_chunk(m_3[a_12 <- v]) /\ is_uint32_chunk(a_3) /\
+      is_uint32_chunk(a_4) /\ is_uint32_chunk(a_6) /\ is_uint32_chunk(a_7).
+  (* Heap *)
+  Type: linked(Malloc_0) /\ framed(Mptr_0).
+  (* Goal *)
+  When: (0 <= i) /\ (if (v_1 <= 31) then (i < v_1) else (i <= 31)).
+  (* Pre-condition 'mod_width' *)
+  Have: (0 < x_20) /\ (x_20 <= 576460752303423487).
+  (* Pre-condition 'mod_height' *)
+  Have: (0 < x_17) /\ (x_17 <= 576460752303423487).
+  (* Pre-condition 'mod_input_stride' *)
+  Have: ((x_23 % 4) = 0) /\ (4 <= x_23) /\ (x_23 <= 9223372036854775807).
+  (* Pre-condition 'mod_output_stride' *)
+  Have: ((x % 4) = 0) /\ (4 <= x) /\ (x <= 9223372036854775807).
+  (* Pre-condition 'mod_input_row' *)
+  Have: x_20 <= x_24.
+  (* Pre-condition 'mod_output_row' *)
+  Have: x_17 <= x_8.
+  (* Pre-condition 'mod_input_extent' *)
+  Have: x_25 <= 2305843009213693950.
+  (* Pre-condition 'mod_output_extent' *)
+  Have: x_27 <= 2305843009213693951.
+  (* Pre-condition 'mod_input_memory' *)
+  Have: valid_rd(Malloc_0, a_17, x_26).
+  (* Pre-condition 'mod_output_memory' *)
+  Have: valid_rw(Malloc_0, a_18, x_27).
+  (* Pre-condition 'mod_separated' *)
+  Have: separated(a_17, x_26, a_18, x_27).
+  (* Initializer *)
+  Init: a_16 = a_9.
+  (* Initializer *)
+  Init: a_11 = a.
+  (* Initializer *)
+  Init: x_20 = x_3.
+  (* Initializer *)
+  Init: x_17 = x_7.
+  (* Initializer *)
+  Init: x_11 = to_uint64(x_24).
+  (* Initializer *)
+  Init: x_5 = to_uint64(x_8).
+  (* Assertion *)
+  Have: (x_23 = (4 * x_11)) /\ (x = (4 * x_5)).
+  If x_20 = 1
+  Then { Have: Mint_8[global(L_tmp_2821) <- 1] = Mint_7. }
+  Else {
+    If to_uint64(4 * x_17) <= x
+    Then { Have: Mint_9[global(L_tmp_2821) <- 1] = Mint_7. }
+    Else { Have: Mint_10[global(L_tmp_2821) <- 0] = Mint_7. }
+  }
+  (* Call '__FC_assert' *)
+  Have: x_22 != 0.
+  If x_17 = 1
+  Then {
+    Have: Mint_7 = Mint_3.
+    Have: Mint_3[global(L_tmp_0_2824) <- 1] = Mint_2.
+  }
+  Else {
+    Have: Mint_7 = Mint_6.
+    If to_uint64(4 * x_20) <= x_23
+    Then {
+      Have: Mint_6 = Mint_4.
+      Have: Mint_4[global(L_tmp_0_2824) <- 1] = Mint_2.
+    }
+    Else {
+      Have: Mint_6 = Mint_5.
+      Have: Mint_5[global(L_tmp_0_2824) <- 0] = Mint_2.
+    }
+  }
+  (* Call '__FC_assert' *)
+  Have: x_21 != 0.
+  (* Initializer *)
+  Init: x_20 = x_18.
+  (* Invariant *)
+  Have: (x_18 <= x_3) /\ (0 <= x_18).
+  (* Invariant 'integration_input_allocation' *)
+  Have: valid_rd(m, a_10, x_12).
+  (* Invariant 'integration_output_allocation' *)
+  Have: valid_rw(m, a_2, x_10).
+  (* Invariant 'integration_future_columns' *)
+  Have: forall i_2,i_1 : Z. let x_28 = i_1 + (i_2 * x_5) in ((0 <= i_1) ->
+      ((i_2 < x_3) -> ((i_1 < x_5) -> ((x_3 <= (i_2 + x_18)) ->
+      (Mint_0[shift_uint32(a_11, x_28)] = Mint_0[shift_uint32(a, x_28)]))))).
+  (* Invariant *)
+  Have: a_16 = shift_uint32(a_9, x_19).
+  (* Invariant *)
+  Have: a_11 = shift_uint32(a, x_19 * x_5).
+  (* Invariant *)
+  Have: forall i_2,i_1 : Z. ((0 <= i_2) -> ((0 <= i_1) -> ((i_1 < x_7) ->
+      (((i_2 + x_18) < x_3) ->
+      (Mint_0[shift_uint32(a_9, i_2 + (i_1 * x_11))]
+         = Mint_0[shift_uint32(a, i_1 + (i_2 * x_5))]))))).
+  (* Invariant *)
+  Have: forall i_2,i_1 : Z. let x_28 = i_1 + (i_2 * x_5) in ((0 <= i_2) ->
+      ((i_2 < x_3) -> ((x_7 <= i_1) -> ((i_1 < x_5) ->
+      (Mint_0[shift_uint32(a_11, x_28)] = Mint_0[shift_uint32(a, x_28)]))))).
+  (* Invariant *)
+  Have: (0 <= v_1) /\ (v_1 <= x_3).
+  (* Invariant 'integration_future_columns' *)
+  Have: forall i_2,i_1 : Z. let x_28 = i_1 + (i_2 * x_5) in ((0 <= i_1) ->
+      ((i_2 < x_3) -> ((i_1 < x_5) -> ((x_3 <= (v_1 + i_2)) ->
+      (a_3[shift_uint32(a_11, x_28)] = a_3[shift_uint32(a, x_28)]))))).
+  (* Invariant *)
+  Have: a_14 = shift_uint32(a_9, x_4).
+  (* Invariant *)
+  Have: a_13 = shift_uint32(a, x_6).
+  (* Invariant *)
+  Have: forall i_2,i_1 : Z. ((0 <= i_2) -> ((0 <= i_1) -> ((i_1 < x_7) ->
+      (((v_1 + i_2) < x_3) ->
+      (a_3[shift_uint32(a_9, i_2 + (i_1 * x_11))] =
+       a_3[shift_uint32(a, i_1 + (i_2 * x_5))]))))).
+  (* Invariant *)
+  Have: forall i_2,i_1 : Z. let x_28 = i_1 + (i_2 * x_5) in ((0 <= i_2) ->
+      ((i_2 < x_3) -> ((x_7 <= i_1) -> ((i_1 < x_5) ->
+      (a_3[shift_uint32(a_11, x_28)] = a_3[shift_uint32(a, x_28)]))))).
+  (* Then *)
+  Have: 0 < v_1.
+  (* Assertion 'integration_vl_positive' *)
+  Have: (32 <= v_1) \/ (v_1 <= 32).
+  (* Initializer *)
+  Init: x_17 = x_15.
+  (* Invariant *)
+  Have: (x_15 <= x_7) /\ (0 <= x_15).
+  (* Invariant 'integration_future_columns_inner' *)
+  Have: forall i_2,i_1 : Z. let x_28 = i_1 + (i_2 * x_5) in ((0 <= i_1) ->
+      ((i_2 < x_3) -> ((i_1 < x_5) -> ((x_14 <= (v_1 + i_2)) ->
+      (a_3[shift_uint32(a_11, x_28)] = a_3[shift_uint32(a, x_28)]))))).
+  (* Invariant *)
+  Have: a_14 = shift_uint32(a_9, x_3 + ((x_7 - x_15) * x_11) - v_1).
+  (* Invariant *)
+  Have: a_13 = shift_uint32(a, x_7 + x_6 - x_15).
+  (* Invariant *)
+  Have: forall i_2,i_1 : Z. let x_28 = v_1 + i_2 in ((0 <= i_1) ->
+      ((i_2 < x_3) -> ((x_3 <= x_28) -> ((x_28 < x_14) ->
+      (((i_1 + x_15) < x_7) ->
+      (a_3[shift_uint32(a_9, i_2 + (i_1 * x_11))] =
+       a_3[shift_uint32(a, i_1 + (i_2 * x_5))])))))).
+  (* Invariant *)
+  Have: forall i_2,i_1 : Z. let x_28 = v_1 + i_2 in
+      let x_29 = i_1 + (i_2 * x_5) in ((i_2 < x_3) -> ((x_7 <= i_1) ->
+      ((i_1 < x_5) -> ((x_3 <= x_28) -> ((x_28 < x_14) ->
+      (a_3[shift_uint32(a_11, x_29)] = a_3[shift_uint32(a, x_29)])))))).
+  (* Invariant *)
+  Have: (0 <= v) /\ (v <= x_7).
+  (* Invariant 'integration_completed_columns' *)
+  Have: forall i_2,i_1 : Z. ((0 <= i_2) -> ((0 <= i_1) -> ((i_1 < x_7) ->
+      (((v_1 + i_2) < x_3) ->
+      (a_4[shift_uint32(a_9, i_2 + (i_1 * x_11))] =
+       a_4[shift_uint32(a, i_1 + (i_2 * x_5))]))))).
+  (* Invariant 'integration_future_columns_inner' *)
+  Have: forall i_2,i_1 : Z. let x_28 = i_1 + (i_2 * x_5) in ((0 <= i_1) ->
+      ((i_2 < x_3) -> ((i_1 < x_5) -> ((x_14 <= (v_1 + i_2)) ->
+      (a_4[shift_uint32(a_11, x_28)] = a_4[shift_uint32(a, x_28)]))))).
+  (* Invariant *)
+  Have: forall i_2,i_1 : Z. let x_28 = v_1 + i_2 in ((0 <= i_1) ->
+      ((i_2 < x_3) -> ((x_3 <= x_28) -> (((v + i_1) < x_7) ->
+      ((x_28 < x_14) ->
+      (a_4[shift_uint32(a_9, i_2 + (i_1 * x_11))] =
+       a_4[shift_uint32(a, i_1 + (i_2 * x_5))])))))).
+  (* Invariant *)
+  Have: forall i_2,i_1 : Z. let x_28 = v_1 + i_2 in
+      let x_29 = i_1 + (i_2 * x_5) in ((i_2 < x_3) -> ((x_7 <= i_1) ->
+      ((i_1 < x_5) -> ((x_3 <= x_28) -> ((x_28 < x_14) ->
+      (a_4[shift_uint32(a_11, x_29)] = a_4[shift_uint32(a, x_29)])))))).
+  (* Then *)
+  Have: 0 < v.
+  (* Assertion 'transpose_stride_quotient' *)
+  Have: x_5 = x_8.
+  (* Assertion 'transpose_stride_signed' *)
+  Have: x = to_sint64(x).
+  (* Call '__riscv_vle32_v_u32m8' *)
+  Have: valid_rd(m_1, shift_uint32(a_9, x_3 + x_13 - v_1),
+          if (v_1 <= 31) then v_1 else 32) /\
+      (forall i_1 : Z. ((0 <= i_1) ->
+       ((if (v_1 <= 31) then (i_1 < v_1) else (i_1 <= 31)) ->
+       (a_6[shift_uint32(a_8, i_1)] =
+        a_4[shift_uint32(a_9, i_1 + x_3 + x_13 - v_1)])))).
+  (* Assertion 'transpose_input_output_separated' *)
+  Have: separated(a_10, x_12, a_1, x_9).
+  (* Assertion 'transpose_vector_output_separated' *)
+  Have: separated(shift_uint32(a_8, 0), 32, a_1, x_9).
+  (* Call '__riscv_vsse32_v_u32m8' *)
+  Have: (0 < x) /\
+      (((if (v_1 <= 31) then v_1 else 32) * x) <= 9223372036854775807) /\
+      valid_rw(m_1, a_1, x_9) /\
+      (forall i_1 : Z. ((0 <= i_1) ->
+       ((if (v_1 <= 31) then (i_1 < v_1) else (i_1 <= 31)) ->
+       (a_7[shift_uint32(a, x_7 + (i_1 * x_8) + x_6 - v)] =
+        a_6[shift_uint32(a_8, i_1)])))) /\
+      (forall i_1 : Z. let a_20 = shift_uint32(a, i_1 + x_7 + x_6 - v) in
+       (((i_1 % x_8) != 0) -> ((0 <= i_1) ->
+       ((i_1 < (x_8 * (if (v_1 <= 31) then v_1 else 32))) ->
+       (a_7[a_20] = a_6[a_20]))))).
+}
+Prove: a_7[a_19] = a_4[a_19].
+Prover CVC5 1.2.1 returns Timeout (Qed:1s) (30s)
+Prover Z3 4.12.5 returns Timeout (Qed:1s) (30s)
+Prover Script returns Unknown (Qed:5.1s) (2s)
+
