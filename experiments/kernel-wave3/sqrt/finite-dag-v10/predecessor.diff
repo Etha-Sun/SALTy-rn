@@ -1,0 +1,26 @@
+--- finite-dag-v8/prototype.c
++++ finite-dag-v10/prototype.c
+@@ -184,11 +184,23 @@
+ }
+ /*@ ghost
+ /@ requires same_float(x,y);
++    terminates \true; assigns \nothing;
++    ensures dag_eight_all_lo: \forall integer lo,hi;
++      dag_lo8(x,lo,hi)==dag_lo8(y,lo,hi);
++    ensures dag_eight_all_hi: \forall integer lo,hi;
++      dag_hi8(x,lo,hi)==dag_hi8(y,lo,hi); @/
++void proof_dag_eight_universal(float x,float y) {
++  if(x==x) proof_dag_box_input(x,y);
++}
++*/
++/*@ ghost
++/@ requires same_float(x,y);
+     requires 0<=lo<hi<=1602224128;
+     terminates \true; assigns \nothing;
+     ensures dag_sixteen_same_lo: dag_lo16(x,lo,hi)==dag_lo16(y,lo,hi);
+     ensures dag_sixteen_same_hi: dag_hi16(x,lo,hi)==dag_hi16(y,lo,hi); @/
+ void proof_dag_sixteen_congruence(float x,float y,uint32_t lo,uint32_t hi) {
++  proof_dag_eight_universal(x,y);
+   if(x==x) proof_dag_box_input(x,y);
+ }
+ */

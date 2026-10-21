@@ -1,0 +1,10 @@
+独立typed-stride修改版的新proof候选，普通C/公开spec/全部private合同/模型与v01完全相同。仅harness proof策略变化，2632tokens、全7源GNU strict/canonical逐字审计通过。proof SHAa8e2a22684cf054721ad6817fdb4293ef4b77dad791f9072cdabc5759ae4e8bf；frozen SHA7c1b3247d56d62ce1ff9a2e356b9f20e809932b504f4f821bd07fd0f6255a73f。
+
+继承单RTE实际1/1的sound清理/展开策略。value/padding保持各先实例旧forall于goal lane J，再清全部数据forall/chunk/framed并unfold；assigns直接清理/unfold。valid/linked、标量边界和ground实例保留。无新cut/helper/前置或公理。none preview实际两个instance参数就是目标i，各15tactics；assigns10tactics；只匹配原3pending，见持久evidence/preview-strategies。这些preview不是证明。
+
+先controls，accepted后store-core小检查原3目标，成功后同candidate完整5body36：
+python3 experiments/kernel-wave3/transpose/typed-stride-pilot-v02/check_five.py controls controls01
+python3 experiments/kernel-wave3/transpose/typed-stride-pilot-v02/check_five.py store-core selected01
+python3 experiments/kernel-wave3/transpose/typed-stride-pilot-v02/check_five.py bodies callee01
+
+store-core会生成10条invariant/assigns附带义务，只有原3pending进入SMT策略；不能把附带none当solver失败或只用原32+单绿凑36。目标是否关闭看three_target_scope_closed。最终bodies在同新snapshot完整重放，selected_scope_closed需全部raw/完整函数ensures/无遗漏/无执行错误/输入未变。总300秒/WP32/SMT30秒1024MiB。不启动caller/main/NEON，不继承旧run计数。

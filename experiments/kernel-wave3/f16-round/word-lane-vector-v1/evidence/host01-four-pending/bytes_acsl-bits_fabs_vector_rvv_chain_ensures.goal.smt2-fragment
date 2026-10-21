@@ -1,0 +1,123 @@
+; Formula fragment only; full original SMT background is required. Not a standalone solver proof.
+;; Goal "wp_goal"
+(assert
+  (not
+  (let ((r (fp.to_real ((_ to_fp 8 24) RNE (/ 19259299443872359.0 25000000000000000000000000000000000000000000000000.0)))))
+    (let ((r1 (fp.to_real ((_ to_fp 8 24) RNE 5192296858534828000000000000000000.0))))
+      (forall ((S S21) (S1 S21) (S2 S21) (S3 S21) (S4 S21) (S5 S20) (i Int) (S6 S20) (i1 Int))
+        (let ((a (F20_lane S5)))
+          (let ((a1 (F21_lane S3)))
+            (let ((a2 (F21_lane S2)))
+              (let ((a3 (F21_lane S1)))
+                (let ((a4 (F21_lane S)))
+                  (let ((a5 (F20_lane S6)))
+                    (let ((a6 (F21_lane S4)))
+                      (=>
+                        (<= 0 i)
+                        (=>
+                          (< i i1)
+                          (=>
+                            (<= i1 32)
+                            (=>
+                              (IsS20 S6)
+                              (=>
+                                (IsS20 S5)
+                                (=>
+                                  (IsS21 S4)
+                                  (=>
+                                    (IsS21 S3)
+                                    (=>
+                                      (IsS21 S2)
+                                      (=>
+                                        (IsS21 S1)
+                                        (=>
+                                          (IsS21 S)
+                                          (=>
+                                            (is_uint64 i1)
+                                            (=>
+                                              (or
+                                                (= r (/ 1.0 1298074214633706907132624082305024.0))
+                                                (= r1 (/ 1.0 1298074214633706907132624082305024.0)))
+                                              (=>
+                                                (or
+                                                  (= r 5192296858534827628530496329220096.0)
+                                                  (= r1 5192296858534827628530496329220096.0))
+                                                (=>
+                                                  (forall ((i2 Int))
+                                                    (=>
+                                                      (<= 0 i2)
+                                                      (=>
+                                                        (<= i2 31)
+                                                        (= (select a i2) (select a1 i2)))))
+                                                  (=>
+                                                    (forall ((i2 Int))
+                                                      (=>
+                                                        (<= i1 i2)
+                                                        (=>
+                                                          (<= i2 31)
+                                                          (= (select a2 i2) 0))))
+                                                    (=>
+                                                      (forall ((i2 Int))
+                                                        (=>
+                                                          (<= i1 i2)
+                                                          (=>
+                                                            (<= i2 31)
+                                                            (= (select a3 i2) 0))))
+                                                      (=>
+                                                        (forall ((i2 Int))
+                                                          (=>
+                                                            (<= i1 i2)
+                                                            (=>
+                                                              (<= i2 31)
+                                                              (= (select a4 i2) 0))))
+                                                        (=>
+                                                          (forall ((i2 Int))
+                                                            (=>
+                                                              (<= 0 i2)
+                                                              (=>
+                                                                (<= i2 31)
+                                                                (= (select a5 i2) (select a4 i2)))))
+                                                          (=>
+                                                            (forall ((i2 Int))
+                                                              (=>
+                                                                (<= 0 i2)
+                                                                (=>
+                                                                  (< i2 i1)
+                                                                  (= (select a4 i2) 
+                                                                  (L_ar_add
+                                                                    (select a3 i2)
+                                                                    (select a1 i2))))))
+                                                            (=>
+                                                              (forall 
+                                                                ((i2 Int))
+                                                                (let ((a7 (select a6 i2)))
+                                                                  (=>
+                                                                    (<= 0 i2)
+                                                                    (=>
+                                                                    (< i2 i1)
+                                                                    (= (select a2 i2) 
+                                                                    (ite (= r1 5192296858534827628530496329220096.0)
+                                                                    (L_ar_inf
+                                                                    a7)
+                                                                    (L_ar_zero
+                                                                    a7)))))))
+                                                              (=>
+                                                                (forall 
+                                                                  ((i2 Int))
+                                                                  (let ((a7 (select a2 i2)))
+                                                                    (=>
+                                                                    (<= 0 i2)
+                                                                    (=>
+                                                                    (< i2 i1)
+                                                                    (= (select a3 i2) 
+                                                                    (ite (= r1 (/ 1.0 1298074214633706907132624082305024.0))
+                                                                    (L_ar_inf
+                                                                    a7)
+                                                                    (L_ar_zero
+                                                                    a7)))))))
+                                                                (= (select a5 i) 
+                                                                (L_ar_chain
+                                                                  (select a6 i)
+                                                                  (select a i))))))))))))))))))))))))))))))))))))
+
+(check-sat)

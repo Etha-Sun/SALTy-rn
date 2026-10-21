@@ -1,0 +1,41 @@
+[ { "strategy": "TransposeHavoc2", "header": "Havoc", "tactic": "Wp.havoc",
+    "params": {},
+    "select": { "select": "inside-goal", "occur": 0,
+                "target": "let a_0 = Mptr_21[(global L_dst0_2851)] in\nlet a_1 = (shift_uint32 a_0 0) in\nlet x_0 = Mint_40[(global L_OS_2855)] in\nlet x_1 = Mint_40[(global L_W_2852)] in\nlet x_2 = (x_0*x_1) in\nlet a_2 = (global L_v_2886) in\nlet a_3 =\n    (shift_uint32 a_0 (((x_1-v_4)*x_0)+Mint_40[(global L_H_2853)]-v_0)) in\n(memcpy\n  (memcpy\n    (memcpy (memcpy Mint_38 a_1 Mint_undef_4 a_1 x_2) a_1 Mint_undef_3 a_1\n      x_2) a_2 Mint_undef_2 a_2 32) a_3 Mint_undef_0 a_3\n  (1+\n   (((if (v_4<=31) then v_4 else 32)-1)*\n    (Mint_40[(global P_output_stride_2839)] div 4))))\n  [(shift_uint32 (shiftfield_F5_lane a_2) i_23)]",
+                "pattern": "[]memcpyshift_uint32memcpyshift_uint32" },
+    "children": { "Unassigned": [],
+                  "Assigned": [ { "strategy": "TransposeHavoc1",
+                                  "header": "Havoc", "tactic": "Wp.havoc",
+                                  "params": {},
+                                  "select": { "select": "inside-goal",
+                                              "occur": 0,
+                                              "target": "let a_0 = (shift_uint32 Mptr_21[(global L_dst0_2851)] 0) in\nlet x_0 = (Mint_40[(global L_OS_2855)]*Mint_40[(global L_W_2852)]) in\nlet a_1 = (global L_v_2886) in\n(memcpy\n  (memcpy (memcpy Mint_38 a_0 Mint_undef_4 a_0 x_0) a_0 Mint_undef_3 a_0 x_0)\n  a_1 Mint_undef_2 a_1 32)[(shift_uint32 (shiftfield_F5_lane a_1) i_23)]",
+                                              "pattern": "[]memcpyshift_uint32memcpyglobal" },
+                                  "children": { "Unassigned": [ { "strategy": "TransposeFilter",
+                                                                  "header": "Filter",
+                                                                  "tactic": "Wp.filter",
+                                                                  "params": 
+                                                                    { "anti": false },
+                                                                  "select": 
+                                                                    { "select": "clause-goal",
+                                                                    "target": "let a_0 = (shift_uint32 Mptr_21[(global L_dst0_2851)] 0) in\nlet x_0 = (Mint_40[(global L_OS_2855)]*Mint_40[(global L_W_2852)]) in\nlet a_1 = (shift_uint32 (shiftfield_F5_lane (global L_v_2886)) i_23) in\n(memcpy (memcpy Mint_38 a_0 Mint_undef_4 a_0 x_0) a_0 Mint_undef_3 a_0 x_0)\n  [a_1]=Mint_undef_0[a_1]",
+                                                                    "pattern": "=[][]memcpyshift_uint32$Mint_undef" },
+                                                                  "children": 
+                                                                    { "Filter": 
+                                                                    [ { "prover": "CVC5:1.2.1",
+                                                                    "verdict": "valid",
+                                                                    "time": 0.0402 } ] } } ],
+                                                "Assigned": [ { "strategy": "TransposeFilter",
+                                                                "header": "Filter",
+                                                                "tactic": "Wp.filter",
+                                                                "params": 
+                                                                  { "anti": false },
+                                                                "select": 
+                                                                  { "select": "clause-goal",
+                                                                    "target": "let a_0 = (shift_uint32 (shiftfield_F5_lane (global L_v_2886)) i_23) in\nMint_undef_2[a_0]=Mint_undef_0[a_0]",
+                                                                    "pattern": "=[][]$Mint_undefshift_uint32$Mint_undef" },
+                                                                "children": 
+                                                                  { "Filter": 
+                                                                    [ { "prover": "CVC5:1.2.1",
+                                                                    "verdict": "valid",
+                                                                    "time": 0.155 } ] } } ] } } ] } } ]

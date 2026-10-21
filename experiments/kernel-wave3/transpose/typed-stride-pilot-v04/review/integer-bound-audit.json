@@ -1,0 +1,29 @@
+{
+  "notation": {
+    "s": "stride",
+    "n": "vl",
+    "k": "loop i",
+    "q": "s/4",
+    "M": "PTRDIFF_MAX = 2^63-1",
+    "N": "1+(n-1)*q"
+  },
+  "existing_contract_and_loop_facts": [
+    "0<=k<n<=32",
+    "0<s<=M",
+    "s%4==0",
+    "n*s<=M"
+  ],
+  "derived": [
+    "n>=1 and q>=1 and s=4*q",
+    "0<=k*q<1+(n-1)*q=N",
+    "q<=M/4<2^64",
+    "n*q<=M/4 and k*q<=n*q-q<=M/4-1<2^64",
+    "to_uint64(q)=q; to_uint64(k*to_uint64(q))=k*q"
+  ],
+  "new_public_or_private_preconditions": [],
+  "logical_lemma_or_helper_added": false,
+  "reason_no_helper_added": "The direct one-goal RTE clear/unfold proof succeeded with the original contracts, so a new global/helper dependency is unnecessary.",
+  "separate_memory_debt": "valid_rw over the original span must survive local allocation-map updates; integer bounds alone do not establish that frame transfer. The actual RTE proof checked the combined obligation.",
+  "Typed_units": "MemTyped.length_of_object for scalar integer is one model cell; shift_uint32/valid spans here use typed cells. Ordinary C byte stride is divided by sizeof(uint32_t)=4 before the typed index.",
+  "scope": "Human derivation audited against exact sequent; not presented as an independently checked universal integer theorem."
+}

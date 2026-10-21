@@ -1,0 +1,21 @@
+104: 
+105: let add_cacheable n (p,r) = if cacheable p r then succ n else n
+106: let add_cached n (p,r) = if cacheable p r && r.cached then succ n else n
+107: 
+108: let results ~smoke results =
+109:   let (p,r) = VCS.best results in
+110:   let verdict = if smoke then vsmoked r.verdict else r.verdict in
+111:   let is v = if verdict == v then 1 else 0 in
+112:   let proved = is Valid in
+113:   let timeout = is Timeout + is Stepout in
+114:   let failed = is Failed in
+115:   let unknown = is Unknown in
+116:   let noresult = 1 - proved - timeout - failed - unknown in
+117:   (* ENSURES: noresult <= 0 && subgoals result == 1 *)
+118:   { (* returns verdict of provers, not verdict for the (smoked) goal *)
+119:     best = r.verdict ; tactics = 0 ;
+120:     proved ; timeout ; unknown ; failed ; noresult ;
+121:     cached = List.fold_left add_cached 0 results ;
+122:     cacheable = List.fold_left add_cacheable 0 results ;
+123:     provers =
+124:       if p = Qed then [Qed,if smoke then qsmoked r else pqed r]

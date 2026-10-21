@@ -1,0 +1,46 @@
+历史推进记录（2026-10-20 UTC，局部计数不相加；整核新增0）：
+21:28 UTC f32-vsqrt：4个原caller断言及4个新增调用前提，合计8/8；正合并稳定候选，完整IEEE关系仍未证。
+21:32 UTC 清单纠正：qu8/qs8转换在基线已收录(994/994、957/957)；误选旧seed，停止新增打包，转向21项待证。总数仍16。
+21:33 UTC f32-f16-vcvt：新fabs模型的六函数95/95经独立源码重建复验通过；模型与输入hash不变。仍未整核通过。
+21:35 UTC f32-vsqrt：四个store函数完整body诊断48/48；两条新增codec引理均实际证明，全globals8/8。完整IEEE关系仍待证。
+21:35 UTC qu8旧seed：独立原checker也为896/897；v3多余全量已行政停止，保留来源，不作新增或失败计数。
+21:40 UTC f32-vsqrt：v23独立重建复验store48/48、globals8/8；正反控制合格，3418个模型文件及输入均未变。
+21:40 UTC f32-vsqrt：同一v23候选helper闭包161/162，唯一剩余为完整IEEE sqrt关系；caller和RTE仍单独检查。
+21:42 UTC f32-vrndne：4个caller前提已推出，但依赖4条未证新cut；暂不计净关闭，继续查store前后输入frame。
+21:44 UTC f32-vsqrt：同v23 caller8/8，另补调用前提7/7、caller RTE11/11；三个主目标及完整IEEE关系仍待证。
+21:52 UTC 检查点：本地feat/shim-c已集中提交6e3c0596；本轮新增整核仍0，继续补证。
+21:52 UTC f32-vsqrt：v24三个主目标1/3，原harness_all及两个策略子目标已闭合；独立复验待跑。
+21:52 UTC f32-vrndne：纯地址separation helper本体3/3，正检查主程序连接；连接通过前仍不计原caller净关闭。
+21:56 UTC f32-vsqrt：原harness_all独立重建1/1通过；两个checked子目标均闭，3418模型输入前后同。仍非整核。
+21:56 UTC f32-vrndne：v6 main49/49、body12/12、globals14/14及控制齐；root独立并行复验中。
+21:59 UTC f32-vrndne：v6 root独立main49/49、sep3/3、join9/9、globals14/14及控制通过；原caller局部净关闭3。
+22:14 UTC f32-vsqrt：root独立原native helper116/117，唯一IEEE关系未过，3418模型输入前后同。
+22:14 UTC x32-transposec：新两个辅助函数body5/5；其4个调用前提及原row仍在检查。
+22:14 UTC 诊断入口：已提取vcmul唯一目标、真实公式/源码/锁定模型及OOM反馈；开始单个SMT trace实验。
+22:18 UTC f32-f16-vcvt：word-lane原型201/207正义务，另2负控符合预期；四reinterpret已过，六条上游仍未证。
+22:18 UTC x32-transposec：v02漏打包旧shim注释，行政停止并保留记录；v03补全且逐文件重建一致，重新验证中。
+22:18 UTC f32-vcmul：六份SMT导出逐字一致；1GiB为OOM，4GiB/60s为timeout，未增加净关闭。
+22:26 UTC f32-f16-vcvt：v3 raw234/241；两负控如预期，5条正义务未证；encode绿仍依赖未证inverse，不能计闭包。
+22:26 UTC x32-transposec：v03 core10/19，新增两个调用前提未过；v04改传原始尺寸，辅助body5/5，core仍在跑。
+22:26 UTC 完整覆盖：sqrt同一v26闭包及完整main、round79函数闭包并行检查，结果以最终raw为准。
+22:32 UTC f32-vsqrt：root同一v26完整scope541/550、main225/233，目标集合一致；9个唯一剩余已列依赖。
+22:32 UTC f32-vrndne：root完整79函数scope1580/1710、130待证；不能用旧49项子集描述完整main。
+22:32 UTC f32-f16-vcvt：raw接口全136正义务fresh独立复验通过，false负控仍未过；不借未证abs/inverse合同。
+22:32 UTC 工具对照：同一inverse SMT在Z3 4.12.5/5.3.1均30s timeout；不升级固定profile。
+22:38 UTC x32-transposec：v05 core13/19、helper5/5；原row和索引已过，依赖仍未闭且vectorframe回退，整链净关闭0。
+22:38 UTC f32-vsqrt：v28 root独立helper20/20、caller7/7；两个旧main点有完整局部支持，未重算全scope。
+22:40 UTC 阶段整合：feat/shim-c本地集中提交7d4e1289（本轮第2次）；正式清单仍16，继续补依赖。
+22:55 UTC 诊断工具：实际读取sqrt目标180处Term.Fun，归并28个真实内部名/导出link/arity；精确公式与源码均唯一，模型3418未变。
+22:55 UTC f16共享接口：显式局部赋值产生真实编码store，但51/54仍有encode后置未证；两负控如预期，不计完整闭包。
+22:55 UTC 转置新C变体：pointer小scope4/9，原kernel未变、5目标仍开；不扩大整核重构。
+23:00 UTC 诊断工具：直接按exact goal输出公式；round单目标7.27s，全部打印159.84s。前者输入锁一致；后者运行中工具更新导致hash gate拒绝。
+23:00 UTC f16共享编码：56正义务两次fresh全部通过，模型3500与实际输入不变；原kernel及任意word逆映射仍未证。
+23:00 UTC 转置：最早纯指针建立目标经sound删无关heap假设后6.27s通过，CVC5仅0.119s；仅单目标诊断。
+23:07 UTC 转置地址变体：统一9个pointer目标9/9，正负控合格；原kernel身份未改变，RVV完整body仍未证。
+23:07 UTC round：range caller5/5、store-join body2/2；两次量词实例均checked，8个上游caller前提仍开，暂不计整链关闭。
+23:07 UTC f16：真实三字store body18/18，完整181目标闭包在重跑；不借helper合同提前计完成。
+23:09 UTC round：同v10 caller/cast20/20，包含store-join八个旧失败前提及新增cast cut；本体/全局/控制正同快照复验，后续完整scope不做减法推算。
+23:09 UTC f16新shim小闭包：21函数179正义务全过、2精确负控未证；含真实load→decode→fabs→encode→store，root fresh重放中。原halfword整核仍未证。
+23:09 UTC 转置：root独立9/9重放通过；原模型9975文件未变，仍仅RVV地址变体的pointer scope。
+23:15 UTC sqrt：v38原harness目标root独立1/1、正负控合格；35函数完整closure开始fresh重放，IEEE原义务仍保留。
+23:15 UTC f16：179正义务独立fresh复验通过，181唯一goal集与3520实际输入一致；正式清单仍16。

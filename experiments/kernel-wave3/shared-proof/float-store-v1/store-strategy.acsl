@@ -1,0 +1,16 @@
+/*@ \wp::strategy VmemSMT: \prover("cvc5",30),\prover("z3",30);
+ \wp::strategy VmemAddress:
+ \tactic("Wp.unfold",\ingoal(shift_float32(P,I)),\children(VmemAddress)),
+ \tactic("Wp.unfold",\incontext(shift_float32(P,I)),\children(VmemAddress)),VmemSMT;
+ \wp::strategy VmemFrame:
+ \tactic("Wp.unfold",\incontext(separated(P,N,Q,K)),\children(VmemAddress)),VmemAddress;
+ \wp::strategy VmemIncluded:
+ \tactic("Wp.valid",\ingoal(included(P,N,Q,K)),\children(VmemAddress)),VmemFrame;
+ \wp::strategy VmemPoint:
+ \tactic("Wp.cut",\ingoal(P_same_float(R,A[J])),\ingoal(repr_encode32(A[I])),\param("case","CASES"),\param("clause",J==I),\children(VmemIncluded)),VmemIncluded;
+ \wp::strategy VmemExitRewrite:
+ \tactic("Wp.TacRewrite.Left",\ingoal(memcpy(M,P,U,P,4*I)),\incontext(E:I==V),\select(E),\children(VmemPoint)),VmemPoint;
+ \wp::strategy VmemStore:
+ \tactic("Wp.cut",\ingoal(memcpy(M,P,U,P,4*I)),\incontext(I<=V),\incontext(V<=I),\param("clause",I==V),\children(VmemExitRewrite)),VmemPoint;
+ \wp::proof VmemStore:vst1q_f32,vst1_f32,__riscv_vse32_v_f32m8,vst1_lane_f32;
+*/

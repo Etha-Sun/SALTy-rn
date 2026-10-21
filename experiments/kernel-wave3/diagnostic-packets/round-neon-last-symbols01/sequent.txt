@@ -1,0 +1,41 @@
+Exact generated goal: bytes_extensions_acsl-bits_proof_neon_lane_assert_27
+Let a = L_unary_round_abs(x).
+Let r = repr_decode32(1258291200).
+Let a_1 = L_unary_abs(x).
+Assume {
+  (* Pre-condition *)
+  Have: P_same_float(vx_0, x).
+  (* Pre-condition *)
+  Have: P_same_float(vabs_0, a_1).
+  (* Pre-condition *)
+  Have: P_same_float(vmagic_0, r).
+  (* Pre-condition *)
+  Have: P_same_float(vrnd1_0, add_f32(vabs_0, vmagic_0)).
+  (* Pre-condition *)
+  Have: P_same_float(vrnd_0, L_fp_sub32(vrnd1_0, vmagic_0)).
+  (* Pre-condition *)
+  Have: ((!is_NaN_f32(vrnd_0)) ->
+      P_same_float(vy_0,
+        repr_decode32(lor(land(2147483647, repr_encode32(vrnd_0)),
+          land(2147483648, repr_encode32(vx_0)))))).
+  (* Else *)
+  Have: !ne_f32(x, x).
+  (* Else *)
+  Have: !lt_f32(vmagic_0, vabs_0).
+  (* Assertion *)
+  Have: !is_NaN_f32(vx_0).
+  (* Call 'proof_lt_abs_cong' *)
+  Have: !lt_f32(L_unary_abs(vmagic_0), L_unary_abs(vx_0)).
+  (* Call 'proof_round_cong' *)
+  Have: P_same_float(vrnd_0, a).
+  (* Assertion *)
+  Have: !lt_f32(r, a_1).
+  (* Then *)
+  Have: ne_f32(vrnd_0, vrnd_0).
+  (* Assertion *)
+  Have: is_NaN_f32(vy_0).
+  (* Assertion *)
+  Have: is_NaN_f32(a).
+}
+Prove: is_NaN_f32(L_unary_value(x)).
+

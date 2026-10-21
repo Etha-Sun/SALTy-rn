@@ -1,0 +1,141 @@
+; Formula fragment only; full original SMT background is required. Not a standalone solver proof.
+;; Goal "wp_goal"
+(assert
+  (not
+  (let ((r (fp.to_real ((_ to_fp 8 24) RNE 5192296858534828000000000000000000.0))))
+    (forall ((S S21) (i Int) (i1 Int) (f Float32) (i2 Int) (i3 Int) (t2 (Array Int (Array Int Int))) (S1 S21) (S2 S21) (S3 S21) (S4 S21) (S5 S21) (i4 Int))
+      (let ((a (F21_lane S5)))
+        (let ((x (to_uint64 (+ 1 i2))))
+          (let ((a1 (F21_lane S)))
+            (let ((a2 (select a1 i2)))
+              (let ((r1 (fp.to_real f)))
+                (let ((a3 (F21_lane S4)))
+                  (let ((a4 (select a1 i3)))
+                    (=>
+                      (= (select a 0) 0)
+                      (=>
+                        (<= 0 i4)
+                        (=>
+                          (<= i2 i4)
+                          (=>
+                            (<= 0 i3)
+                            (=>
+                              (<= 0 i2)
+                              (=>
+                                (< i2 i4)
+                                (=>
+                                  (<= x i4)
+                                  (=>
+                                    (< i3 x)
+                                    (=>
+                                      (<= i4 32)
+                                      (=>
+                                        (IsS21 S5)
+                                        (=>
+                                          (IsS21 S4)
+                                          (=>
+                                            (IsS21 S3)
+                                            (=>
+                                              (IsS21 S2)
+                                              (=>
+                                                (IsS21 S1)
+                                                (=>
+                                                  (IsS21 S)
+                                                  (=>
+                                                    (framed t2)
+                                                    (=>
+                                                      (sconst t2)
+                                                      (=>
+                                                        (bytes t2)
+                                                        (=>
+                                                          (is_uint32 i1)
+                                                          (=>
+                                                            (is_uint32 i)
+                                                            (=>
+                                                              (is_uint64 i4)
+                                                              (=>
+                                                                (is_uint64
+                                                                  i2)
+                                                                (=>
+                                                                  (is_uint32
+                                                                    a2)
+                                                                  (=>
+                                                                    (ite (fp.eq f (fp #b0 #b11101111 #b00000000000000000000000))
+                                                                    (and
+                                                                    (and
+                                                                    (and
+                                                                    (= S4 S2)
+                                                                    (= 
+                                                                    (L_ar_inf
+                                                                    a2) i))
+                                                                    (= 
+                                                                    (S212
+                                                                    (store 
+                                                                    (F21_lane
+                                                                    S2) i2 i)) S1))
+                                                                    (<= i2 31))
+                                                                    (and
+                                                                    (and
+                                                                    (and
+                                                                    (= S4 S3)
+                                                                    (= 
+                                                                    (L_ar_zero
+                                                                    a2) i1))
+                                                                    (= 
+                                                                    (S212
+                                                                    (store 
+                                                                    (F21_lane
+                                                                    S3) i2 i1)) S1))
+                                                                    (<= i2 31)))
+                                                                    (=>
+                                                                    (or
+                                                                    (= (fp.to_real ((_ to_fp 8 24) RNE (/ 19259299443872359.0 25000000000000000000000000000000000000000000000000.0))) r1)
+                                                                    (= r r1))
+                                                                    (=>
+                                                                    (forall 
+                                                                    ((i5 Int))
+                                                                    (=>
+                                                                    (< 0 i5)
+                                                                    (=>
+                                                                    (<= i5 31)
+                                                                    (= (select a i5) 0))))
+                                                                    (=>
+                                                                    (forall 
+                                                                    ((i5 Int))
+                                                                    (=>
+                                                                    (<= 0 i5)
+                                                                    (=>
+                                                                    (<= i5 31)
+                                                                    (= (select a i5) 0))))
+                                                                    (=>
+                                                                    (forall 
+                                                                    ((i5 Int))
+                                                                    (=>
+                                                                    (<= i2 i5)
+                                                                    (=>
+                                                                    (<= i5 31)
+                                                                    (= (select a3 i5) 0))))
+                                                                    (=>
+                                                                    (forall 
+                                                                    ((i5 Int))
+                                                                    (let ((a5 (select a1 i5)))
+                                                                    (=>
+                                                                    (<= 0 i5)
+                                                                    (=>
+                                                                    (< i5 i2)
+                                                                    (= (select a3 i5) 
+                                                                    (ite (= r r1)
+                                                                    (L_ar_inf
+                                                                    a5)
+                                                                    (L_ar_zero
+                                                                    a5)))))))
+                                                                    (= (select 
+                                                                    (F21_lane
+                                                                    S1) i3) 
+                                                                    (ite (= r r1)
+                                                                    (L_ar_inf
+                                                                    a4)
+                                                                    (L_ar_zero
+                                                                    a4)))))))))))))))))))))))))))))))))))))))))))
+
+(check-sat)

@@ -1,0 +1,190 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v16/source/extensions.driver", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "16", "-wp-auto-depth", "12", "-wp-debug", "1", "-wp-msg-key", "shell,strategy,tactical", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v16/diagnostics/width-chain01/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v16/diagnostics/width-chain01/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v16/diagnostics/width-chain01/.session", "-wp-print", "-wp-fct", "dag_two_native,dag_four_native,dag_eight_native,dag_sixteen_native,dag_thirtyone_native", "-wp-prop", "dag_two_width,dag_four_width,dag_eight_width,dag_sixteen_width,dag_thirtyone_width", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v16/prototype.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing prototype.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function dag_two_native
+[rte:annot] annotating function dag_four_native
+[rte:annot] annotating function dag_eight_native
+[rte:annot] annotating function dag_sixteen_native
+[rte:annot] annotating function dag_thirtyone_native
+[wp] 5 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_dag_two_native_ensures_dag_two_width (Qed 4ms) (CVC5 1.2s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_four_native_ensures_dag_four_width (Qed 7ms) (CVC5 1.4s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_eight_native_ensures_dag_eight_width (Qed 4ms) (CVC5 3.0s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_sixteen_native_ensures_dag_sixteen_width (Qed 4ms) (CVC5 4.3s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_width (Qed 8ms) (CVC5 6.9s) (Cache miss 1)
+[wp] Proved goals:    5 / 5
+  CVC5:            5
+
+Goal Post-condition 'dag_two_width' in 'dag_two_native':
+Let x_1 = dag_two_native_0.F24_dag_interval_lo.
+Let x_2 = a.F24_dag_interval_lo.
+Let x_3 = a.F24_dag_interval_hi.
+Let x_4 = dag_two_native_0.F24_dag_interval_hi.
+Let x_5 = -lo_0.
+Assume {
+  Type: IsS24_dag_interval(a) /\ IsS24_dag_interval(dag_two_native_0) /\
+      is_uint32(hi_0) /\ is_uint32(lo_0) /\ is_uint32(x_2) /\ is_uint32(x_3).
+  (* Pre-condition *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+  (* Call 'dag_step_native' *)
+  Have: (x_2 = L_dag_lo1(x, lo_0, hi_0)) /\
+      (x_3 = L_dag_hi1(x, lo_0, hi_0)) /\ (0 <= x_2) /\ (x_2 < x_3) /\
+      (x_3 <= (x_2 + ((1 + hi_0 - lo_0) / 2))) /\ (x_3 <= 1602224128) /\
+      ((((1 + lo_0) = hi_0) -> ((x_2 = lo_0) /\ (x_3 = hi_0)))).
+  (* Call 'dag_step_native' *)
+  Have: (x_1 = L_dag_lo1(x, x_2, x_3)) /\ (x_4 = L_dag_hi1(x, x_2, x_3)) /\
+      (0 <= x_1) /\ (x_1 < x_4) /\ (x_4 <= (x_1 + ((1 + x_3 - x_2) / 2))) /\
+      (x_4 <= 1602224128) /\
+      (((x_3 = (1 + x_2)) -> ((x_1 = x_2) /\ (x_4 = x_3)))).
+}
+Prove: x_4 <= (x_1 + ((3 + hi_0 - lo_0) / 4)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'dag_four_width' in 'dag_four_native':
+Let x_1 = dag_four_native_0.F24_dag_interval_lo.
+Let x_2 = c.F24_dag_interval_lo.
+Let x_3 = c.F24_dag_interval_hi.
+Let x_4 = dag_four_native_0.F24_dag_interval_hi.
+Let x_5 = b.F24_dag_interval_lo.
+Let x_6 = b.F24_dag_interval_hi.
+Let x_7 = a.F24_dag_interval_lo.
+Let x_8 = a.F24_dag_interval_hi.
+Let x_9 = -lo_0.
+Assume {
+  Type: IsS24_dag_interval(a) /\ IsS24_dag_interval(b) /\
+      IsS24_dag_interval(c) /\ IsS24_dag_interval(dag_four_native_0) /\
+      is_uint32(hi_0) /\ is_uint32(lo_0) /\ is_uint32(x_7) /\
+      is_uint32(x_8) /\ is_uint32(x_5) /\ is_uint32(x_6) /\ is_uint32(x_2) /\
+      is_uint32(x_3).
+  (* Pre-condition *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+  (* Call 'dag_step_native' *)
+  Have: (x_7 = L_dag_lo1(x, lo_0, hi_0)) /\
+      (x_8 = L_dag_hi1(x, lo_0, hi_0)) /\ (0 <= x_7) /\ (x_7 < x_8) /\
+      (x_8 <= (x_7 + ((1 + hi_0 - lo_0) / 2))) /\ (x_8 <= 1602224128) /\
+      ((((1 + lo_0) = hi_0) -> ((x_7 = lo_0) /\ (x_8 = hi_0)))).
+  (* Call 'dag_step_native' *)
+  Have: (x_5 = L_dag_lo1(x, x_7, x_8)) /\ (x_6 = L_dag_hi1(x, x_7, x_8)) /\
+      (0 <= x_5) /\ (x_5 < x_6) /\ (x_6 <= (x_5 + ((1 + x_8 - x_7) / 2))) /\
+      (x_6 <= 1602224128) /\
+      (((x_8 = (1 + x_7)) -> ((x_5 = x_7) /\ (x_6 = x_8)))).
+  (* Call 'dag_step_native' *)
+  Have: (x_2 = L_dag_lo1(x, x_5, x_6)) /\ (x_3 = L_dag_hi1(x, x_5, x_6)) /\
+      (0 <= x_2) /\ (x_2 < x_3) /\ (x_3 <= (x_2 + ((1 + x_6 - x_5) / 2))) /\
+      (x_3 <= 1602224128) /\
+      (((x_6 = (1 + x_5)) -> ((x_2 = x_5) /\ (x_3 = x_6)))).
+  (* Call 'dag_step_native' *)
+  Have: (x_1 = L_dag_lo1(x, x_2, x_3)) /\ (x_4 = L_dag_hi1(x, x_2, x_3)) /\
+      (0 <= x_1) /\ (x_1 < x_4) /\ (x_4 <= (x_1 + ((1 + x_3 - x_2) / 2))) /\
+      (x_4 <= 1602224128) /\
+      (((x_3 = (1 + x_2)) -> ((x_1 = x_2) /\ (x_4 = x_3)))).
+}
+Prove: x_4 <= (x_1 + ((15 + hi_0 - lo_0) / 16)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'dag_eight_width' in 'dag_eight_native':
+Let x_1 = dag_eight_native_0.F24_dag_interval_lo.
+Let x_2 = a.F24_dag_interval_lo.
+Let x_3 = a.F24_dag_interval_hi.
+Let x_4 = dag_eight_native_0.F24_dag_interval_hi.
+Let x_5 = -lo_0.
+Assume {
+  Type: IsS24_dag_interval(a) /\ IsS24_dag_interval(dag_eight_native_0) /\
+      is_uint32(hi_0) /\ is_uint32(lo_0) /\ is_uint32(x_2) /\ is_uint32(x_3).
+  (* Pre-condition *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+  (* Call 'dag_four_native' *)
+  Have: (x_2 = L_dag_lo4(x, lo_0, hi_0)) /\
+      (x_3 = L_dag_hi4(x, lo_0, hi_0)) /\ (0 <= x_2) /\ (x_2 < x_3) /\
+      (x_3 <= (x_2 + ((15 + hi_0 - lo_0) / 16))) /\ (x_3 <= 1602224128).
+  (* Call 'dag_four_native' *)
+  Have: (x_1 = L_dag_lo4(x, x_2, x_3)) /\ (x_4 = L_dag_hi4(x, x_2, x_3)) /\
+      (0 <= x_1) /\ (x_1 < x_4) /\
+      (x_4 <= (x_1 + ((15 + x_3 - x_2) / 16))) /\ (x_4 <= 1602224128).
+}
+Prove: x_4 <= (x_1 + ((255 + hi_0 - lo_0) / 256)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'dag_sixteen_width' in 'dag_sixteen_native':
+Let x_1 = dag_sixteen_native_0.F24_dag_interval_lo.
+Let x_2 = a.F24_dag_interval_lo.
+Let x_3 = a.F24_dag_interval_hi.
+Let x_4 = dag_sixteen_native_0.F24_dag_interval_hi.
+Let x_5 = -lo_0.
+Assume {
+  Type: IsS24_dag_interval(a) /\ IsS24_dag_interval(dag_sixteen_native_0) /\
+      is_uint32(hi_0) /\ is_uint32(lo_0) /\ is_uint32(x_2) /\ is_uint32(x_3).
+  (* Pre-condition *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+  (* Call 'dag_eight_native' *)
+  Have: (x_2 = L_dag_lo8(x, lo_0, hi_0)) /\
+      (x_3 = L_dag_hi8(x, lo_0, hi_0)) /\ (0 <= x_2) /\ (x_2 < x_3) /\
+      (x_3 <= (x_2 + ((255 + hi_0 - lo_0) / 256))) /\ (x_3 <= 1602224128).
+  (* Call 'dag_eight_native' *)
+  Have: (x_1 = L_dag_lo8(x, x_2, x_3)) /\ (x_4 = L_dag_hi8(x, x_2, x_3)) /\
+      (0 <= x_1) /\ (x_1 < x_4) /\
+      (x_4 <= (x_1 + ((255 + x_3 - x_2) / 256))) /\ (x_4 <= 1602224128).
+}
+Prove: x_4 <= (x_1 + ((65535 + hi_0 - lo_0) / 65536)).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'dag_thirtyone_width' in 'dag_thirtyone_native':
+Let x_1 = dag_thirtyone_native_0.F24_dag_interval_lo.
+Let x_2 = d.F24_dag_interval_lo.
+Let x_3 = d.F24_dag_interval_hi.
+Let x_4 = dag_thirtyone_native_0.F24_dag_interval_hi.
+Let x_5 = c.F24_dag_interval_lo.
+Let x_6 = c.F24_dag_interval_hi.
+Let x_7 = b.F24_dag_interval_lo.
+Let x_8 = b.F24_dag_interval_hi.
+Let x_9 = a.F24_dag_interval_lo.
+Let x_10 = a.F24_dag_interval_hi.
+Assume {
+  Type: IsS24_dag_interval(a) /\ IsS24_dag_interval(b) /\
+      IsS24_dag_interval(c) /\ IsS24_dag_interval(d) /\
+      IsS24_dag_interval(dag_thirtyone_native_0) /\ is_uint32(hi_0) /\
+      is_uint32(lo_0) /\ is_uint32(x_9) /\ is_uint32(x_10) /\
+      is_uint32(x_7) /\ is_uint32(x_8) /\ is_uint32(x_5) /\ is_uint32(x_6) /\
+      is_uint32(x_2) /\ is_uint32(x_3).
+  (* Pre-condition *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+  (* Call 'dag_sixteen_native' *)
+  Have: (x_9 = L_dag_lo16(x, lo_0, hi_0)) /\
+      (x_10 = L_dag_hi16(x, lo_0, hi_0)) /\ (0 <= x_9) /\ (x_9 < x_10) /\
+      (x_10 <= (x_9 + ((65535 + hi_0 - lo_0) / 65536))) /\
+      (x_10 <= 1602224128).
+  (* Call 'dag_eight_native' *)
+  Have: (x_7 = L_dag_lo8(x, x_9, x_10)) /\ (x_8 = L_dag_hi8(x, x_9, x_10)) /\
+      (0 <= x_7) /\ (x_7 < x_8) /\
+      (x_8 <= (x_7 + ((255 + x_10 - x_9) / 256))) /\ (x_8 <= 1602224128).
+  (* Call 'dag_four_native' *)
+  Have: (x_5 = L_dag_lo4(x, x_7, x_8)) /\ (x_6 = L_dag_hi4(x, x_7, x_8)) /\
+      (0 <= x_5) /\ (x_5 < x_6) /\
+      (x_6 <= (x_5 + ((15 + x_8 - x_7) / 16))) /\ (x_6 <= 1602224128).
+  (* Call 'dag_two_native' *)
+  Have: (x_2 = L_dag_lo2(x, x_5, x_6)) /\ (x_3 = L_dag_hi2(x, x_5, x_6)) /\
+      (0 <= x_2) /\ (x_2 < x_3) /\ (x_3 <= (x_2 + ((3 + x_6 - x_5) / 4))) /\
+      (x_3 <= 1602224128).
+  (* Call 'dag_step_native' *)
+  Have: (x_1 = L_dag_lo1(x, x_2, x_3)) /\ (x_4 = L_dag_hi1(x, x_2, x_3)) /\
+      (0 <= x_1) /\ (x_1 < x_4) /\ (x_4 <= (x_1 + ((1 + x_3 - x_2) / 2))) /\
+      (x_4 <= 1602224128) /\
+      (((x_3 = (1 + x_2)) -> ((x_1 = x_2) /\ (x_4 = x_3)))).
+}
+Prove: x_4 = (1 + x_1).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+[wp] Logging keys: tactical,strategy,shell.

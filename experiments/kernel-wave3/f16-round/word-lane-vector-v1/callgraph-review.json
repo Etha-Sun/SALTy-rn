@@ -1,0 +1,232 @@
+{
+  "scope": "static selected47 internal body/caller graph and goal inventory; SMT host pending",
+  "source_callgraph_including_ghost": {
+    "wl_load_word": [],
+    "wl_decode": [],
+    "wl_encode_value": [],
+    "proof_abs_mask_shift": [],
+    "proof_abs_shift_arithmetic": [],
+    "proof_abs_mask_arithmetic": [
+      "proof_abs_mask_shift",
+      "proof_abs_shift_arithmetic"
+    ],
+    "wl_abs_word": [
+      "proof_abs_mask_arithmetic"
+    ],
+    "wrong_false": [],
+    "wrong_nan_inverse": [
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "proof_decode_native": [],
+    "ar_dup_inf": [
+      "wl_encode_value"
+    ],
+    "ar_dup_zero": [
+      "wl_encode_value"
+    ],
+    "ar_rvv_mul_inf": [
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_rvv_mul_zero": [
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_neon_mul_inf": [
+      "ar_dup_inf",
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_neon_mul_zero": [
+      "ar_dup_zero",
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_add_word": [
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_neon_chain": [
+      "ar_add_word",
+      "ar_neon_mul_inf",
+      "ar_neon_mul_zero"
+    ],
+    "ar_rvv_chain": [
+      "ar_add_word",
+      "ar_rvv_mul_inf",
+      "ar_rvv_mul_zero"
+    ],
+    "ar_make_bias": [],
+    "ar_emit_halfword": [],
+    "ar_neon_halfword": [
+      "ar_emit_halfword",
+      "ar_make_bias",
+      "ar_neon_chain",
+      "wl_abs_word"
+    ],
+    "ar_rvv_halfword": [
+      "ar_emit_halfword",
+      "ar_make_bias",
+      "ar_rvv_chain",
+      "wl_abs_word"
+    ],
+    "ar_halfword_equal": [
+      "ar_neon_halfword",
+      "ar_rvv_halfword"
+    ],
+    "ar_load_halfword_pair": [
+      "ar_neon_halfword",
+      "ar_rvv_halfword",
+      "wl_load_word"
+    ],
+    "control_ar_nan_sign": [
+      "ar_neon_halfword"
+    ],
+    "control_ar_negative_zero": [
+      "ar_rvv_halfword",
+      "proof_ar_zero_constant"
+    ],
+    "control_ar_positive_inf": [
+      "ar_neon_halfword",
+      "proof_ar_inf_constant"
+    ],
+    "control_ar_positive_zero": [
+      "ar_rvv_halfword",
+      "proof_ar_zero_constant"
+    ],
+    "wrong_ar_raw_nan_sign": [
+      "ar_neon_halfword"
+    ],
+    "proof_ar_zero_constant": [],
+    "proof_ar_inf_constant": [],
+    "vdupq_n_f32": [
+      "ar_dup_inf",
+      "ar_dup_zero"
+    ],
+    "vld1q_f32": [
+      "wl_load_word"
+    ],
+    "vreinterpretq_u32_f32": [],
+    "vreinterpretq_f32_u32": [],
+    "vabsq_f32": [
+      "wl_abs_word"
+    ],
+    "vmulq_f32": [
+      "ar_neon_mul_inf",
+      "ar_neon_mul_zero"
+    ],
+    "vaddq_f32": [
+      "ar_add_word"
+    ],
+    "__riscv_vle32_v_f32m8": [
+      "wl_load_word"
+    ],
+    "__riscv_vreinterpret_v_f32m8_u32m8": [],
+    "__riscv_vreinterpret_v_u32m8_f32m8": [],
+    "__riscv_vfabs_v_f32m8": [
+      "wl_abs_word"
+    ],
+    "__riscv_vfmul_vf_f32m8": [
+      "ar_rvv_mul_inf",
+      "ar_rvv_mul_zero"
+    ],
+    "__riscv_vfadd_vv_f32m8": [
+      "ar_add_word"
+    ],
+    "vector_neon_chain": [
+      "vaddq_f32",
+      "vdupq_n_f32",
+      "vmulq_f32",
+      "vreinterpretq_f32_u32",
+      "vreinterpretq_u32_f32"
+    ],
+    "vector_rvv_chain": [
+      "__riscv_vfadd_vv_f32m8",
+      "__riscv_vfmul_vf_f32m8",
+      "__riscv_vreinterpret_v_f32m8_u32m8",
+      "__riscv_vreinterpret_v_u32m8_f32m8"
+    ]
+  },
+  "all_reachable_nonstdlib_selected_callees_in_scope": true,
+  "stdlib_external_contracts": [
+    "memcpy exactly3scalar bodies, fixed3500native Bytes memcpy model"
+  ],
+  "new_vector_scale_requires": [
+    "vdupq_n_f32: x=2^112 or2^-110",
+    "vmulq_f32: every bword lane77800000 or08800000",
+    "RVV vfmul: scalarb=2^112 or2^-110 andvl<=32"
+  ],
+  "public_spec_delta": false,
+  "raw_sign_path": "vx loaded raw words; reinterpret pure word copy; sign shifts original vx, never arithmetic canonicalized NaN",
+  "scalar_summary_path": "vector mul scales=>ar_inf/ar_zero,vector add=>ar_add; 2 vector composition bodies claim ar_chain lane-wise without invoking scalar ar_halfword adapters",
+  "actual_inventory": {
+    "functions": 47,
+    "unique_goals": 491,
+    "Qedpassed": 364,
+    "pending_before_SMT": 127,
+    "callpre_total": 35,
+    "per_function": {
+      "wl_load_word": 9,
+      "wl_decode": 8,
+      "wl_encode_value": 16,
+      "proof_abs_mask_shift": 2,
+      "proof_abs_shift_arithmetic": 2,
+      "proof_abs_mask_arithmetic": 7,
+      "wl_abs_word": 8,
+      "wrong_false": 2,
+      "wrong_nan_inverse": 8,
+      "proof_decode_native": 2,
+      "ar_dup_inf": 6,
+      "ar_dup_zero": 6,
+      "ar_rvv_mul_inf": 9,
+      "ar_rvv_mul_zero": 9,
+      "ar_neon_mul_inf": 15,
+      "ar_neon_mul_zero": 15,
+      "ar_add_word": 12,
+      "ar_neon_chain": 10,
+      "ar_rvv_chain": 10,
+      "ar_make_bias": 3,
+      "ar_emit_halfword": 5,
+      "ar_neon_halfword": 12,
+      "ar_rvv_halfword": 12,
+      "ar_halfword_equal": 9,
+      "ar_load_halfword_pair": 18,
+      "control_ar_nan_sign": 6,
+      "control_ar_negative_zero": 6,
+      "control_ar_positive_inf": 6,
+      "control_ar_positive_zero": 6,
+      "wrong_ar_raw_nan_sign": 6,
+      "proof_ar_zero_constant": 2,
+      "proof_ar_inf_constant": 2,
+      "vdupq_n_f32": 16,
+      "vld1q_f32": 16,
+      "vreinterpretq_u32_f32": 11,
+      "vreinterpretq_f32_u32": 11,
+      "vabsq_f32": 15,
+      "vmulq_f32": 18,
+      "vaddq_f32": 16,
+      "__riscv_vle32_v_f32m8": 19,
+      "__riscv_vreinterpret_v_f32m8_u32m8": 11,
+      "__riscv_vreinterpret_v_u32m8_f32m8": 11,
+      "__riscv_vfabs_v_f32m8": 18,
+      "__riscv_vfmul_vf_f32m8": 20,
+      "__riscv_vfadd_vv_f32m8": 19,
+      "vector_neon_chain": 22,
+      "vector_rvv_chain": 19
+    }
+  },
+  "not_in_scope": [
+    "35 integer shim bodies and their loops/contracts",
+    "actual original test_neon/test_rvv/equivalent loop bodies and their new helper callpre",
+    "vector halfword ar_emit selection/narrow/pack equivalence",
+    "new shim to originalshim or hardware ISA correspondence"
+  ],
+  "host_scope_proved": false,
+  "original_kernel_vc_net_closed": 0
+}

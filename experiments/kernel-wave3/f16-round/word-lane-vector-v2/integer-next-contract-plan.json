@@ -1,0 +1,74 @@
+{
+  "scope": "read-only next-stage integer/store contract plan, not implemented; frozen v2 inputs untouched",
+  "required_integer_intrinsics35": [
+    "__riscv_vadd_vv_u16m4",
+    "__riscv_vadd_vx_u32m8",
+    "__riscv_vand_vx_u16m4",
+    "__riscv_vand_vx_u32m8",
+    "__riscv_vmaxu_vx_u32m8",
+    "__riscv_vmerge_vxm_u16m4",
+    "__riscv_vmsgtu_vx_u32m8_b4",
+    "__riscv_vnsrl_wx_u16m4",
+    "__riscv_vor_vv_u16m4",
+    "__riscv_vse16_v_u16m4",
+    "__riscv_vsetvl_e32m8",
+    "vadd_u16",
+    "vaddq_u16",
+    "vaddq_u32",
+    "vand_u16",
+    "vandq_u16",
+    "vandq_u32",
+    "vbsl_u16",
+    "vbslq_u16",
+    "vcgtq_u32",
+    "vcombine_u16",
+    "vdupq_n_u16",
+    "vdupq_n_u32",
+    "vext_u16",
+    "vget_low_u16",
+    "vmaxq_u32",
+    "vmovn_u32",
+    "vorr_u16",
+    "vorrq_u16",
+    "vreinterpret_u32_u16",
+    "vshrn_n_u32",
+    "vst1_lane_u16",
+    "vst1_lane_u32",
+    "vst1_u16",
+    "vst1q_u16"
+  ],
+  "lane_bridges": [
+    {
+      "source": "vaddq_u32 -> vandq_u32 -> vmaxq_u32 / RVV VX equivalents",
+      "summary": "ar_bias(raw&0x7fffffff)",
+      "needed_checks": "uint32 modulo add thenmask thenunsignedmax; lane instantiation at0..3/0..vl-1"
+    },
+    {
+      "source": "narrow / shift13 / shift16 / masks / u16add",
+      "summary": "ar_emit(raw,f) finiteuint16 modulo representation",
+      "needed_checks": "checked cast distribution across0fff/7c00/8000; carry modulo65536"
+    },
+    {
+      "source": "NEON UINT32_MAX mask narrowed toUINT16_MAX and bsl / RVVbool merge",
+      "summary": "(raw&7fffffff)>7f800000 ?7e00:mant+exp, OR originalrawsign",
+      "needed_checks": "preserveNaN rawsign; no arithmetic normalized NaN reverse map"
+    },
+    {
+      "source": "combine/getlow/vext",
+      "summary": "exact permutation halfword lanes",
+      "needed_checks": "4+4\u21928,low4, tailshift2 of4 lanes"
+    },
+    {
+      "source": "uint16stores",
+      "summary": "output active lanes equal ar_half(rawinputword)",
+      "needed_checks": "sameaddressreadwrite+frame forspan8/4/RVVvl/tail2/tail1; original n+3 input frame"
+    }
+  ],
+  "tail_word_pack_alternative_not_implemented": {
+    "problem": "original vreinterpret_u32_u16 memcpy packs4halves into2words; old vst1_lane_u32 byte-shift loop then public reads uint16 may require separate endian/bitcodec proof",
+    "option": "isolated newvariant uint32x2_t storesfour uint16 logical half lanes; reinterpret preserves these4halves, laneu32store(n) emits half[2n],half[2n+1] through uint16 stores; n=0 actualkernel call",
+    "public_behavior": "same two adjacent uint16 output observations on fixed little-endian model; originalkernels unchanged",
+    "boundary": "changes private C type/ABI and store implementation in separatelynamednewvariant; no originalshim/ISA equivalence claim; privatevalid uint16store requirements must actualcallerclose",
+    "fallback": "keep existingpack/bytecode and prove read_uint16 bitassembly exactly; no assumed crosswordcodec"
+  }
+}

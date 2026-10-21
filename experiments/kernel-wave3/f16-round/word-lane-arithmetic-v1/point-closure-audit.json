@@ -1,0 +1,235 @@
+{
+  "scope": "same-snapshot audit of arithmetic scalar/point equivalence dependencies; whole gate still false",
+  "actual_raw_sha256": "edb5d2e2a95a1bfa449829412b519109c9e494eda365822a1383ce42cccd224f",
+  "real_noncontrol_obligations": 205,
+  "all_real_noncontrol_pass": true,
+  "checked_callpre": {
+    "total": 22,
+    "all_pass": true
+  },
+  "exact_point_observation_obligations": [
+    {
+      "function": "ar_halfword_equal",
+      "property": "ar_halfword_equal_ensures",
+      "passed": true,
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00184,
+          "success": 1
+        }
+      ]
+    },
+    {
+      "function": "ar_load_halfword_pair",
+      "property": "ar_load_halfword_pair_ensures",
+      "passed": true,
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00794,
+          "success": 0
+        },
+        {
+          "prover": "CVC5:1.2.1",
+          "time": 0.889,
+          "success": 1
+        }
+      ]
+    },
+    {
+      "function": "ar_load_halfword_pair",
+      "property": "ar_load_halfword_pair_ensures_2",
+      "passed": true,
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00735,
+          "success": 0
+        },
+        {
+          "prover": "CVC5:1.2.1",
+          "time": 0.631,
+          "success": 1
+        }
+      ]
+    },
+    {
+      "function": "ar_load_halfword_pair",
+      "property": "ar_load_halfword_pair_ensures_3",
+      "passed": true,
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00651,
+          "success": 0
+        },
+        {
+          "prover": "CVC5:1.2.1",
+          "time": 0.792,
+          "success": 1
+        }
+      ]
+    },
+    {
+      "function": "ar_neon_halfword",
+      "property": "ar_neon_halfword_ensures",
+      "passed": true,
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00418,
+          "success": 0
+        },
+        {
+          "prover": "CVC5:1.2.1",
+          "time": 0.0261,
+          "success": 1
+        }
+      ]
+    },
+    {
+      "function": "ar_rvv_halfword",
+      "property": "ar_rvv_halfword_ensures",
+      "passed": true,
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00474,
+          "success": 0
+        },
+        {
+          "prover": "CVC5:1.2.1",
+          "time": 0.0188,
+          "success": 1
+        }
+      ]
+    }
+  ],
+  "source_callgraph": {
+    "wl_load_word": [],
+    "wl_decode": [],
+    "wl_encode_value": [],
+    "proof_abs_mask_shift": [],
+    "proof_abs_shift_arithmetic": [],
+    "proof_abs_mask_arithmetic": [
+      "proof_abs_mask_shift",
+      "proof_abs_shift_arithmetic"
+    ],
+    "wl_abs_word": [
+      "proof_abs_mask_arithmetic"
+    ],
+    "wrong_false": [],
+    "wrong_nan_inverse": [
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "proof_decode_native": [],
+    "ar_dup_inf": [
+      "wl_encode_value"
+    ],
+    "ar_dup_zero": [
+      "wl_encode_value"
+    ],
+    "ar_rvv_mul_inf": [
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_rvv_mul_zero": [
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_neon_mul_inf": [
+      "ar_dup_inf",
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_neon_mul_zero": [
+      "ar_dup_zero",
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_add_word": [
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_neon_chain": [
+      "ar_add_word",
+      "ar_neon_mul_inf",
+      "ar_neon_mul_zero"
+    ],
+    "ar_rvv_chain": [
+      "ar_add_word",
+      "ar_rvv_mul_inf",
+      "ar_rvv_mul_zero"
+    ],
+    "ar_make_bias": [],
+    "ar_emit_halfword": [],
+    "ar_neon_halfword": [
+      "ar_emit_halfword",
+      "ar_make_bias",
+      "ar_neon_chain",
+      "wl_abs_word"
+    ],
+    "ar_rvv_halfword": [
+      "ar_emit_halfword",
+      "ar_make_bias",
+      "ar_rvv_chain",
+      "wl_abs_word"
+    ],
+    "ar_halfword_equal": [
+      "ar_neon_halfword",
+      "ar_rvv_halfword"
+    ],
+    "ar_load_halfword_pair": [
+      "ar_neon_halfword",
+      "ar_rvv_halfword",
+      "wl_load_word"
+    ],
+    "control_ar_nan_sign": [
+      "ar_neon_halfword"
+    ],
+    "control_ar_negative_zero": [
+      "ar_rvv_halfword"
+    ],
+    "control_ar_positive_inf": [
+      "ar_neon_halfword"
+    ],
+    "control_ar_positive_zero": [
+      "ar_rvv_halfword"
+    ],
+    "wrong_ar_raw_nan_sign": [
+      "ar_neon_halfword"
+    ]
+  },
+  "unselected_internal_C_callees": [],
+  "external_C_callees": [
+    "memcpy"
+  ],
+  "summary_definitions": {
+    "ar_inf": "logic integer ar_inf(integer u)=wl_encode(\\mul_float(from_repr32(u),(float)5.192296858534828e33));",
+    "ar_zero": "logic integer ar_zero(integer u)=wl_encode(\\mul_float(from_repr32(u),(float)7.7037197775489436e-34));",
+    "ar_add": "logic integer ar_add(integer u,integer v)=wl_encode(\\add_float(from_repr32(u),from_repr32(v)));",
+    "ar_chain": "logic integer ar_chain(integer u,integer b)=ar_add(ar_zero(ar_inf(u)),b);",
+    "ar_bias": "logic integer ar_bias(integer u)=",
+    "ar_emit": "logic integer ar_emit(integer raw,integer f)=",
+    "ar_half": "logic integer ar_half(integer raw)=ar_emit(raw,ar_chain(raw&0x7fffffff,ar_bias(raw&0x7fffffff)));"
+  },
+  "summary_definitions_acyclic": "ar_half -> ar_emit,ar_chain,ar_bias; ar_chain -> ar_add,ar_zero,ar_inf; float operations -> fixed native definitions; no axioms or logical recursive definitions",
+  "new_assumed_lemmas": [],
+  "new_public_preconditions": [],
+  "helper_preconditions": "sameFloat only on proof_decode_native; all actual caller preconditions passed",
+  "scope_accepted": false,
+  "positive_controls_pending": 4,
+  "negative_controls_pending": 3,
+  "native_replay_result": "native-replay01/result.json: all 4 expected values match original and candidate at GCC11.4 O0/O2",
+  "candidate_point_dependencies_closed_in_this_run": true,
+  "independent_point_replay_done": false,
+  "full_original_kernel_observation_proved": false,
+  "original_kernel_vc_net_closed": 0
+}

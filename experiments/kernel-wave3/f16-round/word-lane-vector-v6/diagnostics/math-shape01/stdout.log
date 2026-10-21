@@ -1,0 +1,94 @@
+# New native32/fabs model: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/why3.conf", "-wp-no-why3-detect", "-wp-model", "Bytes", "-machdep", "gcc_x86_64", "-warn-special-float", "none", "-wp", "-wp-rte", "-wp-prover", "none", "-wp-fct", "proof_uint16_bytes", "-wp-print", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/word-lane-vector-v6/case/unit.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/fabs.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/libc -I.", "-cpp-frama-c-compliant"]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function proof_uint16_bytes
+
+Goal Post-condition ("integer.c", line 4) in 'proof_uint16_bytes':
+Let x = 256 * hi16_0.
+Let x_1 = lor(lo16_0, x).
+Assume {
+  Type: is_uint16(lo16_0) /\ is_uint32(hi16_0) /\ is_uint16(x).
+  (* Initializer *)
+  Init: lor(to_uint8(lo16_0), to_uint8(x)) = lo16_0.
+  (* Initializer *)
+  Init: to_uint8(lsr(x_1, 8)) = hi16_0.
+  (* Initializer *)
+  Init: x = to_uint32(lsl(hi16_0, 8)).
+  (* Assertion 'shifted_chain16' *)
+  Have: x
+          = to_uint32(lsl(lsl(lsl(lsl(lsl(lsl(lsl(lsl(hi16_0, 1), 1), 1), 1),
+                                    1), 1), 1), 1)).
+  (* Assertion 'bytes_disjoint16' *)
+  Have: land(lo16_0, x) = 0.
+}
+Prove: (lo16_0 + x) = x_1.
+
+------------------------------------------------------------
+
+Goal Assertion 'shifted_chain16' ("integer.c", line 9):
+Let x = to_uint8(lsr(u, 8)). Assume { Type: is_uint16(u). }
+Prove: to_uint32(lsl(lsl(lsl(lsl(lsl(lsl(lsl(lsl(x, 1), 1), 1), 1), 1), 1),
+                       1), 1)) = to_uint32(lsl(x, 8)).
+
+------------------------------------------------------------
+
+Goal Assertion 'doubled_scale16' ("integer.c", line 10):
+Let x = to_uint8(lsr(u, 8)).
+Let x_1 = to_uint32(lsl(lsl(lsl(lsl(lsl(lsl(lsl(lsl(x, 1), 1), 1), 1), 1), 1),
+                          1), 1)).
+Assume {
+  Type: is_uint16(u).
+  (* Initializer *)
+  Init: x_1 = to_uint32(lsl(x, 8)).
+}
+Prove: (256 * x) = x_1.
+
+------------------------------------------------------------
+
+Goal Assertion 'scale_value16' ("integer.c", line 11):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assertion 'bytes_disjoint16' ("integer.c", line 12):
+Let x = to_uint8(lsr(u, 8)).
+Let x_1 = 256 * x.
+Assume {
+  Type: is_uint16(u).
+  (* Initializer *)
+  Init: x_1 = to_uint32(lsl(x, 8)).
+  (* Assertion 'shifted_chain16' *)
+  Have: x_1
+          = to_uint32(lsl(lsl(lsl(lsl(lsl(lsl(lsl(lsl(x, 1), 1), 1), 1), 1),
+                                1), 1), 1)).
+}
+Prove: land(to_uint8(u), x_1) = 0.
+
+------------------------------------------------------------
+
+Goal Assertion 'bytes_join16' ("integer.c", line 13):
+Let x = to_uint8(u).
+Let x_1 = to_uint8(lsr(u, 8)).
+Let x_2 = 256 * x_1.
+Assume {
+  Type: is_uint16(u).
+  (* Initializer *)
+  Init: x_2 = to_uint32(lsl(x_1, 8)).
+  (* Assertion 'shifted_chain16' *)
+  Have: x_2
+          = to_uint32(lsl(lsl(lsl(lsl(lsl(lsl(lsl(lsl(x_1, 1), 1), 1), 1), 1),
+                                1), 1), 1)).
+  (* Assertion 'bytes_disjoint16' *)
+  Have: land(x, x_2) = 0.
+}
+Prove: lor(x, x_2) = u.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_uint16_bytes':
+Prove: true.
+
+------------------------------------------------------------

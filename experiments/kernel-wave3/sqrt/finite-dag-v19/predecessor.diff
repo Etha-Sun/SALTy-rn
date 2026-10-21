@@ -1,0 +1,92 @@
+--- finite-dag-v18/prototype.c
++++ finite-dag-v19/prototype.c
+@@ -83,6 +83,7 @@
+ /*@ requires 0<=lo<hi<=1602224128;
+     terminates \true; assigns \nothing;
+     ensures dag_step_range: 0<=\result.lo<\result.hi<=1602224128;
++    ensures dag_step_nan_lo: \is_NaN(x) ==> \result.lo==lo;
+     ensures dag_step_width: 1<=\result.hi-\result.lo<=(hi-lo+1)/2;
+     ensures dag_step_lo: \result.lo==dag_lo1(x,lo,hi);
+     ensures dag_step_hi: \result.hi==dag_hi1(x,lo,hi);
+@@ -102,6 +103,7 @@
+ /*@ requires 0<=lo<hi<=1602224128;
+     terminates \true; assigns \nothing;
+     ensures dag_two_range: 0<=\result.lo<\result.hi<=1602224128;
++    ensures dag_two_nan_lo: \is_NaN(x) ==> \result.lo==lo;
+     ensures dag_two_width: 1<=\result.hi-\result.lo<=(hi-lo+3)/4;
+     ensures dag_two_lo: \result.lo==dag_lo2(x,lo,hi);
+     ensures dag_two_hi: \result.hi==dag_hi2(x,lo,hi);
+@@ -125,6 +127,7 @@
+ /*@ requires 0<=lo<hi<=1602224128;
+     terminates \true; assigns \nothing;
+     ensures dag_four_range: 0<=\result.lo<\result.hi<=1602224128;
++    ensures dag_four_nan_lo: \is_NaN(x) ==> \result.lo==lo;
+     ensures dag_four_width: 1<=\result.hi-\result.lo<=(hi-lo+15)/16;
+     ensures dag_four_lo: \result.lo==dag_lo4(x,lo,hi);
+     ensures dag_four_hi: \result.hi==dag_hi4(x,lo,hi);
+@@ -160,6 +163,7 @@
+ /*@ requires 0<=lo<hi<=1602224128;
+     terminates \true; assigns \nothing;
+     ensures dag_eight_range: 0<=\result.lo<\result.hi<=1602224128;
++    ensures dag_eight_nan_lo: \is_NaN(x) ==> \result.lo==lo;
+     ensures dag_eight_width: 1<=\result.hi-\result.lo<=(hi-lo+255)/256;
+     ensures dag_eight_lo: \result.lo==dag_lo8(x,lo,hi);
+     ensures dag_eight_hi: \result.hi==dag_hi8(x,lo,hi);
+@@ -193,6 +197,7 @@
+ /*@ requires 0<=lo<hi<=1602224128;
+     terminates \true; assigns \nothing;
+     ensures dag_sixteen_range: 0<=\result.lo<\result.hi<=1602224128;
++    ensures dag_sixteen_nan_lo: \is_NaN(x) ==> \result.lo==lo;
+     ensures dag_sixteen_width: 1<=\result.hi-\result.lo<=(hi-lo+65535)/65536;
+     ensures dag_sixteen_lo: \result.lo==dag_lo16(x,lo,hi);
+     ensures dag_sixteen_hi: \result.hi==dag_hi16(x,lo,hi);
+@@ -239,6 +244,8 @@
+     terminates \true; assigns \nothing;
+     ensures dag_thirtyone_range: 0<=\result.lo<\result.hi<=1602224128;
+     ensures dag_thirtyone_width: \result.hi-\result.lo==1;
++    ensures dag31_nan_lo: \is_NaN(x) ==> \result.lo==lo;
++    ensures dag31_nan_hi: \is_NaN(x) ==> \result.hi==lo+1;
+     ensures dag_thirtyone_lo: \result.lo==dag_lo31(x,lo,hi);
+     ensures dag_thirtyone_hi: \result.hi==dag_hi31(x,lo,hi);
+ */
+@@ -251,14 +258,23 @@
+   return e;
+ }
+ /*@ ghost
+-/@ requires same_float(x,y);
+-    requires 0<=lo<hi<=1602224128;
+-    terminates \true; assigns \nothing;
+-    ensures dag_thirtyone_same_lo: dag_lo31(x,lo,hi)==dag_lo31(y,lo,hi);
+-    ensures dag_thirtyone_same_hi: dag_hi31(x,lo,hi)==dag_hi31(y,lo,hi); @/
+-void proof_dag_thirtyone_congruence(float x,float y,uint32_t lo,uint32_t hi) {
+-  proof_dag_eight_universal(x,y);
+-  if(x==x) proof_dag_box_input(x,y);
++/@ requires dag31_same_input: same_float(x,y);
++    requires dag31_bounds: 0<=lo<hi<=1602224128;
++    requires dag31_x_summary: ax==dag_lo31(x,lo,hi) && ah==dag_hi31(x,lo,hi);
++    requires dag31_y_summary: bx==dag_lo31(y,lo,hi) && bh==dag_hi31(y,lo,hi);
++    requires dag31_x_nan: \is_NaN(x) ==> (ax==lo && ah==lo+1);
++    requires dag31_y_nan: \is_NaN(y) ==> (bx==lo && bh==lo+1);
++    terminates \true; assigns \nothing;
++    ensures dag31_equal: ax==bx && ah==bh; @/
++void proof_dag31_result(float x,float y,uint32_t lo,uint32_t hi,
++                        uint32_t ax,uint32_t ah,uint32_t bx,uint32_t bh) {
++  if(x==x) {
++    proof_dag_box_input(x,y);
++    /@ assert dag31_same_lo: dag_lo31(x,lo,hi)==dag_lo31(y,lo,hi); @/
++    /@ assert dag31_same_hi: dag_hi31(x,lo,hi)==dag_hi31(y,lo,hi); @/
++  } else {
++    /@ assert dag31_nan_y: \is_NaN(y); @/
++  }
+ }
+ */
+ /*@ requires 0<=lo<hi<=1602224128;
+@@ -269,7 +285,7 @@
+ int dag_thirtyone_pair_equal(float x,float y,uint32_t lo,uint32_t hi) {
+   struct dag_interval a=dag_thirtyone_native(x,lo,hi);
+   struct dag_interval b=dag_thirtyone_native(y,lo,hi);
+-  //@ ghost proof_dag_thirtyone_congruence(x,y,lo,hi);
++  //@ ghost proof_dag31_result(x,y,lo,hi,a.lo,a.hi,b.lo,b.hi);
+   return a.lo==b.lo && a.hi==b.hi;
+ }
+ /*@ logic integer dag_cap(integer k) = k==0 ? 2147483648 :

@@ -1,0 +1,46 @@
+--- v5/prototype.c
++++ v6/prototype.c
+@@ -19,22 +19,10 @@
+       dag_lo1(x,dag_lo3(x,lo,hi),dag_hi3(x,lo,hi));
+     logic integer dag_hi4(float x,integer lo,integer hi) =
+       dag_hi1(x,dag_lo3(x,lo,hi),dag_hi3(x,lo,hi));
+-    logic integer dag_lo5(float x,integer lo,integer hi) =
+-      dag_lo1(x,dag_lo4(x,lo,hi),dag_hi4(x,lo,hi));
+-    logic integer dag_hi5(float x,integer lo,integer hi) =
+-      dag_hi1(x,dag_lo4(x,lo,hi),dag_hi4(x,lo,hi));
+-    logic integer dag_lo6(float x,integer lo,integer hi) =
+-      dag_lo1(x,dag_lo5(x,lo,hi),dag_hi5(x,lo,hi));
+-    logic integer dag_hi6(float x,integer lo,integer hi) =
+-      dag_hi1(x,dag_lo5(x,lo,hi),dag_hi5(x,lo,hi));
+-    logic integer dag_lo7(float x,integer lo,integer hi) =
+-      dag_lo1(x,dag_lo6(x,lo,hi),dag_hi6(x,lo,hi));
+-    logic integer dag_hi7(float x,integer lo,integer hi) =
+-      dag_hi1(x,dag_lo6(x,lo,hi),dag_hi6(x,lo,hi));
+     logic integer dag_lo8(float x,integer lo,integer hi) =
+-      dag_lo1(x,dag_lo7(x,lo,hi),dag_hi7(x,lo,hi));
++      dag_lo4(x,dag_lo4(x,lo,hi),dag_hi4(x,lo,hi));
+     logic integer dag_hi8(float x,integer lo,integer hi) =
+-      dag_hi1(x,dag_lo7(x,lo,hi),dag_hi7(x,lo,hi));
++      dag_hi4(x,dag_lo4(x,lo,hi),dag_hi4(x,lo,hi));
+ */
+ /*@ type dag_fp_box = DagFpBox(float); */
+ /*@ ghost
+@@ -154,15 +142,9 @@
+     ensures dag_eight_hi: \result.hi==dag_hi8(x,lo,hi);
+ */
+ struct dag_interval dag_eight_native(float x,uint32_t lo,uint32_t hi) {
+-  struct dag_interval a=dag_step_native(x,lo,hi);
+-  struct dag_interval b=dag_step_native(x,a.lo,a.hi);
+-  struct dag_interval c=dag_step_native(x,b.lo,b.hi);
+-  struct dag_interval d=dag_step_native(x,c.lo,c.hi);
+-  struct dag_interval e=dag_step_native(x,d.lo,d.hi);
+-  struct dag_interval f=dag_step_native(x,e.lo,e.hi);
+-  struct dag_interval g=dag_step_native(x,f.lo,f.hi);
+-  struct dag_interval h=dag_step_native(x,g.lo,g.hi);
+-  return h;
++  struct dag_interval a=dag_four_native(x,lo,hi);
++  struct dag_interval b=dag_four_native(x,a.lo,a.hi);
++  return b;
+ }
+ /*@ ghost
+ /@ requires same_float(x,y);

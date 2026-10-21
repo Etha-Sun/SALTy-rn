@@ -1,0 +1,58 @@
+# New native32/fabs model: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/why3.conf", "-wp-no-why3-detect", "-wp-model", "Bytes", "-machdep", "gcc_x86_64", "-warn-special-float", "none", "-wp", "-wp-rte", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "64", "-wp-auto-depth", "32", "-wp-cache", "none", "-wp-msg-key", "prover:pp_task", "-wp-out", "/tmp/f16-word-lane-arith-v3-full01/export", "-wp-report-json", "/tmp/f16-word-lane-arith-v3-full01/raw.json", "-wp-session", "/tmp/f16-word-lane-arith-v3-full01/session", "-wp-fct", "wl_load_word,wl_decode,wl_encode_value,proof_abs_mask_shift,proof_abs_shift_arithmetic,proof_abs_mask_arithmetic,wl_abs_word,wrong_false,wrong_nan_inverse,proof_decode_native,ar_dup_inf,ar_dup_zero,ar_rvv_mul_inf,ar_rvv_mul_zero,ar_neon_mul_inf,ar_neon_mul_zero,ar_add_word,ar_neon_chain,ar_rvv_chain,ar_make_bias,ar_emit_halfword,ar_neon_halfword,ar_rvv_halfword,ar_halfword_equal,ar_load_halfword_pair,control_ar_nan_sign,control_ar_negative_zero,control_ar_positive_inf,control_ar_positive_zero,wrong_ar_raw_nan_sign,proof_ar_zero_constant,proof_ar_inf_constant", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/word-lane-arithmetic-v3/case/arithmetic.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/fabs.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/libc -I.", "-cpp-frama-c-compliant"]
+[kernel] Parsing arithmetic.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function wl_load_word
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/string.h:137: Warning: 
+  Neither code nor explicit exits and terminates for function memcpy,
+  generating default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function wl_decode
+[rte:annot] annotating function wl_encode_value
+[rte:annot] annotating function proof_abs_mask_shift
+[rte:annot] annotating function proof_abs_shift_arithmetic
+[rte:annot] annotating function proof_abs_mask_arithmetic
+[rte:annot] annotating function wl_abs_word
+[rte:annot] annotating function wrong_false
+[rte:annot] annotating function wrong_nan_inverse
+[rte:annot] annotating function proof_decode_native
+[rte:annot] annotating function ar_dup_inf
+[rte:annot] annotating function ar_dup_zero
+[rte:annot] annotating function ar_rvv_mul_inf
+[rte:annot] annotating function ar_rvv_mul_zero
+[rte:annot] annotating function ar_neon_mul_inf
+[rte:annot] annotating function ar_neon_mul_zero
+[rte:annot] annotating function ar_add_word
+[rte:annot] annotating function ar_neon_chain
+[rte:annot] annotating function ar_rvv_chain
+[rte:annot] annotating function ar_make_bias
+[rte:annot] annotating function ar_emit_halfword
+[rte:annot] annotating function ar_neon_halfword
+[rte:annot] annotating function ar_rvv_halfword
+[rte:annot] annotating function ar_halfword_equal
+[rte:annot] annotating function ar_load_halfword_pair
+[rte:annot] annotating function proof_ar_zero_constant
+[rte:annot] annotating function proof_ar_inf_constant
+[rte:annot] annotating function control_ar_nan_sign
+[rte:annot] annotating function control_ar_negative_zero
+[rte:annot] annotating function control_ar_positive_inf
+[rte:annot] annotating function control_ar_positive_zero
+[rte:annot] annotating function wrong_ar_raw_nan_sign
+[wp] Computing [100 goals...]
+[wp] Computing [200 goals...]
+[wp] 249 goals scheduled
+[wp] [Timeout] bytes_acsl-bits_fabs_wrong_nan_inverse_ensures (Qed 2ms) (Z3)
+[wp] [Timeout] bytes_acsl-bits_fabs_wrong_false_ensures (Z3)
+[wp] [Timeout] bytes_acsl-bits_fabs_wrong_ar_raw_nan_sign_ensures (Tactics 2) (Qed 2ms) (Z3)
+[wp] Proved goals:  262 / 265
+  Terminating:     8
+  Unreachable:     8
+  Qed:           196 (0.52ms-0.69ms-15ms)
+  CVC5 1.2.1:     40 (14ms-466ms-2.9s)
+  Z3 4.12.5:       5 (8ms-13ms-23ms)
+  Script:          5 (Tactics 14) (Qed 5/9 14ms) (CVC5 1/9 40ms) (Z3)
+  Timeout:         3
+[wp] Updated session
+   - 3 new valid scripts
+   - 5 new scripts to complete

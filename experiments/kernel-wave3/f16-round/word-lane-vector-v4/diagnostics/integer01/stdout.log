@@ -1,0 +1,67 @@
+# New native32/fabs model: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/why3.conf", "-wp-no-why3-detect", "-wp-model", "Bytes", "-machdep", "gcc_x86_64", "-warn-special-float", "none", "-wp", "-wp-rte", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "64", "-wp-auto-depth", "32", "-wp-cache", "none", "-wp-msg-key", "prover:pp_task", "-wp-out", "/tmp/f16-word-lane-vector-v4-integer01/export", "-wp-report-json", "/tmp/f16-word-lane-vector-v4-integer01/raw.json", "-wp-session", "/tmp/f16-word-lane-vector-v4-integer01/session", "-wp-fct", "__riscv_vadd_vv_u16m4,__riscv_vadd_vx_u32m8,__riscv_vand_vx_u16m4,__riscv_vand_vx_u32m8,__riscv_vmaxu_vx_u32m8,__riscv_vmerge_vxm_u16m4,__riscv_vmsgtu_vx_u32m8_b4,__riscv_vnsrl_wx_u16m4,__riscv_vor_vv_u16m4,__riscv_vse16_v_u16m4,__riscv_vsetvl_e32m8,vadd_u16,vaddq_u16,vaddq_u32,vand_u16,vandq_u16,vandq_u32,vbsl_u16,vbslq_u16,vcgtq_u32,vcombine_u16,vdupq_n_u16,vdupq_n_u32,vext_u16,vget_low_u16,vmaxq_u32,vmovn_u32,vorr_u16,vorrq_u16,vreinterpret_u32_u16,vshrn_n_u32,vst1_lane_u16,vst1_lane_u32,vst1_u16,vst1q_u16", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/word-lane-vector-v4/case/unit.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/fabs.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/libc -I.", "-cpp-frama-c-compliant"]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function vst1_u16
+[rte:annot] annotating function vadd_u16
+[rte:annot] annotating function vst1_lane_u16
+[rte:annot] annotating function vext_u16
+[rte:annot] annotating function vand_u16
+[rte:annot] annotating function vorr_u16
+[rte:annot] annotating function vdupq_n_u16
+[rte:annot] annotating function vst1q_u16
+[rte:annot] annotating function vaddq_u16
+[rte:annot] annotating function vget_low_u16
+[rte:annot] annotating function vcombine_u16
+[rte:annot] annotating function vandq_u16
+[rte:annot] annotating function vorrq_u16
+[rte:annot] annotating function vst1_lane_u32
+[rte:annot] annotating function vdupq_n_u32
+[rte:annot] annotating function vaddq_u32
+[rte:annot] annotating function vmaxq_u32
+[rte:annot] annotating function vandq_u32
+[rte:annot] annotating function vreinterpret_u32_u16
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/string.h:137: Warning: 
+  Neither code nor explicit exits and terminates for function memcpy,
+  generating default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function vcgtq_u32
+[rte:annot] annotating function vmovn_u32
+[rte:annot] annotating function vshrn_n_u32
+[rte:annot] annotating function vbsl_u16
+[rte:annot] annotating function vbslq_u16
+[rte:annot] annotating function __riscv_vse16_v_u16m4
+[rte:annot] annotating function __riscv_vadd_vv_u16m4
+[rte:annot] annotating function __riscv_vand_vx_u16m4
+[rte:annot] annotating function __riscv_vor_vv_u16m4
+[rte:annot] annotating function __riscv_vsetvl_e32m8
+[rte:annot] annotating function __riscv_vadd_vx_u32m8
+[rte:annot] annotating function __riscv_vand_vx_u32m8
+[rte:annot] annotating function __riscv_vmaxu_vx_u32m8
+[rte:annot] annotating function __riscv_vmsgtu_vx_u32m8_b4
+[rte:annot] annotating function __riscv_vmerge_vxm_u16m4
+[rte:annot] annotating function __riscv_vnsrl_wx_u16m4
+[wp] Computing [100 goals...]
+[wp] Computing [200 goals...]
+[wp] Computing [300 goals...]
+[wp] Computing [400 goals...]
+[wp] 421 goals scheduled
+[wp] [Timeout] bytes_acsl-bits_fabs_vst1_lane_u16_loop_invariant_2_preserved (Qed 9ms) (CVC5)
+[wp] [Timeout] bytes_acsl-bits_fabs_vst1_u16_loop_invariant_2_preserved (Qed 7ms) (CVC5)
+[wp] [Timeout] bytes_acsl-bits_fabs_vst1q_u16_loop_invariant_2_preserved (Qed 8ms) (CVC5)
+[wp] [Timeout] bytes_acsl-bits_fabs_riscv_vse16_v_u16m4_ensures (Qed 7ms) (CVC5)
+[wp] [Timeout] bytes_acsl-bits_fabs_vst1_lane_u32_loop_invariant_2_preserved (Qed 10ms) (CVC5)
+[wp] [Timeout] bytes_acsl-bits_fabs_riscv_vse16_v_u16m4_loop_assigns_part3 (Qed 9ms) (CVC5)
+[wp] [Timeout] bytes_acsl-bits_fabs_riscv_vse16_v_u16m4_loop_invariant_2_preserved (Qed 9ms) (CVC5)
+[wp] [Timeout] bytes_acsl-bits_fabs_vreinterpret_u32_u16_ensures_2 (Qed 4ms) (CVC5)
+[wp] [Timeout] bytes_acsl-bits_fabs_vreinterpret_u32_u16_ensures (Qed 4ms) (CVC5)
+[wp] Proved goals:  480 / 489
+  Terminating:    34
+  Unreachable:    34
+  Qed:           267 (2ms-4ms-28ms)
+  CVC5 1.2.1:    143 (15ms-233ms-5.0s)
+  Z3 4.12.5:       2 (132ms)
+  Timeout:         9
+[wp] Updated session
+   - 9 new scripts to complete

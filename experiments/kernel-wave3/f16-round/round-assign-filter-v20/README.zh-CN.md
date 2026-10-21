@@ -1,0 +1,3 @@
+在v19私有magic闭包上，单独诊断完整main的assigns。真实frame目标是included disjunction，原地址策略先展开大量无关输入地址，depth12耗尽。仅删除目标不需要的forall及浮点值假设，再执行既有地址规则；删除假设加强子目标。普通C/公共spec/私有合同/模型不改。完整kernel未证；v19完整检查仍单独保留。
+
+assigns01最终600.026s行政预算耗尽、exit124、0最终raw。空集unique=true是集合检查的空真，不是覆盖；未计任何完整scope净关闭。逐条clear成本过高，保留全部原始轨迹与输入锁，下一步研究官方bulk clear。不增加本候选预算。

@@ -1,0 +1,27 @@
+--- finite-dag-v13/prototype.c
++++ finite-dag-v14/prototype.c
+@@ -291,13 +291,23 @@
+ */
+ 
+ /*@ \wp::strategy DagSixteenSameHiSMT: \prover("cvc5",30),\prover("z3",30);
++    \wp::strategy DagSixteenRewriteHi:
++      \tactic("Wp.TacRewrite.Left",
++        \goal(L_dag_hi8(X,L,H)==L_dag_hi8(Y,R,S)),
++        \incontext(E:H==S),\select(E),
++        \children(DagSixteenSameHiSMT)),DagSixteenSameHiSMT;
++    \wp::strategy DagSixteenRewriteLo:
++      \tactic("Wp.TacRewrite.Left",
++        \goal(L_dag_hi8(X,L,H)==L_dag_hi8(Y,R,S)),
++        \incontext(E:L==R),\select(E),
++        \children(DagSixteenRewriteHi)),DagSixteenSameHiSMT;
+     \wp::strategy DagSixteenOuterInstance:
+       \tactic("Wp.instance",
+         \goal(L_dag_hi8(X,L,H)==L_dag_hi8(Y,R,S)),
+         \incontext(Q:(\forall integer I,J;
+           L_dag_hi8(X,I,J)==L_dag_hi8(Y,I,J))),
+         \select(Q),\param("P1",L),\param("P2",H),
+-        \children(DagSixteenSameHiSMT)),DagSixteenSameHiSMT;
++        \children(DagSixteenRewriteLo)),DagSixteenSameHiSMT;
+     \wp::strategy DagSixteenUnfold:
+       \tactic("Wp.unfold",
+         \goal(L_dag_hi16(X,L,H)==L_dag_hi16(Y,L,H)),

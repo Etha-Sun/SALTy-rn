@@ -1,0 +1,7 @@
+#include "spec.h"
+#include "arithmetic.c"
+#include "vector-float.c"
+#include "integer.c"
+#include "neon.c"
+#include "rvv.c"
+#include "harness.c"

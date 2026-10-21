@@ -5,14 +5,13 @@
 
 当前冻结候选是 [v38](candidate-harness-v38/README.zh-CN.md)，proof
 `9c41c8b3e884b09375b506377cb2ed2d181bc1f956dba8b92b50609a85c94cfa`。
-v37 的完整 equivalent 为 **244/245**（631.734秒），唯一剩余
-`sqrt_harness_all`；v38 实际单目标 **1/1**（31.86秒）发现并适配 countcut
-后 memcpy 长度从旧 matcher 转为 `4*K` 的形状，checked cut 的2个children全证。
-不能跨版本相加为245/245；root将fresh重建v38并独立检查完整35函数闭包。
-原 `sqrt_ieee_value` 后件保留；仍没有新增sqrt整核准入。稳定入口
-`prepare_harness_candidate.py` / `run_harness_candidate.py`，精确选择和scope
-状态见该候选review/freeze文件。v37同快照新helper22/22、globals8/8、
-正反控制4/6以及root独立fresh复验均保留，不能替代v38完整结果。
+root fresh完整35函数作用域 **581/582**（587.084秒），582 unique IDs；同一份
+完整raw的equivalent **245/245**，唯一未证为原scalar `sqrt_ieee_value`。
+完整调用范围审计无可达body遗漏、无未解析/间接调用；新增9条实际前提全部闭合。
+同v38全局引理8/8、正反控制4/6gate=true，实际模型3418文件/源码/runtime前后
+相同。仍没有新增sqrt整核准入：main使用scalar合同，原IEEE body后件尚未完成。
+详见candidate-harness-v38/closure-review.json；保留原C、4316Clang tokens/spec，
+也保留独立native32-direct模型资格、后端跳过guard及函数级终止的明确边界。
 
 以下按阶段保留历史经过，其中 v06/v18/v23 等“当前”文字均属于对应历史阶段，
 不代表替代上面的最新冻结候选。失败/环境记录不被新版本覆盖。
@@ -377,3 +376,47 @@ caller7/7（21.243秒）、global8/8（4.070秒）、control预期4/6（33.694�
 实际3418模型文件及输入前后same。caller7项包含该helper所有4个实际新前提、
 原RVV值transport断言、count cut和left frame，因此两个旧目标有闭合局部依赖。
 详见candidate-vl-v28/review.json；未重复整核，也不从v26总数减2作新全量结论。
+
+
+v29–v34把尾部旧值传递与checked prefix_extend helper实际连接，并定位WP匹配名
+必须采用Bytes load的 `repr_decode32` 和driver逻辑名 `fp_sqrt32`；不能仅从Why3
+打印链接名猜WP符号。v34同快照目标32项最终29/32，helper22/22/global8/8/
+controls4/6，恰剩3个NEON全称断言。v35精确点实例关闭外层NEON结果，v36仅
+放宽guard matcher仍0/2；v37 checked切分内存alias分支后两项2/2。v37随后
+完整equivalent244/245，显示原v24 harness matcher因countcut后copy长度改为4*K
+而失配，不能按小范围32项推断完整主目标。v38修复实际形状，单target1/1、
+一个checked equality cut的2children全证；root正在fresh同snapshot完整35函数闭包，
+旧v37与新v38数字不相加。各版本proof、失败记录、sourceguard、actual select/H和
+3418实际模型前后hash均保存，当前freeze入口见页首。
+
+独立的有限DAG成本小原型现冻结为 [finite-dag-v3](finite-dag-v3/README.zh-CN.md)：
+同一快照完整body **86/86**（10.882秒）、global **9/9**、controls预期 **4/6**。
+透明DagFpBox的私有nonNaN helper在真实ghost `if(x==x)`分支检查调用前提，NaN
+路径保留原hi/lo后件，原v2唯一hi-congruence已闭合；全21份source byte与v2同，
+prototype普通C tokens相同。旧assigns因新checked call拆normal/exit并全证。
+这只连接两个实际native C步骤和两次执行的等值caller，以及独立整数31-width
+skeleton；仍没有原FP循环→完整31层摘要、midpoint或完整IEEE桥，原kernel净关闭0。
+不生成递归定义公理，不将有限原型当作完整f32_sqrt证明。
+
+
+有限成本路线追加 [finite-dag-v4](finite-dag-v4/README.zh-CN.md)：四个真实native
+C step调用和有限无环四层摘要、两次真实四步执行caller，在同一snapshot完整
+**128/128**（9.24秒）、global9/9、controls预期4/6。全部原v3的86目标仍在当前raw，
+新42项actual body/callpre/frame/termination/RTE全闭。四步native的两份保留SMT
+合计57016 bytes，对比同run两步43864 bytes；四层congruence合计56904 bytes，
+两层55856 bytes。仅报告retained initial queries/单次测量，不据此断言31层成本。
+本轮未展开31层、未建立原FP loop/最终midpoint/IEEE对应，原kernel净关闭0。
+
+
+v38 root fresh完整闭包的后续审计已完成：34个可达定义函数中test_neon/test_rvv
+实际内联，其余32个全在scope；另3个extra helper也已检查，35函数全部在582项
+raw出现。新增VL/prefix真实前提9/9，新helper20/20（point原body另2/2），生成
+callpre70/70、assert RTE44/44、loop variant42/42、assigns类150/150。
+同source另查global8/8，controls预期4/6。当前完整snapshot确实仅原IEEE后件1项
+未证明；这个结论来自完整scope原始raw，不能沿用此前selected3/32的推断。
+
+
+有限成本路线现有 [finite-dag-v7](finite-dag-v7/README.zh-CN.md) 八层164/164，及 [finite-dag-v14](finite-dag-v14/README.zh-CN.md) 十六层同源完整209/209(205.159s)、globals9/9、controls gate通过。v14最后NaN组合关系的单目标TIP实际1/1(1.482s)，三精确instance+unfold+两checked Rewrite后Qed。其20体/11可达定义均覆盖；新原kernel义务净关闭0，原while对应/实际31-width/最终RNE/IEEE仍未证。失败v8..v13全部保留；下一31层只准备有限16+8+4+2+1真实guarded调用的预览。
+
+
+[finite-dag-v19](finite-dag-v19/README.zh-CN.md) 将真实31层body、width=1、NaN输出形状和两次真实执行的结果关系合入同snapshot，272/272(203.728s)+globals9/9+controls gate。原普通C784 tokens/DAG定义/21份source与v18相同；私有ghost接口改为接收实际a/b字段，6新增caller前件全部同scope关闭。旧v18纯逻辑hi31空体辅助定理259/260保留，未称它已证。此为私有common-implementation原型闭包；原while/finalRNE/IEEE仍未证，原kernel新准入0。

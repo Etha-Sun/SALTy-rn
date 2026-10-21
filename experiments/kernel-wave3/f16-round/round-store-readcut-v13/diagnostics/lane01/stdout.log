@@ -1,0 +1,1433 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-store-readcut-v13/.build/prepare01/annotated/extensions.driver", "-wp-prover", "tip", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "16", "-wp-auto-depth", "12", "-wp-debug", "1", "-wp-msg-key", "shell,strategy,tactical", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-store-readcut-v13/diagnostics/lane01/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-store-readcut-v13/diagnostics/lane01/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-store-readcut-v13/diagnostics/lane01/.session", "-wp-print", "-wp-fct", "vst1_lane_f32", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-store-readcut-v13/.build/prepare01/annotated/unit.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function vst1_lane_f32
+[wp] [Valid] Goal vst1_lane_f32_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal vst1_lane_f32_terminates (Cfg) (Trivial)
+[wp] 6 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_vst1_lane_f32_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_vst1_lane_f32_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_vst1_lane_f32_assert_rte_index_bound_2 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_vst1_lane_f32_assert_rte_index_bound (Qed)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Strategy VmemStore: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:memcpy(M, P, U, P, 4*I)),
+      \incontext((I <= V)),
+      \incontext((V <= I)),
+      \select(\target),
+      \param("clause",(I == V)),
+      \children(VmemExitRewrite)
+      )
+[wp:tactical] [failed] \ingoal(\target:memcpy(M, P, U, P, 4*I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Trying VmemPoint
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Strategy VmemPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:P_same_float(R, A[J])),
+      \ingoal(repr_encode32(A[I])),
+      \select(\target),
+      \param("case","CASES"),
+      \param("clause",(J == I)),
+      \children(VmemIncluded)
+      )
+[wp:tactical] [failed] \ingoal(\target:P_same_float(R, A[J]))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Trying VmemIncluded
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Trying VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Trying VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [found] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] success (1 children) (at depth 1/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Strategy VmemFrame: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Strategy VmemIncluded: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Strategy VmemPoint: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2] Strategy VmemStore: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures] Strategy VmemStore: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:memcpy(M, P, U, P, 4*I)),
+      \incontext((I <= V)),
+      \incontext((V <= I)),
+      \select(\target),
+      \param("clause",(I == V)),
+      \children(VmemExitRewrite)
+      )
+[wp:tactical] [failed] \ingoal(\target:memcpy(M, P, U, P, 4*I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures] Trying VmemPoint
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures] Strategy VmemPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:P_same_float(R, A[J])),
+      \ingoal(repr_encode32(A[I])),
+      \select(\target),
+      \param("case","CASES"),
+      \param("clause",(J == I)),
+      \children(VmemIncluded)
+      )
+[wp:tactical] [found] \ingoal(\target:P_same_float(R, A[J]))
+[wp:tactical] [found] \ingoal(repr_encode32(A[I]))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures] success (2 children) (at depth 1/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures] Strategy VmemPoint: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures] Strategy VmemStore: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Trying VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Trying VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Trying VmemRead
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Strategy VmemRead: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:read_uint32(write_uint32(M, P, W), P)),
+      \select(\target),
+      \param("clause",(read_uint32(write_uint32(M, P, W), P) == W)),
+      \children(VmemSMT)
+      )
+[wp:tactical] [found] \ingoal(\target:read_uint32(write_uint32(M, P, W), P))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] success (2 children) (at depth 2/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Strategy VmemRead: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Strategy VmemFrame: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-0] Strategy VmemIncluded: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2-0] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2-0] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2-0] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2-0] Trying VmemRead
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2-0] Strategy VmemRead: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2-0] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:read_uint32(write_uint32(M, P, W), P)),
+      \select(\target),
+      \param("clause",(read_uint32(write_uint32(M, P, W), P) == W)),
+      \children(VmemSMT)
+      )
+[wp:tactical] [failed] \ingoal(\target:read_uint32(write_uint32(M, P, W), P))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2-0] Trying VmemSMT
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2-0] Strategy VmemSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-3] Strategy VmemSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-2] Strategy VmemSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2-0] Strategy VmemSMT: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2-0] Strategy VmemRead: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2-0] Strategy VmemAddress: proved
+[wp] [Valid] bytes_extensions_acsl-bits_vst1_lane_f32_ensures_2 (Tactic) (Qed 4ms) (CVC5 947ms) (Cache miss 1)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-2] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-3] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-2] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-2] Strategy VmemSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-2] Strategy VmemStore: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-2] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:memcpy(M, P, U, P, 4*I)),
+      \incontext((I <= V)),
+      \incontext((V <= I)),
+      \select(\target),
+      \param("clause",(I == V)),
+      \children(VmemExitRewrite)
+      )
+[wp:tactical] [failed] \ingoal(\target:memcpy(M, P, U, P, 4*I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-2] Trying VmemPoint
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-2] Strategy VmemPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-2] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:P_same_float(R, A[J])),
+      \ingoal(repr_encode32(A[I])),
+      \select(\target),
+      \param("case","CASES"),
+      \param("clause",(J == I)),
+      \children(VmemIncluded)
+      )
+[wp:tactical] [found] \ingoal(\target:P_same_float(R, A[J]))
+[wp:tactical] [found] \ingoal(repr_encode32(A[I]))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-2] success (2 children) (at depth 3/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-2] Strategy VmemPoint: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-2] Strategy VmemStore: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Trying VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Trying VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Trying VmemRead
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Strategy VmemRead: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:read_uint32(write_uint32(M, P, W), P)),
+      \select(\target),
+      \param("clause",(read_uint32(write_uint32(M, P, W), P) == W)),
+      \children(VmemSMT)
+      )
+[wp:tactical] [found] \ingoal(\target:read_uint32(write_uint32(M, P, W), P))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] success (2 children) (at depth 4/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Strategy VmemRead: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Strategy VmemFrame: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-4] Strategy VmemIncluded: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-6] Strategy VmemSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-3] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-3] Strategy VmemSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-3] Strategy VmemStore: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-3] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:memcpy(M, P, U, P, 4*I)),
+      \incontext((I <= V)),
+      \incontext((V <= I)),
+      \select(\target),
+      \param("clause",(I == V)),
+      \children(VmemExitRewrite)
+      )
+[wp:tactical] [failed] \ingoal(\target:memcpy(M, P, U, P, 4*I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-3] Trying VmemPoint
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-3] Strategy VmemPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-3] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:P_same_float(R, A[J])),
+      \ingoal(repr_encode32(A[I])),
+      \select(\target),
+      \param("case","CASES"),
+      \param("clause",(J == I)),
+      \children(VmemIncluded)
+      )
+[wp:tactical] [found] \ingoal(\target:P_same_float(R, A[J]))
+[wp:tactical] [found] \ingoal(repr_encode32(A[I]))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-3] success (2 children) (at depth 3/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-3] Strategy VmemPoint: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-3] Strategy VmemStore: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Trying VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Trying VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Trying VmemRead
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Strategy VmemRead: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:read_uint32(write_uint32(M, P, W), P)),
+      \select(\target),
+      \param("clause",(read_uint32(write_uint32(M, P, W), P) == W)),
+      \children(VmemSMT)
+      )
+[wp:tactical] [found] \ingoal(\target:read_uint32(write_uint32(M, P, W), P))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] success (2 children) (at depth 4/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Strategy VmemRead: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Strategy VmemFrame: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-8] Strategy VmemIncluded: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-11] Strategy VmemSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-11] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-6] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-11] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-11] Strategy VmemSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-11] Strategy VmemStore: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-11] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:memcpy(M, P, U, P, 4*I)),
+      \incontext((I <= V)),
+      \incontext((V <= I)),
+      \select(\target),
+      \param("clause",(I == V)),
+      \children(VmemExitRewrite)
+      )
+[wp:tactical] [failed] \ingoal(\target:memcpy(M, P, U, P, 4*I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-11] Trying VmemPoint
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-11] Strategy VmemPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-11] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:P_same_float(R, A[J])),
+      \ingoal(repr_encode32(A[I])),
+      \select(\target),
+      \param("case","CASES"),
+      \param("clause",(J == I)),
+      \children(VmemIncluded)
+      )
+[wp:tactical] [found] \ingoal(\target:P_same_float(R, A[J]))
+[wp:tactical] [found] \ingoal(repr_encode32(A[I]))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-11] success (2 children) (at depth 5/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-11] Strategy VmemPoint: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-11] Strategy VmemStore: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-6] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-6] Strategy VmemSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-6] Strategy VmemStore: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-6] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:memcpy(M, P, U, P, 4*I)),
+      \incontext((I <= V)),
+      \incontext((V <= I)),
+      \select(\target),
+      \param("clause",(I == V)),
+      \children(VmemExitRewrite)
+      )
+[wp:tactical] [failed] \ingoal(\target:memcpy(M, P, U, P, 4*I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-6] Trying VmemPoint
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-6] Strategy VmemPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-6] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:P_same_float(R, A[J])),
+      \ingoal(repr_encode32(A[I])),
+      \select(\target),
+      \param("case","CASES"),
+      \param("clause",(J == I)),
+      \children(VmemIncluded)
+      )
+[wp:tactical] [found] \ingoal(\target:P_same_float(R, A[J]))
+[wp:tactical] [found] \ingoal(repr_encode32(A[I]))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-6] success (2 children) (at depth 5/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-6] Strategy VmemPoint: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-6] Strategy VmemStore: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Trying VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Trying VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Trying VmemRead
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Strategy VmemRead: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:read_uint32(write_uint32(M, P, W), P)),
+      \select(\target),
+      \param("clause",(read_uint32(write_uint32(M, P, W), P) == W)),
+      \children(VmemSMT)
+      )
+[wp:tactical] [found] \ingoal(\target:read_uint32(write_uint32(M, P, W), P))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] success (2 children) (at depth 6/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Strategy VmemRead: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Strategy VmemFrame: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-14] Strategy VmemIncluded: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Trying VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Trying VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Trying VmemRead
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Strategy VmemRead: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:read_uint32(write_uint32(M, P, W), P)),
+      \select(\target),
+      \param("clause",(read_uint32(write_uint32(M, P, W), P) == W)),
+      \children(VmemSMT)
+      )
+[wp:tactical] [found] \ingoal(\target:read_uint32(write_uint32(M, P, W), P))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] success (2 children) (at depth 6/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Strategy VmemRead: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Strategy VmemFrame: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-12] Strategy VmemIncluded: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-19] Strategy VmemSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-16] Strategy VmemSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-16] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-19] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-16] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-16] Strategy VmemSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-16] Strategy VmemStore: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-16] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:memcpy(M, P, U, P, 4*I)),
+      \incontext((I <= V)),
+      \incontext((V <= I)),
+      \select(\target),
+      \param("clause",(I == V)),
+      \children(VmemExitRewrite)
+      )
+[wp:tactical] [failed] \ingoal(\target:memcpy(M, P, U, P, 4*I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-16] Trying VmemPoint
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-16] Strategy VmemPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-16] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:P_same_float(R, A[J])),
+      \ingoal(repr_encode32(A[I])),
+      \select(\target),
+      \param("case","CASES"),
+      \param("clause",(J == I)),
+      \children(VmemIncluded)
+      )
+[wp:tactical] [found] \ingoal(\target:P_same_float(R, A[J]))
+[wp:tactical] [found] \ingoal(repr_encode32(A[I]))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-16] success (2 children) (at depth 7/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-16] Strategy VmemPoint: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-16] Strategy VmemStore: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Trying VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Trying VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Trying VmemRead
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Strategy VmemRead: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:read_uint32(write_uint32(M, P, W), P)),
+      \select(\target),
+      \param("clause",(read_uint32(write_uint32(M, P, W), P) == W)),
+      \children(VmemSMT)
+      )
+[wp:tactical] [found] \ingoal(\target:read_uint32(write_uint32(M, P, W), P))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] success (2 children) (at depth 8/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Strategy VmemRead: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Strategy VmemFrame: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-20] Strategy VmemIncluded: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-22] Strategy VmemSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-19] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-19] Strategy VmemSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-19] Strategy VmemStore: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-19] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:memcpy(M, P, U, P, 4*I)),
+      \incontext((I <= V)),
+      \incontext((V <= I)),
+      \select(\target),
+      \param("clause",(I == V)),
+      \children(VmemExitRewrite)
+      )
+[wp:tactical] [failed] \ingoal(\target:memcpy(M, P, U, P, 4*I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-19] Trying VmemPoint
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-19] Strategy VmemPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-19] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:P_same_float(R, A[J])),
+      \ingoal(repr_encode32(A[I])),
+      \select(\target),
+      \param("case","CASES"),
+      \param("clause",(J == I)),
+      \children(VmemIncluded)
+      )
+[wp:tactical] [found] \ingoal(\target:P_same_float(R, A[J]))
+[wp:tactical] [found] \ingoal(repr_encode32(A[I]))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-19] success (2 children) (at depth 7/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-19] Strategy VmemPoint: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-19] Strategy VmemStore: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Trying VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Trying VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Trying VmemRead
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Strategy VmemRead: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:read_uint32(write_uint32(M, P, W), P)),
+      \select(\target),
+      \param("clause",(read_uint32(write_uint32(M, P, W), P) == W)),
+      \children(VmemSMT)
+      )
+[wp:tactical] [found] \ingoal(\target:read_uint32(write_uint32(M, P, W), P))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] success (2 children) (at depth 8/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Strategy VmemRead: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Strategy VmemFrame: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-24] Strategy VmemIncluded: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-27] Strategy VmemSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-27] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-22] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-27] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-27] Strategy VmemSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-27] Strategy VmemStore: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-27] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:memcpy(M, P, U, P, 4*I)),
+      \incontext((I <= V)),
+      \incontext((V <= I)),
+      \select(\target),
+      \param("clause",(I == V)),
+      \children(VmemExitRewrite)
+      )
+[wp:tactical] [failed] \ingoal(\target:memcpy(M, P, U, P, 4*I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-27] Trying VmemPoint
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-27] Strategy VmemPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-27] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:P_same_float(R, A[J])),
+      \ingoal(repr_encode32(A[I])),
+      \select(\target),
+      \param("case","CASES"),
+      \param("clause",(J == I)),
+      \children(VmemIncluded)
+      )
+[wp:tactical] [found] \ingoal(\target:P_same_float(R, A[J]))
+[wp:tactical] [found] \ingoal(repr_encode32(A[I]))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-27] success (2 children) (at depth 9/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-27] Strategy VmemPoint: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-27] Strategy VmemStore: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Trying VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Trying VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Trying VmemRead
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Strategy VmemRead: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:read_uint32(write_uint32(M, P, W), P)),
+      \select(\target),
+      \param("clause",(read_uint32(write_uint32(M, P, W), P) == W)),
+      \children(VmemSMT)
+      )
+[wp:tactical] [found] \ingoal(\target:read_uint32(write_uint32(M, P, W), P))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] success (2 children) (at depth 10/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Strategy VmemRead: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Strategy VmemFrame: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-28] Strategy VmemIncluded: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-31] Strategy VmemSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-22] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-22] Strategy VmemSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-22] Strategy VmemStore: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-22] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:memcpy(M, P, U, P, 4*I)),
+      \incontext((I <= V)),
+      \incontext((V <= I)),
+      \select(\target),
+      \param("clause",(I == V)),
+      \children(VmemExitRewrite)
+      )
+[wp:tactical] [failed] \ingoal(\target:memcpy(M, P, U, P, 4*I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-22] Trying VmemPoint
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-22] Strategy VmemPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-22] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:P_same_float(R, A[J])),
+      \ingoal(repr_encode32(A[I])),
+      \select(\target),
+      \param("case","CASES"),
+      \param("clause",(J == I)),
+      \children(VmemIncluded)
+      )
+[wp:tactical] [found] \ingoal(\target:P_same_float(R, A[J]))
+[wp:tactical] [found] \ingoal(repr_encode32(A[I]))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-22] success (2 children) (at depth 9/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-22] Strategy VmemPoint: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-22] Strategy VmemStore: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Trying VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Trying VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Trying VmemRead
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Strategy VmemRead: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:read_uint32(write_uint32(M, P, W), P)),
+      \select(\target),
+      \param("clause",(read_uint32(write_uint32(M, P, W), P) == W)),
+      \children(VmemSMT)
+      )
+[wp:tactical] [found] \ingoal(\target:read_uint32(write_uint32(M, P, W), P))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] success (2 children) (at depth 10/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Strategy VmemRead: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Strategy VmemFrame: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-32] Strategy VmemIncluded: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-34] Strategy VmemSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-31] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-34] Trying
+    \prover("cvc5",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-31] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-31] Strategy VmemSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-31] Strategy VmemStore: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-31] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:memcpy(M, P, U, P, 4*I)),
+      \incontext((I <= V)),
+      \incontext((V <= I)),
+      \select(\target),
+      \param("clause",(I == V)),
+      \children(VmemExitRewrite)
+      )
+[wp:tactical] [failed] \ingoal(\target:memcpy(M, P, U, P, 4*I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-31] Trying VmemPoint
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-31] Strategy VmemPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-31] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:P_same_float(R, A[J])),
+      \ingoal(repr_encode32(A[I])),
+      \select(\target),
+      \param("case","CASES"),
+      \param("clause",(J == I)),
+      \children(VmemIncluded)
+      )
+[wp:tactical] [found] \ingoal(\target:P_same_float(R, A[J]))
+[wp:tactical] [found] \ingoal(repr_encode32(A[I]))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-31] success (2 children) (at depth 11/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-31] Strategy VmemPoint: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-31] Strategy VmemStore: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Trying VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Trying VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Trying VmemRead
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Strategy VmemRead: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:read_uint32(write_uint32(M, P, W), P)),
+      \select(\target),
+      \param("clause",(read_uint32(write_uint32(M, P, W), P) == W)),
+      \children(VmemSMT)
+      )
+[wp:tactical] [found] \ingoal(\target:read_uint32(write_uint32(M, P, W), P))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] success (2 children) (at depth 12/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Strategy VmemRead: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Strategy VmemFrame: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-36] Strategy VmemIncluded: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-39] Depth limit reached (13)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-39] Depth limit reached (13)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-34] Trying
+    \prover("z3",30.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-34] Strategy VmemSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-34] Strategy VmemStore: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-34] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:memcpy(M, P, U, P, 4*I)),
+      \incontext((I <= V)),
+      \incontext((V <= I)),
+      \select(\target),
+      \param("clause",(I == V)),
+      \children(VmemExitRewrite)
+      )
+[wp:tactical] [failed] \ingoal(\target:memcpy(M, P, U, P, 4*I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-34] Trying VmemPoint
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-34] Strategy VmemPoint: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-34] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:P_same_float(R, A[J])),
+      \ingoal(repr_encode32(A[I])),
+      \select(\target),
+      \param("case","CASES"),
+      \param("clause",(J == I)),
+      \children(VmemIncluded)
+      )
+[wp:tactical] [found] \ingoal(\target:P_same_float(R, A[J]))
+[wp:tactical] [found] \ingoal(repr_encode32(A[I]))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-34] success (2 children) (at depth 11/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-34] Strategy VmemPoint: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-34] Strategy VmemStore: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Strategy VmemIncluded: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Trying
+    \tactic("Wp.valid",
+      \ingoal(\target:included(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:included(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Trying VmemFrame
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Strategy VmemFrame: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:separated(P, N, Q, K)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:separated(P, N, Q, K))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Trying VmemAddress
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Strategy VmemAddress: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Trying
+    \tactic("Wp.unfold",
+      \ingoal(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \ingoal(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Trying
+    \tactic("Wp.unfold",
+      \incontext(\target:shift_float32(P, I)),
+      \select(\target),
+      \children(VmemAddress)
+      )
+[wp:tactical] [failed] \incontext(\target:shift_float32(P, I))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Trying VmemRead
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Strategy VmemRead: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Trying
+    \tactic("Wp.cut",
+      \ingoal(\target:read_uint32(write_uint32(M, P, W), P)),
+      \select(\target),
+      \param("clause",(read_uint32(write_uint32(M, P, W), P) == W)),
+      \children(VmemSMT)
+      )
+[wp:tactical] [found] \ingoal(\target:read_uint32(write_uint32(M, P, W), P))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] success (2 children) (at depth 12/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Strategy VmemRead: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Strategy VmemAddress: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Strategy VmemFrame: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-40] Strategy VmemIncluded: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-42] Depth limit reached (13)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_vst1_lane_f32_ensures-42] Depth limit reached (13)
+[wp] [Unsuccess] bytes_extensions_acsl-bits_vst1_lane_f32_ensures (Tactics 22) (Qed 21/23)
+[wp] Proved goals:    7 / 8
+  Terminating:     1
+  Unreachable:     1
+  Qed:             4
+  Script:          1 (Tactics 23) (Qed 21/24 42ms) (CVC5 1/24 947ms) (Cache miss 1)
+  Unsuccess:       1
+[wp] Updated session
+   - 1 new valid script
+   - 1 new script to complete
+
+Goal Post-condition ("float_ops.h", line 55) in 'vst1_lane_f32':
+Let a_1 = (a.F17_lane)[lane_0].
+Let x = to_uint32(nan_store_bits_0).
+Let m = write_uint32(mem_0, p,
+          if is_NaN_f32(a_1)
+          then (if is_NaN_f32(repr_decode32(x)) then x else 2143289344)
+          else repr_encode32(a_1)).
+Assume {
+  Type: bytes(mem_0) /\ is_sint32(lane_0) /\ bytes(m).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: (0 <= lane_0) /\ (lane_0 <= 1).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, p, 4).
+}
+Prove: P_same_float(repr_decode32(read_uint32(m, p)), a_1).
+Prover Script returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Post-condition ("float_ops.h", line 56) in 'vst1_lane_f32':
+Let a_2 = (a.F17_lane)[lane_0].
+Let x = to_uint32(nan_store_bits_0).
+Let m = write_uint32(mem_0, p,
+          if is_NaN_f32(a_2)
+          then (if is_NaN_f32(repr_decode32(x)) then x else 2143289344)
+          else repr_encode32(a_2)).
+Assume {
+  Type: bytes(mem_0) /\ is_sint32(lane_0) /\ bytes(m).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Goal *)
+  When: valid_rd(alloc_0, a_1, 4) /\
+      separated(a_1, 4, shift_float32(p, 0), 4).
+  (* Pre-condition *)
+  Have: (0 <= lane_0) /\ (lane_0 <= 1).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, p, 4).
+}
+Prove: P_same_float(repr_decode32(read_uint32(m, a_1)),
+         repr_decode32(read_uint32(mem_0, a_1))).
+Prover Script returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,index_bound' ("float_ops.c", line 79):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,index_bound' ("float_ops.c", line 79):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("float_ops.c", line 79):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("float_ops.h", line 54) in 'vst1_lane_f32':
+Effect at line 79
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+[wp] Logging keys: tactical,strategy,shell.

@@ -1,0 +1,390 @@
+{
+  "scope": "Scheduler/configuration diagnosis, not a v03 proof failure or v04 proof success.",
+  "previous_run": {
+    "exit": 124,
+    "seconds": 300.094,
+    "budget_exhausted": true,
+    "raw": {
+      "passed": 0,
+      "total": 0
+    },
+    "missing_nonstructural_count": 36,
+    "inputs_unchanged": true,
+    "execution_errors": []
+  },
+  "evidence": [
+    {
+      "source": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-pilot-v03/checks/callee01/result.json",
+      "copy": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-pilot-v04/evidence/scheduling/v03-result.json",
+      "sha256": "f1382d116d688dc48f3cb0b5d1bb4a911f12655f3d1988ccb070bdfcc611eae1"
+    },
+    {
+      "source": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-pilot-v03/checks/callee01/command.json",
+      "copy": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-pilot-v04/evidence/scheduling/v03-command.json",
+      "sha256": "1ce0c6305bdd61cf8cf8a0cb6fd9fe2fe1a315452703ce647e98f1576460a032"
+    },
+    {
+      "source": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-pilot-v03/checks/callee01/run.log",
+      "copy": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-pilot-v04/evidence/scheduling/v03-run.log",
+      "sha256": "56480e89af2ea1f15912098490b42dae763d5e899ee3738697f1c0b6f07bb920"
+    },
+    {
+      "source": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-pilot-v03/checks/callee01/inputs.json",
+      "copy": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-pilot-v04/evidence/scheduling/v03-inputs.json",
+      "sha256": "549716560476df87f26997d124fa0109b4ab9e21036fc1c0d945262951d062d5"
+    }
+  ],
+  "official_sources": [
+    {
+      "source": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/source/frama-c-33.0-Arsenic/src/plugins/wp/ProverScript.ml",
+      "source_sha256": "d77930c8213c65687f20e87f557b1cd78770922c3dddbfecd02e380a4aee603c",
+      "spans": [
+        [
+          245,
+          279
+        ],
+        [
+          323,
+          386
+        ],
+        [
+          398,
+          426
+        ]
+      ],
+      "excerpt": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-pilot-v04/evidence/scheduling/ProverScript.ml.excerpt.txt",
+      "excerpt_sha256": "c35621a1a715582ebb25ff854ad367d4c85fa2dde068ae14b3639a57a75041c5"
+    },
+    {
+      "source": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/source/frama-c-33.0-Arsenic/src/plugins/wp/ProofStrategy.ml",
+      "source_sha256": "525d56285137fa1b853ff2c729c18caa3ab0dae497bde73df556344676f30c1a",
+      "spans": [
+        [
+          314,
+          325
+        ],
+        [
+          449,
+          462
+        ],
+        [
+          593,
+          610
+        ]
+      ],
+      "excerpt": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-pilot-v04/evidence/scheduling/ProofStrategy.ml.excerpt.txt",
+      "excerpt_sha256": "2d0f6898050470b93ef67b03ae71a79a42ffd26d11ae6ad49a50f02cb8ea6194"
+    }
+  ],
+  "root_cause": "ProverScript.automated first calls auto with Env.provers then explores strategy hints. auto sequentially runs configured provers at each processed subgoal. Setting global tip,cvc5,z3 therefore charges up to30+30 solver seconds before each sound clear/unfold tactic. This explains a 25-step strategy exceeding the unchanged300-second administration budget; no per-goal proof verdict was emitted.",
+  "priority": "ProofStrategy stores hints by cons then tries latest registration first. Generic four-body leaf binding is now before inherited specific hints. There is only one store function hint: StoreDispatch. Its alternatives try Value/Padding/RTE/Footprint exact-pattern strategies first and explicit RteLeaf last. Child local hint is tried before other matching main hints.",
+  "v04_actual_hint_inventory": {
+    "path": "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-pilot-v04/goal-inventory.jsonl",
+    "sha256": "83edc9a533dd9924384bab06eabfe2d4a7ab6f9491e3bcd2f4d5d0d2558022d6",
+    "count": 46,
+    "goal_hints": [
+      {
+        "goal": "typed_raw_fma_riscv_vle32_v_u32m8_terminates",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vle32_v_u32m8_ensures",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vle32_v_u32m8_exits",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_established",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_preserved",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_established",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_invariant_2_preserved",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_index_bound",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vle32_v_u32m8_assert_rte_mem_access",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part1",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_assigns_part2",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vle32_v_u32m8_assigns",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_variant_positive",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vle32_v_u32m8_loop_variant_decrease",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsetvl_e32m8_terminates",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsetvl_e32m8_ensures",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsetvl_e32m8_exits",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsetvl_e32m8_assigns_part1",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsetvl_e32m8_assigns_part2",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_terminates",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_ensures",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_ensures_2",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_exits",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_established",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_preserved",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_established",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_2_preserved",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_established",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_invariant_3_preserved",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_index_bound",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_assert_rte_mem_access",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part1",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part2",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_assigns_part3",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_assigns",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_variant_positive",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_riscv_vsse32_v_u32m8_loop_variant_decrease",
+        "hints": [
+          "StoreDispatch"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_proof_transpose_algebra_terminates",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_proof_transpose_algebra_ensures_pa_span",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_proof_transpose_algebra_ensures_pa_index",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_proof_transpose_algebra_exits",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_proof_transpose_algebra_assigns",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_proof_transpose_subrange_terminates",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_proof_transpose_subrange_ensures_ps_subrange",
+        "hints": [
+          "TransposeSepBoth",
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_proof_transpose_subrange_exits",
+        "hints": [
+          "RteLeaf"
+        ]
+      },
+      {
+        "goal": "typed_raw_fma_proof_transpose_subrange_assigns",
+        "hints": [
+          "RteLeaf"
+        ]
+      }
+    ]
+  },
+  "new_global_provers": "tip",
+  "explicit_leaf_solvers": [
+    "cvc5/30s",
+    "z3/30s"
+  ],
+  "budget_seconds_unchanged": 300,
+  "wp_parallelism_unchanged": 32,
+  "per_goal_memory_MiB_unchanged": 1024,
+  "unchanged": [
+    "ordinary C",
+    "shim bodies",
+    "private/public contracts",
+    "public domain",
+    "model theories",
+    "all36 nonstructural body obligations"
+  ],
+  "no_new": [
+    "cut",
+    "helper",
+    "axiom",
+    "assumption",
+    "precondition"
+  ],
+  "admitted": false,
+  "original_kernel_result": false
+}

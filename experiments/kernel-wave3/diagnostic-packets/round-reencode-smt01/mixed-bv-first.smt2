@@ -1,0 +1,8 @@
+(set-logic ALL)
+(declare-const u Int)
+(declare-const x (_ FloatingPoint 8 24))
+(assert (and (<= 0 u) (< u 4294967296)))
+(assert (not (fp.isNaN x)))
+(assert (= ((_ to_fp 8 24) ((_ int2bv 32) u)) x))
+(assert (not (= (bv2nat (fp.to_ieee_bv x)) u)))
+(check-sat-using (then simplify fpa2bv simplify bit-blast smt))

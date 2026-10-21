@@ -1,0 +1,10 @@
+; Pure native ground diagnostic, no CInt/CBits assumptions, no WP acceptance.
+(define-sort F32 () (_ FloatingPoint 8 24))
+(define-fun D ((u Int)) F32 ((_ to_fp 8 24) ((_ int2bv 32) u)))
+(define-fun E ((x F32)) Int (ite (fp.isNaN x) 2143289344 (bv2nat (fp.to_ieee_bv x))))
+(define-fun Inf ((u Int)) Int (E (fp.mul RNE (D u) ((_ to_fp 8 24) RNE 5192296858534828000000000000000000.0))))
+(define-fun Zero ((u Int)) Int (E (fp.mul RNE (D u) ((_ to_fp 8 24) RNE (/ 19259299443872359.0 25000000000000000000000000000000000000000000000000.0)))))
+(define-fun Add ((u Int)(v Int)) Int (E (fp.add RNE (D u)(D v))))
+(define-fun Chain ((u Int)) Int (Add (Zero (Inf u)) 1073741824))
+(assert (not (= (Chain 2139095040) 2139095040)))
+(check-sat)

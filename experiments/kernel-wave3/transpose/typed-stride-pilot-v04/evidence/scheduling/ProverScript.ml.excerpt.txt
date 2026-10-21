@@ -1,0 +1,130 @@
+245:   | [] -> Task.return true
+246: 
+247: let rec exists phi = function
+248:   | x::xs ->
+249:     phi x >>= fun ok ->
+250:     if ok then Task.return true else exists phi xs
+251:   | [] -> Task.return false
+252: 
+253: let prove_node env node prv =
+254:   let wpo = Env.goal env (Some node) in
+255:   if not (VCS.is_verdict (Wpo.get_result wpo prv)) then
+256:     Env.prove env wpo prv
+257:   else Task.return false
+258: 
+259: (* -------------------------------------------------------------------------- *)
+260: (* --- Auto & Search Mode (DEPRECATED)                                    --- *)
+261: (* -------------------------------------------------------------------------- *)
+262: 
+263: let rec auto env ?(depth=0) node : bool Task.task =
+264:   exists (prove_node env node) (Env.provers env) >>= fun ok ->
+265:   if ok then Task.return true else
+266:   if depth > 0 then
+267:     autosearch env ~depth node
+268:   else
+269:     begin
+270:       autosearch env ~depth node >>= fun ok ->
+271:       if ok then Task.return true else
+272:         match Env.backtrack env with
+273:         | Some (depth,fork) ->
+274:           Env.progress env "Backtracking" ;
+275:           autofork env ~depth fork
+276:         | None ->
+277:           Task.return false
+278:     end
+279: 
+
+323: 
+324: let rec explore_strategy env process strategy : solver =
+325:   fun node ->
+326:   if ProofEngine.depth node > env.Env.depth then
+327:     begin
+328:       Wp_parameters.debug ~dkey:dkey_strategy "[%a] Depth limit reached (%d)"
+329:         pp_node node (ProofEngine.depth node) ;
+330:       failed
+331:     end
+332:   else
+333:     begin
+334:       Wp_parameters.debug ~dkey:dkey_strategy "[%a] Strategy %s: enter@."
+335:         pp_node node (ProofStrategy.name strategy) ;
+336:       sequence
+337:         (explore_alternative env process strategy)
+338:         (ProofStrategy.alternatives strategy) node
+339:       >>= fun ok ->
+340:       Wp_parameters.debug ~dkey:dkey_strategy "[%a] Strategy %s: %s@."
+341:         pp_node node (ProofStrategy.name strategy)
+342:         (if ok then "proved" else "failed");
+343:       Task.return ok
+344:     end
+345: 
+346: and explore_alternative env process strategy alternative : solver =
+347:   explore_provers env alternative +>>
+348:   explore_tactic env process strategy alternative +>>
+349:   explore_auto env process alternative +>>
+350:   explore_fallback env process alternative
+351: 
+352: and explore_provers env alternative : solver =
+353:   let provers,timeout =
+354:     ProofStrategy.provers ~default:env.Env.provers alternative in
+355:   sequence (explore_prover env timeout) provers
+356: 
+357: and explore_prover env timeout prover node =
+358:   let wpo = ProofEngine.goal node in
+359:   let result = Cache.promote ~timeout @@ Wpo.get_result wpo prover in
+360:   if VCS.is_valid result then success else
+361:   if VCS.is_verdict result then failed else
+362:     let config = { VCS.default with timeout = Some timeout } in
+363:     Env.prove env wpo ~config prover
+364: 
+365: and explore_tactic env process strategy alternative node =
+366:   Wp_parameters.debug ~dkey:dkey_strategy
+367:     "@[<hov 2>[%a] Trying@ %a@]"
+368:     pp_node node
+369:     ProofStrategy.pp_alternative alternative ;
+370:   match ProofStrategy.tactic env.tree node strategy alternative with
+371:   | None -> failed
+372:   | Some [node'] when not (progress node node') ->
+373:     Wp_parameters.debug ~dkey:dkey_strategy
+374:       "@[<hov 2>[%a] tactic has made no progress"
+375:       pp_node node ;
+376:     failed
+377:   | Some nodes ->
+378:     Wp_parameters.debug ~dkey:dkey_strategy
+379:       "@[<hov 2>[%a] success (%d children) (at depth %d/%d)"
+380:       pp_node node (List.length nodes)
+381:       (ProofEngine.depth node) env.depth;
+382:     List.iter process nodes ; success
+383: 
+384: and explore_auto env process alternative node =
+385:   match ProofStrategy.auto alternative with
+386:   | None -> failed
+
+398: 
+399: let explore_local_hint env process node =
+400:   match ProofEngine.get_hint node with
+401:   | None -> failed
+402:   | Some s ->
+403:     match ProofStrategy.find s with
+404:     | None -> failed
+405:     | Some s -> explore_strategy env process s node
+406: 
+407: let explore_further env process strategy node =
+408:   let marked =
+409:     match ProofEngine.get_hint node with
+410:     | None -> false
+411:     | Some s -> ProofStrategy.name strategy = s
+412:   in if marked then failed else explore_strategy env process strategy node
+413: 
+414: let explore_further_hints env process =
+415:   let wpo = ProofEngine.main env.Env.tree in
+416:   sequence (explore_further env process) (ProofStrategy.hints wpo)
+417: 
+418: let explore_hints env process =
+419:   explore_local_hint env process +>> explore_further_hints env process
+420: 
+421: (* -------------------------------------------------------------------------- *)
+422: (* --- Automated Solving                                                  --- *)
+423: (* -------------------------------------------------------------------------- *)
+424: 
+425: let automated env process : solver =
+426:   auto env +>> if env.Env.strategies then explore_hints env process else unknown

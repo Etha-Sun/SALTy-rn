@@ -59,3 +59,27 @@ entry-heap-clear-v01正式entry01仅最早outer-output建立valid：总6.270秒�
 rvv-address-pilot-v03实际controls01严格合格3/4、32.605秒；pointers01的同9pointer全过9/9、128.444秒，root独立fresh root02再9/9、138.470秒。两个真实raw的goal identity完全相同，18棵真实策略树每步单分支、仅sound clear/unfold、唯一叶全部CVC5 valid，最大63tactics/depth64；source/model/runners before/after全部匹配（9981锁含原9975）。审计pointer-review.json；原首轮审计另保留。只闭合修改版9pointer scope，未称完整RVV或原kernel。
 
 rvv-v03-closure-inventory只读none-prover实际2.610秒。真实RVV6函数闭包Wpo表145项（含12个structural terminates/exits，不等于raw分母），main99、3intrinsic37、2ghost9。11条main caller pre显式列出。下一只检查5callee完整body，300秒/WP32/SMT30秒1024MiB，不动v03、不先跑main/NEON，等实际body后决定caller连接。
+
+v03同源5callee callee01正式32/36、63.750秒，无错误/输入变更，46表项扣10 structural恰为36raw；4pending均为未改m8 strided-store的行值/填充循环保持、mem_access、assigns。其exact4goal packets和实际Qed符号/依赖已保存rvv-v03-closure-inventory/packets。pinned模型源码证实：MemTyped不兼容cast抛Warning.error，CodeSemantics的保护handler用freshvar w代替表达式，地址关系丢失；这是模型缺口证据，不是C反例。不再向该路径补断言。
+
+新typed-stride-pilot-v01独立身份只把m8实际store改typed元素索引，原private合同已有stride%4、正stride/乘积界/valid span，不加任何前件/函数。原v03保持；新candidate不继承9pointer或32/36。strict2632tokens/7源逐字fresh/canonical与实际none145表项通过，先正反controls后仅5callee body300秒/WP32，不跑main/caller/NEON。
+
+typed-stride-pilot-v01 fresh controls01合格3/4、32.599秒；5body callee01实际32/36、64.924秒，同4项仍timeout，errors空/unchanged。所有36goal身份同v03，但新4exact sequents已无不兼容cast及任意w，RTE改为显式shift_uint32(a,to_uint64(v*to_uint64(stride/4)))。该C修改解决模型表达缺失，但没有直接增加通过数；尚需判断量词上下文/嵌套整数转换，caller/main未启动。
+
+typed-stride-rte-clear-v01 root正式单RTE1/1、3.747秒/CVC5 0.43秒、8步、0其他VC、无错误/输入不变，真实script已持久化；无需新增整数辅助lemma。typed-stride-pilot-v02继承此proof策略，仅harness注释变，针对另外3旧store目标添加精确旧forall实例+sound clear/unfold。strict2632/7源逐字与fresh none145表项通过；无SMT preview两个lane实例参数匹配实际goal i（各15tactics）、assigns10步，只是策略匹配诊断。待新controls/selected及完整同snapshot5body36重放，不把旧32与单绿拼数。
+
+typed-stride-pilot-v02 controls01合格3/4、32.873秒。store-core selected01实际7/10、64.354秒：padding保持与assigns目标分别CVC5 Valid，value保持timeout；2项未配置solver的none不算失败。完整5body36未运行，不能把局部成功与旧32相加。
+
+typed-stride-value-array-v01仅value单目标正式array01：4子目标、26tactics，仅3条CVC5 Valid，总raw unknown（9.718秒），保留原结果。第四Same/Same实际script为空；独立no-SMT只读tree导出该叶depth13、locally_proved/fully_proved均true且Prove:true。实际auto-depth64无limit事件。官方源码显示trivial resolve短路不记Qed、process跳过已trivial叶，而统计仍按空results记NoResult；这是调度/统计缺口诊断，不改raw为Valid。证据array-review.json与evidence/array01。新value-array-v02仅调整case策略，first Same直接solver、Diff再Array，preview25tactics/3非平凡叶；等待同180秒单目标host重放。
+
+value-array-v02正式array01单目标Valid，3个非平凡子目标全CVC5过，25tactics、7.883秒、errors空/unchanged；采用完整Same/Diff分支、仅Diff再二分，避免冗余trivial叶的统计缺口，不改WP/模型。统一typed-stride-pilot-v03已冻结proof9e0cd32b…；strict2632tokens与7源逐字审计通过，fresh none145/46与v02完整ID相同。等待controls后同snapshot完整5body36及独立fresh重放，不能累加旧结果。
+
+typed-stride-pilot-v03 controls01合格3/4、33.438秒；完整callee01在300.094秒预算终止，exit124、最终raw0/0，36条非structural全部缺记录，errors空/unchanged，属于行政停止而非36proof失败。官方调度源码确认全局SMT先于每个策略节点，造成反复30秒消耗。v04冻结proof bf7dc02d…，仅proof/runner改tip全局+所有leaf显式SMT，完整scope/预算不变；实际46callee hint顺序及145目标身份已审，strict2632/7源逐字通过。等待fresh controls/完整36，不继承旧局部计数。
+
+typed-stride-pilot-v04正式同快照完整5callee callee01全36/36、15.892秒；root02独立fresh再36/36、15.530秒。两轮精确36集合、全部before/current输入锁、tip调度、5个函数ensures、真实策略全部必要叶均独立重算通过，完整scripts/raw持久在evidence/body-callee01-root02。四项定制策略25/15/8/10步，加subrange专用1步，不再拼旧32与单4。修改版的该5body闭包成立，main/caller/NEON和原程序关系仍未证。
+
+同一v04冻结源新增独立check_main.py门控两次36及controls后，完整RVV main99表项/预期97raw，300秒/WP32/30秒1024MiB。global tip，CLI RteLeaf作为最后fallback；实际readonly hint审计逐99项确认specific源hint优先、RteLeaf最后，11caller齐全，不筛掉51前驱。尚待host运行，未声称完整main通过。
+
+v04完整main01实际exit0、254.413秒、83/99（含terminates/exits两项实际raw并Valid），8/11callpre。10012 before/current锁一致，无执行错误。原runner预估97的分母错误已在main-review.json明确纠正并保留原runner/raw；16真实pending=10timeout+6unknown，main未闭。完整脚本/raw/runner快照已持久evidence/main01。新load-valid-v01只做allocation建立/保持+load两callpre共4项，plainC/spec/模型不变，no-SMT预览精确4/14、37、40tactics，待host实际SMT；不称全部前驱闭链，不改v04live。
+
+load-valid-v01正式load01完整4/4、32.783秒，10007锁与14/40/37步真实树全部审计，保守传递闭包其他11项pending不删。新v05仅proof策略迁移并按exact product<=PTRDIFF_MAX匹配store stride，strict2632/7源逐字通过、none145/46 ID一致；首轮36/36、14.364秒已独审，新fresh/full99等待host结果，不称新kernel。

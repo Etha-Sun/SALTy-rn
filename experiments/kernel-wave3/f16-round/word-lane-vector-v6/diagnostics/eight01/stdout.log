@@ -1,0 +1,28 @@
+# New native32/fabs model: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/why3.conf", "-wp-no-why3-detect", "-wp-model", "Bytes", "-machdep", "gcc_x86_64", "-warn-special-float", "none", "-wp", "-wp-rte", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "64", "-wp-auto-depth", "32", "-wp-cache", "none", "-wp-msg-key", "prover:pp_task", "-wp-out", "/tmp/f16-word-lane-vector-v6-eight01/export", "-wp-report-json", "/tmp/f16-word-lane-vector-v6-eight01/raw.json", "-wp-session", "/tmp/f16-word-lane-vector-v6-eight01/session", "-wp-fct", "vst1_u16,vst1q_u16,vst1_lane_u16,vst1_lane_u32,vreinterpret_u32_u16,__riscv_vse16_v_u16m4,proof_uint16_bytes,proof_uint32_half_bytes", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/word-lane-vector-v6/case/unit.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/fabs.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/libc -I.", "-cpp-frama-c-compliant"]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function vst1_u16
+[rte:annot] annotating function vst1_lane_u16
+[rte:annot] annotating function vst1q_u16
+[rte:annot] annotating function vst1_lane_u32
+[rte:annot] annotating function vreinterpret_u32_u16
+[rte:annot] annotating function __riscv_vse16_v_u16m4
+[rte:annot] annotating function proof_uint16_bytes
+[rte:annot] annotating function proof_uint32_half_bytes
+[wp] Computing [100 goals...]
+[wp] 115 goals scheduled
+[wp] [Timeout] bytes_acsl-bits_fabs_vst1_lane_u32_ensures_high_half_observation (Tactics 6) (Qed 39ms) (CVC5)
+[wp] Proved goals:  126 / 127
+  Terminating:     6
+  Unreachable:     6
+  Qed:            51 (3ms-6ms-39ms)
+  CVC5 1.2.1:     48 (27ms-834ms-4.9s)
+  Z3 4.12.5:       2 (144ms-194ms)
+  Script:         13 (Tactics 28) (Qed 261ms) (CVC5 24/26 16.7s) (Z3 1/26 1.3s)
+  Timeout:         1
+[wp] Updated session
+   - 13 new valid scripts
+   - 1 new script to complete

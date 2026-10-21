@@ -1,0 +1,67 @@
+{
+  "preview_result_sha256": "01961a69d534f8cb9e0b907cd0ff8877fc747a3281767fed8779283e963462e5",
+  "proof_result": false,
+  "exact_old_value_and_padding_instances": [
+    {
+      "goal_script": "riscv_vsse32_v_u32m8_loop_invariant_3_preserved.json",
+      "params": {
+        "P1": {
+          "select": "inside-goal",
+          "occur": 0,
+          "target": "i_0",
+          "pattern": "$i"
+        },
+        "P2": null,
+        "P3": null,
+        "P4": null,
+        "P5": null,
+        "P6": null,
+        "P7": null,
+        "P8": null,
+        "P9": null,
+        "P10": null
+      },
+      "select": {
+        "select": "clause-step",
+        "at": 14,
+        "kind": "have",
+        "target": "let x_0 = (Mint_1[(global P_stride_2601)] div 4) in\nlet x_1 = Mint_14[(global P_vl_2603)] in\nlet a_0 = Mptr_0[(global P_p_2600)] in\nlet a_1 = (shift_uint32 a_0 0) in\nforall i_0:int.\nlet a_2 = (shift_uint32 a_0 i_0) in\n((i_0 mod x_0)!=0) -> (0<=i_0) -> (i_0<(x_0*x_1))\n-> ((memcpy Mint_4 a_1 Mint_undef_0 a_1 (1+((x_1-1)*x_0)))[a_2]=Mint_4[a_2])",
+        "pattern": "\\F00*//[]memcpy$Mint[]4[]4$Mintglobal"
+      },
+      "actual_preview_script_sha256": "8705857c7fefd06d1f4117ca4a38c7a527528a88a5a08746bfaa41f03cf46885",
+      "persistent_script": "experiments/kernel-wave3/transpose/typed-stride-pilot-v02/evidence/preview-strategies/riscv_vsse32_v_u32m8_loop_invariant_3_preserved.json"
+    },
+    {
+      "goal_script": "riscv_vsse32_v_u32m8_loop_invariant_2_preserved.json",
+      "params": {
+        "P1": {
+          "select": "inside-goal",
+          "occur": 0,
+          "target": "i_1",
+          "pattern": "$i"
+        },
+        "P2": null,
+        "P3": null,
+        "P4": null,
+        "P5": null,
+        "P6": null,
+        "P7": null,
+        "P8": null,
+        "P9": null,
+        "P10": null
+      },
+      "select": {
+        "select": "clause-step",
+        "at": 13,
+        "kind": "have",
+        "target": "let a_0 = Mptr_1[(global P_p_2600)] in\nlet a_1 = (shift_uint32 a_0 0) in\nlet x_0 = (Mint_3[(global P_stride_2601)] div 4) in\nlet a_2 =\n    (memcpy Mint_4 a_1 Mint_undef_0 a_1\n      (1+((Mint_14[(global P_vl_2603)]-1)*x_0))) in\nforall i_0:int.\n(0<=i_0) -> (i_0<v_0)\n-> (a_2[(shift_uint32 a_0 (i_0*x_0))]=\n    a_2[(shift_uint32 (shiftfield_F5_lane (global P_a_2602)) i_0)])",
+        "pattern": "\\F0$vmemcpymemcpy$Mintshift_uint32"
+      },
+      "actual_preview_script_sha256": "8333785585427b849d70b1e9666cf1a0625a4538fd39ec0d08b3743205c01840",
+      "persistent_script": "experiments/kernel-wave3/transpose/typed-stride-pilot-v02/evidence/preview-strategies/riscv_vsse32_v_u32m8_loop_invariant_2_preserved.json"
+    }
+  ],
+  "assigns_strategy_actual_tactics": 10,
+  "value_and_padding_actual_tactics": 15,
+  "scope": "No SMT. Two explicit old forall instances use the goal lane index; then only sound clear/unfold. Three old pending targets reached the expected leaves; unrelated nontrivial goals were not attempted."
+}

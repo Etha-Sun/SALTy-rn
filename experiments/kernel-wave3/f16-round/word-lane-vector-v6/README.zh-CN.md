@@ -1,0 +1,3 @@
+v5 eight01真实93/99，原2byte prefix和3数学ensure、高halfpost未证，保留不改。本版只proof/ghost变化，runtime C/公开kernel/spec/model同v5：byte casepattern修实际QED shift_uint8；地址策略加入uint8/un16展开；数学helper实际体用checked shift8与八次shift1同值、乘256、无重叠AND=0和OR拼接cuts，精确触发固定CInt已存在lor_addition。不修改模型/driver，不加axiom或未证helper。所有16新assert及本身3ensure都要实际验，不能因caller绿隐藏债。
+
+parser01 exit0，Qed inventory462 unique/37函数（277Qed、185待SMT），仅inventory非solver证明。`python3 experiments/kernel-wave3/f16-round/word-lane-vector-v6/run_eight.py /tmp/FRESH eight01` 关键8函数115目标包含全部16新cuts/3原数学ensure/byteprefix/stronghalfpost。通过后仍需run_integer.py同快照462/37全body。WP64/depth32/30s1024MiB/600s行政未增加。原kernel尚未证。

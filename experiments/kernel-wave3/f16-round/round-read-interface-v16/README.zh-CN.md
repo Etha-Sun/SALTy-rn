@@ -1,0 +1,5 @@
+根据exact goal原RTE_part2：已知同一Malloc下valid_rd(parent,4*n)及0<=i<n，但大量浮点值/旧heap量词遮蔽了简单访存推理。新增一个有完整body的ghost有效区间接口，空body证明span包含point；主harness循环实际调用left/right两次，所有新调用前提必须检查。
+
+普通C5609token、公开spec和原函数合同不变。新增helper使canonical body scope由79变80，后续完整复验必须包含它；不得仅依赖未证helper合同。先helper完整body，再caller的全部新前提及原43mem_access（未证旧目标如实保留），然后检查globals/control。无axiom、assume或新公开前件。
+
+scope.json旧canonical_function_count=79为历史描述；实际canonical_body_functions列表80包含新helper，后续完整范围必须使用80，不能按旧字段截断。

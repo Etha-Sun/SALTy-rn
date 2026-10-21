@@ -1,0 +1,58 @@
+--- finite-dag-v3/prototype.c
++++ finite-dag-v4/prototype.c
+@@ -11,6 +11,14 @@
+       dag_lo1(x,dag_lo1(x,lo,hi),dag_hi1(x,lo,hi));
+     logic integer dag_hi2(float x,integer lo,integer hi) =
+       dag_hi1(x,dag_lo1(x,lo,hi),dag_hi1(x,lo,hi));
++    logic integer dag_lo3(float x,integer lo,integer hi) =
++      dag_lo1(x,dag_lo2(x,lo,hi),dag_hi2(x,lo,hi));
++    logic integer dag_hi3(float x,integer lo,integer hi) =
++      dag_hi1(x,dag_lo2(x,lo,hi),dag_hi2(x,lo,hi));
++    logic integer dag_lo4(float x,integer lo,integer hi) =
++      dag_lo1(x,dag_lo3(x,lo,hi),dag_hi3(x,lo,hi));
++    logic integer dag_hi4(float x,integer lo,integer hi) =
++      dag_hi1(x,dag_lo3(x,lo,hi),dag_hi3(x,lo,hi));
+ */
+ /*@ type dag_fp_box = DagFpBox(float); */
+ /*@ ghost
+@@ -89,6 +97,40 @@
+   //@ ghost proof_dag_two_congruence(x,y,lo,hi);
+   return a.lo==b.lo && a.hi==b.hi;
+ }
++/*@ requires 0<=lo<hi<=1602224128;
++    terminates \true; assigns \nothing;
++    ensures dag_four_range: 0<=\result.lo<\result.hi<=1602224128;
++    ensures dag_four_lo: \result.lo==dag_lo4(x,lo,hi);
++    ensures dag_four_hi: \result.hi==dag_hi4(x,lo,hi);
++*/
++struct dag_interval dag_four_native(float x,uint32_t lo,uint32_t hi) {
++  struct dag_interval a=dag_step_native(x,lo,hi);
++  struct dag_interval b=dag_step_native(x,a.lo,a.hi);
++  struct dag_interval c=dag_step_native(x,b.lo,b.hi);
++  struct dag_interval d=dag_step_native(x,c.lo,c.hi);
++  return d;
++}
++/*@ ghost
++/@ requires same_float(x,y);
++    requires 0<=lo<hi<=1602224128;
++    terminates \true; assigns \nothing;
++    ensures dag_four_same_lo: dag_lo4(x,lo,hi)==dag_lo4(y,lo,hi);
++    ensures dag_four_same_hi: dag_hi4(x,lo,hi)==dag_hi4(y,lo,hi); @/
++void proof_dag_four_congruence(float x,float y,uint32_t lo,uint32_t hi) {
++  if(x==x) proof_dag_box_input(x,y);
++}
++*/
++/*@ requires 0<=lo<hi<=1602224128;
++    requires same_float(x,y);
++    terminates \true; assigns \nothing;
++    ensures dag_four_pair_equal: \result==1;
++*/
++int dag_four_pair_equal(float x,float y,uint32_t lo,uint32_t hi) {
++  struct dag_interval a=dag_four_native(x,lo,hi);
++  struct dag_interval b=dag_four_native(y,lo,hi);
++  //@ ghost proof_dag_four_congruence(x,y,lo,hi);
++  return a.lo==b.lo && a.hi==b.hi;
++}
+ /*@ logic integer dag_cap(integer k) = k==0 ? 2147483648 :
+   k==1 ? 1073741824 :
+   k==2 ? 536870912 :

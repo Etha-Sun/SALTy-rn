@@ -1,0 +1,122 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v3/source/extensions.driver", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "16", "-wp-auto-depth", "12", "-wp-msg-key", "shell", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v3/diagnostics/congruence-box01/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v3/diagnostics/congruence-box01/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v3/diagnostics/congruence-box01/.session", "-wp-print", "-wp-fct", "proof_dag_box_input,proof_dag_two_congruence", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v3/prototype.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing prototype.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function proof_dag_box_input
+[rte:annot] annotating function proof_dag_two_congruence
+[wp] [Valid] Goal proof_dag_box_input_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_dag_box_input_terminates (Cfg) (Trivial)
+[wp] 10 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_proof_dag_two_congruence_assigns_exit (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_dag_two_congruence_assigns_normal (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_dag_two_congruence_exits (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_dag_two_congruence_terminates (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_dag_box_input_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_dag_two_congruence_call_proof_dag_box_input_requires_dag_box_same (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_dag_two_congruence_call_proof_dag_box_input_requires_dag_box_non_nan (Qed 3ms) (CVC5 26ms) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_dag_box_input_ensures_dag_box_equal (Qed 1ms) (CVC5 1.3s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_dag_two_congruence_ensures_dag_two_same_lo (Qed 10ms) (CVC5 1.8s) (Cache miss 1)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_dag_two_congruence_ensures_dag_two_same_hi (Qed 9ms) (CVC5 2.2s) (Cache miss 1)
+[wp] Proved goals:   12 / 12
+  Terminating:     1
+  Unreachable:     1
+  Qed:             6
+  CVC5:            4
+
+Goal Post-condition 'dag_box_equal' in 'proof_dag_box_input':
+Assume {
+  (* Pre-condition 'dag_box_non_nan' *)
+  Have: !is_NaN_f32(x).
+  (* Pre-condition 'dag_box_same' *)
+  Have: P_same_float(x, y).
+}
+Prove: y = x.
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_dag_box_input':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Termination-condition ("prototype.c", line 30) in 'proof_dag_two_congruence':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'dag_two_same_lo' in 'proof_dag_two_congruence':
+Assume {
+  Type: is_uint32(hi_0) /\ is_uint32(lo_0).
+  (* Residual *)
+  When: !eq_f32(x, x).
+  (* Pre-condition *)
+  Have: P_same_float(x, y).
+  (* Pre-condition *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+}
+Prove: L_dag_lo2(y, lo_0, hi_0) = L_dag_lo2(x, lo_0, hi_0).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'dag_two_same_hi' in 'proof_dag_two_congruence':
+Assume {
+  Type: is_uint32(hi_0) /\ is_uint32(lo_0).
+  (* Residual *)
+  When: !eq_f32(x, x).
+  (* Pre-condition *)
+  Have: P_same_float(x, y).
+  (* Pre-condition *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+}
+Prove: L_dag_hi2(y, lo_0, hi_0) = L_dag_hi2(x, lo_0, hi_0).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "prototype.c", lines 33-35) in 'proof_dag_two_congruence':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_dag_two_congruence':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_dag_two_congruence':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'dag_box_non_nan' in 'proof_dag_box_input'' in 'proof_dag_two_congruence' at call 'proof_dag_box_input' ("prototype.c", line 34)
+:
+Assume {
+  Type: is_uint32(hi_0) /\ is_uint32(lo_0).
+  (* Pre-condition *)
+  Have: P_same_float(x, y).
+  (* Pre-condition *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+  (* Then *)
+  Have: eq_f32(x, x).
+}
+Prove: !is_NaN_f32(x).
+Prover CVC5 returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'dag_box_same' in 'proof_dag_box_input'' in 'proof_dag_two_congruence' at call 'proof_dag_box_input' ("prototype.c", line 34)
+:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

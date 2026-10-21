@@ -1,0 +1,13 @@
+--- finite-dag-v6/prototype.c
++++ finite-dag-v7/prototype.c
+@@ -220,3 +220,10 @@
+   }
+   return d;
+ }
++
++/*@ \wp::strategy DagEightHiSMT: \prover("cvc5",30),\prover("z3",30);
++    \wp::strategy DagEightHi:
++      \tactic("Wp.unfold",\ingoal(T:L_dag_hi8(X,L,H)),\select(T),
++        \children(DagEightHiSMT)),DagEightHiSMT;
++    \wp::proof DagEightHi: dag_eight_hi;
++*/

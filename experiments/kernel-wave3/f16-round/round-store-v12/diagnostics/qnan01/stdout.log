@@ -1,0 +1,224 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-store-v12/.build/prepare01/annotated/extensions.driver", "-wp-prover", "tip", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "16", "-wp-auto-depth", "12", "-wp-debug", "1", "-wp-msg-key", "shell,strategy,tactical", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-store-v12/diagnostics/qnan01/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-store-v12/diagnostics/qnan01/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-store-v12/diagnostics/qnan01/.session", "-wp-print", "-wp-fct", "proof_qnan_scalar", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-store-v12/.build/prepare01/annotated/unit.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function proof_qnan_scalar
+[wp] 11 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_proof_qnan_scalar_assigns_exit (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_qnan_scalar_assigns_normal (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_negative_nan_range (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_qnan_scalar_exits (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_qnan_scalar_ensures (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_qnan_scalar_terminates (Qed)
+[wp] [NoResult] bytes_extensions_acsl-bits_proof_qnan_scalar_call_proof_nan32_classifier_2_requires (Qed)
+[wp] [NoResult] bytes_extensions_acsl-bits_proof_qnan_scalar_call_proof_nan32_classifier_requires (Qed)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_negative_quiet_range] Strategy MaskBits32: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_negative_quiet_range] Trying
+    \tactic("Wp.bitwised", \param("Wp.bitwised.range",32), \children(MaskSMT))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_negative_quiet_range] Trying
+    MaskSMT
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_negative_quiet_range] Strategy MaskSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_quiet_range] Strategy MaskBits32: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_quiet_range] Trying
+    \tactic("Wp.bitwised", \param("Wp.bitwised.range",32), \children(MaskSMT))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_quiet_range] Trying
+    MaskSMT
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_quiet_range] Strategy MaskSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_nan_range] Strategy MaskBits32: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_nan_range] Trying
+    \tactic("Wp.bitwised", \param("Wp.bitwised.range",32), \children(MaskSMT))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_nan_range] Trying
+    MaskSMT
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_nan_range] Strategy MaskSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_nan_range] Strategy MaskSMT: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_nan_range] Strategy MaskBits32: proved
+[wp] [Valid] bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_nan_range (Qed 3ms) (Z3 11ms) (Cache miss 1)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_quiet_range] Trying
+    \prover("z3","cvc5",5.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_quiet_range] Strategy MaskSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_quiet_range] Strategy MaskBits32: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_quiet_range] Strategy EqSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_negative_quiet_range] Trying
+    \prover("z3","cvc5",5.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_negative_quiet_range] Strategy MaskSMT: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_negative_quiet_range] Strategy MaskBits32: failed
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_negative_quiet_range] Strategy EqSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_quiet_range] Trying
+    \prover("z3","cvc5",20.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_quiet_range] Strategy EqSMT: failed
+[wp] [Unsuccess] bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_positive_quiet_range (Qed 3ms) (Z3) (Cache miss 2)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_negative_quiet_range] Trying
+    \prover("z3","cvc5",20.0)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_negative_quiet_range] Strategy EqSMT: failed
+[wp] [Unsuccess] bytes_extensions_acsl-bits_proof_qnan_scalar_assert_integration_negative_quiet_range (Qed 2ms) (Z3) (Cache miss 2)
+[wp] User Error: Missing Test Results (2)
+[wp] Proved goals:    7 / 11
+  Qed:             6
+  Z3:              1
+  Unsuccess:       4
+[wp] Updated session
+   - 2 new scripts to complete
+
+Goal Termination-condition ("unit.c", line 52) in 'proof_qnan_scalar':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("unit.c", line 53) in 'proof_qnan_scalar':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "unit.c", lines 54-64) in 'proof_qnan_scalar':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'integration_positive_nan_range' ("unit.c", line 57):
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition *)
+  Have: is_NaN_f32(repr_decode32(u)).
+  (* Call 'proof_nan32_classifier' *)
+  Have: (0 <= u) /\ (u <= 4294967295) /\
+      ((2139095041 <= u) \/ (4286578689 <= u)).
+  (* Then *)
+  Have: u <= 2147483647.
+}
+Prove: 2139095041 <= u.
+Prover Z3 returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'integration_positive_quiet_range' ("unit.c", line 58):
+Let x = lor(4194304, u).
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition *)
+  Have: is_NaN_f32(repr_decode32(u)).
+  (* Call 'proof_nan32_classifier' *)
+  Have: (0 <= u) /\ (u <= 4294967295).
+  (* Then *)
+  Have: u <= 2147483647.
+  (* Assertion 'integration_positive_nan_range' *)
+  Have: 2139095041 <= u.
+}
+Prove: (2139095041 <= x) /\ (x <= 2147483647).
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+Prover Script returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assertion 'integration_negative_nan_range' ("unit.c", line 60):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'integration_negative_quiet_range' ("unit.c", line 61):
+Let x = lor(4194304, u).
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition *)
+  Have: is_NaN_f32(repr_decode32(u)).
+  (* Call 'proof_nan32_classifier' *)
+  Have: (0 <= u) /\ (u <= 4294967295).
+  (* Else *)
+  Have: 2147483648 <= u.
+  (* Assertion 'integration_negative_nan_range' *)
+  Have: 4286578689 <= u.
+}
+Prove: (4286578689 <= x) /\ (x <= 4294967295).
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+Prover Script returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_qnan_scalar':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_qnan_scalar':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("unit.c", line 11) in 'proof_nan32_classifier'' in 'proof_qnan_scalar' at call 'proof_nan32_classifier' ("unit.c", line 55)
+:
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition *)
+  Have: is_NaN_f32(repr_decode32(u)).
+}
+Prove: (0 <= u) /\ (u <= 4294967295).
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("unit.c", line 11) in 'proof_nan32_classifier'' in 'proof_qnan_scalar' at call 'proof_nan32_classifier' ("unit.c", line 63)
+:
+Let x = lor(4194304, u).
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition *)
+  Have: is_NaN_f32(repr_decode32(u)).
+  (* Call 'proof_nan32_classifier' *)
+  Have: (0 <= u) /\ (u <= 4294967295) /\
+      ((4286578689 <= u) \/ ((2139095041 <= u) /\ (u <= 2147483647))).
+  If u <= 2147483647
+  Then {
+    (* Assertion 'integration_positive_nan_range' *)
+    Have: 2139095041 <= u.
+    (* Assertion 'integration_positive_quiet_range' *)
+    Have: (2139095041 <= x) /\ (x <= 2147483647).
+  }
+  Else {
+    (* Assertion 'integration_negative_nan_range' *)
+    Have: 4286578689 <= u.
+    (* Assertion 'integration_negative_quiet_range' *)
+    Have: (4286578689 <= x) /\ (x <= 4294967295).
+  }
+}
+Prove: (0 <= x) /\ (x <= 4294967295).
+
+------------------------------------------------------------
+[wp] Logging keys: tactical,strategy,shell.
+[wp] Deferred error message was emitted during execution:
+  Missing Test Results (2)
+[kernel] Plug-in wp aborted: invalid user input.

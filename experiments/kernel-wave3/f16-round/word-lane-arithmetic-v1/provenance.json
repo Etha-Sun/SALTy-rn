@@ -1,0 +1,47 @@
+{
+  "kind": "one concentrated new C/shim arithmetic candidate; not original kernel proof",
+  "source_hashes": {
+    "arithmetic.c": "5e4a2b2768596fa14dc4d5da37a6f4a2dc9431bb6e49dd33335d601d73c6ed5c",
+    "prototype.c": "b88da4ea6d5611cd1d85004080e32a4cbc81232ed908b1f877bf35c4e7e3e689",
+    "runner": "caa1c2aad9e7cba2d8f867f62e78a8c4474a81957191e7a730a7485231422aa4",
+    "case_lock": "7e1b3c450359c8ce58c334c07a12ddbe354d86d9d7a0b6ba9df551b38e282915"
+  },
+  "dependency_reviews": {
+    "experiments/kernel-wave3/f16-round/word-lane-prototype-v7/root-independent-review.json": "82ebc88a6cf7d260df74f4010cf217c3faf017eb8cc1cc8aa5625ec248481787",
+    "experiments/kernel-wave3/f16-round/word-lane-prototype-v7/arithmetic-chain-review/review.json": "d040ad7872bfb7646f5a6629679cb279326f99fa5a7491d3ebb840051c2a67d9",
+    "experiments/kernel-wave3/f16-round/math-box-split-v1/constructor-shape-review.json": "4c9cf25556ea8050a4b2534ba8e42cd0a9273f991558be0ec039501e1c60078c"
+  },
+  "prototype_exact_v7": true,
+  "ordinary_kernel_C_public_spec_exact": {
+    "neon.c": true,
+    "rvv.c": true,
+    "spec.h": true
+  },
+  "model_delta": [],
+  "driver_delta": [],
+  "axioms_or_unproved_lemma_assumptions": [],
+  "new_native_value_bridge": "transparent ArithBox equality, actual body must prove all float including NaN and signed zero; never raw-word inverse",
+  "scale_domain": "exact two original C constants, no arbitrary float scale parameter",
+  "raw_sign_source": "original uint32 raw argument before any decode/encode",
+  "observables": [
+    "uint16 ar_neon_halfword(raw)==ar_half(raw)",
+    "uint16 ar_rvv_halfword(raw)==ar_half(raw)",
+    "ar_halfword_equal(raw)==1",
+    "loaded byte word->separate left/right uint16 equal"
+  ],
+  "remaining_full_kernel_work": [
+    "vector float helpers body/termination/unused lane contracts",
+    "vector lane mapping",
+    "original NEON 8/4/tail and RVV loops under unchanged n+3 input domain",
+    "original equivalent public uint16 array equality",
+    "explicit old/new shim and ISA source-to-model boundary"
+  ],
+  "negative_controls": [
+    "false post",
+    "NaN word inverse",
+    "wrong sign from normalized NaN halfword"
+  ],
+  "scope_solver_accepted": false,
+  "admitted": false,
+  "original_kernel_vc_net_closed": 0
+}

@@ -1,0 +1,16 @@
+--- finite-dag-v10/prototype.c
++++ finite-dag-v11/prototype.c
+@@ -289,3 +289,13 @@
+         \children(DagSixteenHiSMT)),DagSixteenHiSMT;
+     \wp::proof DagSixteenHi: dag_sixteen_hi;
+ */
++
++/*@ \wp::strategy DagSixteenSameHiSMT: \prover("cvc5",30),\prover("z3",30);
++    \wp::strategy DagSixteenSameHi:
++      \tactic("Wp.unfold",
++        \goal(L_dag_hi16(X,L,H)==L_dag_hi16(Y,L,H)),
++        \ingoal(A:L_dag_hi16(X,L,H)),
++        \ingoal(B:L_dag_hi16(Y,L,H)),\select(A,B),
++        \children(DagSixteenSameHiSMT)),DagSixteenSameHiSMT;
++    \wp::proof DagSixteenSameHi: dag_sixteen_same_hi;
++*/

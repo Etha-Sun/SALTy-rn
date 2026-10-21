@@ -1,0 +1,46 @@
+314:   | _ -> error ctxt loc "Proof hint expected (see -wp-prop) (%a)" debug p
+315: 
+316: let parse_proofs ctxt loc ps =
+317:   let name , ps = parse_strategy_name ctxt loc ps in
+318:   let strategy = name.value in
+319:   if not (Hashtbl.mem strategies strategy) then
+320:     error ctxt name.loc "Unknown strategy '%s'" strategy ;
+321:   let props = List.concat @@ List.map (parse_hints ctxt) ps in
+322:   let hint = (strategy, props) in
+323:   revhints := hint :: !revhints ;
+324:   let id = incr kid ; !kid in
+325:   Hashtbl.add hid id hint ; Ext_id id
+
+449: let hints ?node goal =
+450:   let smoke = Wpo.is_smoke_test goal in
+451:   let pool = ref [] in
+452:   let add s = if not @@ List.memq s !pool then pool := s :: !pool in
+453:   let addname name = Option.iter add @@ Hashtbl.find_opt strategies name in
+454:   Option.iter addname (Option.bind ProofEngine.get_hint node) ;
+455:   let pid = goal.Wpo.po_pid in
+456:   List.iter
+457:     (fun (name,ps) ->
+458:        if not smoke || List.mem "smoke" ps then
+459:          if WpPropId.select_by_name ps pid then addname name
+460:     ) !revhints ;
+461:   if not smoke then
+462:     List.iter add @@ List.rev @@ default () ;
+
+593: let subgoal (children : (string loc * string loc) list)
+594:     (default : string loc option) (goal,node) =
+595:   let hint = List.find_map (fun (g,s) ->
+596:       if String.starts_with ~prefix:g.value goal then Some s else None
+597:     ) children in
+598:   begin
+599:     match hint, default with
+600:     | None, None -> ()
+601:     | Some s , _ | None , Some s ->
+602:       if not @@ Hashtbl.mem strategies s.value then
+603:         Wp_parameters.error ~source:(fst s.loc)
+604:           "Unknown strategy '%s' (skipped)" s.value
+605:       else ProofEngine.set_hint node s.value
+606:   end ; node
+607: 
+608: let tactic tree node strategy alt =
+609:   match alt.value with
+610:   | Default | Strategy _ | Auto _ | Provers _ -> None

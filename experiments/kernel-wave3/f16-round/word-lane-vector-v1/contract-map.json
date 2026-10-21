@@ -1,0 +1,173 @@
+{
+  "identity": "new raw-word-lane C/shim variant retaining original vector kernel bodies; not original shim or ISA proof",
+  "kernel_sources": {
+    "neon.c": {
+      "sha256": "41a081db8c9503ca62f077ad790dd92d92f2fe374e554cef8a9baf35dabd2aaa",
+      "intrinsics": [
+        "vabsq_f32",
+        "vadd_u16",
+        "vaddq_f32",
+        "vaddq_u16",
+        "vaddq_u32",
+        "vand_u16",
+        "vandq_u16",
+        "vandq_u32",
+        "vbsl_u16",
+        "vbslq_u16",
+        "vcgtq_u32",
+        "vcombine_u16",
+        "vdupq_n_f32",
+        "vdupq_n_u16",
+        "vdupq_n_u32",
+        "vext_u16",
+        "vget_low_u16",
+        "vld1q_f32",
+        "vmaxq_u32",
+        "vmovn_u32",
+        "vmulq_f32",
+        "vorr_u16",
+        "vorrq_u16",
+        "vreinterpret_u32_u16",
+        "vreinterpretq_f32_u32",
+        "vreinterpretq_u32_f32",
+        "vshrn_n_u32",
+        "vst1_lane_u16",
+        "vst1_lane_u32",
+        "vst1_u16",
+        "vst1q_u16"
+      ],
+      "intrinsic_count": 31
+    },
+    "rvv.c": {
+      "sha256": "35730ec8f13c282e4b690536c738cce15a455f03eb649395253cf8be4712f851",
+      "intrinsics": [
+        "__riscv_vadd_vv_u16m4",
+        "__riscv_vadd_vx_u32m8",
+        "__riscv_vand_vx_u16m4",
+        "__riscv_vand_vx_u32m8",
+        "__riscv_vfabs_v_f32m8",
+        "__riscv_vfadd_vv_f32m8",
+        "__riscv_vfmul_vf_f32m8",
+        "__riscv_vle32_v_f32m8",
+        "__riscv_vmaxu_vx_u32m8",
+        "__riscv_vmerge_vxm_u16m4",
+        "__riscv_vmsgtu_vx_u32m8_b4",
+        "__riscv_vnsrl_wx_u16m4",
+        "__riscv_vor_vv_u16m4",
+        "__riscv_vreinterpret_v_f32m8_u32m8",
+        "__riscv_vreinterpret_v_u32m8_f32m8",
+        "__riscv_vse16_v_u16m4",
+        "__riscv_vsetvl_e32m8"
+      ],
+      "intrinsic_count": 17
+    }
+  },
+  "public_spec": {
+    "path": "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v3/original/spec.h",
+    "sha256": "4e5d97bb05dc51280088f2312ebf6bee0e9f4f2190dfac513a29b283cee754c8",
+    "unchanged_requirements": [
+      "n>0",
+      "n<=SIZE_MAX/4-3",
+      "input readable n+3 float objects",
+      "two output uint16 arrays each length n, mutually separated and separated from full input padding"
+    ],
+    "unchanged_observation": "forall output indices uint16 NEON==RVV via original equivalent result==1, including NaNs/+-0/infinity",
+    "termination": "all shim loops plus test_neon/test_rvv/equivalent must close"
+  },
+  "changed_float_intrinsics_13": [
+    "vdupq_n_f32",
+    "vld1q_f32",
+    "vreinterpretq_u32_f32",
+    "vreinterpretq_f32_u32",
+    "vabsq_f32",
+    "vmulq_f32",
+    "vaddq_f32",
+    "__riscv_vle32_v_f32m8",
+    "__riscv_vreinterpret_v_f32m8_u32m8",
+    "__riscv_vreinterpret_v_u32m8_f32m8",
+    "__riscv_vfabs_v_f32m8",
+    "__riscv_vfmul_vf_f32m8",
+    "__riscv_vfadd_vv_f32m8"
+  ],
+  "integer_intrinsics_35": [
+    "__riscv_vadd_vv_u16m4",
+    "__riscv_vadd_vx_u32m8",
+    "__riscv_vand_vx_u16m4",
+    "__riscv_vand_vx_u32m8",
+    "__riscv_vmaxu_vx_u32m8",
+    "__riscv_vmerge_vxm_u16m4",
+    "__riscv_vmsgtu_vx_u32m8_b4",
+    "__riscv_vnsrl_wx_u16m4",
+    "__riscv_vor_vv_u16m4",
+    "__riscv_vse16_v_u16m4",
+    "__riscv_vsetvl_e32m8",
+    "vadd_u16",
+    "vaddq_u16",
+    "vaddq_u32",
+    "vand_u16",
+    "vandq_u16",
+    "vandq_u32",
+    "vbsl_u16",
+    "vbslq_u16",
+    "vcgtq_u32",
+    "vcombine_u16",
+    "vdupq_n_u16",
+    "vdupq_n_u32",
+    "vext_u16",
+    "vget_low_u16",
+    "vmaxq_u32",
+    "vmovn_u32",
+    "vorr_u16",
+    "vorrq_u16",
+    "vreinterpret_u32_u16",
+    "vshrn_n_u32",
+    "vst1_lane_u16",
+    "vst1_lane_u32",
+    "vst1_u16",
+    "vst1q_u16"
+  ],
+  "scalar_dependencies": {
+    "raw_load": "wl_load_word exact memcpy uint32 view, no value to raw inverse",
+    "abs": "wl_abs_word arithmetic sign-bit clearing, raw sign retained in vx",
+    "duplicate_fixed_scales": "ar_dup_inf/ar_dup_zero; new private fixed-scale helper requires must be checked at every actual kernel call",
+    "mul_fixed_scales": "ar_neon_mul_inf/zero and ar_rvv_mul_inf/zero",
+    "add": "ar_add_word for all uint32 pair including NaNs",
+    "uint16_output": "ar_emit/ar_half common concrete summary, not assumed lemma"
+  },
+  "stages": [
+    {
+      "scope": "vector-float-body",
+      "targets": "all13 raw load/reinterpret/abs/fixed-scale mul/add wrappers plus all reachable scalar bodies and actual helper preconditions",
+      "gate": "real bodies/loop invariant establish+preserve/callpre/RTE/termination, exact rawsign and fixedconstants controls; no kernel claim"
+    },
+    {
+      "scope": "integer-shim-body",
+      "targets": "35 original integer shuffle/narrow/mask/merge/store intrinsics with lane-wise exact contracts",
+      "gate": "same ordinary integer C unless clearly isolated store change; all body/shift/index/memory/termination checks"
+    },
+    {
+      "scope": "vector-block-connections",
+      "targets": "original 8lane/4lane NEON, active vl RVV, tail mask and extract, output exact ar_half of raw input",
+      "gate": "all caller-pre and lane algebra/NaN selection bridges checked; cannot replace code with scalar halfword adapter"
+    },
+    {
+      "scope": "original-loop-variant",
+      "targets": "original neon/rvv actual loops and equivalent, n+3 padding domain",
+      "gate": "memory input-frame/output-prefix, no-wrap, active vl, tail n=1/2/3, full termination/RTE; then fresh canonical"
+    }
+  ],
+  "semantic_differences": [
+    "float32x4_t/vfloat32m8_t lanes uint32 raw words; ABI internal representation changed",
+    "load/reinterpret and fabs operate raw words; arithmetic explicit decode/native op/encode canonicalizes NaN result",
+    "original vx rawword is never overwritten by normalized arithmetic NaN; output sign extracted from raw vx",
+    "arbitrary nonNaN word inverse not introduced; arbitrary scale theorem not required",
+    "no new driver/model, fixed3500 native32 model unchanged"
+  ],
+  "unproved": [
+    "all vector wrappers in this new identity",
+    "vector lane algebra connection to common ar_half",
+    "original loop variant and original-shim/ISA correspondence"
+  ],
+  "original_kernel_vc_net_closed": 0,
+  "no_accepted_or_manifest_change": true
+}

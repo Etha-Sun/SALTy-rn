@@ -1,0 +1,54 @@
+; Formula fragment only; full original SMT background is required. Not a standalone solver proof.
+;; Goal "wp_goal"
+(assert
+  (not
+  (let ((r (fp.to_real ((_ to_fp 8 24) RNE 5192296858534828000000000000000000.0))))
+    (forall ((i Int) (i1 Int) (t2 (Array Int (Array Int Int))) (i2 Int) (i3 Int) (i4 Int) (S S14) (f Float32))
+      (let ((r1 (fp.to_real f)))
+        (let ((a (F14_lane S)))
+          (=>
+            (<= 0 i1)
+            (=>
+              (<= 0 i)
+              (=>
+                (<= 4 i1)
+                (=>
+                  (<= i 3)
+                  (=>
+                    (<= i1 4)
+                    (=>
+                      (IsS14 S)
+                      (=>
+                        (framed t2)
+                        (=>
+                          (sconst t2)
+                          (=>
+                            (bytes t2)
+                            (=>
+                              (is_uint32 i4)
+                              (=>
+                                (is_uint32 i3)
+                                (=>
+                                  (is_uint32 i2)
+                                  (=>
+                                    (is_uint64 i1)
+                                    (=>
+                                      (ite (fp.eq f (fp #b0 #b11101111 #b00000000000000000000000))
+                                        (= i2 2004877312)
+                                        (= i2 142606336))
+                                      (=>
+                                        (or
+                                          (= (fp.to_real ((_ to_fp 8 24) RNE (/ 19259299443872359.0 25000000000000000000000000000000000000000000000000.0))) r1)
+                                          (= r r1))
+                                        (=>
+                                          (forall ((i5 Int))
+                                            (=>
+                                              (<= 0 i5)
+                                              (=>
+                                                (< i5 i1)
+                                                (= (select a i5) i2))))
+                                          (= (select a i) (ite (= r r1)
+                                                            2004877312
+                                                            142606336))))))))))))))))))))))))
+
+(check-sat)

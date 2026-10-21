@@ -1,0 +1,65 @@
+; Goal fragment, not a standalone proof; original full SMT background required.
+;; Goal "wp_goal"
+(assert
+  (not
+  (forall ((S S18) (t (Array Int Int)) (i Int) (i1 Int) (t1 (Array Int (Array Int Int))) (t2 (Array Int (Array Int Int))) (a addr) (i2 Int))
+    (let ((a1 (shift_uint16 a 0)))
+      (let ((x (* 2 i2)))
+        (let ((a2 (memcpy1 t1 a1 t2 a1 x)))
+          (let ((a3 (F18_lane S)))
+            (=>
+              (<= 0 i2)
+              (=>
+                (<= i1 i2)
+                (=>
+                  (<= 0 i1)
+                  (=>
+                    (<= i2 i1)
+                    (=>
+                      (<= 0 i)
+                      (=>
+                        (< i i2)
+                        (=>
+                          (<= (region (base a)) 0)
+                          (=>
+                            (<= i2 32)
+                            (=>
+                              (IsS18 S)
+                              (=>
+                                (framed t1)
+                                (=>
+                                  (linked t)
+                                  (=>
+                                    (sconst t1)
+                                    (=>
+                                      (bytes t1)
+                                      (=>
+                                        (is_uint64 i2)
+                                        (=>
+                                          (is_uint64 i1)
+                                          (=>
+                                            (valid_rw t a1 x)
+                                            (=>
+                                              (bytes a2)
+                                              (=>
+                                                (forall ((i3 Int))
+                                                  (=>
+                                                    (<= 0 i3)
+                                                    (=>
+                                                      (< i3 i1)
+                                                      (= (select a3 i3) 
+                                                      (read_uint16
+                                                        a2
+                                                        (shift_uint16 a i3))))))
+                                                (= (select a3 i) (read_uint16
+                                                                   (memcpy1
+                                                                    t1
+                                                                    a1
+                                                                    t2
+                                                                    a1
+                                                                    (* 2 i1))
+                                                                   (shift_uint16
+                                                                    a
+                                                                    i))))))))))))))))))))))))))))
+
+(check-sat)

@@ -1,0 +1,5 @@
+(set-logic ALL)
+(declare-const u Int)
+(assert (and (<= 0 u) (< u 4294967296)))
+(assert (not (= (bv2nat ((_ int2bv 32) u)) u)))
+(check-sat)

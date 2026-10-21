@@ -1,0 +1,31 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-read-merged-v17/.build/root-full01/annotated/extensions.driver", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "64", "-wp-auto-depth", "12", "-wp-debug", "1", "-wp-msg-key", "shell,strategy,tactical", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-read-merged-v17/diagnostics/root-controls02/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-read-merged-v17/diagnostics/root-controls02/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-read-merged-v17/diagnostics/root-controls02/.session", "-wp-fct", "round_control_true,round_control_false,round_control_arbitrary_value", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-read-merged-v17/.build/root-full01/annotated/control.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing control.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function round_control_false
+[rte:annot] annotating function round_control_true
+[rte:annot] annotating function round_control_arbitrary_value
+[wp] [Valid] Goal round_control_false_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal round_control_false_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal round_control_true_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal round_control_true_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal round_control_arbitrary_value_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal round_control_arbitrary_value_terminates (Cfg) (Trivial)
+[wp] 6 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_round_control_arbitrary_value_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_round_control_true_assigns (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_round_control_true_ensures (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_round_control_false_assigns (Qed)
+[wp] [Unsuccess] bytes_extensions_acsl-bits_round_control_arbitrary_value_ensures (Qed 1ms) (Z3) (Cache miss 2)
+[wp] [Unsuccess] bytes_extensions_acsl-bits_round_control_false_ensures (Qed 0.83ms) (Z3) (Cache miss 2)
+[wp] Proved goals:   10 / 12
+  Terminating:     3
+  Unreachable:     3
+  Qed:             4
+  Unsuccess:       2
+[wp] Updated session
+   - 2 new scripts to complete
+[wp] Logging keys: tactical,strategy,shell.

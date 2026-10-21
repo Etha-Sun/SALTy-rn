@@ -1,0 +1,97 @@
+{
+  "model": "Typed",
+  "wp_model_variant": "Typed+raw",
+  "wp_share": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-model-front/wp-share",
+  "wp_why3_config": "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-model-front/why3.conf",
+  "wp_provers": "tip",
+  "wp_timeout": 30,
+  "name": "x32-transposec-rvv-typed-stride-pilot",
+  "files": {
+    "neon.c": {
+      "path": "experiments/kernel-wave3/transpose/typed-stride-pilot-v05/draft/plain/neon.c",
+      "sha256": "8493c77a023aa7d43fdbf559c7316a242cb5ed529b56b63c66bc2a7693b2fd3a"
+    },
+    "rvv.c": {
+      "path": "experiments/kernel-wave3/transpose/typed-stride-pilot-v05/draft/plain/rvv.c",
+      "sha256": "ebbb225a5de8862fc21b03fdcd42d054d188838b027847681523e0ce341c82a7"
+    },
+    "spec.h": {
+      "path": "experiments/kernel-wave3/transpose/typed-stride-pilot-v05/draft/plain/spec.h",
+      "sha256": "15e85c0fad7211b53cc81aab146e264e5ffd053faabd9602aa0b2f6e36296441"
+    },
+    "harness.c": {
+      "path": "experiments/kernel-wave3/transpose/typed-stride-pilot-v05/draft/plain/harness.c",
+      "sha256": "d97c92586a59d69f4eef50b4e461c7358ee90f8575263d24c7c48fa9d89a55fa"
+    },
+    "unit.c": {
+      "path": "experiments/kernel-wave3/transpose/typed-stride-pilot-v05/draft/plain/unit.c",
+      "sha256": "44ce202adf936dcb2cd4eac55ede6704ed1d21a9fb646f836c37f85840c77fe1"
+    },
+    "u32_shim.h": {
+      "path": "experiments/kernel-wave3/transpose/typed-stride-pilot-v05/draft/plain/u32_shim.h",
+      "sha256": "08f39fad2fa1012e274e9cb81df24b601398910dc4136e2182b7f64ed4323217"
+    },
+    "u32_shim.c": {
+      "path": "experiments/kernel-wave3/transpose/typed-stride-pilot-v05/draft/plain/u32_shim.c",
+      "sha256": "df408a94a5b977b95996fd250693bc10c80e0cf9734c3475545f870c77c470ab"
+    },
+    "model_runner.py": {
+      "path": "experiments/kernel-wave3/transpose/typed-stride-pilot-v05/replay_v11.py",
+      "sha256": "9ba1f55174d043579f0d41d24ba54745d021d3077c5d20e561f41fc65a4d471e"
+    },
+    "private_checker.py": {
+      "path": "tools/shim_c_campaign_private.py",
+      "sha256": "9218f285c82231d85e4dcc5a49e0b15d953cb1a44fbb82ed286c4e74a6cf8127"
+    },
+    "float_model_lock.json": {
+      "path": "experiments/kernel-wave3/transpose/typed-stride-pilot-v05/model-lock.json",
+      "sha256": "07c146e719a5149eba0819906d7790b2c7bc40a72e9552d63c9b01780ff43c55"
+    },
+    "closure_checker.py": {
+      "path": "experiments/kernel-wave3/transpose/typed-stride-pilot-v05/modular_v11.py",
+      "sha256": "deb3bae7894392cfa1aa9b1998e407b6ca0f71f6467df25691a9c908c64a308b"
+    },
+    "frontend_wrapper.py": {
+      "path": "experiments/kernel-wave3/transpose/typed-stride-pilot-v05/frama_c.py",
+      "sha256": "8d2c372a6cbfd060c4515ab77315d646befbf274c08d843c344878cb6b747943"
+    },
+    "kernel_contracts.json": {
+      "path": "experiments/kernel-wave3/transpose/typed-stride-pilot-v05/review/kernel-contracts-v11.json",
+      "sha256": "d39e13c03bae7ffd5f4d2b3761513cc9a5e37609299924dfdd5fa8a19b816424"
+    }
+  },
+  "proof_patches": [
+    "experiments/kernel-wave3/transpose/typed-stride-pilot-v05/case/proof.patch"
+  ],
+  "wp_budget": 300,
+  "reason": "Independent C/shim variant: normalize m8 strided store to typed element indexing under its unchanged stride%4 contract; public spec/domain and model unchanged.",
+  "ordinary_c_variant": {
+    "admission_eligible": false,
+    "original_equivalence_proved": false,
+    "original_kernel_result": false,
+    "previous": "experiments/kernel-wave3/transpose/rvv-address-pilot-v03",
+    "delta_from_v03": {
+      "file": "u32_shim.c",
+      "function": "__riscv_vsse32_v_u32m8",
+      "old": "*(uint32_t*)((char*)p+i*stride)=a.lane[i];",
+      "new": "p[i*(stride/4)]=a.lane[i];",
+      "new_preconditions": [],
+      "contract_text_unchanged": true
+    },
+    "modified_from_original": [
+      "rvv.c",
+      "u32_shim.c"
+    ],
+    "public_spec_domain_unchanged": true,
+    "neon_ordinary_C_unchanged": true,
+    "model_theories_unchanged": true,
+    "old_proof_results_inherited": false
+  },
+  "proof_strategy_delta": {
+    "previous": "experiments/kernel-wave3/transpose/typed-stride-pilot-v04",
+    "change": "Migrate checked input-allocation/load validity clearing through valid_rd goal guards; valid_rw guard targets store validity. Exact residual product<=PTRDIFF_MAX guard targets stride pre after Qed has discharged modulo/sign. No C/contract/model/helper/cut changes. Fast guard failure preserves other callee strategies.",
+    "old_results_inherited": false,
+    "all_five_bodies_required": true,
+    "whole_main_actual_expected_raw": 99
+  }
+}

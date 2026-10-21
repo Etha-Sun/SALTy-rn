@@ -1,0 +1,6 @@
+(set-logic ALL)
+(declare-const b (_ BitVec 32))
+(define-fun f () (_ FloatingPoint 8 24) ((_ to_fp 8 24) b))
+(assert (not (fp.isNaN f)))
+(assert (not (= (fp.to_ieee_bv f) b)))
+(check-sat)

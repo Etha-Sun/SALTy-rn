@@ -1,0 +1,22 @@
+508: let rec process env node =
+509:   env.Env.pending <- succ env.Env.pending ;
+510:   schedule
+511:     begin fun () ->
+512:       Wp_parameters.debug ~dkey:dkey_pp_allgoals "%a" (pp_subgoal env) node ;
+513:       if ProofEngine.locally_proved node then
+514:         begin
+515:           env.pending <- pred env.pending ;
+516:           Env.validate env ;
+517:           Task.return () ;
+518:         end
+519:       else
+520:         let script = Priority.sort (ProofEngine.bound node) in
+521:         crawl env (process env) (Some node) script >>=
+522:         begin fun _ ->
+523:           env.pending <- pred env.pending ;
+524:           Env.validate env ;
+525:           Task.return ()
+526:         end
+527:     end
+528: 
+529: let task

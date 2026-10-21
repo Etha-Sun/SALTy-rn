@@ -1,0 +1,300 @@
+# Patched WP underlying invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/environment-recovery-local/.build/install/bin/frama-c", "-load-module", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-frame-review-v01/.build/leaf_view.cmxs", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-model-front/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-wp", "-wp-rte", "-wp-par", "32", "-wp-prover", "tip", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-auto-depth", "64", "-wp-cache", "none", "-wp-model", "Typed+raw", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/handoff-model-front/wp-share", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-frame-review-v01/raw.json", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-frame-review-v01/.build/session", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-frame-review-v01/.build/wp", "-wp-debug", "1", "-wp-msg-key", "strategy", "-wp-fct", "test_rvv", "-wp-strategy", "RteLeaf", "-wp-prop", "transpose_vector_frame", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/transpose/typed-stride-frame-review-v01/source/unit.c", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-fma/libc -I.", "-cpp-frama-c-compliant", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-fma/fma.driver"]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function test_rvv
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/assert.h:20: Warning: 
+  Neither code nor explicit exits and terminates for function __FC_assert,
+  generating default clauses. See -generated-spec-* options for more info.
+[wp] 1 goal scheduled
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame] Strategy TransposeHavoc2: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame] Trying
+    \tactic("Wp.havoc",
+      \ingoal(\target:memcpy(M, A, U, A, N)[P]),
+      \select(\target),
+      \children(TransposeHavoc1)
+      )
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame] success (2 children) (at depth 1/64)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame] Strategy TransposeHavoc2: proved
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-1] Strategy TransposeHavoc1: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-1] Trying
+    \tactic("Wp.havoc",
+      \ingoal(\target:memcpy(M, A, U, A, N)[P]),
+      \select(\target),
+      \children(TransposeFilter)
+      )
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-1] success (2 children) (at depth 2/64)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-1] Strategy TransposeHavoc1: proved
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-3] Strategy TransposeFilter: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-3] Trying
+    \tactic("Wp.filter", \children(TransposeSMT))
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-3] success (1 children) (at depth 3/64)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-3] Strategy TransposeFilter: proved
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-2] Strategy TransposeFilter: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-2] Trying
+    \tactic("Wp.filter", \children(TransposeSMT))
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-2] success (1 children) (at depth 3/64)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-2] Strategy TransposeFilter: proved
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-5] Strategy TransposeSMT: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Strategy TransposeSMT: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-5] Trying \prover(1.0)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-5] Strategy TransposeSMT: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-5] Strategy TransposeHavoc2: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-5] Trying
+    \tactic("Wp.havoc",
+      \ingoal(\target:memcpy(M, A, U, A, N)[P]),
+      \select(\target),
+      \children(TransposeHavoc1)
+      )
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-5] success (2 children) (at depth 4/64)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-5] Strategy TransposeHavoc2: proved
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Trying \prover(1.0)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Strategy TransposeSMT: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Strategy TransposeHavoc2: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Trying
+    \tactic("Wp.havoc",
+      \ingoal(\target:memcpy(M, A, U, A, N)[P]),
+      \select(\target),
+      \children(TransposeHavoc1)
+      )
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Trying
+    TransposeHavoc1
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Strategy TransposeHavoc1: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Trying
+    \tactic("Wp.havoc",
+      \ingoal(\target:memcpy(M, A, U, A, N)[P]),
+      \select(\target),
+      \children(TransposeFilter)
+      )
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Trying
+    TransposeFilter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Strategy TransposeFilter: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Trying
+    \tactic("Wp.filter", \children(TransposeSMT))
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] tactic has made no progress
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Trying TransposeSMT
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Strategy TransposeSMT: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy TransposeHavoc1: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Trying
+    \tactic("Wp.havoc",
+      \ingoal(\target:memcpy(M, A, U, A, N)[P]),
+      \select(\target),
+      \children(TransposeFilter)
+      )
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Trying
+    TransposeFilter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy TransposeFilter: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Trying
+    \tactic("Wp.filter", \children(TransposeSMT))
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] tactic has made no progress
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Trying TransposeSMT
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy TransposeSMT: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-6] Strategy TransposeHavoc1: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-6] Trying
+    \tactic("Wp.havoc",
+      \ingoal(\target:memcpy(M, A, U, A, N)[P]),
+      \select(\target),
+      \children(TransposeFilter)
+      )
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-6] success (2 children) (at depth 5/64)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-6] Strategy TransposeHavoc1: proved
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Trying \prover(1.0)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Strategy TransposeSMT: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Strategy TransposeFilter: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Strategy TransposeHavoc1: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Strategy TransposeHavoc2: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Strategy RteLeaf: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Strategy TransposeFilter: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Trying
+    \tactic("Wp.filter", \children(TransposeSMT))
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] tactic has made no progress
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Trying TransposeSMT
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Strategy TransposeSMT: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Trying \prover(1.0)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy TransposeSMT: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy TransposeFilter: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy TransposeHavoc1: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy TransposeHavoc2: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Trying
+    \tactic("Wp.havoc",
+      \ingoal(\target:memcpy(M, A, U, A, N)[P]),
+      \select(\target),
+      \children(TransposeHavoc1)
+      )
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Trying
+    TransposeHavoc1
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy TransposeHavoc1: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Trying
+    \tactic("Wp.havoc",
+      \ingoal(\target:memcpy(M, A, U, A, N)[P]),
+      \select(\target),
+      \children(TransposeFilter)
+      )
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Trying
+    TransposeFilter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy TransposeFilter: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Trying
+    \tactic("Wp.filter", \children(TransposeSMT))
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] tactic has made no progress
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Trying TransposeSMT
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy TransposeSMT: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Trying \prover(1.0)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-4] Strategy RteLeaf: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Trying \prover(1.0)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Strategy TransposeSMT: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Strategy TransposeFilter: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Strategy TransposeHavoc2: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Trying
+    \tactic("Wp.havoc",
+      \ingoal(\target:memcpy(M, A, U, A, N)[P]),
+      \select(\target),
+      \children(TransposeHavoc1)
+      )
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Trying
+    TransposeHavoc1
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Strategy TransposeHavoc1: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Trying
+    \tactic("Wp.havoc",
+      \ingoal(\target:memcpy(M, A, U, A, N)[P]),
+      \select(\target),
+      \children(TransposeFilter)
+      )
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Trying
+    TransposeFilter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Strategy TransposeFilter: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Trying
+    \tactic("Wp.filter", \children(TransposeSMT))
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] tactic has made no progress
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Trying TransposeSMT
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Strategy TransposeSMT: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Trying \prover(1.0)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy TransposeSMT: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy TransposeFilter: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy TransposeHavoc1: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy TransposeHavoc2: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy RteLeaf: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Trying \prover(1.0)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Strategy TransposeSMT: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Strategy TransposeFilter: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Strategy TransposeHavoc1: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Strategy TransposeHavoc2: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Strategy RteLeaf: enter
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Trying \prover(1.0)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-7] Strategy RteLeaf: failed
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Trying \prover(1.0)
+[wp:strategy] 
+  [typed_raw_fma_test_rvv_assert_transpose_vector_frame-10] Strategy RteLeaf: failed
+[wp] [Unknown] typed_raw_fma_test_rvv_assert_transpose_vector_frame (Tactics 9) (Qed 1/5 6s)
+[wp] Proved goals:    0 / 1
+  Qed:             0 (6s)
+  Unknown:         1
+[wp] Updated session
+   - 1 new script to complete
+[wp] Logging keys: strategy.

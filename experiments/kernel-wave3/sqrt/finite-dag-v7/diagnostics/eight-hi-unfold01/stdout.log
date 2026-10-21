@@ -1,0 +1,55 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v7/source/extensions.driver", "-wp-prover", "tip,z3,cvc5", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "8", "-wp-auto-depth", "12", "-wp-debug", "1", "-wp-msg-key", "shell,strategy,tactical", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v7/diagnostics/eight-hi-unfold01/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v7/diagnostics/eight-hi-unfold01/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v7/diagnostics/eight-hi-unfold01/.session", "-wp-print", "-wp-fct", "dag_eight_native", "-wp-prop", "dag_eight_hi", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v7/prototype.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing prototype.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function dag_eight_native
+[wp] 1 goal scheduled
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_eight_native_ensures_dag_eight_hi] Strategy DagEightHi: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_eight_native_ensures_dag_eight_hi] Trying
+    \tactic("Wp.unfold",
+      \ingoal(T:L_dag_hi8(X, L, H)),
+      \select(T),
+      \children(DagEightHiSMT)
+      )
+[wp:tactical] [found] \ingoal(T:L_dag_hi8(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_eight_native_ensures_dag_eight_hi] success (1 children) (at depth 1/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_eight_native_ensures_dag_eight_hi] Strategy DagEightHi: proved
+[wp] [Valid] bytes_extensions_acsl-bits_dag_eight_native_ensures_dag_eight_hi (Tactic) (Qed)
+[wp] Proved goals:    1 / 1
+  Script:          1 (Tactic) (Qed)
+[wp] Updated session
+   - 1 new valid script
+
+Goal Post-condition 'dag_eight_hi' in 'dag_eight_native':
+Let x_1 = dag_eight_native_0.F24_dag_interval_lo.
+Let x_2 = a.F24_dag_interval_lo.
+Let x_3 = a.F24_dag_interval_hi.
+Let x_4 = dag_eight_native_0.F24_dag_interval_hi.
+Assume {
+  Type: IsS24_dag_interval(a) /\ IsS24_dag_interval(dag_eight_native_0) /\
+      is_uint32(hi_0) /\ is_uint32(lo_0) /\ is_uint32(x_2) /\ is_uint32(x_3).
+  (* Pre-condition *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+  (* Call 'dag_four_native' *)
+  Have: (x_2 = L_dag_lo4(x, lo_0, hi_0)) /\
+      (x_3 = L_dag_hi4(x, lo_0, hi_0)) /\ (0 <= x_2) /\ (x_2 < x_3) /\
+      (x_3 <= 1602224128).
+  (* Call 'dag_four_native' *)
+  Have: (x_1 = L_dag_lo4(x, x_2, x_3)) /\ (x_4 = L_dag_hi4(x, x_2, x_3)) /\
+      (0 <= x_1) /\ (x_1 < x_4) /\ (x_4 <= 1602224128).
+}
+Prove: x_4 = L_dag_hi8(x, lo_0, hi_0).
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Failed
+out of memory
+Prover Script returns Valid
+
+------------------------------------------------------------
+[wp] Logging keys: tactical,strategy,shell.

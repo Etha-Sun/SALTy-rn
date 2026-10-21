@@ -1,0 +1,174 @@
+[ { "strategy": "StoreValueStart", "header": "Instance",
+    "tactic": "Wp.instance",
+    "params": { "P1": { "select": "inside-goal", "occur": 0, "target": "i_1",
+                        "pattern": "$i" }, "P2": null, "P3": null,
+                "P4": null, "P5": null, "P6": null, "P7": null, "P8": null,
+                "P9": null, "P10": null },
+    "select": { "select": "clause-step", "at": 13, "kind": "have",
+                "target": "let a_0 = Mptr_1[(global P_p_2600)] in\nlet a_1 = (shift_uint32 a_0 0) in\nlet x_0 = (Mint_3[(global P_stride_2601)] div 4) in\nlet a_2 =\n    (memcpy Mint_4 a_1 Mint_undef_0 a_1\n      (1+((Mint_14[(global P_vl_2603)]-1)*x_0))) in\nforall i_0:int.\n(0<=i_0) -> (i_0<v_0)\n-> (a_2[(shift_uint32 a_0 (i_0*x_0))]=\n    a_2[(shift_uint32 (shiftfield_F5_lane (global P_a_2602)) i_0)])",
+                "pattern": "\\F0$vmemcpymemcpy$Mintshift_uint32" },
+    "children": { "Instance": [ { "strategy": "RteHeapClear",
+                                  "header": "Clear", "tactic": "Wp.clear",
+                                  "params": {},
+                                  "select": { "select": "clause-step",
+                                              "at": 14, "kind": "have",
+                                              "target": "let a_0 = Mptr_1[(global P_p_2600)] in\nlet a_1 = (shift_uint32 a_0 0) in\nlet x_0 = (Mint_3[(global P_stride_2601)] div 4) in\nlet a_2 =\n    (memcpy Mint_4 a_1 Mint_undef_0 a_1\n      (1+((Mint_14[(global P_vl_2603)]-1)*x_0))) in\nforall i_0:int.\n(0<=i_0) -> (i_0<v_0)\n-> (a_2[(shift_uint32 a_0 (i_0*x_0))]=\n    a_2[(shift_uint32 (shiftfield_F5_lane (global P_a_2602)) i_0)])",
+                                              "pattern": "\\F0$vmemcpymemcpy$Mintshift_uint32" },
+                                  "children": { "Removed Step": [ { "strategy": "RteHeapClear",
+                                                                    "header": "Clear",
+                                                                    "tactic": "Wp.clear",
+                                                                    "params": {},
+                                                                    "select": 
+                                                                    { "select": "clause-step",
+                                                                    "at": 14,
+                                                                    "kind": "have",
+                                                                    "target": "let x_0 = (Mint_3[(global P_stride_2601)] div 4) in\nlet x_1 = Mint_14[(global P_vl_2603)] in\nlet a_0 = Mptr_1[(global P_p_2600)] in\nlet a_1 = (shift_uint32 a_0 0) in\nforall i_0:int.\nlet a_2 = (shift_uint32 a_0 i_0) in\n((i_0 mod x_0)!=0) -> (0<=i_0) -> (i_0<(x_0*x_1))\n-> ((memcpy Mint_4 a_1 Mint_undef_0 a_1 (1+((x_1-1)*x_0)))[a_2]=Mint_4[a_2])",
+                                                                    "pattern": "\\F00*//[]memcpy$Mint[]4[]4$Mintglobal" },
+                                                                    "children": 
+                                                                    { "Removed Step": 
+                                                                    [ { "strategy": "RteHeapClear",
+                                                                    "header": "Clear",
+                                                                    "tactic": "Wp.clear",
+                                                                    "params": {},
+                                                                    "select": 
+                                                                    { "select": "inside-step",
+                                                                    "at": 1,
+                                                                    "kind": "type",
+                                                                    "occur": 0,
+                                                                    "target": "(framed Mptr_1)",
+                                                                    "pattern": "framed$Mptr" },
+                                                                    "children": 
+                                                                    { "Filtered: 'framed(...)'": 
+                                                                    [ { "strategy": "RteHeapClear",
+                                                                    "header": "Clear",
+                                                                    "tactic": "Wp.clear",
+                                                                    "params": {},
+                                                                    "select": 
+                                                                    { "select": "inside-step",
+                                                                    "at": 0,
+                                                                    "kind": "type",
+                                                                    "occur": 0,
+                                                                    "target": "(is_sint64_chunk Mint_3)",
+                                                                    "pattern": "is_sint64_chunk$Mint" },
+                                                                    "children": 
+                                                                    { "Filtered: 'is_sint64_chunk(...)'": 
+                                                                    [ { "strategy": "RteHeapClear",
+                                                                    "header": "Clear",
+                                                                    "tactic": "Wp.clear",
+                                                                    "params": {},
+                                                                    "select": 
+                                                                    { "select": "inside-step",
+                                                                    "at": 0,
+                                                                    "kind": "type",
+                                                                    "occur": 0,
+                                                                    "target": "(is_uint32_chunk Mint_4)",
+                                                                    "pattern": "is_uint32_chunk$Mint" },
+                                                                    "children": 
+                                                                    { "Filtered: 'is_uint32_chunk(...)'": 
+                                                                    [ { "strategy": "RteHeapClear",
+                                                                    "header": "Clear",
+                                                                    "tactic": "Wp.clear",
+                                                                    "params": {},
+                                                                    "select": 
+                                                                    { "select": "inside-step",
+                                                                    "at": 0,
+                                                                    "kind": "type",
+                                                                    "occur": 0,
+                                                                    "target": "let a_0 = (shift_uint32 Mptr_1[(global P_p_2600)] 0) in\n(is_uint32_chunk\n  (memcpy Mint_4 a_0 Mint_undef_0 a_0\n    (1+\n     ((Mint_14[(global P_vl_2603)]-1)*(Mint_3[(global P_stride_2601)] div 4)))))",
+                                                                    "pattern": "is_uint32_chunkmemcpy$Mintshift_uint32" },
+                                                                    "children": 
+                                                                    { "Filtered: 'is_uint32_chunk(...)'": 
+                                                                    [ { "strategy": "RteHeapClear",
+                                                                    "header": "Clear",
+                                                                    "tactic": "Wp.clear",
+                                                                    "params": {},
+                                                                    "select": 
+                                                                    { "select": "inside-step",
+                                                                    "at": 0,
+                                                                    "kind": "type",
+                                                                    "occur": 0,
+                                                                    "target": "let a_0 = Mptr_1[(global P_p_2600)] in\nlet a_1 = (shift_uint32 a_0 0) in\nlet x_0 = (Mint_3[(global P_stride_2601)] div 4) in\nlet a_2 =\n    (memcpy Mint_4 a_1 Mint_undef_0 a_1\n      (1+((Mint_14[(global P_vl_2603)]-1)*x_0))) in\n(is_uint32_chunk\n  a_2[(shift_uint32 a_0 (to_uint64 (v_0*(to_uint64 x_0))))\n    ->a_2[(shift_uint32 (shiftfield_F5_lane (global P_a_2602)) v_0)]])",
+                                                                    "pattern": "is_uint32_chunk[=]memcpyshift_uint32" },
+                                                                    "children": 
+                                                                    { "Filtered: 'is_uint32_chunk(...)'": 
+                                                                    [ { "strategy": "RteHeapClear",
+                                                                    "header": "Clear",
+                                                                    "tactic": "Wp.clear",
+                                                                    "params": {},
+                                                                    "select": 
+                                                                    { "select": "inside-step",
+                                                                    "at": 0,
+                                                                    "kind": "type",
+                                                                    "occur": 0,
+                                                                    "target": "(is_uint64_chunk Mint_14)",
+                                                                    "pattern": "is_uint64_chunk$Mint" },
+                                                                    "children": 
+                                                                    { "Filtered: 'is_uint64_chunk(...)'": 
+                                                                    [ { "strategy": "RteHeapClear",
+                                                                    "header": "Clear",
+                                                                    "tactic": "Wp.clear",
+                                                                    "params": {},
+                                                                    "select": 
+                                                                    { "select": "inside-step",
+                                                                    "at": 0,
+                                                                    "kind": "type",
+                                                                    "occur": 0,
+                                                                    "target": "(is_uint64_chunk Mint_14[(global L_i_2610)->v_0])",
+                                                                    "pattern": "is_uint64_chunk[=]$Mintglobal$vL_i_2610" },
+                                                                    "children": 
+                                                                    { "Filtered: 'is_uint64_chunk(...)'": 
+                                                                    [ { "strategy": "RteUnfold",
+                                                                    "header": "Definition",
+                                                                    "tactic": "Wp.unfold",
+                                                                    "params": {},
+                                                                    "select": 
+                                                                    { "select": "inside-goal",
+                                                                    "occur": 0,
+                                                                    "target": "(shift_uint32 Mptr_1[(global P_p_2600)] 0)",
+                                                                    "pattern": "shift_uint32[]0$MptrglobalP_p_2600" },
+                                                                    "children": 
+                                                                    { "Unfold 'shift_uint32'": 
+                                                                    [ { "strategy": "RteUnfold",
+                                                                    "header": "Definition",
+                                                                    "tactic": "Wp.unfold",
+                                                                    "params": {},
+                                                                    "select": 
+                                                                    { "select": "inside-goal",
+                                                                    "occur": 0,
+                                                                    "target": "(shift_uint32 Mptr_1[(global P_p_2600)]\n  (to_uint64 (v_0*(to_uint64 (Mint_3[(global P_stride_2601)] div 4)))))",
+                                                                    "pattern": "shift_uint32[]to_uint64$Mptrglobal" },
+                                                                    "children": 
+                                                                    { "Unfold 'shift_uint32'": 
+                                                                    [ { "strategy": "RteUnfold",
+                                                                    "header": "Definition",
+                                                                    "tactic": "Wp.unfold",
+                                                                    "params": {},
+                                                                    "select": 
+                                                                    { "select": "inside-goal",
+                                                                    "occur": 0,
+                                                                    "target": "(shift_uint32 (shiftfield_F5_lane (global P_a_2602)) v_0)",
+                                                                    "pattern": "shift_uint32shiftfield_F5_lane$v" },
+                                                                    "children": 
+                                                                    { "Unfold 'shift_uint32'": 
+                                                                    [ { "strategy": "RteUnfold",
+                                                                    "header": "Definition",
+                                                                    "tactic": "Wp.unfold",
+                                                                    "params": {},
+                                                                    "select": 
+                                                                    { "select": "inside-goal",
+                                                                    "occur": 0,
+                                                                    "target": "(shift_uint32 Mptr_1[(global P_p_2600)]\n  (i_1*(Mint_3[(global P_stride_2601)] div 4)))",
+                                                                    "pattern": "shift_uint32[]*$Mptrglobal$i/P_p_2600" },
+                                                                    "children": 
+                                                                    { "Unfold 'shift_uint32'": 
+                                                                    [ { "strategy": "RteUnfold",
+                                                                    "header": "Definition",
+                                                                    "tactic": "Wp.unfold",
+                                                                    "params": {},
+                                                                    "select": 
+                                                                    { "select": "inside-goal",
+                                                                    "occur": 0,
+                                                                    "target": "(shift_uint32 (shiftfield_F5_lane (global P_a_2602)) i_1)",
+                                                                    "pattern": "shift_uint32shiftfield_F5_lane$i" },
+                                                                    "children": 
+                                                                    { "Unfold 'shift_uint32'": [] } } ] } } ] } } ] } } ] } } ] } } ] } } ] } } ] } } ] } } ] } } ] } } ] } } ] } } ] } } ]

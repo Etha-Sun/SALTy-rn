@@ -1,0 +1,68 @@
+--- finite-dag-v14/prototype.c
++++ finite-dag-v15/prototype.c
+@@ -27,6 +27,22 @@
+       dag_lo8(x,dag_lo8(x,lo,hi),dag_hi8(x,lo,hi));
+     logic integer dag_hi16(float x,integer lo,integer hi) =
+       dag_hi8(x,dag_lo8(x,lo,hi),dag_hi8(x,lo,hi));
++    logic integer dag_lo24(float x,integer lo,integer hi) =
++      dag_lo8(x,dag_lo16(x,lo,hi),dag_hi16(x,lo,hi));
++    logic integer dag_hi24(float x,integer lo,integer hi) =
++      dag_hi8(x,dag_lo16(x,lo,hi),dag_hi16(x,lo,hi));
++    logic integer dag_lo28(float x,integer lo,integer hi) =
++      dag_lo4(x,dag_lo24(x,lo,hi),dag_hi24(x,lo,hi));
++    logic integer dag_hi28(float x,integer lo,integer hi) =
++      dag_hi4(x,dag_lo24(x,lo,hi),dag_hi24(x,lo,hi));
++    logic integer dag_lo30(float x,integer lo,integer hi) =
++      dag_lo2(x,dag_lo28(x,lo,hi),dag_hi28(x,lo,hi));
++    logic integer dag_hi30(float x,integer lo,integer hi) =
++      dag_hi2(x,dag_lo28(x,lo,hi),dag_hi28(x,lo,hi));
++    logic integer dag_lo31(float x,integer lo,integer hi) =
++      dag_lo1(x,dag_lo30(x,lo,hi),dag_hi30(x,lo,hi));
++    logic integer dag_hi31(float x,integer lo,integer hi) =
++      dag_hi1(x,dag_lo30(x,lo,hi),dag_hi30(x,lo,hi));
+ */
+ /*@ type dag_fp_box = DagFpBox(float); */
+ /*@ ghost
+@@ -213,6 +229,42 @@
+   struct dag_interval a=dag_sixteen_native(x,lo,hi);
+   struct dag_interval b=dag_sixteen_native(y,lo,hi);
+   //@ ghost proof_dag_sixteen_congruence(x,y,lo,hi);
++  return a.lo==b.lo && a.hi==b.hi;
++}
++/*@ requires 0<=lo<hi<=1602224128;
++    terminates \true; assigns \nothing;
++    ensures dag_thirtyone_range: 0<=\result.lo<\result.hi<=1602224128;
++    ensures dag_thirtyone_lo: \result.lo==dag_lo31(x,lo,hi);
++    ensures dag_thirtyone_hi: \result.hi==dag_hi31(x,lo,hi);
++*/
++struct dag_interval dag_thirtyone_native(float x,uint32_t lo,uint32_t hi) {
++  struct dag_interval a=dag_sixteen_native(x,lo,hi);
++  struct dag_interval b=dag_eight_native(x,a.lo,a.hi);
++  struct dag_interval c=dag_four_native(x,b.lo,b.hi);
++  struct dag_interval d=dag_two_native(x,c.lo,c.hi);
++  struct dag_interval e=dag_step_native(x,d.lo,d.hi);
++  return e;
++}
++/*@ ghost
++/@ requires same_float(x,y);
++    requires 0<=lo<hi<=1602224128;
++    terminates \true; assigns \nothing;
++    ensures dag_thirtyone_same_lo: dag_lo31(x,lo,hi)==dag_lo31(y,lo,hi);
++    ensures dag_thirtyone_same_hi: dag_hi31(x,lo,hi)==dag_hi31(y,lo,hi); @/
++void proof_dag_thirtyone_congruence(float x,float y,uint32_t lo,uint32_t hi) {
++  proof_dag_eight_universal(x,y);
++  if(x==x) proof_dag_box_input(x,y);
++}
++*/
++/*@ requires 0<=lo<hi<=1602224128;
++    requires same_float(x,y);
++    terminates \true; assigns \nothing;
++    ensures dag_thirtyone_pair_equal: \result==1;
++*/
++int dag_thirtyone_pair_equal(float x,float y,uint32_t lo,uint32_t hi) {
++  struct dag_interval a=dag_thirtyone_native(x,lo,hi);
++  struct dag_interval b=dag_thirtyone_native(y,lo,hi);
++  //@ ghost proof_dag_thirtyone_congruence(x,y,lo,hi);
+   return a.lo==b.lo && a.hi==b.hi;
+ }
+ /*@ logic integer dag_cap(integer k) = k==0 ? 2147483648 :

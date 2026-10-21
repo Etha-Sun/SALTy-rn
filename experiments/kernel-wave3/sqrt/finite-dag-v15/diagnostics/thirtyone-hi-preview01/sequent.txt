@@ -1,0 +1,41 @@
+Exact generated goal: bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi
+Let x_1 = dag_thirtyone_native_0.F24_dag_interval_lo.
+Let x_2 = d.F24_dag_interval_lo.
+Let x_3 = d.F24_dag_interval_hi.
+Let x_4 = dag_thirtyone_native_0.F24_dag_interval_hi.
+Let x_5 = c.F24_dag_interval_lo.
+Let x_6 = c.F24_dag_interval_hi.
+Let x_7 = b.F24_dag_interval_lo.
+Let x_8 = b.F24_dag_interval_hi.
+Let x_9 = a.F24_dag_interval_lo.
+Let x_10 = a.F24_dag_interval_hi.
+Assume {
+  Type: IsS24_dag_interval(a) /\ IsS24_dag_interval(b) /\
+      IsS24_dag_interval(c) /\ IsS24_dag_interval(d) /\
+      IsS24_dag_interval(dag_thirtyone_native_0) /\ is_uint32(hi_0) /\
+      is_uint32(lo_0) /\ is_uint32(x_9) /\ is_uint32(x_10) /\
+      is_uint32(x_7) /\ is_uint32(x_8) /\ is_uint32(x_5) /\ is_uint32(x_6) /\
+      is_uint32(x_2) /\ is_uint32(x_3).
+  (* Pre-condition *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+  (* Call 'dag_sixteen_native' *)
+  Have: (x_9 = L_dag_lo16(x, lo_0, hi_0)) /\
+      (x_10 = L_dag_hi16(x, lo_0, hi_0)) /\ (0 <= x_9) /\ (x_9 < x_10) /\
+      (x_10 <= 1602224128).
+  (* Call 'dag_eight_native' *)
+  Have: (x_7 = L_dag_lo8(x, x_9, x_10)) /\ (x_8 = L_dag_hi8(x, x_9, x_10)) /\
+      (0 <= x_7) /\ (x_7 < x_8) /\ (x_8 <= 1602224128).
+  (* Call 'dag_four_native' *)
+  Have: (x_5 = L_dag_lo4(x, x_7, x_8)) /\ (x_6 = L_dag_hi4(x, x_7, x_8)) /\
+      (0 <= x_5) /\ (x_5 < x_6) /\ (x_6 <= 1602224128).
+  (* Call 'dag_two_native' *)
+  Have: (x_2 = L_dag_lo2(x, x_5, x_6)) /\ (x_3 = L_dag_hi2(x, x_5, x_6)) /\
+      (0 <= x_2) /\ (x_2 < x_3) /\ (x_3 <= 1602224128).
+  (* Call 'dag_step_native' *)
+  Have: (x_1 = L_dag_lo1(x, x_2, x_3)) /\ (x_4 = L_dag_hi1(x, x_2, x_3)) /\
+      (0 <= x_1) /\ (x_1 < x_4) /\ (x_4 <= (x_1 + ((1 + x_3 - x_2) / 2))) /\
+      (x_4 <= 1602224128) /\
+      (((x_3 = (1 + x_2)) -> ((x_1 = x_2) /\ (x_4 = x_3)))).
+}
+Prove: x_4 = L_dag_hi31(x, lo_0, hi_0).
+

@@ -1,0 +1,80 @@
+{
+  "scope": "planned modular contracts/invariants for original kernel bodies in separatelynamed newword shim; unimplemented/unproved",
+  "public_contract": "case/spec.h remains byte identical; n>0,n<=SIZE_MAX/4-3,inputn+3readable,two n output arrays mutually/input separated,terminates,exact uint16 equality",
+  "private_projection_common": {
+    "pre": [
+      "batch>0",
+      "batch%sizeof(float)==0",
+      "N=batch/sizeof(float)<=SIZE_MAX/4-3",
+      "valid_read(input[0..N+2])",
+      "valid(output[0..N-1])",
+      "separated(output[0..N-1],input[0..N+2])"
+    ],
+    "post": "forall integer j;0<=j<N ==>output[j]==ar_half(wl_raw{Pre}(input,j))",
+    "assigns": "output[0..N-1]",
+    "terminates": true,
+    "boundary": "These are only projections of public equivalent domain and stronger common pointwise result to be proved by each actual body, not newpublic preconditions or an assumed post."
+  },
+  "NEON_invariants": {
+    "ghosts": [
+      "N=batch_entry/4",
+      "i_base=input_entry",
+      "o_base=output_entry"
+    ],
+    "shared": [
+      "0<=batch/4<=N",
+      "batch%4==0",
+      "input==i_base+(N-batch/4)",
+      "o==o_base+(N-batch/4)",
+      "forall j<N-batch/4: o_base[j]==ar_half(wl_raw{Pre}(i_base,j))",
+      "forall j<N+3: wl_raw(i_base,j)==wl_raw{Pre}(i_base,j)"
+    ],
+    "8lane_loop": [
+      "batch>=32 body; rawload offsets0..3and4..7; outputstore8; variantbatch/4 decreases8"
+    ],
+    "4lane_loop": [
+      "after8lane loop batch<32; bodybatch>=16; rawload4/output4; variantbatch/4 decreases4"
+    ],
+    "tail": [
+      "batch in4/8/12",
+      "4rawpaddingload at off=N-batch/4 satisfies off+3<=N+2",
+      "ifbatch&8 output2 values + shift2",
+      "ifbatch&4 output1 value; effective tailoffset0 or2",
+      "need actual byte-write => uint16 observation bridge; bytepost alone insufficient"
+    ]
+  },
+  "RVV_invariants": {
+    "ghosts": [
+      "N=batch_entry/4",
+      "i_base=input_entry",
+      "o_base=output_entry"
+    ],
+    "shared": [
+      "0<=n<=N",
+      "input==i_base+(N-n)",
+      "o==o_base+(N-n)",
+      "forall j<N-n: o_base[j]==ar_half(wl_raw{Pre}(i_base,j))",
+      "forall j<N+3: rawinputword remains entryword"
+    ],
+    "vl": [
+      "vl=min(n,32)",
+      "ifn>0 then0<vl<=n,vl<=32",
+      "rawload vl, active lane arithmetic/NaNselect/halfstore vl",
+      "variantn decreasesvl"
+    ]
+  },
+  "block_connection_order": [
+    "bias addmod32-mask-max == ar_bias",
+    "rawvx sign extraction untouched by normalized arithmetic",
+    "two fixed mul + word add == ar_chain, vector13 helper closure currently underway",
+    "narrow/mask/add/merge/or exact == ar_emit",
+    "output write/frame pointwise exact"
+  ],
+  "equivalent_caller": [
+    "check actual test_neon/test_rvv preconditions from unchanged public n and separatedranges",
+    "instantiate two common ar_half posts at same entryrawword without assuming NaNword inverse",
+    "loop compares exact uint16 values, terminates with variantn-i"
+  ],
+  "proof_status": "map only, no newproof claim",
+  "original_kernel_vc_net_closed": 0
+}

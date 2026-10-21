@@ -1,0 +1,41 @@
+; Goal fragment, not a standalone proof; original full SMT background required.
+;; Goal "wp_goal"
+(assert
+  (not
+  (let ((a (global 6922)))
+    (let ((a1 (shift a 0)))
+      (let ((a2 (global 6915)))
+        (let ((a3 (shift a2 0)))
+          (forall ((t (Array Int Int)) (t1 (Array Int (Array Int Int))) (t2 (Array Int (Array Int Int))))
+            (let ((a4 (memcpy1 t1 a1 t2 a1 8)))
+              (let ((m (store (store t 6915 8) 6922 8)))
+                (=>
+                  (= (L_memcmp t1 a4 a a2 8) 0)
+                  (=>
+                    (framed t1)
+                    (=>
+                      (linked t)
+                      (=>
+                        (sconst t1)
+                        (=>
+                          (bytes t1)
+                          (=>
+                            (P_valid_or_empty m a 8)
+                            (=>
+                              (P_valid_read_or_empty m a2 8)
+                              (=>
+                                (IsArray_uint16 (Array_uint16 a3 4 t1))
+                                (=>
+                                  (bytes a4)
+                                  (= (read_uint32
+                                       a4
+                                       (shift_uint32 (shift a 0) 0)) 
+                                  (lor
+                                    (to_uint32
+                                      (read_uint16 t1 (shift_uint16 a3 0)))
+                                    (to_uint32
+                                      (lsl
+                                        (read_uint16 t1 (shift_uint16 a3 1))
+                                        16))))))))))))))))))))))
+
+(check-sat)

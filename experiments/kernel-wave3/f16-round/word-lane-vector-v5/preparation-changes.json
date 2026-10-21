@@ -1,0 +1,30 @@
+{
+  "new_C_variant": true,
+  "runtime_delta": "one vreinterpret_u32_u16 body memcpy8 replaced by explicittwo integerwordpack assignments; originalv4 retained. Same LE mathematical packing intended, no originalmemcpybody proof claimed.",
+  "proof_changes": [
+    "3u16stores+2bytestores checkedwritten-prefix loop assigns",
+    "checked same/diffindex case,shift_uint16/separated/included/exitrewrite strategies",
+    "2newactualghost arithmeticbyte decomposition bodies, actualcalls and6bytevalue cuts",
+    "2checked8*i shift no-wrapasserts",
+    "existingbyteposts retained and3strongeruint16post added"
+  ],
+  "prefix_changes": [
+    [
+      "vst1_u16",
+      "loop assigns i,p[0..4-1];",
+      "loop assigns i,p[0..(i<4?i:4)-1];"
+    ],
+    [
+      "vst1q_u16",
+      "loop assigns i,p[0..8-1];",
+      "loop assigns i,p[0..(i<8?i:8)-1];"
+    ],
+    [
+      "__riscv_vse16_v_u16m4",
+      "loop assigns i,p[0..vl-1];",
+      "loop assigns i,p[0..(i<vl?i:vl)-1];"
+    ]
+  ],
+  "model_public_kernel_spec_changes": false,
+  "old_kernel_vc_net_closed": 0
+}

@@ -1,0 +1,262 @@
+{
+  "status": "preflight source/caller audit only, real solver acceptance pending",
+  "arithmetic_source_sha256": "5e4a2b2768596fa14dc4d5da37a6f4a2dc9431bb6e49dd33335d601d73c6ed5c",
+  "prototype_source_sha256": "b88da4ea6d5611cd1d85004080e32a4cbc81232ed908b1f877bf35c4e7e3e689",
+  "clang_command": [
+    "clang",
+    "-std=c11",
+    "-Xclang",
+    "-ast-dump=json",
+    "-fsyntax-only",
+    "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c"
+  ],
+  "clang_exit": 0,
+  "clang_ast_sha256": "b14f452575bec6ada306cfb3c3b7370e944260e03eec4e4a349e8800fe0d129f",
+  "selected_functions": [
+    "wl_load_word",
+    "wl_decode",
+    "wl_encode_value",
+    "proof_abs_mask_shift",
+    "proof_abs_shift_arithmetic",
+    "proof_abs_mask_arithmetic",
+    "wl_abs_word",
+    "wrong_false",
+    "wrong_nan_inverse",
+    "proof_decode_native",
+    "ar_dup_inf",
+    "ar_dup_zero",
+    "ar_rvv_mul_inf",
+    "ar_rvv_mul_zero",
+    "ar_neon_mul_inf",
+    "ar_neon_mul_zero",
+    "ar_add_word",
+    "ar_neon_chain",
+    "ar_rvv_chain",
+    "ar_make_bias",
+    "ar_emit_halfword",
+    "ar_neon_halfword",
+    "ar_rvv_halfword",
+    "ar_halfword_equal",
+    "ar_load_halfword_pair",
+    "control_ar_nan_sign",
+    "control_ar_negative_zero",
+    "control_ar_positive_inf",
+    "control_ar_positive_zero",
+    "wrong_ar_raw_nan_sign"
+  ],
+  "C_callgraph_for_selected": {
+    "wl_load_word": [
+      "memcpy"
+    ],
+    "wl_decode": [
+      "memcpy"
+    ],
+    "wl_encode_value": [
+      "memcpy"
+    ],
+    "wl_abs_word": [],
+    "wrong_false": [],
+    "wrong_nan_inverse": [
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_dup_inf": [
+      "wl_encode_value"
+    ],
+    "ar_dup_zero": [
+      "wl_encode_value"
+    ],
+    "ar_rvv_mul_inf": [
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_rvv_mul_zero": [
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_neon_mul_inf": [
+      "ar_dup_inf",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_neon_mul_zero": [
+      "ar_dup_zero",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_add_word": [
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_neon_chain": [
+      "ar_add_word",
+      "ar_neon_mul_inf",
+      "ar_neon_mul_zero"
+    ],
+    "ar_rvv_chain": [
+      "ar_add_word",
+      "ar_rvv_mul_inf",
+      "ar_rvv_mul_zero"
+    ],
+    "ar_make_bias": [],
+    "ar_emit_halfword": [],
+    "ar_neon_halfword": [
+      "ar_emit_halfword",
+      "ar_make_bias",
+      "ar_neon_chain",
+      "wl_abs_word"
+    ],
+    "ar_rvv_halfword": [
+      "ar_emit_halfword",
+      "ar_make_bias",
+      "ar_rvv_chain",
+      "wl_abs_word"
+    ],
+    "ar_halfword_equal": [
+      "ar_neon_halfword",
+      "ar_rvv_halfword"
+    ],
+    "ar_load_halfword_pair": [
+      "ar_neon_halfword",
+      "ar_rvv_halfword",
+      "wl_load_word"
+    ],
+    "control_ar_nan_sign": [
+      "ar_neon_halfword"
+    ],
+    "control_ar_negative_zero": [
+      "ar_rvv_halfword"
+    ],
+    "control_ar_positive_inf": [
+      "ar_neon_halfword"
+    ],
+    "control_ar_positive_zero": [
+      "ar_rvv_halfword"
+    ],
+    "wrong_ar_raw_nan_sign": [
+      "ar_neon_halfword"
+    ]
+  },
+  "source_callgraph_including_ghost": {
+    "wl_load_word": [],
+    "wl_decode": [],
+    "wl_encode_value": [],
+    "proof_abs_mask_shift": [],
+    "proof_abs_shift_arithmetic": [],
+    "proof_abs_mask_arithmetic": [
+      "proof_abs_mask_shift",
+      "proof_abs_shift_arithmetic"
+    ],
+    "wl_abs_word": [
+      "proof_abs_mask_arithmetic"
+    ],
+    "wrong_false": [],
+    "wrong_nan_inverse": [
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "proof_decode_native": [],
+    "ar_dup_inf": [
+      "wl_encode_value"
+    ],
+    "ar_dup_zero": [
+      "wl_encode_value"
+    ],
+    "ar_rvv_mul_inf": [
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_rvv_mul_zero": [
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_neon_mul_inf": [
+      "ar_dup_inf",
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_neon_mul_zero": [
+      "ar_dup_zero",
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_add_word": [
+      "proof_decode_native",
+      "wl_decode",
+      "wl_encode_value"
+    ],
+    "ar_neon_chain": [
+      "ar_add_word",
+      "ar_neon_mul_inf",
+      "ar_neon_mul_zero"
+    ],
+    "ar_rvv_chain": [
+      "ar_add_word",
+      "ar_rvv_mul_inf",
+      "ar_rvv_mul_zero"
+    ],
+    "ar_make_bias": [],
+    "ar_emit_halfword": [],
+    "ar_neon_halfword": [
+      "ar_emit_halfword",
+      "ar_make_bias",
+      "ar_neon_chain",
+      "wl_abs_word"
+    ],
+    "ar_rvv_halfword": [
+      "ar_emit_halfword",
+      "ar_make_bias",
+      "ar_rvv_chain",
+      "wl_abs_word"
+    ],
+    "ar_halfword_equal": [
+      "ar_neon_halfword",
+      "ar_rvv_halfword"
+    ],
+    "ar_load_halfword_pair": [
+      "ar_neon_halfword",
+      "ar_rvv_halfword",
+      "wl_load_word"
+    ],
+    "control_ar_nan_sign": [
+      "ar_neon_halfword"
+    ],
+    "control_ar_negative_zero": [
+      "ar_rvv_halfword"
+    ],
+    "control_ar_positive_inf": [
+      "ar_neon_halfword"
+    ],
+    "control_ar_positive_zero": [
+      "ar_rvv_halfword"
+    ],
+    "wrong_ar_raw_nan_sign": [
+      "ar_neon_halfword"
+    ]
+  },
+  "unselected_internal_C_callees": [],
+  "external_C_callees": [
+    "memcpy"
+  ],
+  "selected_ghost_helpers": [
+    "proof_abs_mask_shift",
+    "proof_abs_shift_arithmetic",
+    "proof_abs_mask_arithmetic",
+    "proof_decode_native"
+  ],
+  "new_type_definition": "transparent type arith_box = ArithBox(float); no axioms/driver",
+  "checked_new_bridge": "proof_decode_native: sameFloat(x,D(u)) => native value equality ArithBox(x)==ArithBox(D(u)); pending actual solver",
+  "no_word_inverse_used": true,
+  "ordinary_kernel_public_spec_exact": {
+    "neon.c": true,
+    "rvv.c": true,
+    "spec.h": true
+  },
+  "original_kernel_C_executed_in_this_scope": false,
+  "whole_kernel_proved": false,
+  "original_kernel_vc_net_closed": 0
+}

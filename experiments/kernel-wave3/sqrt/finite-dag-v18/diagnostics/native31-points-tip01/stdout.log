@@ -1,0 +1,410 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v18/source/extensions.driver", "-wp-prover", "tip", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "8", "-wp-auto-depth", "32", "-wp-debug", "1", "-wp-msg-key", "shell,strategy,tactical", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v18/diagnostics/native31-points-tip01/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v18/diagnostics/native31-points-tip01/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v18/diagnostics/native31-points-tip01/.session", "-wp-print", "-wp-fct", "dag_thirtyone_native", "-wp-prop", "dag_thirtyone_lo,dag_thirtyone_hi", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/finite-dag-v18/prototype.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing prototype.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function dag_thirtyone_native
+[wp] 2 goals scheduled
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi] Strategy DagThirtyoneNative: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi] Trying
+    \tactic("Wp.unfold",
+      \ingoal(T:L_dag_lo31(X, L, H)),
+      \select(T),
+      \children(DagThirtyoneUnfold30)
+      )
+[wp:tactical] [failed] \ingoal(T:L_dag_lo31(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi] Trying
+    \tactic("Wp.unfold",
+      \ingoal(T:L_dag_hi31(X, L, H)),
+      \select(T),
+      \children(DagThirtyoneUnfold30)
+      )
+[wp:tactical] [found] \ingoal(T:L_dag_hi31(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi] success (1 children) (at depth 1/32)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi] Strategy DagThirtyoneNative: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo] Strategy DagThirtyoneNative: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo] Trying
+    \tactic("Wp.unfold",
+      \ingoal(T:L_dag_lo31(X, L, H)),
+      \select(T),
+      \children(DagThirtyoneUnfold30)
+      )
+[wp:tactical] [found] \ingoal(T:L_dag_lo31(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo] success (1 children) (at depth 1/32)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo] Strategy DagThirtyoneNative: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-0] Strategy DagThirtyoneUnfold30: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-0] Trying
+    \tactic("Wp.unfold",
+      \ingoal(A:L_dag_lo30(X, L, H)),
+      \ingoal(B:L_dag_hi30(X, L, H)),
+      \select(A),
+      \select(B),
+      \children(DagThirtyoneUnfold28)
+      )
+[wp:tactical] [found] \ingoal(A:L_dag_lo30(X, L, H))
+[wp:tactical] [found] \ingoal(B:L_dag_hi30(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-0] success (1 children) (at depth 2/32)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-0] Strategy DagThirtyoneUnfold30: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-0] Strategy DagThirtyoneUnfold30: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-0] Trying
+    \tactic("Wp.unfold",
+      \ingoal(A:L_dag_lo30(X, L, H)),
+      \ingoal(B:L_dag_hi30(X, L, H)),
+      \select(A),
+      \select(B),
+      \children(DagThirtyoneUnfold28)
+      )
+[wp:tactical] [found] \ingoal(A:L_dag_lo30(X, L, H))
+[wp:tactical] [found] \ingoal(B:L_dag_hi30(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-0] success (1 children) (at depth 2/32)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-0] Strategy DagThirtyoneUnfold30: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-1] Strategy DagThirtyoneUnfold28: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-1] Trying
+    \tactic("Wp.unfold",
+      \ingoal(A:L_dag_lo28(X, L, H)),
+      \ingoal(B:L_dag_hi28(X, L, H)),
+      \select(A),
+      \select(B),
+      \children(DagThirtyoneUnfold24)
+      )
+[wp:tactical] [found] \ingoal(A:L_dag_lo28(X, L, H))
+[wp:tactical] [found] \ingoal(B:L_dag_hi28(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-1] success (1 children) (at depth 3/32)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-1] Strategy DagThirtyoneUnfold28: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-1] Strategy DagThirtyoneUnfold28: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-1] Trying
+    \tactic("Wp.unfold",
+      \ingoal(A:L_dag_lo28(X, L, H)),
+      \ingoal(B:L_dag_hi28(X, L, H)),
+      \select(A),
+      \select(B),
+      \children(DagThirtyoneUnfold24)
+      )
+[wp:tactical] [found] \ingoal(A:L_dag_lo28(X, L, H))
+[wp:tactical] [found] \ingoal(B:L_dag_hi28(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-1] success (1 children) (at depth 3/32)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-1] Strategy DagThirtyoneUnfold28: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-2] Strategy DagThirtyoneUnfold24: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-2] Trying
+    \tactic("Wp.unfold",
+      \ingoal(A:L_dag_lo24(X, L, H)),
+      \ingoal(B:L_dag_hi24(X, L, H)),
+      \select(A),
+      \select(B),
+      \children(DagThirtyoneRewriteLo16)
+      )
+[wp:tactical] [found] \ingoal(A:L_dag_lo24(X, L, H))
+[wp:tactical] [found] \ingoal(B:L_dag_hi24(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-2] success (1 children) (at depth 4/32)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-2] Strategy DagThirtyoneUnfold24: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-2] Strategy DagThirtyoneUnfold24: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-2] Trying
+    \tactic("Wp.unfold",
+      \ingoal(A:L_dag_lo24(X, L, H)),
+      \ingoal(B:L_dag_hi24(X, L, H)),
+      \select(A),
+      \select(B),
+      \children(DagThirtyoneRewriteLo16)
+      )
+[wp:tactical] [found] \ingoal(A:L_dag_lo24(X, L, H))
+[wp:tactical] [found] \ingoal(B:L_dag_hi24(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-2] success (1 children) (at depth 4/32)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-2] Strategy DagThirtyoneUnfold24: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Strategy DagThirtyoneRewriteLo16: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Trying
+    \tactic("Wp.TacRewrite.Right",
+      \ingoal(F:L_dag_lo16(X, L, H)),
+      \incontext(E:(V == L_dag_lo16(X, L, H))),
+      \select(E),
+      \children(DagThirtyoneRewriteHi16)
+      )
+[wp:tactical] [failed] \ingoal(F:L_dag_lo16(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Trying
+    DagThirtyoneRewriteHi16
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Strategy DagThirtyoneRewriteHi16: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Trying
+    \tactic("Wp.TacRewrite.Right",
+      \ingoal(F:L_dag_hi16(X, L, H)),
+      \incontext(E:(V == L_dag_hi16(X, L, H))),
+      \select(E),
+      \children(DagThirtyoneRewriteLo8)
+      )
+[wp:tactical] [failed] \ingoal(F:L_dag_hi16(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Trying
+    DagThirtyoneRewriteLo8
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Strategy DagThirtyoneRewriteLo8: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Trying
+    \tactic("Wp.TacRewrite.Right",
+      \ingoal(F:L_dag_lo8(X, L, H)),
+      \incontext(E:(V == L_dag_lo8(X, L, H))),
+      \select(E),
+      \children(DagThirtyoneRewriteHi8)
+      )
+[wp:tactical] [failed] \ingoal(F:L_dag_lo8(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Trying
+    DagThirtyoneRewriteHi8
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Strategy DagThirtyoneRewriteHi8: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Trying
+    \tactic("Wp.TacRewrite.Right",
+      \ingoal(F:L_dag_hi8(X, L, H)),
+      \incontext(E:(V == L_dag_hi8(X, L, H))),
+      \select(E),
+      \children(DagThirtyoneRewriteLo4)
+      )
+[wp:tactical] [failed] \ingoal(F:L_dag_hi8(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Trying
+    DagThirtyoneRewriteLo4
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Strategy DagThirtyoneRewriteLo4: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Trying
+    \tactic("Wp.TacRewrite.Right",
+      \ingoal(F:L_dag_lo4(X, L, H)),
+      \incontext(E:(V == L_dag_lo4(X, L, H))),
+      \select(E),
+      \children(DagThirtyoneRewriteHi4)
+      )
+[wp:tactical] [found] \ingoal(F:L_dag_lo4(X, L, H))
+[wp:tactical] [found] \incontext(E:(V == L_dag_lo4(X, L, H)))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] success (1 children) (at depth 5/32)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Strategy DagThirtyoneRewriteLo4: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Strategy DagThirtyoneRewriteHi8: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Strategy DagThirtyoneRewriteLo8: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Strategy DagThirtyoneRewriteHi16: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi-3] Strategy DagThirtyoneRewriteLo16: proved
+[wp] [Valid] bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_hi (Tactics 5) (Qed)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Strategy DagThirtyoneRewriteLo16: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Trying
+    \tactic("Wp.TacRewrite.Right",
+      \ingoal(F:L_dag_lo16(X, L, H)),
+      \incontext(E:(V == L_dag_lo16(X, L, H))),
+      \select(E),
+      \children(DagThirtyoneRewriteHi16)
+      )
+[wp:tactical] [failed] \ingoal(F:L_dag_lo16(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Trying
+    DagThirtyoneRewriteHi16
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Strategy DagThirtyoneRewriteHi16: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Trying
+    \tactic("Wp.TacRewrite.Right",
+      \ingoal(F:L_dag_hi16(X, L, H)),
+      \incontext(E:(V == L_dag_hi16(X, L, H))),
+      \select(E),
+      \children(DagThirtyoneRewriteLo8)
+      )
+[wp:tactical] [failed] \ingoal(F:L_dag_hi16(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Trying
+    DagThirtyoneRewriteLo8
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Strategy DagThirtyoneRewriteLo8: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Trying
+    \tactic("Wp.TacRewrite.Right",
+      \ingoal(F:L_dag_lo8(X, L, H)),
+      \incontext(E:(V == L_dag_lo8(X, L, H))),
+      \select(E),
+      \children(DagThirtyoneRewriteHi8)
+      )
+[wp:tactical] [failed] \ingoal(F:L_dag_lo8(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Trying
+    DagThirtyoneRewriteHi8
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Strategy DagThirtyoneRewriteHi8: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Trying
+    \tactic("Wp.TacRewrite.Right",
+      \ingoal(F:L_dag_hi8(X, L, H)),
+      \incontext(E:(V == L_dag_hi8(X, L, H))),
+      \select(E),
+      \children(DagThirtyoneRewriteLo4)
+      )
+[wp:tactical] [failed] \ingoal(F:L_dag_hi8(X, L, H))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Trying
+    DagThirtyoneRewriteLo4
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Strategy DagThirtyoneRewriteLo4: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Trying
+    \tactic("Wp.TacRewrite.Right",
+      \ingoal(F:L_dag_lo4(X, L, H)),
+      \incontext(E:(V == L_dag_lo4(X, L, H))),
+      \select(E),
+      \children(DagThirtyoneRewriteHi4)
+      )
+[wp:tactical] [found] \ingoal(F:L_dag_lo4(X, L, H))
+[wp:tactical] [found] \incontext(E:(V == L_dag_lo4(X, L, H)))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] success (1 children) (at depth 5/32)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Strategy DagThirtyoneRewriteLo4: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Strategy DagThirtyoneRewriteHi8: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Strategy DagThirtyoneRewriteLo8: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Strategy DagThirtyoneRewriteHi16: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo-3] Strategy DagThirtyoneRewriteLo16: proved
+[wp] [Valid] bytes_extensions_acsl-bits_dag_thirtyone_native_ensures_dag_thirtyone_lo (Tactics 5) (Qed)
+[wp] Proved goals:    2 / 2
+  Script:          2 (Tactics 10) (Qed 2/2)
+[wp] Updated session
+   - 2 new valid scripts
+
+Goal Post-condition 'dag_thirtyone_lo' in 'dag_thirtyone_native':
+Let x_1 = dag_thirtyone_native_0.F24_dag_interval_lo.
+Let x_2 = d.F24_dag_interval_lo.
+Let x_3 = d.F24_dag_interval_hi.
+Let x_4 = dag_thirtyone_native_0.F24_dag_interval_hi.
+Let x_5 = c.F24_dag_interval_lo.
+Let x_6 = c.F24_dag_interval_hi.
+Let x_7 = b.F24_dag_interval_lo.
+Let x_8 = b.F24_dag_interval_hi.
+Let x_9 = a.F24_dag_interval_lo.
+Let x_10 = a.F24_dag_interval_hi.
+Assume {
+  Type: IsS24_dag_interval(a) /\ IsS24_dag_interval(b) /\
+      IsS24_dag_interval(c) /\ IsS24_dag_interval(d) /\
+      IsS24_dag_interval(dag_thirtyone_native_0) /\ is_uint32(hi_0) /\
+      is_uint32(lo_0) /\ is_uint32(x_9) /\ is_uint32(x_10) /\
+      is_uint32(x_7) /\ is_uint32(x_8) /\ is_uint32(x_5) /\ is_uint32(x_6) /\
+      is_uint32(x_2) /\ is_uint32(x_3).
+  (* Pre-condition *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+  (* Call 'dag_sixteen_native' *)
+  Have: (x_9 = L_dag_lo16(x, lo_0, hi_0)) /\
+      (x_10 = L_dag_hi16(x, lo_0, hi_0)) /\ (0 <= x_9) /\ (x_9 < x_10) /\
+      (x_10 <= (x_9 + ((65535 + hi_0 - lo_0) / 65536))) /\
+      (x_10 <= 1602224128).
+  (* Call 'dag_eight_native' *)
+  Have: (x_7 = L_dag_lo8(x, x_9, x_10)) /\ (x_8 = L_dag_hi8(x, x_9, x_10)) /\
+      (0 <= x_7) /\ (x_7 < x_8) /\
+      (x_8 <= (x_7 + ((255 + x_10 - x_9) / 256))) /\ (x_8 <= 1602224128).
+  (* Call 'dag_four_native' *)
+  Have: (x_5 = L_dag_lo4(x, x_7, x_8)) /\ (x_6 = L_dag_hi4(x, x_7, x_8)) /\
+      (0 <= x_5) /\ (x_5 < x_6) /\
+      (x_6 <= (x_5 + ((15 + x_8 - x_7) / 16))) /\ (x_6 <= 1602224128).
+  (* Call 'dag_two_native' *)
+  Have: (x_2 = L_dag_lo2(x, x_5, x_6)) /\ (x_3 = L_dag_hi2(x, x_5, x_6)) /\
+      (0 <= x_2) /\ (x_2 < x_3) /\ (x_3 <= (x_2 + ((3 + x_6 - x_5) / 4))) /\
+      (x_3 <= 1602224128).
+  (* Call 'dag_step_native' *)
+  Have: (x_1 = L_dag_lo1(x, x_2, x_3)) /\ (x_4 = L_dag_hi1(x, x_2, x_3)) /\
+      (0 <= x_1) /\ (x_1 < x_4) /\ (x_4 <= (x_1 + ((1 + x_3 - x_2) / 2))) /\
+      (x_4 <= 1602224128) /\
+      (((x_3 = (1 + x_2)) -> ((x_1 = x_2) /\ (x_4 = x_3)))).
+}
+Prove: x_1 = L_dag_lo31(x, lo_0, hi_0).
+Prover Script returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'dag_thirtyone_hi' in 'dag_thirtyone_native':
+Let x_1 = dag_thirtyone_native_0.F24_dag_interval_lo.
+Let x_2 = d.F24_dag_interval_lo.
+Let x_3 = d.F24_dag_interval_hi.
+Let x_4 = dag_thirtyone_native_0.F24_dag_interval_hi.
+Let x_5 = c.F24_dag_interval_lo.
+Let x_6 = c.F24_dag_interval_hi.
+Let x_7 = b.F24_dag_interval_lo.
+Let x_8 = b.F24_dag_interval_hi.
+Let x_9 = a.F24_dag_interval_lo.
+Let x_10 = a.F24_dag_interval_hi.
+Assume {
+  Type: IsS24_dag_interval(a) /\ IsS24_dag_interval(b) /\
+      IsS24_dag_interval(c) /\ IsS24_dag_interval(d) /\
+      IsS24_dag_interval(dag_thirtyone_native_0) /\ is_uint32(hi_0) /\
+      is_uint32(lo_0) /\ is_uint32(x_9) /\ is_uint32(x_10) /\
+      is_uint32(x_7) /\ is_uint32(x_8) /\ is_uint32(x_5) /\ is_uint32(x_6) /\
+      is_uint32(x_2) /\ is_uint32(x_3).
+  (* Pre-condition *)
+  Have: (0 <= lo_0) /\ (lo_0 < hi_0) /\ (hi_0 <= 1602224128).
+  (* Call 'dag_sixteen_native' *)
+  Have: (x_9 = L_dag_lo16(x, lo_0, hi_0)) /\
+      (x_10 = L_dag_hi16(x, lo_0, hi_0)) /\ (0 <= x_9) /\ (x_9 < x_10) /\
+      (x_10 <= (x_9 + ((65535 + hi_0 - lo_0) / 65536))) /\
+      (x_10 <= 1602224128).
+  (* Call 'dag_eight_native' *)
+  Have: (x_7 = L_dag_lo8(x, x_9, x_10)) /\ (x_8 = L_dag_hi8(x, x_9, x_10)) /\
+      (0 <= x_7) /\ (x_7 < x_8) /\
+      (x_8 <= (x_7 + ((255 + x_10 - x_9) / 256))) /\ (x_8 <= 1602224128).
+  (* Call 'dag_four_native' *)
+  Have: (x_5 = L_dag_lo4(x, x_7, x_8)) /\ (x_6 = L_dag_hi4(x, x_7, x_8)) /\
+      (0 <= x_5) /\ (x_5 < x_6) /\
+      (x_6 <= (x_5 + ((15 + x_8 - x_7) / 16))) /\ (x_6 <= 1602224128).
+  (* Call 'dag_two_native' *)
+  Have: (x_2 = L_dag_lo2(x, x_5, x_6)) /\ (x_3 = L_dag_hi2(x, x_5, x_6)) /\
+      (0 <= x_2) /\ (x_2 < x_3) /\ (x_3 <= (x_2 + ((3 + x_6 - x_5) / 4))) /\
+      (x_3 <= 1602224128).
+  (* Call 'dag_step_native' *)
+  Have: (x_1 = L_dag_lo1(x, x_2, x_3)) /\ (x_4 = L_dag_hi1(x, x_2, x_3)) /\
+      (0 <= x_1) /\ (x_1 < x_4) /\ (x_4 <= (x_1 + ((1 + x_3 - x_2) / 2))) /\
+      (x_4 <= 1602224128) /\
+      (((x_3 = (1 + x_2)) -> ((x_1 = x_2) /\ (x_4 = x_3)))).
+}
+Prove: x_4 = L_dag_hi31(x, lo_0, hi_0).
+Prover Script returns Valid
+
+------------------------------------------------------------
+[wp] Logging keys: tactical,strategy,shell.

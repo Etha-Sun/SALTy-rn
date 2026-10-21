@@ -51,3 +51,14 @@ python3 experiments/kernel-wave3/run_symbol_view.py \
 `--functions`、`--properties` 可以限制只读诊断范围；匿名自动生成的 raw property 名未必是合法 ACSL selector，必要时使用 WP 的 `@requires` 等类别并按精确 raw ID 二次筛选。空目标集必须拒绝。
 
 同一个SMT的两项后续启发式对照见 `vcmul/smt-modes01/`：关闭E-matching或限制实例数，均在30s输出timeout，无sat/unsat/unknown结论行。公式与全部断言未改；两个进程退出0也不表示证明成功。trace的 `k!648`、`k!662` 与导出 included_trans/separated_trans 的结束行及绑定参数一致，已记录为待核实来源假设，不据此删除模型定律。
+
+实际新增诊断（2026-10-21 UTC）：
+
+- `round-reencode-symbols01`：只选真实helper目标，1.357s读出5个actual Term.Fun与完整假设；原强nonNaN inverse仍未证。
+- `round-magic-abs-symbols01`：显示剩余目标是`of_f32(L_unary_abs(vmagic))`而不是位掩码算术。按实际内部名展开`L_unary_abs`后，新私有magic接口及真实caller在同scope17/17，两次7秒左右；旧通用inverse不冒称已证。
+- `round-full-frame-symbols01`：11.355s直接导出完整main某个assigns目标，发现目标仅为两个`included`的析取，而上下文带大量逐lane浮点事实和输入地址。正在单独检查sound删除无关假设后的策略，不据超时断言模型缺口。
+- `round-reencode-smt01/02`：Z3 4.12.5中整数↔BV桥2.202s、纯BV→FP逆映射0.022s，混合公式默认10s timeout。最小QF式先solve-eqs再fpa2bv可0.245s unsat；原WP导出保留全部assert的同策略却unknown，删去102个外部assert的更强诊断仍timeout。因此未接入新prover/driver，也未将缩减公式结果回填WP raw。CVC5对直接`fp.to_ieee_bv`语法报parse error；这种诊断不能算SAT/UNSAT结论。
+
+变换次序依据[Z3官方tactics说明](https://microsoft.github.io/z3guide/docs/strategies/summary/)，混合理论开销见[官方bitvector说明](https://microsoft.github.io/z3guide/docs/theories/Bitvectors/)。这些资料提供候选方法，实际任务结果以原始文件为准。
+
+WP的raw ID应从实际导出读取，不宜按源label拼接：本环境默认filename截断60字符，名称碰撞后会追加序号。sqrt的`...dag_thirtyone_same_2`实际来自hi31，而非新增数学后件。精确symbol hook可避开仅凭源码行号/截断名称定位的歧义。

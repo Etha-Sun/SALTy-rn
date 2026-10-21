@@ -1,0 +1,3 @@
+独立下一阶段，v3冻结不动。本版只向35原整数helper补原保留v04的逐lane contract与loop invariant，不继承任何旧模型计数。完整program的13float实现/原kernel/spec/harness均同v3，ordinary C15928tokens完全一致（编译器fileprefix统一后SHA7f6a9fc0...）。尾部store仍原byte写实现及byte后置，uint16观察桥尚未建立；不偷换为新half ABI。
+
+parser01实际exit0；Qed inventory421unique/35函数（267Qed、154待SMT），无真实SMT成功claim。finitehost入口：`python3 experiments/kernel-wave3/f16-round/word-lane-vector-v4/run_integer.py /tmp/FRESH integer01`，需421/421及精确goalmultiset、全部source/model hash不变、实际exit0/errors空。固定Bytes3500model，WP64/depth32/30s1024MiB/600s行政，35函数中memcpy仍外部stdlib contract TCB。其他48float/scalar函数不在本scope，不能用本scope称83body闭包，更不能称原kernel已证。

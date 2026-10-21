@@ -1,0 +1,1946 @@
+# New native32/fabs model: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/why3.conf", "-wp-no-why3-detect", "-wp-model", "Bytes", "-machdep", "gcc_x86_64", "-warn-special-float", "none", "-wp", "-wp-rte", "-wp-prover", "none", "-wp-print", "-wp-session", "/tmp/word-lane-arithmetic-v1-parser-session", "-wp-fct", "wl_load_word,wl_decode,wl_encode_value,proof_abs_mask_shift,proof_abs_shift_arithmetic,proof_abs_mask_arithmetic,wl_abs_word,wrong_false,wrong_nan_inverse,proof_decode_native,ar_dup_inf,ar_dup_zero,ar_rvv_mul_inf,ar_rvv_mul_zero,ar_neon_mul_inf,ar_neon_mul_zero,ar_add_word,ar_neon_chain,ar_rvv_chain,ar_make_bias,ar_emit_halfword,ar_neon_halfword,ar_rvv_halfword,ar_halfword_equal,ar_load_halfword_pair,control_ar_nan_sign,control_ar_negative_zero,control_ar_positive_inf,control_ar_positive_zero,wrong_ar_raw_nan_sign", "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/fabs.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-native32-fabs-v1/libc -I.", "-cpp-frama-c-compliant"]
+[kernel] Parsing experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function wl_load_word
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/string.h:137: Warning: 
+  Neither code nor explicit exits and terminates for function memcpy,
+  generating default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function wl_decode
+[rte:annot] annotating function wl_encode_value
+[rte:annot] annotating function proof_abs_mask_shift
+[rte:annot] annotating function proof_abs_shift_arithmetic
+[rte:annot] annotating function proof_abs_mask_arithmetic
+[rte:annot] annotating function wl_abs_word
+[rte:annot] annotating function wrong_false
+[rte:annot] annotating function wrong_nan_inverse
+[rte:annot] annotating function proof_decode_native
+[rte:annot] annotating function ar_dup_inf
+[rte:annot] annotating function ar_dup_zero
+[rte:annot] annotating function ar_rvv_mul_inf
+[rte:annot] annotating function ar_rvv_mul_zero
+[rte:annot] annotating function ar_neon_mul_inf
+[rte:annot] annotating function ar_neon_mul_zero
+[rte:annot] annotating function ar_add_word
+[rte:annot] annotating function ar_neon_chain
+[rte:annot] annotating function ar_rvv_chain
+[rte:annot] annotating function ar_make_bias
+[rte:annot] annotating function ar_emit_halfword
+[rte:annot] annotating function ar_neon_halfword
+[rte:annot] annotating function ar_rvv_halfword
+[rte:annot] annotating function ar_halfword_equal
+[rte:annot] annotating function ar_load_halfword_pair
+[rte:annot] annotating function control_ar_nan_sign
+[rte:annot] annotating function control_ar_negative_zero
+[rte:annot] annotating function control_ar_positive_inf
+[rte:annot] annotating function control_ar_positive_zero
+[rte:annot] annotating function wrong_ar_raw_nan_sign
+[wp] Computing [100 goals...]
+[wp] Computing [200 goals...]
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 17) in 'wl_load_word':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 18) in 'wl_load_word':
+Let a = global(L_u_6014).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let x = read_uint32(a_2, a).
+Let a_3 = shift_float32(p, j).
+Let m = alloc_0[L_u_6014 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(j) /\ bytes(a_2) /\ is_uint32(x).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: j <= 31.
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, a_3, 4).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4) /\
+      separated(a_1, 4, shift_sint8(a_3, 0), 4).
+  (* Assertion 'raw_copied' *)
+  Have: read_uint32(a_2, shift_uint32(p, j)) = x.
+}
+Prove: x = L_wl_raw(mem_0, p, j).
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", lines 19-24) in 'wl_load_word':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assertion 'raw_copied' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 22):
+Let a = global(L_u_6014).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = shift_float32(p, j).
+Let m = alloc_0[L_u_6014 <- 4].
+Let x = read_uint32(a_2, a).
+Let x_1 = read_uint32(a_2, shift_uint32(p, j)).
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(j) /\ bytes(a_2) /\ is_uint32(x) /\
+      is_uint32(x_1).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: j <= 31.
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, a_3, 4).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4) /\
+      separated(a_1, 4, shift_sint8(a_3, 0), 4).
+}
+Prove: x_1 = x.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_load_word':
+Call Effect at line 21
+Let a = global(L_u_6014).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = shift_float32(p, j).
+Let m = alloc_0[L_u_6014 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ is_uint64(j) /\ bytes(a_2) /\
+      is_uint32(read_uint32(a_2, a)) /\
+      is_uint32(read_uint32(a_2, shift_uint32(p, j))).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: j <= 31.
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, a_3, 4).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4) /\
+      separated(a_1, 4, shift_sint8(a_3, 0), 4).
+}
+Prove: invalid(alloc_0, a_1, 4).
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_load_word':
+Call Effect at line 21
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_dest' in 'memcpy'' in 'wl_load_word' at call 'memcpy' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 21)
+:
+Assume {
+  Type: is_uint64(j).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: j <= 31.
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, shift_float32(p, j), 4).
+}
+Prove: P_valid_or_empty(alloc_0[L_u_6014 <- 4], global(L_u_6014), 4).
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_src' in 'memcpy'' in 'wl_load_word' at call 'memcpy' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 21)
+:
+Let a = shift_float32(p, j).
+Assume {
+  Type: is_uint64(j).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: j <= 31.
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, a, 4).
+}
+Prove: P_valid_read_or_empty(alloc_0[L_u_6014 <- 4], a, 4).
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'separation' in 'memcpy'' in 'wl_load_word' at call 'memcpy' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 21)
+:
+Let a = shift_float32(p, j).
+Assume {
+  Type: is_uint64(j).
+  (* Heap *)
+  Type: (region(p.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: j <= 31.
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, a, 4).
+}
+Prove: separated(shift_sint8(global(L_u_6014), 0), 4, shift_sint8(a, 0), 4).
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 26) in 'wl_decode':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 27) in 'wl_decode':
+Let a = global(L_x_6020).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_u_6017).
+Let m = alloc_0[P_u_6017 <- 4][L_x_6020 <- 4].
+Let x = read_uint32(mem_0, a_3).
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(x) /\ bytes(a_2).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: P_wl_same(repr_decode32(read_uint32(a_2, a)), repr_decode32(x)).
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", lines 28-30) in 'wl_decode':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_decode':
+Call Effect at line 29
+Let a = global(L_x_6020).
+Let a_1 = shift_sint8(a, 0).
+Let a_2 = memcpy(mem_0, a_1, mem_undef_0, a_1, 4).
+Let a_3 = global(P_u_6017).
+Let m = alloc_0[P_u_6017 <- 4][L_x_6020 <- 4].
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(read_uint32(mem_0, a_3)) /\ bytes(a_2).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(mem_0, a_2, a, a_3, 4) = 0) /\ P_valid_or_empty(m, a, 4) /\
+      P_valid_read_or_empty(m, a_3, 4).
+}
+Prove: invalid(alloc_0, a_1, 4).
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_decode':
+Call Effect at line 29
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_dest' in 'memcpy'' in 'wl_decode' at call 'memcpy' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 29)
+:
+Assume { (* Heap *) Type: linked(alloc_0). }
+Prove: P_valid_or_empty(alloc_0[P_u_6017 <- 4][L_x_6020 <- 4],
+         global(L_x_6020), 4).
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_src' in 'memcpy'' in 'wl_decode' at call 'memcpy' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 29)
+:
+Assume { (* Heap *) Type: linked(alloc_0). }
+Prove: P_valid_read_or_empty(alloc_0[P_u_6017 <- 4][L_x_6020 <- 4],
+         global(P_u_6017), 4).
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'separation' in 'memcpy'' in 'wl_decode' at call 'memcpy' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 29)
+:
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 32) in 'wl_encode_value':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 33) in 'wl_encode_value':
+Assume {
+  Type: bytes(mem_0) /\ bytes(mem_1) /\ bytes(mem_2) /\
+      is_uint32(retres_0) /\ is_uint32(retres_1) /\
+      is_uint32(wl_encode_value_0) /\
+      is_uint32(read_uint32(mem_0, global(L_u_6027))) /\
+      is_uint32(read_uint32(mem_1, global(L_y_6026))).
+  (* Heap *)
+  Type: linked(alloc_0).
+  If ne_f32(x, x)
+  Then { Have: wl_encode_value_0 = 2143289344. }
+  Else {
+    Let a = global(L_u_6027).
+    Let a_1 = shift_sint8(a, 0).
+    Let a_2 = global(L_y_6026).
+    Let m = alloc_0[L_y_6026 <- 4][L_u_6027 <- 4].
+    Let x_1 = to_uint32(nan_store_bits_0).
+    (* Assertion 'nonnan_branch' *)
+    Have: !is_NaN_f32(x).
+    (* Assertion 'encoder_range' *)
+    Have: (0 <= wl_encode_value_0) /\ (wl_encode_value_0 <= 4294967295).
+    (* Initializer *)
+    Init: repr_decode32(read_uint32(mem_2, a_2)) = to_f32(.0).
+    Have: write_uint32(mem_2, a_2,
+            if is_NaN_f32(x)
+            then (if is_NaN_f32(repr_decode32(x_1)) then x_1 else 2143289344)
+            else repr_encode32(x)) = mem_1.
+    (* Assertion 'stored_word' *)
+    Have: (repr_encode32(x) = wl_encode_value_0) /\
+        (read_uint32(mem_0, a) = wl_encode_value_0) /\
+        (read_uint32(mem_1, a_2) = wl_encode_value_0).
+    (* Call 'memcpy' *)
+    Have: (L_memcmp(mem_1, mem_0, a, a_2, 4) = 0) /\
+        P_valid_or_empty(m, a, 4) /\ P_valid_read_or_empty(m, a_2, 4).
+    (* Call Effects *)
+    Have: memcpy(mem_1, a_1, mem_undef_0, a_1, 4) = mem_0.
+  }
+}
+Prove: L_wl_encode(x) = wl_encode_value_0.
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", lines 34-46) in 'wl_encode_value':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assertion 'nonnan_branch' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 36):
+Assume { (* Else *) Have: !ne_f32(x, x). }
+Prove: !is_NaN_f32(x).
+
+------------------------------------------------------------
+
+Goal Assertion 'encoder_range' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 37):
+Let x_1 = repr_encode32(x).
+Assume {
+  (* Else *)
+  Have: !ne_f32(x, x).
+  (* Assertion 'nonnan_branch' *)
+  Have: !is_NaN_f32(x).
+}
+Prove: (0 <= x_1) /\ (x_1 <= 4294967295).
+
+------------------------------------------------------------
+
+Goal Assertion 'stored_word' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 40):
+Let a = global(L_y_6026).
+Let x_1 = repr_encode32(x).
+Let x_2 = to_uint32(nan_store_bits_0).
+Let m = write_uint32(mem_0, a,
+          if is_NaN_f32(x)
+          then (if is_NaN_f32(repr_decode32(x_2)) then x_2 else 2143289344)
+          else repr_encode32(x)).
+Let x_3 = read_uint32(m, a).
+Assume {
+  Type: bytes(mem_0) /\ bytes(m) /\ is_uint32(x_3).
+  (* Heap *)
+  Type: framed(mem_0) /\ sconst(mem_0).
+  (* Else *)
+  Have: !ne_f32(x, x).
+  (* Assertion 'nonnan_branch' *)
+  Have: !is_NaN_f32(x).
+  (* Assertion 'encoder_range' *)
+  Have: (0 <= x_1) /\ (x_1 <= 4294967295).
+  (* Initializer *)
+  Init: repr_decode32(read_uint32(mem_0, a)) = to_f32(.0).
+}
+Prove: x_3 = x_1.
+
+------------------------------------------------------------
+
+Goal Assertion 'copied_word' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 44):
+Let a = global(L_y_6026).
+Let x_1 = to_uint32(nan_store_bits_0).
+Let m = write_uint32(mem_0, a,
+          if is_NaN_f32(x)
+          then (if is_NaN_f32(repr_decode32(x_1)) then x_1 else 2143289344)
+          else repr_encode32(x)).
+Let a_1 = global(L_u_6027).
+Let a_2 = shift_sint8(a_1, 0).
+Let a_3 = memcpy(m, a_2, mem_undef_0, a_2, 4).
+Let m_1 = alloc_0[L_y_6026 <- 4][L_u_6027 <- 4].
+Let x_2 = read_uint32(m, a).
+Let x_3 = repr_encode32(x).
+Let x_4 = read_uint32(a_3, a_1).
+Assume {
+  Type: bytes(mem_0) /\ bytes(m) /\ is_uint32(x_2) /\ bytes(a_3) /\
+      is_uint32(x_4).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Else *)
+  Have: !ne_f32(x, x).
+  (* Assertion 'nonnan_branch' *)
+  Have: !is_NaN_f32(x).
+  (* Assertion 'encoder_range' *)
+  Have: (0 <= x_3) /\ (x_3 <= 4294967295).
+  (* Initializer *)
+  Init: repr_decode32(read_uint32(mem_0, a)) = to_f32(.0).
+  (* Assertion 'stored_word' *)
+  Have: x_2 = x_3.
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(m, a_3, a_1, a, 4) = 0) /\ P_valid_or_empty(m_1, a_1, 4) /\
+      P_valid_read_or_empty(m_1, a, 4).
+}
+Prove: x_4 = x_2.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_encode_value' (1/4):
+Effect at line 35
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_encode_value' (2/4):
+Effect at line 39
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_encode_value' (3/4):
+Call Effect at line 43
+Let a = global(L_y_6026).
+Let x_1 = to_uint32(nan_store_bits_0).
+Let m = write_uint32(mem_0, a,
+          if is_NaN_f32(x)
+          then (if is_NaN_f32(repr_decode32(x_1)) then x_1 else 2143289344)
+          else repr_encode32(x)).
+Let a_1 = global(L_u_6027).
+Let a_2 = shift_sint8(a_1, 0).
+Let a_3 = memcpy(m, a_2, mem_undef_0, a_2, 4).
+Let m_1 = alloc_0[L_y_6026 <- 4][L_u_6027 <- 4].
+Let x_2 = read_uint32(m, a).
+Let x_3 = repr_encode32(x).
+Assume {
+  Type: bytes(mem_0) /\ bytes(m) /\ is_uint32(x_2) /\ bytes(a_3) /\
+      is_uint32(read_uint32(a_3, a_1)).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Else *)
+  Have: !ne_f32(x, x).
+  (* Assertion 'nonnan_branch' *)
+  Have: !is_NaN_f32(x).
+  (* Assertion 'encoder_range' *)
+  Have: (0 <= x_3) /\ (x_3 <= 4294967295).
+  (* Initializer *)
+  Init: repr_decode32(read_uint32(mem_0, a)) = to_f32(.0).
+  (* Assertion 'stored_word' *)
+  Have: x_2 = x_3.
+  (* Call 'memcpy' *)
+  Have: (L_memcmp(m, a_3, a_1, a, 4) = 0) /\ P_valid_or_empty(m_1, a_1, 4) /\
+      P_valid_read_or_empty(m_1, a, 4).
+}
+Prove: invalid(alloc_0, a_2, 4).
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_encode_value' (4/4):
+Effect at line 45
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_encode_value' (1/2):
+Effect at line 39
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_encode_value' (2/2):
+Call Effect at line 43
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_dest' in 'memcpy'' in 'wl_encode_value' at call 'memcpy' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 43)
+:
+Let a = global(L_y_6026).
+Let x_1 = to_uint32(nan_store_bits_0).
+Let m = write_uint32(mem_0, a,
+          if is_NaN_f32(x)
+          then (if is_NaN_f32(repr_decode32(x_1)) then x_1 else 2143289344)
+          else repr_encode32(x)).
+Let x_2 = read_uint32(m, a).
+Let x_3 = repr_encode32(x).
+Assume {
+  Type: bytes(mem_0) /\ bytes(m) /\ is_uint32(x_2).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Else *)
+  Have: !ne_f32(x, x).
+  (* Assertion 'nonnan_branch' *)
+  Have: !is_NaN_f32(x).
+  (* Assertion 'encoder_range' *)
+  Have: (0 <= x_3) /\ (x_3 <= 4294967295).
+  (* Initializer *)
+  Init: repr_decode32(read_uint32(mem_0, a)) = to_f32(.0).
+  (* Assertion 'stored_word' *)
+  Have: x_2 = x_3.
+}
+Prove: P_valid_or_empty(alloc_0[L_y_6026 <- 4][L_u_6027 <- 4],
+         global(L_u_6027), 4).
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'valid_src' in 'memcpy'' in 'wl_encode_value' at call 'memcpy' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 43)
+:
+Let a = global(L_y_6026).
+Let x_1 = to_uint32(nan_store_bits_0).
+Let m = write_uint32(mem_0, a,
+          if is_NaN_f32(x)
+          then (if is_NaN_f32(repr_decode32(x_1)) then x_1 else 2143289344)
+          else repr_encode32(x)).
+Let x_2 = read_uint32(m, a).
+Let x_3 = repr_encode32(x).
+Assume {
+  Type: bytes(mem_0) /\ bytes(m) /\ is_uint32(x_2).
+  (* Heap *)
+  Type: framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0).
+  (* Else *)
+  Have: !ne_f32(x, x).
+  (* Assertion 'nonnan_branch' *)
+  Have: !is_NaN_f32(x).
+  (* Assertion 'encoder_range' *)
+  Have: (0 <= x_3) /\ (x_3 <= 4294967295).
+  (* Initializer *)
+  Init: repr_decode32(read_uint32(mem_0, a)) = to_f32(.0).
+  (* Assertion 'stored_word' *)
+  Have: x_2 = x_3.
+}
+Prove: P_valid_read_or_empty(alloc_0[L_y_6026 <- 4][L_u_6027 <- 4], a, 4).
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition 'separation' in 'memcpy'' in 'wl_encode_value' at call 'memcpy' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 43)
+:
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 56) in 'proof_abs_mask_shift':
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition *)
+  Have: (0 <= u) /\ (u <= 4294967295).
+}
+Prove: lsr(to_uint32(lsl(u, 1)), 1) = land(2147483647, u).
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_abs_mask_shift':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 60) in 'proof_abs_shift_arithmetic':
+Let x = lsr(to_uint32(lsl(u, 1)), 1).
+Assume {
+  Type: is_uint32(u).
+  (* Pre-condition *)
+  Have: (0 <= u) /\ (u <= 4294967295).
+}
+Prove: if (u <= 2147483647) then (x = u) else ((2147483648 + x) = u).
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_abs_shift_arithmetic':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 63) in 'proof_abs_mask_arithmetic':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 64) in 'proof_abs_mask_arithmetic':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", lines 65-68) in 'proof_abs_mask_arithmetic':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_abs_mask_arithmetic':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_abs_mask_arithmetic':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 55) in 'proof_abs_mask_shift'' in 'proof_abs_mask_arithmetic' at call 'proof_abs_mask_shift' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 66)
+:
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 59) in 'proof_abs_shift_arithmetic'' in 'proof_abs_mask_arithmetic' at call 'proof_abs_shift_arithmetic' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 67)
+:
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 72) in 'wl_abs_word':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 73) in 'wl_abs_word':
+Let x = land(2147483647, u).
+Assume {
+  Type: is_uint32(u).
+  (* Residual *)
+  When: 2147483648 <= u.
+  (* Call 'proof_abs_mask_arithmetic' *)
+  Have: ((2147483648 + x) = u) /\ (0 <= u) /\ (u <= 4294967295).
+}
+Prove: to_uint32(u - 2147483648) = x.
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", lines 75-79) in 'wl_abs_word':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_abs_word' (1/3):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_abs_word' (2/3):
+Effect at line 77
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_abs_word' (3/3):
+Effect at line 78
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wl_abs_word':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 63) in 'proof_abs_mask_arithmetic'' in 'wl_abs_word' at call 'proof_abs_mask_arithmetic' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 76)
+:
+Assume { Type: is_uint32(u). }
+Prove: (0 <= u) /\ (u <= 4294967295).
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 335) in 'wrong_false':
+Prove: false.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wrong_false':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 338) in 'wrong_nan_inverse':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 339) in 'wrong_nan_inverse':
+Let x = L_wl_encode(tmp_0).
+Assume {
+  Type: is_uint32(x).
+  (* Call 'wl_decode' *)
+  Have: P_wl_same(tmp_0, repr_decode32(4290847557)).
+}
+Prove: x = 4290847557.
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", lines 340-342) in 'wrong_nan_inverse':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wrong_nan_inverse' (1/3):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wrong_nan_inverse' (2/3):
+Call Result at line 341
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wrong_nan_inverse' (3/3):
+Call Result at line 341
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wrong_nan_inverse' (1/2):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wrong_nan_inverse' (2/2):
+Call Result at line 341
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 23) in 'proof_decode_native':
+Let r = repr_decode32(u).
+Assume { Type: is_uint32(u). (* Pre-condition *) Have: P_wl_same(x, r). }
+Prove: r = x.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'proof_decode_native':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 27) in 'ar_dup_inf':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 28) in 'ar_dup_inf':
+Let x = L_wl_encode(to_f32(5192296858534827628530496329220096.0)).
+Assume { Type: is_uint32(x). }
+Prove: x = 2004877312.
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 29) in 'ar_dup_inf':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_dup_inf' (1/2):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_dup_inf' (2/2):
+Call Result at line 29
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_dup_inf':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 30) in 'ar_dup_zero':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 31) in 'ar_dup_zero':
+Let x = L_wl_encode(to_f32((1.0/1298074214633706907132624082305024))).
+Assume { Type: is_uint32(x). }
+Prove: x = 142606336.
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 32) in 'ar_dup_zero':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_dup_zero' (1/2):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_dup_zero' (2/2):
+Call Result at line 32
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_dup_zero':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 34) in 'ar_rvv_mul_inf':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 34) in 'ar_rvv_mul_inf':
+Let r = repr_decode32(u).
+Let x = L_wl_encode(mul_f32(r, to_f32(5192296858534827628530496329220096.0))).
+Assume {
+  Type: is_uint32(u) /\ is_uint32(x).
+  (* Call 'proof_decode_native' *)
+  Have: P_wl_same(r, r).
+}
+Prove: x = L_ar_inf(u).
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", lines 35-40) in 'ar_rvv_mul_inf':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_mul_inf' (1/3):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_mul_inf' (2/3):
+Call Result at line 36
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_mul_inf' (3/3):
+Call Result at line 39
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_mul_inf' (1/2):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_mul_inf' (2/2):
+Call Result at line 36
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 21) in 'proof_decode_native'' in 'ar_rvv_mul_inf' at call 'proof_decode_native' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 37)
+:
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 41) in 'ar_rvv_mul_zero':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 41) in 'ar_rvv_mul_zero':
+Let r = repr_decode32(u).
+Let x = L_wl_encode(mul_f32(r,
+                      to_f32((1.0/1298074214633706907132624082305024)))).
+Assume {
+  Type: is_uint32(u) /\ is_uint32(x).
+  (* Call 'proof_decode_native' *)
+  Have: P_wl_same(r, r).
+}
+Prove: x = L_ar_zero(u).
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", lines 42-47) in 'ar_rvv_mul_zero':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_mul_zero' (1/3):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_mul_zero' (2/3):
+Call Result at line 43
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_mul_zero' (3/3):
+Call Result at line 46
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_mul_zero' (1/2):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_mul_zero' (2/2):
+Call Result at line 43
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 21) in 'proof_decode_native'' in 'ar_rvv_mul_zero' at call 'proof_decode_native' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 44)
+:
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 49) in 'ar_neon_mul_inf':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 49) in 'ar_neon_mul_inf':
+Let r = repr_decode32(u).
+Let a = to_f32(5192296858534828000000000000000000.0).
+Let r_1 = repr_decode32(2004877312).
+Let x = L_wl_encode(mul_f32(r, r_1)).
+Assume {
+  Type: is_uint32(u) /\ is_uint32(x).
+  (* Call 'wl_decode' *)
+  Have: P_wl_same(a, a).
+  (* Call 'proof_decode_native' *)
+  Have: P_wl_same(r, r).
+  (* Assertion 'fixed_scale' *)
+  Have: a = r_1.
+  (* Call 'wl_encode_value' *)
+  Have: L_wl_encode(mul_f32(r, a)) = x.
+}
+Prove: x = L_ar_inf(u).
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", lines 50-59) in 'ar_neon_mul_inf':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assertion 'fixed_scale' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 56):
+Let r = repr_decode32(2004877312).
+Let r_1 = repr_decode32(u).
+Assume {
+  Type: is_uint32(u).
+  (* Call 'wl_decode' *)
+  Have: P_wl_same(r_1, r_1).
+  (* Call 'wl_decode' *)
+  Have: P_wl_same(r, r).
+}
+Prove: to_f32(5192296858534828000000000000000000.0) = r.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_inf' (1/5):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_inf' (2/5):
+Call Result at line 51
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_inf' (3/5):
+Call Result at line 52
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_inf' (4/5):
+Call Result at line 53
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_inf' (5/5):
+Call Result at line 58
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_inf' (1/4):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_inf' (2/4):
+Call Result at line 51
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_inf' (3/4):
+Call Result at line 52
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_inf' (4/4):
+Call Result at line 53
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 21) in 'proof_decode_native'' in 'ar_neon_mul_inf' at call 'proof_decode_native' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 54)
+:
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 21) in 'proof_decode_native'' in 'ar_neon_mul_inf' at call 'proof_decode_native' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 55)
+:
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 60) in 'ar_neon_mul_zero':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 60) in 'ar_neon_mul_zero':
+Let r = repr_decode32(u).
+Let a = to_f32((19259299443872359.0/25000000000000000000000000000000000000000000000000)).
+Let r_1 = repr_decode32(142606336).
+Let x = L_wl_encode(mul_f32(r, r_1)).
+Assume {
+  Type: is_uint32(u) /\ is_uint32(x).
+  (* Call 'wl_decode' *)
+  Have: P_wl_same(a, a).
+  (* Call 'proof_decode_native' *)
+  Have: P_wl_same(r, r).
+  (* Assertion 'fixed_scale' *)
+  Have: a = r_1.
+  (* Call 'wl_encode_value' *)
+  Have: L_wl_encode(mul_f32(r, a)) = x.
+}
+Prove: x = L_ar_zero(u).
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", lines 61-70) in 'ar_neon_mul_zero':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assertion 'fixed_scale' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 67):
+Let r = repr_decode32(142606336).
+Let r_1 = repr_decode32(u).
+Assume {
+  Type: is_uint32(u).
+  (* Call 'wl_decode' *)
+  Have: P_wl_same(r_1, r_1).
+  (* Call 'wl_decode' *)
+  Have: P_wl_same(r, r).
+}
+Prove: to_f32((19259299443872359.0/25000000000000000000000000000000000000000000000000)) =
+    r.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_zero' (1/5):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_zero' (2/5):
+Call Result at line 62
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_zero' (3/5):
+Call Result at line 63
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_zero' (4/5):
+Call Result at line 64
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_zero' (5/5):
+Call Result at line 69
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_zero' (1/4):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_zero' (2/4):
+Call Result at line 62
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_zero' (3/4):
+Call Result at line 63
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_mul_zero' (4/4):
+Call Result at line 64
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 21) in 'proof_decode_native'' in 'ar_neon_mul_zero' at call 'proof_decode_native' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 65)
+:
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 21) in 'proof_decode_native'' in 'ar_neon_mul_zero' at call 'proof_decode_native' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 66)
+:
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 72) in 'ar_add_word':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 72) in 'ar_add_word':
+Let r = repr_decode32(v).
+Let r_1 = repr_decode32(u).
+Let x = L_wl_encode(add_f32(r_1, r)).
+Assume {
+  Type: is_uint32(u) /\ is_uint32(v) /\ is_uint32(x).
+  (* Call 'proof_decode_native' *)
+  Have: P_wl_same(r_1, r_1).
+  (* Call 'proof_decode_native' *)
+  Have: P_wl_same(r, r).
+}
+Prove: x = L_ar_add(u, v).
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", lines 73-80) in 'ar_add_word':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_add_word' (1/4):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_add_word' (2/4):
+Call Result at line 74
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_add_word' (3/4):
+Call Result at line 75
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_add_word' (4/4):
+Call Result at line 79
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_add_word' (1/3):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_add_word' (2/3):
+Call Result at line 74
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_add_word' (3/3):
+Call Result at line 75
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 21) in 'proof_decode_native'' in 'ar_add_word' at call 'proof_decode_native' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 76)
+:
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 21) in 'proof_decode_native'' in 'ar_add_word' at call 'proof_decode_native' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 77)
+:
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 82) in 'ar_neon_chain':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 82) in 'ar_neon_chain':
+Let x = L_ar_inf(u).
+Let x_1 = L_ar_zero(x).
+Let x_2 = L_ar_add(x_1, b).
+Assume {
+  Type: is_uint32(b) /\ is_uint32(u) /\ is_uint32(x) /\ is_uint32(x_1) /\
+      is_uint32(x_2).
+}
+Prove: x_2 = L_ar_chain(u, b).
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", lines 83-85) in 'ar_neon_chain':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_chain' (1/4):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_chain' (2/4):
+Call Result at line 84
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_chain' (3/4):
+Call Result at line 84
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_chain' (4/4):
+Call Result at line 84
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_chain' (1/3):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_chain' (2/3):
+Call Result at line 84
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_chain' (3/3):
+Call Result at line 84
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 86) in 'ar_rvv_chain':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 86) in 'ar_rvv_chain':
+Let x = L_ar_inf(u).
+Let x_1 = L_ar_zero(x).
+Let x_2 = L_ar_add(x_1, b).
+Assume {
+  Type: is_uint32(b) /\ is_uint32(u) /\ is_uint32(x) /\ is_uint32(x_1) /\
+      is_uint32(x_2).
+}
+Prove: x_2 = L_ar_chain(u, b).
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", lines 87-89) in 'ar_rvv_chain':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_chain' (1/4):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_chain' (2/4):
+Call Result at line 88
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_chain' (3/4):
+Call Result at line 88
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_chain' (4/4):
+Call Result at line 88
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_chain' (1/3):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_chain' (2/3):
+Call Result at line 88
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_chain' (3/3):
+Call Result at line 88
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 91) in 'ar_make_bias':
+Let x = land(2139095040, to_uint32(125829120 + u)).
+Assume {
+  Type: is_uint32(ar_make_bias_0) /\ is_uint32(tmp_0) /\ is_uint32(tmp_1) /\
+      is_uint32(u) /\ is_uint32(x).
+  If x <= 1073741823
+  Then { Have: ar_make_bias_0 = 1073741824. }
+  Else { Have: x = ar_make_bias_0. }
+}
+Prove: L_ar_bias(u) = ar_make_bias_0.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_make_bias' (1/2):
+Effect at line 94
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_make_bias' (2/2):
+Effect at line 94
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 97) in 'ar_emit_halfword':
+Assume {
+  Type: is_uint16(ar_emit_halfword_0) /\ is_uint16(retres_0) /\
+      is_uint16(retres_1) /\ is_uint32(f) /\ is_uint32(raw_0) /\
+      is_uint16(land(32768, lsr(raw_0, 16))).
+  If 2139095041 <= land(2147483647, raw_0)
+  Then { Have: lor(32256, land(32768, lsr(raw_0, 16))) = ar_emit_halfword_0.
+  }
+  Else {
+    Let x = land(4095, f) + land(31744, lsr(f, 13)).
+    (* Assertion 'rte,signed_overflow' *)
+    Have: (-2147483648) <= x.
+    (* Assertion 'rte,signed_overflow' *)
+    Have: x <= 2147483647.
+    Have: lor(land(32768, lsr(raw_0, 16)), to_uint16(x)) = ar_emit_halfword_0.
+  }
+}
+Prove: L_ar_emit(raw_0, f) = ar_emit_halfword_0.
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,signed_overflow' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 104):
+Let x = land(4095, f).
+Let x_1 = land(31744, lsr(f, 13)).
+Assume {
+  Type: is_uint32(f) /\ is_uint32(raw_0) /\ is_uint16(x) /\ is_uint16(x_1) /\
+      is_uint16(land(32768, lsr(raw_0, 16))).
+  (* Else *)
+  Have: land(2147483647, raw_0) <= 2139095040.
+}
+Prove: (-2147483648) <= (x + x_1).
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,signed_overflow' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 104):
+Let x = land(4095, f).
+Let x_1 = land(31744, lsr(f, 13)).
+Let x_2 = x + x_1.
+Assume {
+  Type: is_uint32(f) /\ is_uint32(raw_0) /\ is_uint16(x) /\ is_uint16(x_1) /\
+      is_uint16(land(32768, lsr(raw_0, 16))).
+  (* Else *)
+  Have: land(2147483647, raw_0) <= 2139095040.
+  (* Assertion 'rte,signed_overflow' *)
+  Have: (-2147483648) <= x_2.
+}
+Prove: x_2 <= 2147483647.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_emit_halfword' (1/2):
+Effect at line 101
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_emit_halfword' (2/2):
+Effect at line 104
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 107) in 'ar_neon_halfword':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 107) in 'ar_neon_halfword':
+Let x = land(2147483647, raw_0).
+Let x_1 = L_ar_bias(x).
+Let x_2 = L_ar_chain(x, x_1).
+Let x_3 = L_ar_emit(raw_0, x_2).
+Assume {
+  Type: is_uint32(raw_0) /\ is_uint32(x) /\ is_uint32(x_1) /\
+      is_uint32(x_2) /\ is_uint16(x_3).
+}
+Prove: x_3 = L_ar_half(raw_0).
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", lines 108-111) in 'ar_neon_halfword':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_halfword' (1/5):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_halfword' (2/5):
+Call Result at line 109
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_halfword' (3/5):
+Call Result at line 110
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_halfword' (4/5):
+Call Result at line 110
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_halfword' (5/5):
+Call Result at line 110
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_halfword' (1/4):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_halfword' (2/4):
+Call Result at line 109
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_halfword' (3/4):
+Call Result at line 110
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_neon_halfword' (4/4):
+Call Result at line 110
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 112) in 'ar_rvv_halfword':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 112) in 'ar_rvv_halfword':
+Let x = land(2147483647, raw_0).
+Let x_1 = L_ar_bias(x).
+Let x_2 = L_ar_chain(x, x_1).
+Let x_3 = L_ar_emit(raw_0, x_2).
+Assume {
+  Type: is_uint32(raw_0) /\ is_uint32(x) /\ is_uint32(x_1) /\
+      is_uint32(x_2) /\ is_uint16(x_3).
+}
+Prove: x_3 = L_ar_half(raw_0).
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", lines 113-116) in 'ar_rvv_halfword':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_halfword' (1/5):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_halfword' (2/5):
+Call Result at line 114
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_halfword' (3/5):
+Call Result at line 115
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_halfword' (4/5):
+Call Result at line 115
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_halfword' (5/5):
+Call Result at line 115
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_halfword' (1/4):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_halfword' (2/4):
+Call Result at line 114
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_halfword' (3/4):
+Call Result at line 115
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_rvv_halfword' (4/4):
+Call Result at line 115
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 118) in 'ar_halfword_equal':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 118) in 'ar_halfword_equal':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", lines 119-121) in 'ar_halfword_equal':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_halfword_equal' (1/4):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_halfword_equal' (2/4):
+Call Result at line 120
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_halfword_equal' (3/4):
+Call Result at line 120
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_halfword_equal' (4/4):
+Effect at line 120
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_halfword_equal' (1/2):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'ar_halfword_equal' (2/2):
+Call Result at line 120
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 125) in 'ar_load_halfword_pair':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 126) in 'ar_load_halfword_pair':
+Let x = L_wl_raw(mem_0, input_0, 0).
+Let x_1 = L_ar_half(x).
+Let m = write_uint16(mem_0, left_0, x_1).
+Let m_1 = write_uint16(m, right_0, x_1).
+Let x_2 = read_uint16(m_1, left_0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(x) /\ is_uint16(x_1) /\ bytes(m) /\
+      bytes(m_1) /\ is_uint16(x_2) /\ is_uint16(read_uint16(m_1, right_0)).
+  (* Heap *)
+  Type: (region(input_0.base) <= 0) /\ (region(left_0.base) <= 0) /\
+      (region(right_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, input_0, 4).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, left_0, 2).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, right_0, 2).
+  (* Pre-condition *)
+  Have: separated(input_0, 4, left_0, 2) /\
+      separated(input_0, 4, right_0, 2) /\ separated(left_0, 2, right_0, 2).
+  (* Call 'wl_load_word' *)
+  Have: valid_rd(alloc_0, shift_float32(input_0, 0), 4).
+}
+Prove: x_2 = x_1.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 127) in 'ar_load_halfword_pair':
+Let x = L_wl_raw(mem_0, input_0, 0).
+Let x_1 = L_ar_half(x).
+Let m = write_uint16(mem_0, left_0, x_1).
+Let m_1 = write_uint16(m, right_0, x_1).
+Let x_2 = read_uint16(m_1, right_0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(x) /\ is_uint16(x_1) /\ bytes(m) /\
+      bytes(m_1) /\ is_uint16(read_uint16(m_1, left_0)) /\ is_uint16(x_2).
+  (* Heap *)
+  Type: (region(input_0.base) <= 0) /\ (region(left_0.base) <= 0) /\
+      (region(right_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, input_0, 4).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, left_0, 2).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, right_0, 2).
+  (* Pre-condition *)
+  Have: separated(input_0, 4, left_0, 2) /\
+      separated(input_0, 4, right_0, 2) /\ separated(left_0, 2, right_0, 2).
+  (* Call 'wl_load_word' *)
+  Have: valid_rd(alloc_0, shift_float32(input_0, 0), 4).
+}
+Prove: x_2 = x_1.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 128) in 'ar_load_halfword_pair':
+Let x = L_wl_raw(mem_0, input_0, 0).
+Let x_1 = L_ar_half(x).
+Let m = write_uint16(mem_0, left_0, x_1).
+Let m_1 = write_uint16(m, right_0, x_1).
+Let x_2 = read_uint16(m_1, left_0).
+Let x_3 = read_uint16(m_1, right_0).
+Assume {
+  Type: bytes(mem_0) /\ is_uint32(x) /\ is_uint16(x_1) /\ bytes(m) /\
+      bytes(m_1) /\ is_uint16(x_2) /\ is_uint16(x_3).
+  (* Heap *)
+  Type: (region(input_0.base) <= 0) /\ (region(left_0.base) <= 0) /\
+      (region(right_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, input_0, 4).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, left_0, 2).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, right_0, 2).
+  (* Pre-condition *)
+  Have: separated(input_0, 4, left_0, 2) /\
+      separated(input_0, 4, right_0, 2) /\ separated(left_0, 2, right_0, 2).
+  (* Call 'wl_load_word' *)
+  Have: valid_rd(alloc_0, shift_float32(input_0, 0), 4).
+}
+Prove: x_3 = x_2.
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", lines 129-135) in 'ar_load_halfword_pair':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 133):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 134):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 125) in 'ar_load_halfword_pair' (1/6):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 125) in 'ar_load_halfword_pair' (2/6):
+Call Result at line 130
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 125) in 'ar_load_halfword_pair' (3/6):
+Call Result at line 131
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 125) in 'ar_load_halfword_pair' (4/6):
+Call Result at line 132
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 125) in 'ar_load_halfword_pair' (5/6):
+Effect at line 133
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 125) in 'ar_load_halfword_pair' (6/6):
+Effect at line 134
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 125) in 'ar_load_halfword_pair' (1/3):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 125) in 'ar_load_halfword_pair' (2/3):
+Call Result at line 130
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 125) in 'ar_load_halfword_pair' (3/3):
+Call Result at line 131
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 16) in 'wl_load_word'' in 'ar_load_halfword_pair' at initialization of 'raw' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 130)
+:
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Instance of 'Pre-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/prototype.c", line 16) in 'wl_load_word'' in 'ar_load_halfword_pair' at initialization of 'raw' ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 130)
+:
+Assume {
+  (* Heap *)
+  Type: (region(input_0.base) <= 0) /\ (region(left_0.base) <= 0) /\
+      (region(right_0.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, input_0, 4).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, left_0, 2).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, right_0, 2).
+  (* Pre-condition *)
+  Have: separated(input_0, 4, left_0, 2) /\
+      separated(input_0, 4, right_0, 2) /\ separated(left_0, 2, right_0, 2).
+}
+Prove: valid_rd(alloc_0, shift_float32(input_0, 0), 4).
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 137) in 'control_ar_nan_sign':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 137) in 'control_ar_nan_sign':
+Let x = L_ar_half(4290847557). Assume { Type: is_uint16(x). }
+Prove: x = 65024.
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 138) in 'control_ar_nan_sign':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_ar_nan_sign' (1/2):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_ar_nan_sign' (2/2):
+Call Result at line 138
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_ar_nan_sign':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 139) in 'control_ar_negative_zero':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 139) in 'control_ar_negative_zero':
+Let x = L_ar_half(2147483648). Assume { Type: is_uint16(x). }
+Prove: x = 32768.
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 140) in 'control_ar_negative_zero':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_ar_negative_zero' (1/2):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_ar_negative_zero' (2/2):
+Call Result at line 140
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_ar_negative_zero':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 141) in 'control_ar_positive_inf':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 141) in 'control_ar_positive_inf':
+Let x = L_ar_half(2139095040). Assume { Type: is_uint16(x). }
+Prove: x = 31744.
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 142) in 'control_ar_positive_inf':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_ar_positive_inf' (1/2):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_ar_positive_inf' (2/2):
+Call Result at line 142
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_ar_positive_inf':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 143) in 'control_ar_positive_zero':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 143) in 'control_ar_positive_zero':
+Let x = L_ar_half(0). Assume { Type: is_uint16(x). }
+Prove: x = 0.
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 144) in 'control_ar_positive_zero':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_ar_positive_zero' (1/2):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_ar_positive_zero' (2/2):
+Call Result at line 144
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'control_ar_positive_zero':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Termination-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 146) in 'wrong_ar_raw_nan_sign':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Post-condition ("experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 146) in 'wrong_ar_raw_nan_sign':
+Let x = L_ar_half(4290847557). Assume { Type: is_uint16(x). }
+Prove: x = 32256.
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by kernel from "experiments/kernel-wave3/f16-round/word-lane-arithmetic-v1/case/arithmetic.c", line 147) in 'wrong_ar_raw_nan_sign':
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wrong_ar_raw_nan_sign' (1/2):
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wrong_ar_raw_nan_sign' (2/2):
+Call Result at line 147
+Prove: true.
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'wrong_ar_raw_nan_sign':
+Prove: true.
+
+------------------------------------------------------------

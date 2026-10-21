@@ -1,0 +1,121 @@
+# Independent native32-direct invocation: ["/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/.build/install/bin/frama-c", "-wp-why3-config", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/why3.conf", "-wp-no-why3-detect", "-machdep", "gcc_x86_64", "-inline-calls", "test_neon,test_rvv", "-inline-stmt-contracts", "-remove-inlined", "test_neon,test_rvv", "-wp", "-wp-rte", "-warn-special-float", "none", "-wp-model", "Bytes", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-magic-unfold-v19/.build/root-full01/annotated/extensions.driver", "-wp-prover", "tip", "-wp-timeout", "30", "-wp-memlimit", "1024", "-wp-par", "64", "-wp-auto-depth", "12", "-wp-debug", "1", "-wp-msg-key", "shell,strategy,tactical", "-wp-cache", "none", "-wp-report-json", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-magic-unfold-v19/diagnostics/root-magic02/raw.json", "-wp-out", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-magic-unfold-v19/diagnostics/root-magic02/.build", "-wp-session", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-magic-unfold-v19/diagnostics/root-magic02/.session", "-wp-fct", "proof_repr_reencode,proof_magic_abs", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/f16-round/round-magic-unfold-v19/.build/root-full01/annotated/unit.c", "-wp-share", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/wp-share", "-wp-driver", "/srv/home/yuechunsun/tools/lean/build/shim-c-next/experiments/kernel-wave3/sqrt/model-native32-direct/acsl-bits.driver", "-cpp-command", "gcc -E -C -I/srv/home/yuechunsun/tools/lean/build/shim-c/experiments/shim-c-v2/model-plus/libc -I.", "-cpp-frama-c-compliant"]
+# frama-c -wp -wp-rte -wp-model 'Bytes' -wp-timeout 30 [...]
+[kernel] Parsing unit.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: -wp-rte can annotate special float because -warn-special-float is not set
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function proof_repr_reencode
+[rte:annot] annotating function proof_magic_abs
+[wp] [Valid] Goal proof_repr_reencode_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal proof_repr_reencode_terminates (Cfg) (Trivial)
+[wp] 17 goals scheduled
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_call_proof_repr_reencode_requires_round_reencode_magic (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_call_proof_repr_reencode_requires (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_call_proof_nan32_classifier_requires (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_assigns_exit (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_assigns_normal (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_assert_integration_magic_payload (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_assert_integration_magic_mask (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_assert_2 (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_exits (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_ensures (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_terminates (Qed)
+[wp] [Valid] bytes_extensions_acsl-bits_proof_repr_reencode_assigns (Qed)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_call_proof_repr_reencode_requires_2] Strategy RoundMagicUnfold: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_call_proof_repr_reencode_requires_2] Trying
+    \tactic("Wp.unfold",
+      \ingoal(T:L_unary_abs(X)),
+      \select(T),
+      \children(RoundMagicUnfold)
+      )
+[wp:tactical] [failed] \ingoal(T:L_unary_abs(X))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_call_proof_repr_reencode_requires_2] Trying
+    RoundMagicSMT
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_call_proof_repr_reencode_requires_2] Strategy RoundMagicSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_assert_4] Strategy RoundMagicUnfold: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_assert_4] Trying
+    \tactic("Wp.unfold",
+      \ingoal(T:L_unary_abs(X)),
+      \select(T),
+      \children(RoundMagicUnfold)
+      )
+[wp:tactical] [found] \ingoal(T:L_unary_abs(X))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_assert_4] success (1 children) (at depth 1/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_assert_4] Strategy RoundMagicUnfold: proved
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_assert_4 (Tactic) (Qed)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_assert_3] Strategy RoundMagicUnfold: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_assert_3] Trying
+    \tactic("Wp.unfold",
+      \ingoal(T:L_unary_abs(X)),
+      \select(T),
+      \children(RoundMagicUnfold)
+      )
+[wp:tactical] [found] \ingoal(T:L_unary_abs(X))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_assert_3] success (1 children) (at depth 1/12)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_assert_3] Strategy RoundMagicUnfold: proved
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_assert_3 (Tactic) (Qed)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_assert] Strategy RoundMagicUnfold: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_assert] Trying
+    \tactic("Wp.unfold",
+      \ingoal(T:L_unary_abs(X)),
+      \select(T),
+      \children(RoundMagicUnfold)
+      )
+[wp:tactical] [failed] \ingoal(T:L_unary_abs(X))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_assert] Trying RoundMagicSMT
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_assert] Strategy RoundMagicSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_repr_reencode_ensures] Strategy RoundMagicUnfold: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_repr_reencode_ensures] Trying
+    \tactic("Wp.unfold",
+      \ingoal(T:L_unary_abs(X)),
+      \select(T),
+      \children(RoundMagicUnfold)
+      )
+[wp:tactical] [failed] \ingoal(T:L_unary_abs(X))
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_repr_reencode_ensures] Trying RoundMagicSMT
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_repr_reencode_ensures] Strategy RoundMagicSMT: enter
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_call_proof_repr_reencode_requires_2] Strategy RoundMagicSMT: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_call_proof_repr_reencode_requires_2] Strategy RoundMagicUnfold: proved
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_call_proof_repr_reencode_requires_2 (Qed 2ms) (CVC5 24ms) (Cache miss 1)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_assert] Strategy RoundMagicSMT: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_magic_abs_assert] Strategy RoundMagicUnfold: proved
+[wp] [Valid] bytes_extensions_acsl-bits_proof_magic_abs_assert (Qed 1ms) (CVC5 24ms) (Cache miss 1)
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_repr_reencode_ensures] Strategy RoundMagicSMT: proved
+[wp:strategy] 
+  [bytes_extensions_acsl-bits_proof_repr_reencode_ensures] Strategy RoundMagicUnfold: proved
+[wp] [Valid] bytes_extensions_acsl-bits_proof_repr_reencode_ensures (Qed 1ms) (CVC5 4.3s) (Cache miss 1)
+[wp] Proved goals:   19 / 19
+  Terminating:     1
+  Unreachable:     1
+  Qed:            12
+  CVC5:            3
+  Script:          2 (Tactics 2) (Qed 2/2)
+[wp] Updated session
+   - 2 new valid scripts
+[wp] Logging keys: tactical,strategy,shell.
