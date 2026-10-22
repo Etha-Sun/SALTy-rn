@@ -1,6 +1,13 @@
 # CSim → QCP：小型 kernel 验证框架
 
+新增原调用形式的VADD试验：[入口与范围](experiments/byvalue-vadd/README.zh-CN.md)。
+两侧原kernel仅插入证明注释，load/add按值返回，store在shim宏内部借用向量地址。
+NEON118个kernel VC、RVV45个循环/helper VC已分别通过完整模块检查；新入口复用旧模型
+与证明，端到端接受边界仍见[检查点](CHECKPOINT.zh-CN.md)。以下旧lowering路径保留作历史参考。
+
 本目录为 `c-shim-v2` 工作分支准备，固定基线是 Keagan 上游 `be16280c7812a7459c26c3ce82a47339a3d07718`。目标沿用 CSim 的审查方式：每个 case 只让人审查原始 NEON/RVV 两个函数、`interface.json`、`spec.h` 和 `mapper.c`；共用的 intrinsic 实现、内存与浮点模型、表示转换工具单独按版本审查。
+
+后续已检查进展和恢复入口见 [当前 checkpoint](CHECKPOINT.zh-CN.md)。下面48项等计数保留初始基线范围；新增模块独立报告，不重复相加。
 
 当前已经有可重复的原始/转换后 native 差分、共享 intrinsic 的实际 C body 证明和 NaN 比较桥。**QCP 整核完成数仍为 0/40**。40 对清单是接入范围，不能解释为 40 个 mapper、规格或证明已经完成。后续工作见 [ROADMAP](docs/ROADMAP.zh-CN.md)，任务分工及交接见 [协作约定](docs/COORDINATION.zh-CN.md)。
 
@@ -17,7 +24,7 @@ vadd 的前置条件用自然语言表达就是：`n>0` 且乘四不溢出；A�
 
 比较规则是“数值相等，或双方都是 NaN”，所以 ±0 相等，NaN payload 与浮点异常标志不作为输出观察。初始模型固定 LP64、小端、RNE、VLEN=128；RVV e32m8 容量为32，VL 取 `min(remaining,32)`。这不是任意 VLEN 的证明。本版本主动选择输入互斥；旧 CSim vadd 允许 A/B 相互别名，不能说两者已覆盖同一个完整输入域。
 
-小型生成器的职责是填入已审定模板并处理明确的 intrinsic/调用模式，不替人猜测 padding、packed layout、别名或舍入语义。当前 `case.py prepare` 已实现固定 vadd 的确定性 lowering；公开 `spec.h` 与 `mapper.c` 仍是已冻结的审定文件。**面向全部40种 kernel 的半自动 spec 生成器尚未实现**；新增接口族应先审查一个模板，再让工具填参数，遇到未知模式停止并要求补模板。
+小型生成器的职责是填入已审定模板并处理明确的 intrinsic/调用模式，不替人猜测 padding、packed layout、别名或舍入语义。当前 `case.py prepare` 已实现固定 vadd 的确定性 lowering；`generate_review.py` 从 `interface.json` 与两个短模板生成 `spec.h` / `mapper.c` 候选，`--check` 已确认与冻结的 VADD 审定文件逐字一致。工具检查接口族、签名、原始路径、观察及内存模式，不能推断 padding 是否合理，也不证明契约成立。**面向全部40种 kernel 的半自动 spec 生成器尚未实现**；新增接口族应先审查一个模板，再让工具填参数，遇到未知模式停止并要求补模板。
 
 ## 实现边界与审查顺序
 
@@ -48,15 +55,21 @@ audit/               清单、完整性与 native 检查记录
 
 QCP 支持 struct，并非完全禁止 struct。这里遇到的问题是旧 SIMD shim 广泛使用的“带 lane 数组的向量 struct、按值参数和返回”组合，以及对应的资源所有权表示。初始兼容方案把向量表示成固定数量的标量字段，输入使用 `const struct *`，输出使用显式 `struct *` 参数，保持 lane 次序及原始控制流。
 
-这个方案已有 NEON primitive 的实际 C 证明，但不能说任意 struct 程序都已兼容，也不能把按值到指针的源码改写当作自动成立的语义等价。局部 struct 的未初始化资源如何拆给 callee、多个 cell 如何组成向量 load 前件，仍需实际证明。实现细节见 [共享 vadd 接口](shared/vadd/README.zh-CN.md)。
+这个方案已有 NEON primitive 的实际 C 证明，但不能说任意 struct 程序都已兼容，也不能把按值到指针的源码改写当作自动成立的语义等价。局部 struct 未初始化资源的拆分、连续四个cell到load前件的桥已在NEON组件中检查；完整循环的资源拼接继续单独证明。实现细节见 [共享 vadd 接口](shared/vadd/README.zh-CN.md)。
 
-还应区分两个当前产物：
+VADD适配还验证了两条后续case可复用的规则：`Assert`/`Inv`必须保留后续需要的数值界、活跃局部变量等式和内存资源；局部向量离开作用域前不能被中间断言遗忘。当前QCP对后一情形有可重复的崩溃，见[最小struct对照](experiments/vadd-rvv/loop-investigation/README.zh-CN.md)。正式RVV输入通过删除多余中间cut、把资源重组留给Coq证明来避开它，普通C与公开前置条件保持不变。
+
+资源证明不必展开浮点运算来重排字段。先将相同字段断言视作抽象资源，再用分离合取的结合、交换与单调性构造证明，可避免通用tactic在96个字段上超时。这属于证明实现的优化，不改变字段值或浮点模型。
+
+还应区分以下当前产物：
 
 | 产物 | 当前用途 |
 |---|---|
 | `.build/f32-vadd/native_unit.c` | 引用公开 mapper 和未改动原函数，使用 native runtime 执行回归。 |
 | `.build/f32-vadd/lowered_unit.c` | 使用转换后表示的 native 差分 artifact；**不是携带公开 spec 的 QCP 整核验证输入**。它的 native 通过不表示 `spec.h` 已在该程序上得到证明。 |
-| `experiments/vadd-proof/kernel-attempt/neon_kernel_unit.c` | 独立 QCP 整核接线尝试，确实附带 kernel 合同并调用已证共享接口；当前尚未生成完整 VC 集。 |
+| `experiments/vadd-proof/kernel-attempt/neon_kernel_unit.c` | 保存初始load失败记录的历史输入，不代表最新整核尝试。 |
+| `experiments/vadd-neon-loop/` | 最新原始NEON循环证明输入；完整101个kernel VC及5个lane0 VC已检查；26证明文件顺序重放和源码绑定负对照通过。 |
+| `experiments/vadd-wrapper/wrapper.c` | 从冻结spec/mapper准备的条件式调用方；9个VC及1条策略已检查，两侧kernel body与adapter仍是显式依赖。 |
 
 ## 已建立的证据
 
@@ -74,14 +87,14 @@ QCP 支持 struct，并非完全禁止 struct。这里遇到的问题是旧 SIMD
 
 ## vadd 距离整核闭合还差什么
 
-当前真实 NEON kernel 尝试在首次 `vld1q_f32` 调用前停止：已有 `FloatArray.full` 与局部未初始化向量资源，尚不能自动推出 load 所需的连续4个 float cell 及目标字段所有权。已有的任意索引单 cell 读取策略不等于四 cell block 桥已经完成。
+NEON循环与尾部的101个VC已组成checked模块并编译；RVV load100、add101、store75个C VC已整套重放通过。这些结果及日志分别记录在`vadd-neon-loop`和`vadd-rvv`。早期首次load失败与add超时记录仍保留，不代表最新状态。
 
-接下来需要闭合四项：
+剩余接线义务：
 
-1. 连续4 cell 与局部 flat struct 资源的拆分、传入及恢复，将已证 `qcp_vadd_block4` 真正接进原始 NEON 循环与 tail。
-2. RVV 完整32 lane 的 load/add/store；当前已证 `qcp_rvv_add_lane32` 只是单 lane helper，不能代替向量整体实现。
-3. NEON/RVV 循环不变量、batch 与指针推进、输出前缀/剩余区间和尾部路径。
-4. 原 mapper、lowering、已证 shim、NaN 比较桥及公开 `Ensure __return==1` 的最终依赖闭包，并将四层边界分别记入状态。
+1. 完成两侧body、wrapper调用合同、共享依赖及源码身份链的统一准入记录。RVV原始循环的37个kernel与5个helper VC已组成完整模块，包含新模型依赖的20步重放已全部通过。
+2. 原mapper到helper比较形式、按值向量到pointer/out表示的对应仍需明确证明或保留为转换信任边界；ISA到C shim对应单独报告。
+
+条件式wrapper已有9个caller VC和1条策略通过，但不能据此跳过上述依赖。最新结果以[checkpoint](CHECKPOINT.zh-CN.md)及各组件实际重放记录为准。
 
 因此可以逐步扩充共享 intrinsic 支持来减少逐 kernel 的重复劳动；但“只加 intrinsic 就兼容并证明所有 kernel”目前没有证据。量化、矩阵、间接指针、布局与归约族还需要各自的接口模板和不变量。需求清单及旧 CSim 修复来源分别见 [40 kernel 清单](docs/INVENTORY.zh-CN.md) 和 [CSim 参考审计](docs/CSIM-REPAIRS.zh-CN.md)，历史通过记录没有转计成本次 QCP 结果。
 
@@ -106,13 +119,21 @@ python3 verification/qcp/experiments/nan-bridge/run.py
 
 检查结果分别在 [framework-check.json](audit/framework-check.json)、[vadd proof status](experiments/vadd-proof/status.json)、[NaN bridge status](experiments/nan-bridge/status.json)；整核首次调用的确切失败前件在 [kernel-attempt/result.json](experiments/vadd-proof/kernel-attempt/result.json)。清单检查不会运行40个证明；共享 runner 的 `passed=true` 表示其声明的局部义务已检查，不能覆盖其中仍为 false 的 `kernel_proved`。
 
-当前依赖Python 3、GCC、patch、git、QCP 2.1.4和Coq 8.20.1。
-runner通过QCP_HOME和QCP_COQC选择固定版本，核对二进制及库映射SHA；不再读取leader机器的绝对路径或qcp-env。
-安装和版本边界见[环境说明](docs/ENVIRONMENT.zh-CN.md)。推荐用隔离入口保留历史日志：
+当前依赖 Python 3、GCC、`patch`、PATH 中的 `qcp` 与 `qcp-env`，以及旧 workspace 已安装的 QCP 2.1.4 / Coq 8.20.1 和已编译 QCP 库。两个 proof runner 仍读取：
 
-~~~sh
-QCP_HOME=/path/to/QCP QCP_COQC=/path/to/coq-8.20.1/bin/coqc python3 verification/qcp/experiments/environment-replay/run.py --name fresh01
-~~~
+```text
+/zp_vegeta/scratch_sb/ycsun/verus/research/qcp-shim-vadd/results/coq-flags.json
+```
 
-[第二服务器新重放](experiments/environment-replay/README.zh-CN.md)记录了48项基础义务和14个NaN C VC的本机重新检查，整核仍为0/40。
-旧日志中的绝对路径保留为历史provenance，不是当前runner依赖；缺工具、版本或编译库属于环境失败。
+其中包含旧 workspace 的绝对库路径；StrategyCheck 也取自旧 workspace 的 `.local/qcp/QCP-V2.1.4/linux-binary/`。因此本分支目前是**可在当前配置环境复现的源码包**，还不是新 clone 后无需环境配置即可运行的独立工具发行版。不要把缺少该环境的失败归为 proof failure；迁移时应固定工具/库版本、重新取得路径并重跑相应检查。
+
+## 简单的公开接口生成
+
+```sh
+python3 verification/qcp/tools/generate_review.py --check
+python3 verification/qcp/tools/generate_review.py
+```
+
+第一条只检查审定结果，第二条只写 `.build/f32-vadd/review-candidate/`，不会覆盖冻结文件。两个短模板在 `templates/binary-f32/`。目前只支持已经明确审查的双输入float、byte batch、dummy params、分离输入及 number-or-both-NaN 观察模式。新增接口族采用另一份明确模板；参数含义、padding/布局和观察标准仍由人审查。生成器本身属于单独审查的共享工具，冻结文件哈希仍是实际case的准入检查。
+
+本机工具路径和独立重放配置见 [环境入口](docs/ENVIRONMENT.zh-CN.md)。
