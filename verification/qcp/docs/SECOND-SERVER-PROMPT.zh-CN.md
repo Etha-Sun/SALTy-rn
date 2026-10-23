@@ -172,13 +172,13 @@ catalog已记录旧CSim中4个与当前上游target不同的已收录版本：u8
 先在隔离工作树或输出目录重放VADD，保留旧状态；当前标准入口支持：
 
 ```sh
-python3 verification/qcp/verified/f32-vadd/proof/check.py --config /your/coq-flags.json --jobs 32
+python3 verification/qcp/verified/f32-vadd/proof/check.py --config /your/coq-flags.json --jobs 16
 python3 verification/qcp/verified/f32-vadd/proof/native.py
 ```
 
 前四个case支持上述check入口。VMULC有分组件生成/检查与统一check_full.py，读取其README.md、脚本参数及full-status中的真实命令；这些脚本仍含leader路径/默认配置，需做最小环境移植，不能假定全部支持--config或新clone一次运行即成功。移植保留公开C/spec/Coq源，若工具/模型变动则显式记录并重放。不要篡改旧lock/hash把新环境冒充原环境。
 
-验证器总并发上限32，可以按kernel/模块拆并行；不是每个agent各起32。先核实内存并设置合理作业上限，32个作业不表示随时有32个可并行Coq依赖。旧worker声称已探测32×16GiB配置仍需核对本机实际状态，不假定另一台server也有相同资源。一次检查通过后，仅因新变更、失败或明确未决疑点再扩大/重复检查。
+用户最新要求目标至少11个完整verified kernel，从简单到难推进；新验证批次默认16并发、每进程16GiB，按任务设置有限时限，并根据本机实际可用内存和其他worker占用安排独立批次。可拆分独立证明模块以缩短关键路径；依赖未就绪时不为凑并发重复启动相同任务。现有长任务保持冻结，保留实际资源/源/结果记录。实现修复可主动参考Frama-C和Arcadia-y，保留原因、原身份、补丁和反例，无需再等批准。一次检查通过后，仅因新变更、失败或明确未决疑点再扩大/重复检查。
 
 用户最新已明确取消人为额度百分比停止线；不再因旧50%/60%/70%阈值暂停验证、交接或审核。实际服务不可用时如实记录，不伪造继续执行。不要使用leader thread/凭据/额度；若记录quota必须是真实查询结果，不可用时明确不可查询，不编造百分比。已有心跳保留且避免重复部署；每30分钟读取协调板、集成checkpoint及相关PR，无变化保持安静，有领取/阻塞/结果/新评审才留言。未经本机授权不另造常驻后台任务；不假定leader会定时回复。
 
