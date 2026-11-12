@@ -1,0 +1,28 @@
+{
+ "status": "approved (conditional, C-017): E3-09 f32-rmax NEON u16-acc4 (original) == RVV u8v (original) when Init and X contain no NaN, VLEN 128/256/512; original A != B on NaN kept as main result (Cex.v: Init=NaN -> A=NaN, B=x)",
+ "approved_utc": "2026-11-09T03:00:00Z",
+ "supervisor_recheck": {
+  "dir": "rechecks/w14-final (package copy rechecks/w14-final-pkg)",
+  "command": "env-exec.sh python3 w14-final-pkg/proof/check.py --jobs 32 --run-dir <fresh empty>",
+  "rc": 0,
+  "gates": "passed=true, 12/12 gates (incl. goal_scan_b1, original_inequivalence_cex), 33 modules",
+  "first_attempt": "rc=1: tools-vendor/root uses relative symlinks that assume the package sits two levels below e2e3-workers-20261106; copy placed one level deeper could not find XNNPACK headers. Rerun at the expected depth passed."
+ },
+ "b1_check": "scan_goal.py: 748 VCs, 0 duplicate-address LHS; NEON regenerated with v1.12.1 X-C, no kdup, no manual patches",
+ "spec_review": "C-017 per user decision P-NaN (2026-11-09); spec marker should read [VEKTO-C-017] (currently [VEKTO-C-候选], cosmetic)",
+ "follow_up": [
+  "make tools-vendor symlinks depth-independent (or vendor the needed headers)",
+  "relabel [VEKTO-C-候选] -> [VEKTO-C-017]"
+ ],
+ "notes": [
+  "2026-11-09 audit: binding OK (bridge contract instantiated per VLEN, meta-level case split on vmax_checked); counterexample Cex.v is model-level only, QEMU evidence not in package. Follow-up: gate a kernel-level counterexample run."
+ ],
+ "v3_audit_fix": {
+  "status": "APPROVED",
+  "time": "2026-11-09T11:35Z",
+  "package": "w14-e3-f32rmax/work/pkg-v3",
+  "recheck": "rechecks/w14-v3-run",
+  "result": "supervisor clean-dir check.py --jobs 32 rc=0, all gates true; B1 scan 0 dup; no addr_of_arrow_field_inv",
+  "supersedes": "earlier package remains historical; pkg-v3 is now the evidence"
+ }
+}

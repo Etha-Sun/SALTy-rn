@@ -1,0 +1,19 @@
+{
+  "status": "approved (conditional): E3-18 f32-vsqrt NEON aarch64-sqrt u4/u8/u16 (original) == AVX sqrt u8/u16/u32 (consistent path, original) under C1 = batch/4+3 readable input floats (XNN_EXTRA_BYTES, same basis as C-015); AVX rsqrt (default path) analysed as contrast only",
+  "approved_utc": "2026-11-08T10:50:00Z",
+  "supervisor_recheck": {
+    "dir": "rechecks/w24-final",
+    "command": "env-exec.sh python3 pkg/proof/check.py --jobs 32 --run-dir <fresh empty run/r1>",
+    "rc": 0,
+    "gates": "passed=true, 11/11 gates true, missing_items []",
+    "first_attempt": "rc=1: ledger tree hash of contracts/ includes 3 Coq .aux build artefacts, which the recheck copy had deleted; restored them (inert) and reran (check-try1.log)"
+  },
+  "b1_check": "scan_goal.py over recheck run: 2292 VCs, 0 duplicate-address LHS; NEON units generated with v1.12 config-neon-xc",
+  "follow_up": [
+    "exclude build artefacts (.aux/.vo/.glob) from ledger tree hashes"
+  ],
+  "notes": [
+    "2026-11-09: C-018 applies (user decision P-alias): the spec covers only non-aliased buffers; XNNPACK supports and tests in-place calls (output == input) for this op, which the proof does not cover.",
+    "2026-11-09 audit: OK. Minor: avx_mask_table in Coq not mechanically compared with f32-avx-base.h."
+  ]
+}

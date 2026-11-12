@@ -1,0 +1,269 @@
+{
+ "package": "f32-vlrelu NEON(aarch64) u8 vs AVX u16 (E3-22 positive control, v3)",
+ "xnnpack_commit": "867d5a344790802ee067be62f572c2e2722bf6fb",
+ "xnnpack_headers": {
+  "include/xnnpack.h": "e68392fb37a4755fe0bac32cedff9cd89e6227c09797a16fb9a3e80c9065941d",
+  "src/f16-vabs/f16-vabs.inc": "7813422b830da512740e4e37f960cb7f9b64b82062c3db3e5e4753113096e9f9",
+  "src/f16-vapproxgelu/f16-vapproxgelu.inc": "1a0041a5d2f2c697ccc0bf951bca9d76929181f40a71a3b05afe27748bd41ec0",
+  "src/f16-vclamp/f16-vclamp.inc": "fd2fae198c40bb5e2f9165e86dc67eac7f78e463265134daf9cf3ed4df2403dc",
+  "src/f16-vcos/f16-vcos.inc": "9e9dd83b7788d2a02278a599eb89fa1f884bc4b091a658ea49e7d3b06a5e5d1c",
+  "src/f16-velu/f16-velu.inc": "1d45fae313fa7524c56eb7bc62a66d79d24def7ebf337cf5c94ccfd7e4a938ea",
+  "src/f16-vexp/f16-vexp.inc": "330402a5c83b5b9aea6a41a100134a06ef920861592899fc2ecc060839adc132",
+  "src/f16-vgelu/f16-vgelu.inc": "4a83970ffbd8658132dbd550f14fda8193b9911b7ce8abe812557c68b5325547",
+  "src/f16-vhswish/f16-vhswish.inc": "a3edd6154c8f92d3ef27bde22e6dda295ee2c833e0cb3d8c401ea2d03f03c14c",
+  "src/f16-vlrelu/f16-vlrelu.inc": "fd10c9fc2ba4724e78a020cbfb7f785c0ecbf58d811c3a375a61008f485c7e69",
+  "src/f16-vneg/f16-vneg.inc": "0efd3ec4a91611da09a2f9717bd1f186b36c4ff6e91c58801edae8db5b9e88b4",
+  "src/f16-vrnd/f16-vrndd.inc": "bcdfcc461585197e83cfc67fd7f7473590233cad1c65be69c71d379303e10d50",
+  "src/f16-vrnd/f16-vrndne.inc": "a7ebfa765552bea7441b5bd5d79275dc1331d7492d5dab0b57a325526f49e00d",
+  "src/f16-vrnd/f16-vrndu.inc": "936f99a0303fd5125f98a6e320d60c38d9e6323028804467ec30128a071e536d",
+  "src/f16-vrnd/f16-vrndz.inc": "2988c22f3334269fa3c487a4ec7dd6266bae109c03e061bdd09c7988e942362f",
+  "src/f16-vrsqrt/f16-vrsqrt.inc": "452f5beab1b7b52bd566ac42e9f0bf96901539164bfb31cbd167f4c37069fb87",
+  "src/f16-vsigmoid/f16-vsigmoid.inc": "d8fe422a8221d02eecc7918b1ee692da78884d8a6bd0aa36d7c391eb54d2eef6",
+  "src/f16-vsin/f16-vsin.inc": "84490d18bb50d0f814765ca7cc60cd8c40937f3974f39b82e8f56fccbb4d3bd4",
+  "src/f16-vsqr/f16-vsqr.inc": "aa1c63871ab75cb5cc659a1e35d6c28a7c93c8969d8020cee68a65c28b7dfa98",
+  "src/f16-vsqrt/f16-vsqrt.inc": "dc8c0b30ad1ec054c3b3a09b3892483d96cff4652e21159cd0ad2d52ae44a617",
+  "src/f16-vtanh/f16-vtanh.inc": "f7cd2ef68a549aa4f0bf8ef440e65ad356f3a32af1857ef5944fae827f421d84",
+  "src/f32-vabs/f32-vabs.inc": "981ab46c13e6f27d867296ce1a20c67c1da7c233732f70b5beb58c7e5199edaa",
+  "src/f32-vapproxgelu/f32-vapproxgelu.inc": "3c22b9850182e2edced5ce76af73e244375b51c890ca992336d00c9b7f085f30",
+  "src/f32-vclamp/f32-vclamp.inc": "d6325e5c0a130e9ea0afdb4ddd43ef11fdf314d747a7bcd5e11ac67aba68eff0",
+  "src/f32-vcos/f32-vcos.inc": "2c7e1170cdc4c09dd16bc65f69f8098612c0247433883f63279e8325d173be28",
+  "src/f32-velu/f32-velu.inc": "bcfe1b524c38a6826543806ae3084a626ece2d258b006118bf1a86e894b73d44",
+  "src/f32-vexp/f32-vexp.inc": "e7072d20e331f52b7591d20ebb8f464a965e6449b3c21e2b199952b3d9064819",
+  "src/f32-vgelu/f32-vgelu.inc": "3698fafd402b7854a48c4dde76b48b3e656864c8ca9ab94bba851f5c232e156d",
+  "src/f32-vhswish/f32-vhswish.inc": "f5a0880cc3a5e3eea5b5fc3cb6ee11c5a88acc1c7b409dc063d67d6f8d97f85c",
+  "src/f32-vlog/f32-vlog.inc": "cbe453a1dce4d4f34ca6de48adee37f9f0cc713e26d9ab075de2b003d5db6362",
+  "src/f32-vlrelu/f32-vlrelu.inc": "1a195525c73d36d7b1e7c81e69e29c29c950628fd019a0794b3c02f7ce620036",
+  "src/f32-vneg/f32-vneg.inc": "8eacc70b67ee23edab3211e53f7e52ba339a74407f013134586be22771163222",
+  "src/f32-vrnd/f32-vrndd.inc": "dd55a6bda828e5728565019522fd6c7c3a827ac387e4293403876f42ccda1090",
+  "src/f32-vrnd/f32-vrndne.inc": "2b1cace352988129a2beea5ecefba7efcfdae45676d1e47d949643bf606eb612",
+  "src/f32-vrnd/f32-vrndu.inc": "471de93c4ff9a3c42cd4ab5f165b48d4397d058488ae77d656332fa019d8fcde",
+  "src/f32-vrnd/f32-vrndz.inc": "29b1f0ae4032da3a78880995617157ae5ca0d1bd5661a3a8419939d5eea2b51f",
+  "src/f32-vrsqrt/f32-vrsqrt.inc": "d475e6685d1e790e40c3ff5bbf5340d25708da014d6375d75758a0b1f82a21ba",
+  "src/f32-vsigmoid/f32-vsigmoid.inc": "ca2b2e1f7f9c499df087dc938ef5ea01928de193d3b620990b507f0f785c5189",
+  "src/f32-vsin/f32-vsin.inc": "df3028963a16d3bf24ab30c4516f24e1c5ece7509ed0157a2868b8087cf4a785",
+  "src/f32-vsqr/f32-vsqr.inc": "c06890775904cc9a6d9d9893aec4a8ca822cad0158f8d7d2d9cd07a6847fbbde",
+  "src/f32-vsqrt/f32-vsqrt.inc": "91cc74a3218430423078c95512fec7117a128760918ac19048e078e0ed31fcb5",
+  "src/f32-vtanh/f32-vtanh.inc": "bc38cac5bce741953cf92c7f4d79d43500944ef2112ddbd945a73bc1958c35f3",
+  "src/qs8-vlrelu/qs8-vlrelu.inc": "db5ca69dce34bb7e3d518e768ded915df37d49a8fcc28a113806b4540a348e97",
+  "src/qu8-vlrelu/qu8-vlrelu.inc": "5712c6023c2e89868a93d0e23404fa611ba82ec42aa688fe31ce69f2e9734f34",
+  "src/s8-vclamp/s8-vclamp.inc": "8c1ebd8606de0d2230400eb2a9c316e5cab081804a799488a22cbcc5dd937db9",
+  "src/u8-vclamp/u8-vclamp.inc": "d2471d37011f5fef064bc970e1f4915c2016927ff2144db4064c583fb8db9bdd",
+  "src/xnnpack/common.h": "463b6aeffec9c15be982f1ef1a2ff428229129d910ff19cd0ac6303c5560e425",
+  "src/xnnpack/fp16.h": "14123a8b7d2d73321dfe6b12ad7ac78cc19be5b8959a729e20f61b62c2320538",
+  "src/xnnpack/math.h": "66fec6f2ba93cf3c132f9c111a0befe6d993b703b233dc427cd7f93c50249d17",
+  "src/xnnpack/microparams.h": "f1f068e3fb31b43e38962540ea04cf4fcffd89e88722a4843f3ee53de75e0059",
+  "src/xnnpack/vunary.h": "104b8b408a6f46c37d3fe780d5660eb10430cf387299ae4f4995ba0b9953add1"
+ },
+ "sources": {
+  "impl/f32-vlrelu-avx-u16.c": {
+   "path": "impl/src/f32-vlrelu/gen/f32-vlrelu-avx-u16.c",
+   "sha256": "a521a2d61f8126d5c3cbe8e1eb91109227ba60954665cf75924ff7da037713c8",
+   "xnnpack_path": "src/f32-vlrelu/gen/f32-vlrelu-avx-u16.c"
+  },
+  "impl/f32-vlrelu-neon-u8.c": {
+   "path": "impl/src/f32-vlrelu/gen/f32-vlrelu-neon-u8.c",
+   "sha256": "85855d0630ceb8c6ade1192d6b2887b4b1323b777024783d550520faddc4578f",
+   "xnnpack_path": "src/f32-vlrelu/gen/f32-vlrelu-neon-u8.c"
+  },
+  "spec.c": {
+   "path": "spec.c",
+   "sha256": "ab5333b04ced4cc45bd61eeb2b51e2fd53c3ee749614e7a048ebdcacb06a7b80"
+  },
+  "spec/observation.v": {
+   "path": "spec/observation.v",
+   "sha256": "176b042b4693f9a340b7665ac7767f4eada3442407311597440e5eebddb6218f"
+  },
+  "proof/bridge/bridge.c": {
+   "path": "proof/bridge/bridge.c",
+   "sha256": "46949a8dbaa7337a4fed299347503bd4ca4811204de961301e5844c7377c0374"
+  },
+  "proof/check.py": {
+   "path": "proof/check.py",
+   "sha256": "b756ac74a26e99e189b9f6be88d2ec7318864b1ce7dc766681dc74c214c77fb3"
+  },
+  "proof/assumptions-allowlist.txt": {
+   "path": "proof/assumptions-allowlist.txt",
+   "sha256": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc"
+  }
+ },
+ "shim_stubs": {
+  "note": "the kernels include only src/xnnpack/{common,microparams,vunary}.h of XNNPACK; the preprocessing replaces them by minimal stubs (proof/lib/shim*/include/src/xnnpack/). Used macros: XNN_OOB_READS (empty), XNN_UNLIKELY(c) = (c), struct xnn_f32_lrelu_params { struct { float slope; } scalar; } = identical layout to XNNPACK microparams.h; the stubs are hashed here with the XNNPACK originals",
+  "files": {
+   "common.h": {
+    "xnnpack_sha256": "463b6aeffec9c15be982f1ef1a2ff428229129d910ff19cd0ac6303c5560e425",
+    "shim_x86_sha256": "3dfa761462a1159dc2edf9d2624dc3928e47e4016e3a85183bd6a50feb9e81d8",
+    "shim_neon_sha256": "9362f0de6bdb62ab667ce27d881ef092754a8567856c20e2a81798989a60b3a1"
+   },
+   "microparams.h": {
+    "xnnpack_sha256": "f1f068e3fb31b43e38962540ea04cf4fcffd89e88722a4843f3ee53de75e0059",
+    "shim_x86_sha256": "db0fee76958b73cdfc4a6f31b89a253210411812d694b5f61bd2de13865a54dd",
+    "shim_neon_sha256": "db0fee76958b73cdfc4a6f31b89a253210411812d694b5f61bd2de13865a54dd"
+   },
+   "vunary.h": {
+    "xnnpack_sha256": "104b8b408a6f46c37d3fe780d5660eb10430cf387299ae4f4995ba0b9953add1",
+    "shim_x86_sha256": "4046ecf49adfde311dd041a32ba9cebef90d8a564c908ec578114785b579762b",
+    "shim_neon_sha256": "4046ecf49adfde311dd041a32ba9cebef90d8a564c908ec578114785b579762b"
+   }
+  }
+ },
+ "trees": {
+  "contracts": {
+   "path": "contracts",
+   "tree_sha256": "6d6c8c6d3d0d6a7f35fb973df5fba8b98c36a94c3f75a23c8a09ac803a50798b"
+  },
+  "proof/lib": {
+   "path": "proof/lib",
+   "tree_sha256": "75059574fb4adbe0933de2279741937fadf0e9b7b9b7c7c47a75b7cbb38aff4e"
+  },
+  "proof/c": {
+   "path": "proof/c",
+   "tree_sha256": "2a06abba914dd612c0f3b43cbc17c8541b2449ac9aa97539e46ec36c100c47d8"
+  },
+  "proof/coq": {
+   "path": "proof/coq",
+   "tree_sha256": "7287c2a7250ff60940f5b53de0a45350e9b3c058084c5d0bf0b0f2870575d06c"
+  },
+  "proof/bridge": {
+   "path": "proof/bridge",
+   "tree_sha256": "a8366ea22bf03954a5325062be1e4f508c26cdc4636402851cbe910a14ee5d51"
+  },
+  "proof/witness": {
+   "path": "proof/witness",
+   "tree_sha256": "6fd091d7b0ca80dff125e3b556730f045f920e6f121142347feacbc2c974caea"
+  },
+  "spec": {
+   "path": "spec",
+   "tree_sha256": "9626c7c41983090453550cbd06a308a0c7f3ddb769dd8968da63bccf3fc5c958"
+  },
+  "tools-vendor": {
+   "path": "tools-vendor",
+   "tree_sha256": "efb5a087ab14bc7a4cb157b32dfda6396abe0c96b73ba5269356ad599379ad7c"
+  }
+ },
+ "tool": {
+  "rvv_ptr_lower_sha256": "6c61715975bced94361bf7c375935caf504f805d2682a8d4234abde521f68d13",
+  "repo_tool_sha256_at_vendoring": "6c61715975bced94361bf7c375935caf504f805d2682a8d4234abde521f68d13",
+  "configs": {
+   "tools-vendor/rvv_ptr_lower/config.json": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+   "tools-vendor/rvv_ptr_lower/config-neon-xc.json": "df022550459d936238843b8c981519476e0b7921cd89a7f2abfcff6cf224fab7"
+  },
+  "rules_used": "x86: --isa x86 (default config); neon: --isa neon with config-neon-xc.json (X-C: by-reference callee parameters)"
+ },
+ "environment": {
+  "x86": "MXCSR = RNE (round to nearest even), DAZ = 0, FTZ = 0; compiled -mavx (vmulps/vblendvps, no FMA/AVX2 needed); the difftest fixes the operand order of vmulps by inline asm (the model: x = first source operand)",
+  "aarch64": "AArch64 (A64), FPCR.RMode = RN, FZ = 0, DN = 0, AH = 0 (default FPCR of qemu-aarch64 user mode); the difftest fixes the operand order of fmul by inline asm (the model: x = first source operand Vn)",
+  "abi": "LP64, little endian (qcp --arch=64 --endian=little); size_t = 64 bit unsigned",
+  "params_slope_address": "the address &(params->scalar.slope) is opaque in QCP (addr_of_arrow_field); the non-emptiness witnesses replace it by an existential ps"
+ },
+ "intrinsic_libraries": {
+  "x86": {
+   "decls": {
+    "path": "contracts/x86/decls.h.in",
+    "sha256": "0b174ad312a42ce694898c1bf88f90db6b3702ed6e55e5c8c70626e32e1e11ab"
+   },
+   "lanes": [
+    {
+     "path": "contracts/x86/lanes/LaneBase.v",
+     "sha256": "d210c9719b127aab9f7a14fe020c46625096414d3370b76c8ac4a14ee39fb1ae"
+    },
+    {
+     "path": "contracts/x86/lanes/AvxLanes.v",
+     "sha256": "4470018d4850061b9d7d69b9a4577a1c129604dc8389e9e0fff5c10674faadd5"
+    },
+    {
+     "path": "contracts/x86/lanes/AvxLists.v",
+     "sha256": "85382e6fff8a761266cc40f1baafe8361184f242c3299dc13f3eb004cf5644ba"
+    }
+   ]
+  },
+  "aarch64": {
+   "decls": {
+    "path": "contracts/neon/decls.h.in",
+    "sha256": "d63749e717b277f10f9867c964cfdf097d237318eb322a71d0a9109fe7d902fd"
+   },
+   "lanes": [
+    {
+     "path": "contracts/neon/lanes/NeonLanes.v",
+     "sha256": "b8b974008c020dd2e07d905e4119dce909669977c4d809a3cc3c6aedd995ea11"
+    },
+    {
+     "path": "contracts/neon/lanes/NeonLists.v",
+     "sha256": "2beb02bd451522d4648a4120ccde3e9d077a75b3f687bbd6a082c8977a380ec1"
+    }
+   ]
+  }
+ },
+ "difftest": {
+  "avx": {
+   "dt_out_sha256": "8ad5be773ff03859e2d5ecf2805ca867edb7cb626553ba9ab428f1f0f4df0f30",
+   "cases": {
+    "sqrt_list": 25600,
+    "mul": 3400,
+    "blendv": 3400,
+    "set1": 1800,
+    "copy256": 200,
+    "copy128": 200,
+    "loadu256": 200,
+    "cast256_128": 200,
+    "extractf128_hi": 200,
+    "movehl": 200,
+    "storeu256": 200,
+    "storeu128": 200,
+    "storel_pi": 200,
+    "store_ss": 200,
+    "loadu_si256_table": 7,
+    "maskload_rand": 200,
+    "maskload_prefix": 1800
+   },
+   "total_cases": 38207
+  },
+  "neon": {
+   "dt_out_sha256": "d80bed1eb685acc583455e403be1e813aea7a12687181ccbcbc60d9630b38ef7",
+   "cases": {
+    "sqrt_list": 13600,
+    "mul": 3600,
+    "clt": 3600,
+    "bsl": 3600,
+    "dup_f32": 2000,
+    "dup_s32": 2000,
+    "reinterpret": 400,
+    "copy128": 400,
+    "ld1q": 400,
+    "st1q": 400,
+    "st1_low": 400,
+    "st1_high": 400,
+    "st1_lane0_low": 400,
+    "st1_lane0_high": 400,
+    "get_low": 400,
+    "get_high": 400
+   },
+   "total_cases": 32400
+  }
+ },
+ "conditions": [
+  {
+   "id": "C1",
+   "marker": "[VEKTO-C-候选]",
+   "where": "spec.c Require",
+   "text": "batch/4 + 3 readable floats at input (XNN_OOB_READS): the NEON tail loads a whole float32x4_t"
+  },
+  {
+   "id": "C-018",
+   "marker": "[VEKTO-C-018]",
+   "where": "spec.c",
+   "text": "in-place execution (output aliasing input or the other output) is NOT covered: the Require has input, output_neon and output_avx as separate resources of a separating conjunction"
+  },
+  {
+   "id": "C2",
+   "marker": "size_t typing",
+   "where": "spec.c Require",
+   "text": "0 <= batch: batch is size_t, QCP models it as a Z that must be stated non-negative"
+  }
+ ],
+ "limits": {
+  "coqc_timeout_s": 7200,
+  "coqc_as_bytes": 34359738368,
+  "qcp_timeout_s": 7200
+ },
+ "missing_items": []
+}

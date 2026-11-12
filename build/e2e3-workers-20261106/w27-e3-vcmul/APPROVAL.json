@@ -1,0 +1,9 @@
+{
+ "status": "approved as REFUTED: E3-38 f32-vcmul NEON u8 vs FMA3 u16 NOT equivalent (n>=16; finite 1-ulp FMA-fusion difference; overflow NaN vs -Inf); equivalent for 0<=n<16 (Equiv.v). Classified L1 legitimate numerical-strategy difference, not an XNNPACK bug. Conditions C-018, C-021.",
+ "time": "2026-11-09T13:40Z",
+ "recheck": "rechecks/w27-run",
+ "result": "supervisor clean-dir check.py --jobs 32 rc=3 (by design: all gates true, missing_items = refuted equivalent)",
+ "known_issue_nan_bits": "RECORDED, DEFERRED (user 2026-11-10): intrinsic contracts give QCP FloatLib NaN bits (0x7F800001) / operand-order-fixed NaN choice, unfaithful to hardware NaN bits; observation relation ignores NaN bits; no NaN-bit-reading op found by manual reading (not formalized). See PENDING-USER P-NaN-bits, w30/w31/w32 REPORT.",
+ "compile_premise_finding": "W31 2026-11-10: Cex.v witnesses and the conditional \"equal for 0<=n<16\" hold only when NEON is built with -ffp-contract=off (XNNPACK CMake adds it only for GCC; clang default fuses vmla into FMLA). Under clang default the two Cex.v witnesses agree with FMA3, but NOT-equivalence still holds: n=1 witness ar=3fbe112b ai=bfcd14b4 br=3fb9845a bi=3fabef77 gives imag NEON bea7b5d7 vs FMA3 bea7b5d8 (measured, not formalized). Claim must state the compile premise; formal clang-default counterexample not yet derived (library has vfmaq/vfmsq single-rounding contracts).",
+ "compile_premise_finding_x86": "W30 2026-11-10: gcc -O2 default -ffp-contract=fast fuses the 128-bit mul+add/sub path of the FMA3 kernel (21959 visible diffs); with -ffp-contract=off no diff. x86 side also needs -ffp-contract=off recorded and gated."
+}

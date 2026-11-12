@@ -1,0 +1,373 @@
+{
+ "package": "f32-vexp rational-3-2-div: NEON u16 (A) versus FMA3 u32 (B / B_fixed), whole kernels (E3-03)",
+ "schema": "vekto-package-v2",
+ "results": {
+  "primary": "ORIGINAL A and B are NOT equivalent: they differ exactly on NaN inputs (A: NaN, B: +0.0). Reproduced by check.py on the original kernels (gate original_inequivalence) and proved at lane level (bridge/ExpBridge.v). Registered as XNN-005.",
+  "conditional": "A == B_fixed on all inputs (whole-kernel QCP proofs: A, B_fixed, `equivalent`); B_fixed = original B + variants/b_fixed.patch ([VEKTO-V-候选]), input domain NOT shrunk."
+ },
+ "xnnpack_commit": "867d5a344790802ee067be62f572c2e2722bf6fb",
+ "xnnpack_headers": {
+  "include/xnnpack.h": "e68392fb37a4755fe0bac32cedff9cd89e6227c09797a16fb9a3e80c9065941d",
+  "src/f16-vabs/f16-vabs.inc": "7813422b830da512740e4e37f960cb7f9b64b82062c3db3e5e4753113096e9f9",
+  "src/f16-vapproxgelu/f16-vapproxgelu.inc": "1a0041a5d2f2c697ccc0bf951bca9d76929181f40a71a3b05afe27748bd41ec0",
+  "src/f16-vclamp/f16-vclamp.inc": "fd2fae198c40bb5e2f9165e86dc67eac7f78e463265134daf9cf3ed4df2403dc",
+  "src/f16-vcos/f16-vcos.inc": "9e9dd83b7788d2a02278a599eb89fa1f884bc4b091a658ea49e7d3b06a5e5d1c",
+  "src/f16-velu/f16-velu.inc": "1d45fae313fa7524c56eb7bc62a66d79d24def7ebf337cf5c94ccfd7e4a938ea",
+  "src/f16-vexp/f16-vexp.inc": "330402a5c83b5b9aea6a41a100134a06ef920861592899fc2ecc060839adc132",
+  "src/f16-vgelu/f16-vgelu.inc": "4a83970ffbd8658132dbd550f14fda8193b9911b7ce8abe812557c68b5325547",
+  "src/f16-vhswish/f16-vhswish.inc": "a3edd6154c8f92d3ef27bde22e6dda295ee2c833e0cb3d8c401ea2d03f03c14c",
+  "src/f16-vlrelu/f16-vlrelu.inc": "fd10c9fc2ba4724e78a020cbfb7f785c0ecbf58d811c3a375a61008f485c7e69",
+  "src/f16-vneg/f16-vneg.inc": "0efd3ec4a91611da09a2f9717bd1f186b36c4ff6e91c58801edae8db5b9e88b4",
+  "src/f16-vrnd/f16-vrndd.inc": "bcdfcc461585197e83cfc67fd7f7473590233cad1c65be69c71d379303e10d50",
+  "src/f16-vrnd/f16-vrndne.inc": "a7ebfa765552bea7441b5bd5d79275dc1331d7492d5dab0b57a325526f49e00d",
+  "src/f16-vrnd/f16-vrndu.inc": "936f99a0303fd5125f98a6e320d60c38d9e6323028804467ec30128a071e536d",
+  "src/f16-vrnd/f16-vrndz.inc": "2988c22f3334269fa3c487a4ec7dd6266bae109c03e061bdd09c7988e942362f",
+  "src/f16-vrsqrt/f16-vrsqrt.inc": "452f5beab1b7b52bd566ac42e9f0bf96901539164bfb31cbd167f4c37069fb87",
+  "src/f16-vsigmoid/f16-vsigmoid.inc": "d8fe422a8221d02eecc7918b1ee692da78884d8a6bd0aa36d7c391eb54d2eef6",
+  "src/f16-vsin/f16-vsin.inc": "84490d18bb50d0f814765ca7cc60cd8c40937f3974f39b82e8f56fccbb4d3bd4",
+  "src/f16-vsqr/f16-vsqr.inc": "aa1c63871ab75cb5cc659a1e35d6c28a7c93c8969d8020cee68a65c28b7dfa98",
+  "src/f16-vsqrt/f16-vsqrt.inc": "dc8c0b30ad1ec054c3b3a09b3892483d96cff4652e21159cd0ad2d52ae44a617",
+  "src/f16-vtanh/f16-vtanh.inc": "f7cd2ef68a549aa4f0bf8ef440e65ad356f3a32af1857ef5944fae827f421d84",
+  "src/f32-vabs/f32-vabs.inc": "981ab46c13e6f27d867296ce1a20c67c1da7c233732f70b5beb58c7e5199edaa",
+  "src/f32-vapproxgelu/f32-vapproxgelu.inc": "3c22b9850182e2edced5ce76af73e244375b51c890ca992336d00c9b7f085f30",
+  "src/f32-vclamp/f32-vclamp.inc": "d6325e5c0a130e9ea0afdb4ddd43ef11fdf314d747a7bcd5e11ac67aba68eff0",
+  "src/f32-vcos/f32-vcos.inc": "2c7e1170cdc4c09dd16bc65f69f8098612c0247433883f63279e8325d173be28",
+  "src/f32-velu/f32-velu.inc": "bcfe1b524c38a6826543806ae3084a626ece2d258b006118bf1a86e894b73d44",
+  "src/f32-vexp/f32-vexp.inc": "e7072d20e331f52b7591d20ebb8f464a965e6449b3c21e2b199952b3d9064819",
+  "src/f32-vgelu/f32-vgelu.inc": "3698fafd402b7854a48c4dde76b48b3e656864c8ca9ab94bba851f5c232e156d",
+  "src/f32-vhswish/f32-vhswish.inc": "f5a0880cc3a5e3eea5b5fc3cb6ee11c5a88acc1c7b409dc063d67d6f8d97f85c",
+  "src/f32-vlog/f32-vlog.inc": "cbe453a1dce4d4f34ca6de48adee37f9f0cc713e26d9ab075de2b003d5db6362",
+  "src/f32-vlrelu/f32-vlrelu.inc": "1a195525c73d36d7b1e7c81e69e29c29c950628fd019a0794b3c02f7ce620036",
+  "src/f32-vneg/f32-vneg.inc": "8eacc70b67ee23edab3211e53f7e52ba339a74407f013134586be22771163222",
+  "src/f32-vrnd/f32-vrndd.inc": "dd55a6bda828e5728565019522fd6c7c3a827ac387e4293403876f42ccda1090",
+  "src/f32-vrnd/f32-vrndne.inc": "2b1cace352988129a2beea5ecefba7efcfdae45676d1e47d949643bf606eb612",
+  "src/f32-vrnd/f32-vrndu.inc": "471de93c4ff9a3c42cd4ab5f165b48d4397d058488ae77d656332fa019d8fcde",
+  "src/f32-vrnd/f32-vrndz.inc": "29b1f0ae4032da3a78880995617157ae5ca0d1bd5661a3a8419939d5eea2b51f",
+  "src/f32-vrsqrt/f32-vrsqrt.inc": "d475e6685d1e790e40c3ff5bbf5340d25708da014d6375d75758a0b1f82a21ba",
+  "src/f32-vsigmoid/f32-vsigmoid.inc": "ca2b2e1f7f9c499df087dc938ef5ea01928de193d3b620990b507f0f785c5189",
+  "src/f32-vsin/f32-vsin.inc": "df3028963a16d3bf24ab30c4516f24e1c5ece7509ed0157a2868b8087cf4a785",
+  "src/f32-vsqr/f32-vsqr.inc": "c06890775904cc9a6d9d9893aec4a8ca822cad0158f8d7d2d9cd07a6847fbbde",
+  "src/f32-vsqrt/f32-vsqrt.inc": "91cc74a3218430423078c95512fec7117a128760918ac19048e078e0ed31fcb5",
+  "src/f32-vtanh/f32-vtanh.inc": "bc38cac5bce741953cf92c7f4d79d43500944ef2112ddbd945a73bc1958c35f3",
+  "src/qs8-vlrelu/qs8-vlrelu.inc": "db5ca69dce34bb7e3d518e768ded915df37d49a8fcc28a113806b4540a348e97",
+  "src/qu8-vlrelu/qu8-vlrelu.inc": "5712c6023c2e89868a93d0e23404fa611ba82ec42aa688fe31ce69f2e9734f34",
+  "src/s8-vclamp/s8-vclamp.inc": "8c1ebd8606de0d2230400eb2a9c316e5cab081804a799488a22cbcc5dd937db9",
+  "src/u8-vclamp/u8-vclamp.inc": "d2471d37011f5fef064bc970e1f4915c2016927ff2144db4064c583fb8db9bdd",
+  "src/xnnpack/common.h": "463b6aeffec9c15be982f1ef1a2ff428229129d910ff19cd0ac6303c5560e425",
+  "src/xnnpack/fp16.h": "14123a8b7d2d73321dfe6b12ad7ac78cc19be5b8959a729e20f61b62c2320538",
+  "src/xnnpack/math.h": "66fec6f2ba93cf3c132f9c111a0befe6d993b703b233dc427cd7f93c50249d17",
+  "src/xnnpack/microparams.h": "f1f068e3fb31b43e38962540ea04cf4fcffd89e88722a4843f3ee53de75e0059",
+  "src/xnnpack/simd/f32-avx-base.h": "7ccd3bb622be82cd3fe86327f097ee933329d4973a27dab8947c29320d4f6b9f",
+  "src/xnnpack/simd/f32-fma3.h": "758046c307db7cceb63b5e78a3354bc15a881b833a5d04d3ede8f9646a91795b",
+  "src/xnnpack/simd/f32-neon.h": "5020ec15e9d657c010dd449481f3949f37c6dafa08ca82d73cb9ee3913275358",
+  "src/xnnpack/vunary.h": "104b8b408a6f46c37d3fe780d5660eb10430cf387299ae4f4995ba0b9953add1"
+ },
+ "sources": {
+  "impl/f32-vexp-neon-rational-3-2-div.c": {
+   "path": "impl/src/f32-vexp/gen/f32-vexp-neon-rational-3-2-div.c",
+   "sha256": "e0b9f1baf1995d23d692a7b58a0b3e463ff1bf50b79c1a38cf2098097c79f1aa",
+   "xnnpack_path": "src/f32-vexp/gen/f32-vexp-neon-rational-3-2-div.c"
+  },
+  "impl/f32-vexp-fma3-rational-3-2-div.c": {
+   "path": "impl/src/f32-vexp/gen/f32-vexp-fma3-rational-3-2-div.c",
+   "sha256": "65fdf371566b7d02d8b40fd94254fa86d44ae00a63051fa38560992ef8761312",
+   "xnnpack_path": "src/f32-vexp/gen/f32-vexp-fma3-rational-3-2-div.c"
+  },
+  "spec.c": {
+   "path": "spec.c",
+   "sha256": "9e2c6fc028b00841ed247a1c68d2fe410385dc80bebbe41e93c387e0deb686b4"
+  },
+  "spec/observation.v": {
+   "path": "spec/observation.v",
+   "sha256": "2f5606b18f183bdf9823e229d5e8548adee9ea4a6442f262124b067b5d0a57dd"
+  },
+  "proof/bridge/bridge.c": {
+   "path": "proof/bridge/bridge.c",
+   "sha256": "08865013de623254e31967272519eb7e301633ecade9f1add32cec674a83cbfa"
+  },
+  "proof/check.py": {
+   "path": "proof/check.py",
+   "sha256": "2340fe7a3a28aeeae7c0e9f8afd3a7b39f727ee30b68bb9ebc1b7626394e96b7"
+  },
+  "proof/assumptions-allowlist.txt": {
+   "path": "proof/assumptions-allowlist.txt",
+   "sha256": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc"
+  },
+  "variants/b_fixed.patch": {
+   "path": "variants/b_fixed.patch",
+   "sha256": "8e184ef369142df5fbef26d00a4e6c1cd44f1e2aa663007ddda5e96d831c64de"
+  },
+  "variants/fixed/f32-vexp-fma3-rational-3-2-div.fixed.c": {
+   "path": "variants/fixed/f32-vexp-fma3-rational-3-2-div.fixed.c",
+   "sha256": "18fe62c6f4ce6654a64b5c7dfcbee0a625cd03b11518816c6da75b3d3258f661"
+  }
+ },
+ "trees": {
+  "contracts": {
+   "path": "contracts",
+   "tree_sha256": "d70bff8a37de0ba0324eebd8333366727a11466851294ebe5d981f13d9a0b6b4"
+  },
+  "proof/lib": {
+   "path": "proof/lib",
+   "tree_sha256": "f88037c435746f1d753bf88ce8a092a3d5c1f0545c763776c2acddf1f19b8929"
+  },
+  "proof/c": {
+   "path": "proof/c",
+   "tree_sha256": "e663643a649bb5105f8f8d1f5ccb588ea2162fd36b9e6ce462746a0331267b71"
+  },
+  "proof/coq": {
+   "path": "proof/coq",
+   "tree_sha256": "bf92b788b7b38ac12dfd322d5f69685676e285d260711a8315e80e6434063078"
+  },
+  "proof/bridge": {
+   "path": "proof/bridge",
+   "tree_sha256": "c2c4ed7bb9b0d6cd76602dc0bd3c3015e59af6090b5c07e0c24df07e0f8460e4"
+  },
+  "proof/witness": {
+   "path": "proof/witness",
+   "tree_sha256": "524ff5e20f41094261adc460c785e362e964939388815ddfa9c23c0a77897f45"
+  },
+  "proof/annotations": {
+   "path": "proof/annotations",
+   "tree_sha256": "f50b08259a530c7e6e8f88baeab7a939e8da52e3ec54267566a09e221d4e5925"
+  },
+  "proof/gen": {
+   "path": "proof/gen",
+   "tree_sha256": "e69541f25fc4481e1e62d6133873e0fe35cb5ae97e730462ff3eb25d57446f1b"
+  },
+  "spec": {
+   "path": "spec",
+   "tree_sha256": "1e419e8b06956e441d28154fd7b929e90223fc9d967e2c058acc92bf2b95a7ca"
+  },
+  "tools-vendor": {
+   "path": "tools-vendor",
+   "tree_sha256": "7916d6bd4b925a7cdc7b3bfeaf625e440f7e3953d453e86d73c0d12a65b4ff35"
+  },
+  "shim": {
+   "path": "shim",
+   "tree_sha256": "3739b53bdeea03ace94784e06523af8d4db0253cc07c1d3071579e9893ab9272"
+  },
+  "difftest": {
+   "path": "difftest",
+   "tree_sha256": "c3840f7d5018eef2e2f7a6e87f33eda2617b81e0c061858e21276143b0940e1b"
+  },
+  "variants": {
+   "path": "variants",
+   "tree_sha256": "d200d3eda3a3bad3347978f77002b8b05f6301ace765c40adc29aa743c600e53"
+  }
+ },
+ "tool": {
+  "rvv_ptr_lower_sha256": "6c77a19e228a2aa81c48b4f7a8b389049a0a22391b25d9390ef63ff90e5fedd3",
+  "repo_tool_sha256_at_vendoring": "93fa15c972378864846e036f61509520cf56819d6cdc75ce3d3b3cc4380edaf7",
+  "repo_head_at_vendoring": "6e01da9c5d2ccee691c1ed75e34e48e885644c5e",
+  "version": "v1.14.0 (repository working-tree version, vendored byte-identically; the repo copy is uncommitted work of the supervisor)",
+  "configs": {
+   "tools-vendor/rvv_ptr_lower/config.json": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+   "tools-vendor/rvv_ptr_lower/config-neon-xc.json": "df022550459d936238843b8c981519476e0b7921cd89a7f2abfcff6cf224fab7"
+  },
+  "invocation": {
+   "x86": "--isa x86 --preprocessed --entry <kernel> (default config.json next to the tool); input = gcc -E -P -CC -nostdinc -mavx -mfma -I shim/x86 -I XNNPACK on the B_fixed source",
+   "neon": "--isa neon --preprocessed --entry <kernel> --config config-neon-xc.json (X-C: by-reference callee parameters, avoids defect B1); input = gcc -E -P -CC -nostdinc -D__aarch64__ -D__ARM_NEON=1 -D__ARM_FEATURE_FMA=1 -I shim/neon -I contracts/neon on the original source"
+  }
+ },
+ "environment": {
+  "x86": "MXCSR = RNE (round to nearest even), DAZ = 0, FTZ = 0; AVX + FMA3; _mm256_max_ps/_mm256_min_ps return the SECOND operand on NaN",
+  "aarch64": "AArch64 (A64), FPCR.RMode = RN, FZ = 0, DN = 0, AH = 0 (default FPCR of qemu-aarch64 user mode); FMA = vfmaq_f32 (fused); vmaxq/vminq propagate NaN",
+  "abi": "LP64, little endian (qcp --arch=64 --endian=little); size_t = 64 bit unsigned",
+  "avx_mask_table": "file-scope table mask_table_avx_f32 (14 ints) of f32-avx-base.h: QCP gives no resource for it at function entry, so the B kernel contract and `equivalent` state IntArray::full(mask_table_avx_f32, 14, avx_mask_table) (environment premise; contents fixed by the C initialiser, in the unit and in the bridge)",
+  "RVV": "not used",
+  "HVX": "not used"
+ },
+ "intrinsic_libraries": {
+  "x86": {
+   "decls": {
+    "path": "contracts/x86/decls.h",
+    "sha256": "9c733fd8669c6b09567cb21d9e68bf576a5b7704e7c5b91f70bcaaeb7b412f87"
+   },
+   "frontend": {
+    "path": "contracts/x86/x86_defs.h",
+    "sha256": "fb95d510cdda29a7e5da0c735897283a3146e1c4fa21f5df86f5b93b6cc08a96"
+   },
+   "lanes": [
+    {
+     "path": "contracts/x86/lanes/LaneBase.v",
+     "sha256": "c49b94d877234e5eb756f014fd4301142149c578b1e22b38710b0b160a67c23f"
+    },
+    {
+     "path": "contracts/x86/lanes/X86Lists.v",
+     "sha256": "6460f812cac4fb9cc4f0a5509f8d73b21f3ab676741238552849540b5f1d9436"
+    },
+    {
+     "path": "contracts/x86/lanes/X86ListsExp.v",
+     "sha256": "1fdb704f23684bb50cfaec76869bc0f55328e858f44b94393e0e337255aacd5d"
+    },
+    {
+     "path": "contracts/x86/X86Lanes.v",
+     "sha256": "1e3e05c482106d0e9a902b9ae7654be2f7fb9fcf6139deca4ce5d61017fb95f6"
+    },
+    {
+     "path": "contracts/x86/X86LanesExp.v",
+     "sha256": "4ff17c99a7901ab11c518a39f010eae8ce9dddedab51e03acf127c44d48a2de1"
+    },
+    {
+     "path": "contracts/x86/X86LanesExpFixed.v",
+     "sha256": "23888cc0638e0b684f4a11c25dd3c83771b036b377a4ef17df8f87a046ddfd15"
+    },
+    {
+     "path": "contracts/x86/X86Model.v",
+     "sha256": "1c4547acf8fedfd9fc4d6e4427c28a1560ffc65ac48ef73f95346ad35d16a9cc"
+    }
+   ]
+  },
+  "aarch64": {
+   "decls": [
+    {
+     "path": "contracts/neon/arm_neon.h",
+     "sha256": "e30d97d8e19fcc14caeb029600d64228dee3bf70d6232a1ccd303bcb677a067a"
+    },
+    {
+     "path": "contracts/neon/qcpo_neon_f32.h",
+     "sha256": "385380269c6ff8d30143cb718200989eadbfc7cb61eed8a5fbc8d8b3d9c027e9"
+    }
+   ],
+   "lanes": [
+    {
+     "path": "contracts/neon/NeonLanes.v",
+     "sha256": "c2fd807b35525ec145909f3e2f60351cf5c1eaf8118b410b5ac1fb7037d92302"
+    },
+    {
+     "path": "contracts/neon/NeonLanesExp.v",
+     "sha256": "ee960e59a0c0d9f8f42ae5b5d9ce15afbd6e1319715242c18b8d5aaa6c79b4e9"
+    }
+   ]
+  },
+  "non_functional_contract": "qcpo__mm256_castsi128_si256: the upper 128 bits of the result are UNDEFINED in the Intel specification; the contract says `exists U, ... avx_cast128_lo_list(A, U)` (not a made-up zero extension). The kernel only consumes the result through _mm256_insertf128_si256(.., 1) in xnn_sll_f32 (no AVX2), so the result does not depend on U (proved: sll_chain_eq). Flagged for the supervisor.",
+  "trivial_forwarding_wrappers": []
+ },
+ "difftest": {
+  "neon_lanes": {
+   "records_sha256": "df2365e1f076c15b0734a067f74434ec18b17e8150edd049908628b93a24412d",
+   "cases": {
+    "MIN": 21024,
+    "MAX": 21024,
+    "MUL": 21024,
+    "DIV": 21024,
+    "ADD": 21024,
+    "SUB": 21024,
+    "SHL23": 21024,
+    "FMA": 52768,
+    "GLOW": 20000,
+    "GHIGH": 20000,
+    "SEL": 20000,
+    "DUP": 20000,
+    "RU": 20000,
+    "RF": 20000
+   },
+   "tolerant_classes": [],
+   "total_cases": 319936
+  },
+  "x86_lanes": {
+   "records_sha256": "7330cf2bae6a7470225a2b74a7edb0ed2abcd2f4777ed08bd55518207d14c4c5",
+   "cases": {
+    "MIN": 21024,
+    "MAX": 21024,
+    "MUL": 21024,
+    "DIV": 21024,
+    "ADD": 21024,
+    "SUB": 21024,
+    "SHL23": 21024,
+    "A8ADD": 20000,
+    "A8SUB": 20000,
+    "A8MUL": 20000,
+    "A8DIV": 20000,
+    "A8MIN": 20000,
+    "A8MAX": 20000,
+    "A8SHL23": 20000,
+    "FMA": 52768
+   },
+   "tolerant_classes": [
+    "FMA"
+   ],
+   "total_cases": 339936
+  },
+  "x86_lists": {
+   "records_sha256": "0b74d7e5a9bba9b3df0981e4d47e40d551a0440fa5d27a2ce8b70188c9a58088",
+   "cases": {
+    "mul_list": 22000,
+    "div_list": 22000,
+    "min_list": 22000,
+    "max_list": 22000,
+    "fmadd_list": 22000,
+    "set1": 400,
+    "loadu256": 400,
+    "cast256_128": 400,
+    "extractf128_hi": 400,
+    "movehl": 400,
+    "storeu256": 400,
+    "storeu128": 400,
+    "storel_pi": 400,
+    "store_ss": 400,
+    "loadu_si256_table": 7,
+    "maskload_rand": 400,
+    "maskload_prefix": 3600
+   },
+   "total_cases": 117607
+  },
+  "x86_lists_exp": {
+   "records_sha256": "c51ca66e69c39e1fb9df223f88c2823a2300d257024c068297bf752d248859dd",
+   "cases": {
+    "add_list": 400,
+    "sub_list": 400,
+    "id256": 800,
+    "cast256_128": 400,
+    "extractf128_hi": 400,
+    "insertf128_hi": 400,
+    "cast128_lo": 400,
+    "slli128": 3200,
+    "sll256": 3200
+   },
+   "total_cases": 9600
+  }
+ },
+ "conditions": [
+  {
+   "id": "V1",
+   "marker": "[VEKTO-V-候选]",
+   "where": "spec.c (program B_fixed)",
+   "text": "the FMA3 kernel is the variant B_fixed = original B + variants/b_fixed.patch (clamp operands swapped: xnn_min_f32(v128, xnn_max_f32(vm127, vz_prime))); the input domain is NOT shrunk. The ORIGINAL B is not equivalent to A (NaN inputs)."
+  },
+  {
+   "id": "C2",
+   "marker": "[VEKTO-C-候选]",
+   "where": "spec.c Require (Zlength(A) == n + 3 readable floats)",
+   "text": "three floats beyond the input are readable: the NEON tail loads a whole 4-lane vector (xnn_load_tail_f32 -> vld1q_f32, XNN_OOB_READS); XNNPACK callers must provide XNN_EXTRA_BYTES of slack. B needs only n floats."
+  },
+  {
+   "id": "C-018",
+   "marker": "[VEKTO-C-018]",
+   "where": "spec.c Require (separating conjunction)",
+   "text": "the input and the two outputs occupy pairwise disjoint memory; in-place calls are NOT covered by this package"
+  },
+  {
+   "id": "T1",
+   "marker": "typing",
+   "where": "spec.c Require",
+   "text": "0 < batch, batch % 4 == 0 (XNNPACK asserts batch != 0 and batch % sizeof(float) == 0); n <= 2^61 - 1 so that 4*n fits size_t"
+  }
+ ],
+ "limits": {
+  "coqc_timeout_s": 7200,
+  "coqc_as_bytes": 34359738368,
+  "qcp_timeout_s_fma3_equiv": 7200,
+  "qcp_timeout_s_neon": 14400,
+  "qcp_as_bytes": 103079215104,
+  "note": "whole-kernel QCP of the NEON unit: 11735 s measured by the supervisor (rechecks/w19dev) on this loaded machine, above 7200 s; reasons in REPORT.md"
+ },
+ "modelling_notes": [
+  "fp32 observation: bits equal, or both NaN (payloads not compared; NEON quiets and keeps payloads, x86 FMA payloads are abstract in the model).",
+  "x86 lane class FMA is compared up to both-NaN (tolerant class); every other lane class is bit-exact.",
+  "fma operand mapping: xnn_fmadd(a,b,c) = vfmaq_f32(c,a,b) on NEON (neon_fma c a b), x86_fmadd a b c on FMA3.",
+  "C literals of the kernels are fp32_of_real (round-to-nearest-even of the decimal literal); bridge/ExpConsts.v identifies them with the bit-pattern constants of the lane libraries."
+ ],
+ "missing_items": []
+}

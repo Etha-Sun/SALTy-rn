@@ -1,0 +1,25 @@
+{
+ "status": "approved (conditional): E2 f32-ibilinear SSE u8 (original) == RVV u4v (generated target) under C-008 (row windows in one source array, user-confirmed 11-07), C-013 (both outputs start with the same content), C-014 (restrict disjointness); HVX target not done",
+ "approved_utc": "2026-11-08T08:45:00Z",
+ "supervisor_recheck": {
+  "dir": "rechecks/w08-final",
+  "command": "env-exec.sh python3 pkg/proof/check.py --jobs 32 --run-dir <fresh empty run/r1>",
+  "rc": 0,
+  "gates": "passed=true, 10/10 gates true, 64 modules",
+  "note": "package vendors rule tool v1.10.0 (tools-vendor/root); copied .vo deleted before recheck"
+ },
+ "b1_check": "scan_goal.py over the recheck run: 2356 VCs, 0 with duplicate-address LHS",
+ "spec_review": "observation = numeric equality or both NaN (+0 == -0); C-008/C-013/C-014 registered in CONDITIONS",
+ "notes": [
+  "QCP defect F4 (SIGSEGV for do-while+for+if) still open; not triggered by the X-C form",
+  "2026-11-09 audit: OK. check.py has a dev flag --update-lowered (overwrites before comparing); supervisor recheck did not use it. Follow-up: remove or record the flag in status.json."
+ ],
+ "v3_audit_fix": {
+  "status": "APPROVED",
+  "time": "2026-11-09T23:15Z",
+  "package": "w08-e2-f32ibilinear/work/pkg-v3",
+  "recheck": "rechecks/w08x/run",
+  "result": "rc=0, 11 gates true incl. exact contract equality (18 mutants rejected); B1 2356 VCs 0 dup"
+ },
+ "known_issue_nan_bits": "RECORDED, DEFERRED (user 2026-11-10): intrinsic contracts give QCP FloatLib NaN bits (0x7F800001) / operand-order-fixed NaN choice, unfaithful to hardware NaN bits; observation relation ignores NaN bits; no NaN-bit-reading op found by manual reading (not formalized). See PENDING-USER P-NaN-bits, w30/w31/w32 REPORT."
+}

@@ -34,3 +34,28 @@ E3-33（s8-rmax，XNNPACK NEON `s8-rmax-neon-u32-acc2` ⇔ XNNPACK RVV `s8-rmax-
 
 ## 8. 状态
 已确认（W04 与监督者各自独立复现）。V-006 的 RVV 侧已证明，NEON 侧受阻于 R23。
+
+---
+
+## 补充（2026-11-07，W11 全库排查）：XNN-003 升为一族
+
+**根因：** RVV 循环携带的累加器用 tail-agnostic 的 op 更新（没有 `_tu`），最后一块 `vl` 变小时，尾部 lane 可被写成全 1，其中包括**已经累计好的值**，随后 `vred*` 读全部 vlmax（或首块 vl）个 lane。RVV 1.0 允许这种行为；QEMU 默认保持尾部不变，所以 XNNPACK 自己的测试发现不了（`rvv_ta_all_1s=true` 时复现）。
+
+**对原记录的修正：** 写全 1 会覆盖已累计的 lane，所以 u8 rmin 也受影响（全 1 = 255 看似对 min 无害，但被覆盖 lane 里的真实最小值丢失）。
+
+| 子项 | 模板 | 受影响生成文件 | 注册项 |
+|---|---|---|---|
+| 003a rminmax（s8/u8） | `src/s8-rminmax/rvv.c.in` | 6 | 6（`reduce-config.c` :144 :199 :256 :323 :375 :427） |
+| 003b rminmax（f16） | `src/f16-rminmax/rvv.c.in` | 6 | 3（:783 :833 :881） |
+| 003c rsum（f32） | `src/f32-rsum/rvv.c.in`、`f32-rsum2/rvv.c.in` | 6 | 2（:1187 :1265） |
+| 003d rsum（f16→f32acc） | `f16-f32acc-rsum{,2}/rvv.c.in` | 4 | 2（:676 :730） |
+| 003e rsum（qs8/qu8） | `qs8-rsum/rvv.c.in`、`qu8-rsum/rvv.c.in` | 4 | 2（:552 :619） |
+| **合计** | **8 个模板** | **26** | **15** |
+
+- 对照：`src/f32-rminmax/rvv.c.in` 已用 `_tu`，不受影响。rdsum、rdminmax、raddstoreexpminusmax、dwconv2d-chw 等经读源码排除（理由见 W11 报告 §6.2；按目录代表文件排除，文本级扫描可能漏掉经别名/宏/helper 更新的累加器）。
+- 反例：每个受影响文件在 QEMU 11.1.3（rminmax 也在 7.2）`rvv_ta_all_1s=true`、VLEN 128/256/512 下有最小反例；例：n = VLMAX+1 个 1 求和，f32 得 NaN，qs8 得 -29（期望 33）。`ta_all_1s=false` 全部正确。
+- 可达性：rsum 类经 sum、mean、sum_squared 算子以及 f16/f32→qd8/qdu8 的行和选中；最内归约维为 VLMAX+r 的合法输入即可触发。
+- 修复：给累加更新加 `_tu`（每模板一条补丁，W11 `variants/`，修复版 0 不一致）。性能未测。
+- 监督者核对：读源码确认了 `f32-rsum-rvv-u4v.c`（`vfadd_vv_f32m4(vsum, vinput, vl)` 后 `vfredusum(…, vlmax)`）和 `u8-rmin-rvv-u8v.c:39/43` 的机理。
+- 证据：`build/e2e3-workers-20261106/w11-bug-siblings/work/REPORT.md` §1、§6；日志 `logs/rvv-*.log`、`logs/rvv-cex-min-*.log`、`logs/fixed-*.log`。
+- **未对外报告。**

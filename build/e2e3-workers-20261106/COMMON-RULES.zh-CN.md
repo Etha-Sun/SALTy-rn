@@ -5,7 +5,7 @@
 ## 项目与路径
 - 仓库：`/srv/home/yuechunsun/tools/lean`，分支 `vekto`。规划文件在 `research/project-plan-20261102/`，必读：`EXPERIMENT-DESIGN.zh-CN.md`（E2/E3 两节）、`INTRINSIC-REVIEW-AND-E2-E3-PLAN-20261105.zh-CN.md`、`LESSONS.zh-CN.md`、`CONDITIONS.zh-CN.md`。
 - XNNPACK 固定版本：`benchmark/XNNPACK`（`867d5a34`），只读。
-- 参考资产（只读）：`build/qcp-kernel-framework/verification/qcp/`（旧 40 项 QCP 包、共享 shim `shared/c-shim/`，以及 f32-vadd v1 包）；`research/project-plan-20261102/rvv-array-vector-probe-20261104/`（RVV 数组字段 probe）；`tools/rvv_ptr_lower/`（规则改写工具 v1.4）。
+- 参考资产（只读）：`build/qcp-kernel-framework/verification/qcp/`（旧 40 项 QCP 包、共享 shim `shared/c-shim/`，以及 f32-vadd v1 包）；`research/project-plan-20261102/rvv-array-vector-probe-20261104/`（RVV 数组字段 probe）；`tools/rvv_ptr_lower/`（规则改写工具，以仓库当前版本为准）。
 - **你只能在当前工作目录（`work/`）内写文件。** 不修改仓库中的其他任何文件，不 git commit，不 push，不切换分支。需要改共享内容时，在报告里写建议。
 
 ## 工具
@@ -13,7 +13,7 @@
 - 交叉编译与运行：`research/sol-pipeline-comparison-20261030/tools/` 下有 `ziglang/zig`（clang 20.1.2）、`qemu-riscv64-static`、`qemu-aarch64-static`、`qemu-hexagon-static`。
   - HVX：`zig cc -target hexagon-linux-musl -mcpu=hexagonv67+hvxv66+hvx_length128b -static`，运行 `qemu-hexagon-static -cpu v67`。QEMU 7.2 不支持 v68 及以上。另有 QEMU 11.1.3：`research/sol-pipeline-comparison-20261030/tools/qemu-11.1.3-dl/x/usr/bin/qemu-{hexagon,riscv64,aarch64}`（hexagon 支持 `-cpu v68..v73`，但没有实现 HVX qf32/IEEE sf 指令；riscv64 也可用于交叉核对 7.2 的偶发段错误）。
   - 本机 CPU 支持 AVX2/AVX-512/FMA，x86 代码可以直接用 gcc 或 clang 编译运行。
-- 内存：你的进程在 128 GiB 的 cgroup 内。Coq 并发 `--jobs` 按 32 配置（用户规定）；如果出现 OOM，在报告里说明，不要自行降低。
+- 内存：你的进程在 256 GiB 的 cgroup 内（用户 11-07 放宽）。Coq 并发 `--jobs` 按 32 配置（用户规定）；如果出现 OOM，在报告里说明，不要自行降低。
 - 运行时间可能超过 2 分钟的命令，放到后台执行，并把日志写进 `work/logs/`。
 
 ## 硬性要求（违反即判不合格）
@@ -40,6 +40,10 @@
 ## 进程清理
 长时间的 coqc/qcp 一律用 `timeout <秒数>` 包住再放到后台，日志写进 `work/logs/`。一次工具调用超时或被你放弃后，要确认它启动的 coqc/qcp 已经结束（`pkill -f <该文件名>`），不要让旧进程留在后台：W02、W03 都曾残留几十个 coqc，占用近 80 GiB 内存。
 
+**验证器限额（用户 11-07 放宽）：** 单个 coqc 文件 `timeout` 最多 7200 s；整核 QCP 符号执行 `timeout` 最多 7200 s（先用小单元以 900 s 以内摸清规模再上整核）；单个 coqc 进程可以用到 32 GiB（`prlimit --as=34359738368`），整核 QCP 可以用到 96 GiB。超出这些上限的运行先在报告里说明理由。限额放宽不改变"先小单元诊断、不空跑"的要求。
+
+**证明参考：** 开始写证明前先读 `build/e2e3-workers-20261106/PROOF-GUIDE.zh-CN.md`（已批准/已跑通的包、可复用的生成脚本与 tactic、已知的坑）。参考包只读，复制到你自己的 `work/` 后再改。
+
 ## 什么时候停下
 工作量大不是停下的理由：分阶段推进，每阶段更新 REPORT.md，一直做到完成标准或真正的阻塞。真正的阻塞只有两类：需要监督者或用户裁定的设计问题（先给出你的推荐方案再停），或者工具/环境缺陷且已缩出最小复现。只做完差分测试就结束一轮，不算完成。
 
@@ -49,3 +53,19 @@
 - 修改清单：规则工具输出、新增条件（附依据）、新增 shim，每项都说明理由。
 - 发现的问题（QCP 缺陷、bug 线索）和下一步。
 - 时间和 token 由监督者从事件流统计，你不用估算。如果某一步失败后重试，在报告里写出来。
+
+**QCP 缺陷 B1（监督者 11-08）：** 按值结构体实参加 `/*@ where v=&x */` 时，被调函数的 Require 在调用后不会被消耗。如果 Require 含堆资源（`undef_data_at`/`store` 输出），或者 Ensure 重述了结构体字段，VC 左端就会在同一地址出现两次，导致空真。这种 VC 不能算证据。写堆的被调函数一律改用指针形参（规则工具的 X-C）。交包前用 `build/e2e3-workers-20261106/w18-qcp-byvalue-audit/work/tools/scan_goal.py` 扫描全部 goal 文件，并把命令和结果写进 REPORT。
+
+**NEON 单元的生成方式（监督者 11-08，规则工具 v1.12 起）：** NEON 一侧一律用 `--isa neon --preprocessed --config tools/rvv_ptr_lower/config-neon-xc.json` 生成，也就是 shim 预处理单元加 X-C 出参/指针形参形式，这样可以避开 QCP 缺陷 B1。ledger 里要同时记录 `config-neon-xc.json` 的 sha256。原始 NEON 源码不经预处理直接开 X-C 会被拒，这是预期行为。
+
+**禁用公理（监督者 11-09，有机器证明）：** QCP 的 `addr_of_arrow_field_inv` 和 `eval_addr`、几条 congruence 公理放在一起，可以推出 False，见 `rechecks/axiom-consistency/Inconsistency.v`。证明里不得使用它，Print Assumptions 里只要出现它，整包就是空真的。
+
+**门禁的最低要求（监督者 11-09 审计后补充）：**
+1. bridge 或 spec 里每个被调 kernel 的合同，必须与证明该 kernel 函数体时用的合同**完全相等**，比较时只允许把空白归一化。不能只检查一方是另一方的子串，也不能只靠函数名对上。比较必须带上函数名和签名。
+2. intrinsic 差分测试必须在 check.py 里**真的重跑**，并重新生成 Coq 数据文件。不能只比对旧输出的哈希。
+3. "原版不等价"这个主结果，要由门禁在原版 kernel 上实际跑出来（反例在 C 级或 QEMU 级复现）。只有模型层面的反例不够。
+4. 正式运行不能带 `--update*` 一类开关。`status.json` 里要记下 check.py 的完整命令行。
+5. 规则工具要么用仓库里批准的版本，要么放进包内并钉住 sha256。不能用私有补丁版本或草稿工具。
+6. 把有 C 函数体的辅助函数（例如 `unaligned_store_*`）当作合同使用时，差分测试必须执行原函数体，再与合同对比。
+
+**本轮结束等于后台任务全部终止（监督者 11-10）：** `claude -p` 进程一退出，整个 scope 就会被回收，后台 Bash 任务和子 agent 都会被杀掉。所以不要在后台任务还没跑完时，用"等通知"的方式结束本轮。要么在本轮内等它跑完，要么把命令写进 REPORT，交给监督者去跑。

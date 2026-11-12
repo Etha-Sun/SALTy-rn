@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""RVV differential test driver (one VLEN).  usage: run_dt.py --vlen V --run-dir D [--seed S] [--jobs J]
+
+  1. generate cases (gen_difftest.py), 2. run them on the real instructions: qemu-riscv64 7.2, 11.1.3 and 7.2 with
+  rvv_ta_all_1s/rvv_ma_all_1s (tail/mask-agnostic lanes forced to all ones), 3. python-level checks (7.2 == 11.1.3 bit for bit;
+  all-ones run agrees on every defined lane; memory stores write nothing beyond vl; vsetvl is a function of avl),
+  4. one Coq data+checker file per operation, compiled in parallel (vm_compute: named function == hardware, bit for bit).
+Writes D/summary.json.  Exit code 0 iff everything agrees.  Never reuses earlier outputs.
+"""
+import argparse, concurrent.futures as cf, json, os, shutil, subprocess, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import gen_difftest as G
+import gen_coq as C
+
+TOOLS = '/srv/home/yuechunsun/tools/lean/research/sol-pipeline-comparison-20261030/tools'
+Q72 = TOOLS + '/qemu-riscv64-static'
+Q11 = TOOLS + '/qemu-11.1.3-dl/x/usr/bin/qemu-riscv64'
+COQC = os.path.join(HERE, '..', '..', '..', 'tools', 'coqc.py')
+LIB = os.path.join(HERE, '..')
+
+
+def run_q(q, cpu, binary, inp, out, tries=5):
+    for t in range(tries):
+        with open(inp) as fi, open(out, 'w') as fo:
+            rc = subprocess.call([q, '-cpu', cpu, binary], stdin=fi, stdout=fo, stderr=subprocess.DEVNULL)
+        if rc == 0:
+            return t
+    raise RuntimeError('qemu failed %s' % cpu)
+
+
+def parse(path):
+    return [l.split() for l in open(path)]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--vlen', type=int, required=True)
+    ap.add_argument('--run-dir', required=True)
+    ap.add_argument('--seed', type=int, default=20261110)
+    ap.add_argument('--jobs', type=int, default=32)
+    ap.add_argument('--binary', required=True)
+    a = ap.parse_args()
+    V, D = a.vlen, os.path.abspath(a.run_dir)
+    os.makedirs(D, exist_ok=True)
+    t0 = time.time()
+    cases = G.make_cases(V, a.seed)
+    with open(D + '/cases.txt', 'w') as f:
+        f.write('\n'.join(G.case_line(c) for c in cases) + '\n')
+    cpu = 'rv64,v=true,vlen=%d,vext_spec=v1.0' % V
+    retries = {}
+    retries['q72'] = run_q(Q72, cpu, a.binary, D + '/cases.txt', D + '/out72.txt')
+    retries['q11'] = run_q(Q11, cpu, a.binary, D + '/cases.txt', D + '/out11.txt')
+    retries['q72_ta1'] = run_q(Q72, cpu + ',rvv_ta_all_1s=true,rvv_ma_all_1s=true', a.binary, D + '/cases.txt', D + '/out72ta1.txt')
+    o72, o11, o1 = parse(D + '/out72.txt'), parse(D + '/out11.txt'), parse(D + '/out72ta1.txt')
+    errors = []
+    if not (len(o72) == len(cases) == len(o11) == len(o1)):
+        errors.append('line count mismatch')
+    same_72_11 = o72 == o11
+    if not same_72_11:
+        errors.append('qemu 7.2 and 11.1.3 differ')
+    # group by op
+    by_op = {}
+    for c, x, y in zip(cases, o72, o1):
+        assert x[0] == c['op']
+        by_op.setdefault(c['op'], []).append((c, [int(t) for t in x[1:]], [int(t) for t in y[1:]]))
+    # tail-agnostic check: defined lanes agree with the all-ones run
+    ta_bad = 0
+    for n, lst in by_op.items():
+        sh = G.OPS[n]['shape']
+        for c, x, y in lst:
+            if sh == 'lseg6':
+                NN = V // 32
+                if any(x[kk * NN: kk * NN + c['vl']] != y[kk * NN: kk * NN + c['vl']] for kk in range(6)):
+                    ta_bad += 1
+                continue
+            if sh in ('vsetvl', 'vsetvlmax', 'xs', 'fs', 'red', 'fred', 'store', 'load', 'gather'):
+                k = None
+                if sh in ('load', 'gather'):
+                    k = c['vl']
+                elif sh == 'store':
+                    k = len(x)
+                elif sh in ('red', 'fred'):
+                    k = 1
+                else:
+                    k = len(x)
+            elif sh in ('tu', 'whole'):
+                k = len(x)
+            else:
+                k = c['vl']
+            if x[:k] != y[:k]:
+                ta_bad += 1
+    if ta_bad:
+        errors.append('%d cases differ between default and all-ones tail policy on defined lanes' % ta_bad)
+    # stores write nothing beyond vl
+    for n, lst in by_op.items():
+        if G.OPS[n]['shape'] == 'store':
+            for c, x, y in lst:
+                sent = 0xA5A5A5A5 if ('float' in G.SIGS[n] or 'uint32_t' in G.SIGS[n]) else 0xA5
+                if any(v != sent for v in x[c['vl']:]):
+                    errors.append('%s: write beyond vl' % n)
+                    break
+    # vsetvl: function of avl, table for the reduction check
+    vsl_tab = {}
+    for n, lst in by_op.items():
+        if G.OPS[n]['shape'] == 'vsetvl':
+            seen = {}
+            for c, x, y in lst:
+                if seen.setdefault(c['avl'], x[1]) != x[1]:
+                    errors.append('%s: vl is not a function of avl' % n)
+                if x[0] != c['avl']:
+                    errors.append('%s: echo mismatch' % n)
+            if n == '__riscv_vsetvl_e32m8':
+                vsl_tab = {a_: v for a_, v in seen.items()}
+    # Coq files
+    cdir = D + '/coq'
+    os.makedirs(cdir, exist_ok=True)
+    for f in ('RvvModel.v', 'DiffLib.v'):
+        shutil.copy(os.path.join(LIB, f), cdir)
+    files = []
+    ncases = {}
+    for n, lst in sorted(by_op.items()):
+        cs = [c for c, x, y in lst]
+        outs = [x if G.OPS[n]['shape'] != 'vsetvl' else [x[1]] for c, x, y in lst]
+        table = None
+        if G.OPS[n]['shape'] == 'fred':
+            need = sorted({c['vl'] for c in cs})
+            miss = [v for v in need if v not in vsl_tab]
+            if miss:
+                errors.append('fred avl without vsetvl table entry: %s' % miss[:5])
+            table = 'assoc_def 0 a [' + '; '.join('(%d, %d)' % (k, vsl_tab[k]) for k in need if k in vsl_tab) + ']'
+        text, cnt = C.op_file(n, V, cs, outs, table)
+        fn = 'Dt%d_%s.v' % (V, n.replace('__riscv_', 'rv_'))
+        open(os.path.join(cdir, fn), 'w').write(text)
+        files.append(fn)
+        ncases[n] = cnt
+    env = dict(os.environ)
+    def coq(f):
+        r = subprocess.run(['python3', '-I', COQC, '-Q', cdir, 'VektoRvv', f], cwd=cdir, capture_output=True, text=True, timeout=7200)
+        return f, r.returncode, (r.stdout + r.stderr)[-400:]
+    for f in ('RvvModel.v', 'DiffLib.v'):
+        fn, rc, msg = coq(f)
+        if rc:
+            errors.append('coqc %s: %s' % (fn, msg))
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        res = list(ex.map(coq, files))
+    bad = [(f, m) for f, rc, m in res if rc]
+    for f, m in bad:
+        errors.append('coq check failed: %s: %s' % (f, m))
+    total_lanes = sum(len(x) for lst in by_op.values() for c, x, y in lst)
+    summary = dict(vlen=V, seed=a.seed, cases=len(cases), ops=len(by_op), cases_per_op=ncases, hw_lane_values=total_lanes,
+                   qemu72_equals_qemu1113=same_72_11, tail_policy_diffs=ta_bad, retries=retries, coq_files=len(files),
+                   coq_failures=len(bad), errors=errors, seconds=round(time.time() - t0, 1))
+    json.dump(summary, open(D + '/summary.json', 'w'), indent=1)
+    print(json.dumps({k: v for k, v in summary.items() if k != 'cases_per_op'}))
+    sys.exit(1 if errors else 0)
+
+
+main()

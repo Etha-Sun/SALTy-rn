@@ -1,0 +1,220 @@
+{
+  "package": "f32-rmax-neon-u16-acc4-vs-rvv-u8v",
+  "schema": "vekto-package-v2",
+  "kernel": "XNNPACK f32-rmax: A = f32-rmax-neon-u16-acc4.c (AArch64 NEON), B = f32-rmax-rvv-u8v.c (RISC-V RVV 1.0, LMUL 8); benchmark/XNNPACK @ 867d5a34",
+  "xnnpack_commit": "867d5a34",
+  "sources": {
+    "impl/f32-rmax-neon-u16-acc4.c": {
+      "path": "impl/f32-rmax-neon-u16-acc4.c",
+      "sha256": "8358b1c4545b503af67eb847d808d70d961387c252cc63aafcebe850f184d44a",
+      "origin": "benchmark/XNNPACK/src/f32-rminmax/gen/f32-rmax-neon-u16-acc4.c (A)",
+      "xnnpack": "src/f32-rminmax/gen/f32-rmax-neon-u16-acc4.c"
+    },
+    "impl/f32-rmax-rvv-u8v.c": {
+      "path": "impl/f32-rmax-rvv-u8v.c",
+      "sha256": "67daf655d900e7112dd47dc8f4796f3412ca90711cd1c14844c6e26ea2dce26b",
+      "origin": "benchmark/XNNPACK/src/f32-rminmax/gen/f32-rmax-rvv-u8v.c (B)",
+      "xnnpack": "src/f32-rminmax/gen/f32-rmax-rvv-u8v.c"
+    },
+    "impl/f32-neon.h": {
+      "path": "impl/f32-neon.h",
+      "sha256": "5020ec15e9d657c010dd449481f3949f37c6dafa08ca82d73cb9ee3913275358",
+      "origin": "benchmark/XNNPACK/src/xnnpack/simd/f32-neon.h (header of A: xnn_loadu_f32, xnn_max_f32, xnn_set1_f32)",
+      "xnnpack": "src/xnnpack/simd/f32-neon.h"
+    }
+  },
+  "trees": {},
+  "tool": {
+    "rvv_ptr_lower_sha256": "6c61715975bced94361bf7c375935caf504f805d2682a8d4234abde521f68d13",
+    "config_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+    "config_neon_xc_sha256": "df022550459d936238843b8c981519476e0b7921cd89a7f2abfcff6cf224fab7",
+    "scan_goal_sha256": "618456bdf0efd018482eaf4b691e9a98bad4f650d67285262b4da4c0fc7234d5",
+    "scan_goal_origin": "build/e2e3-workers-20261106/w18-qcp-byvalue-audit/work/tools/scan_goal.py (supervisor, defect B1), copied verbatim",
+    "version": "rvv_ptr_lower 1.13.0 (copy of repository tools/rvv_ptr_lower: rvv_ptr_lower.py, config.json, config-neon-xc.json, stub-include, README; no symlinks: the tool resolves the toolchain and XNNPACK include paths through RVV_PTR_LOWER_REPO = repository root, which check.py finds by searching the ancestors of the package for tools/rvv_ptr_lower/rvv_ptr_lower.py)"
+  },
+  "lowering": [
+    {
+      "name": "rvv",
+      "input": "impl/f32-rmax-rvv-u8v.c",
+      "isa": "rvv",
+      "lowered_dir": "proof/lowered/rvv"
+    },
+    {
+      "name": "neon",
+      "input": "impl/f32-rmax-neon-u16-acc4.c",
+      "isa": "neon",
+      "lowered_dir": "proof/lowered/neon",
+      "mode": "shim-preprocessed unit (gcc -E -P -CC -nostdinc -I contracts/neon/include [+ impl/f32-neon.h as src/xnnpack/simd/f32-neon.h]) then rvv_ptr_lower --isa neon --preprocessed --config config-neon-xc.json --entry xnn_f32_rmax_ukernel__neon_u16_acc4 (X-C form, avoids QCP defect B1)"
+    }
+  ],
+  "environment_premises": {
+    "RVV": "frm = RNE; RVV 1.0 vsetvl non-deterministic three-segment model (vl = avl if avl <= VLMAX; vl in [ceil(avl/2), VLMAX] if VLMAX < avl < 2*VLMAX; vl = VLMAX otherwise), tail lanes arbitrary; VLEN checked: 128, 256, 512 with LMUL = 8, SEW = 32 (VLMAX = VLEN/4 lanes); floats as 32-bit lane bit patterns",
+    "NEON": "AArch64 little-endian; FPCR.RMode = RN (round to nearest even), FPCR.FZ = 0, FPCR.DN = 0 (default NaN off; FMAX returns the quieted input NaN)",
+    "x86": "not used",
+    "HVX": "not used"
+  },
+  "conditions": [
+    {
+      "id": "C-017",
+      "marker": "[VEKTO-C-017]",
+      "text": "no_nan(Init) && no_nan_list(X, batch >> 2): neither the initial maximum nor any input element is a NaN",
+      "basis": "LESSONS L1: neither kernel handles NaN; NEON FMAX propagates a NaN, RVV vfmax/vfredmax return the other operand, so any NaN gives implementation-defined results. XNNPACK test/rminmax.cc:62 uses a std::max reference over inputs and output[0]; inputs/initial values come from DatatypeGenerator<float> (src/xnnpack/buffer.h:973-978), which flushes NaN to 0.",
+      "original_result": "ORIGINAL kernels are NOT equivalent: batch=4, X=[1.0], Init=NaN gives A=NaN, B=1.0 (proof/bridge/Cex/Cex.v: original_kernels_not_equivalent; reproduced on the ORIGINAL kernels at C level by gate original_inequivalence_c_level: proof/lib/cexrun.py, proof/cex/harness.c, 198 cases on qemu-aarch64 (A) and qemu-riscv64 VLEN 128/256/512 x rvv_ta_all_1s false/true (B), results pinned in proof/cex/expected_results.json)",
+      "status": "awaiting user ruling P-NaN (marker kept; original-not-equivalent result stays the main result)"
+    }
+  ],
+  "limits": [
+    "Conditional result: the equivalence is proved under [VEKTO-C-017] no-NaN (awaiting ruling P-NaN); this is narrower than the original spec, which has no NaN restriction; the original kernels are not equivalent (NaN).",
+    "Both kernel units are the repository tool output (v1.13.0, rules R35/R36 and NEON X-C included) plus annotations only; no manual rewrite.",
+    "The NEON side is lowered from a shim-preprocessed translation unit: contracts/neon/include replaces <arm_neon.h>/<stddef.h>/<stdint.h>/<assert.h> and the XNNPACK headers common.h/microparams.h/reduce.h (value-preserving macros: XNN_INLINE = inline, XNN_UNLIKELY(c) = (!!(c)); the xnn_f32_default_params definition is the original one). arm_neon.h declares float32x4_t/float32x2_t as a struct of 32-bit lanes / uint64 and no intrinsic bodies (contracts are in decls.h).",
+    "The NEON wrappers xnn_max_f32, xnn_loadu_f32, xnn_set1_f32 and the static helper load_tail_reduce_minmax_f32 are ordinary functions with proved bodies (no forwarder shortcut); store-to-undef conversions in the VC proofs use the QCP library lemmas store_uint[64]_undef_store_uint[64].",
+    "qcp_assert is declared by the unit with Require c != 0 (assert(c) => qcp_assert(c)): every assert in the kernels becomes a proof obligation.",
+    "Partial correctness (QCP VC soundness), no termination theorem.",
+    "Intrinsics need no C body: contracts are the trusted ISA model, one shared library per ISA (intrinsic_contract_libraries), validated by differential tests (faithfulness evidence, not proof).",
+    "RVV contracts qcp_p_vle32_v_f32m8 / qcp_p_vle32_v_f32m1 / qcp_p_vfredmax_vs_f32m8_f32m1 quantify the tail lanes existentially (`exists T`): RVV 1.0 tail-agnostic nondeterminism; the defined lanes are functional. vsetvl is the relation vsetvl_rel.",
+    "The only non-library, non-proved primitive is qcp_bits32 (comparator): a bit-pattern read of a float, see primitives.",
+    "outputs_related is same_bits (identical bit pattern, or both NaN), stricter than numeric equality (+0 and -0 are different observations).",
+    "QCP 32-bit truncation of `while (a)` on size_t, name-capture defect and by-value-struct stale resource are QCP defects worked around (see REPORT.md).",
+    "QCP / Coq / AUXLib / SimpleC libraries are reused as installed (allowlisted axioms in proof/assumptions-allowlist.txt)."
+  ],
+  "tools": {
+    "qcp": "2.1.4",
+    "coq": "8.20.1",
+    "qcp_flags": "qcp --arch=64 --endian=little --no-float-finite-vc --no-exec-info"
+  },
+  "witness": {
+    "file": "proof/witness/NonEmpty.v",
+    "statement": "generated by proof/lib/gates.py from the hypotheses of the QCP goal equivalent_safety_wit_1 (= the Require of spec.c::equivalent)",
+    "instance": "batch = 4, X = [1.0], Init = 1.0, VLMAX = 32 (VLEN 128), vf = min(avl, 32); input at 40, out_neon at 44, out_rvv at 48"
+  },
+  "primitives": {
+    "qcp_bits32": {
+      "contract": "/*@ Require emp Ensure __return == bits_of_fp32(x) && emp */",
+      "note": "comparator.c: declaration only (no C body). Returns the 32-bit IEEE bit pattern of a float (QCP offers no float->bits cast in C). Its contract is the Coq function bits_of_fp32 of SimpleC FloatLib applied to the argument (functional, no existential); every other function reachable from equivalent is proved or a library intrinsic. FLAGGED for supervisor review."
+    }
+  },
+  "intrinsic_contract_libraries": {
+    "policy": "user decision 11-07: one shared contract library per ISA, functional contracts, named Coq lane functions differential-tested against the real instructions (gate intrinsic_difftest; per-run summary in <run>/difftest/summary.json)",
+    "neon": {
+      "isa": "AArch64 NEON (qemu-aarch64-static)",
+      "files": [
+        {
+          "path": "contracts/neon/decls.h",
+          "sha256": "7914464db2588089ea87a8d210a465b77877bfd4a3203a46f743808b50580739"
+        },
+        {
+          "path": "contracts/neon/frontend.h",
+          "sha256": "a78d2c31b8aa32423e25bd1b0aa12b95390bf73c9c159a2cbfe02756548e832a"
+        },
+        {
+          "path": "contracts/neon/Model.v",
+          "sha256": "18f245a0033124dd247c3b6236608941fb66c39bb609c30e04034079eddda4e3"
+        },
+        {
+          "path": "contracts/neon/NeonLanes.v",
+          "sha256": "4962ba0db56bfda7e7b2552f288f62a8703ca312506436dd4caa64021aa8b168"
+        },
+        {
+          "path": "contracts/neon/include/arm_neon.h",
+          "sha256": "c7d24daff6ea0a4f2db400c13e30a7aba921ed5988a259dfff97117803ff6948"
+        },
+        {
+          "path": "contracts/neon/include/assert.h",
+          "sha256": "7012f89f8ab7931d8be40da5fbdaded37066711c4df3b185a653690b85de99db"
+        },
+        {
+          "path": "contracts/neon/include/src/xnnpack/common.h",
+          "sha256": "ea195792f6b38d89ebbbc495429f881733e94e24fdda1c774df4d398225803c1"
+        },
+        {
+          "path": "contracts/neon/include/src/xnnpack/microparams.h",
+          "sha256": "4ece4f38e08c161c79f03dd0335b902c45a502ae430ef34f604805ecfee7fa33"
+        },
+        {
+          "path": "contracts/neon/include/src/xnnpack/reduce.h",
+          "sha256": "276e4b18f6642e31917a6575573bd2092a2b83e0cf49064ce30af0621f38ff6e"
+        },
+        {
+          "path": "contracts/neon/include/stddef.h",
+          "sha256": "6f335a2c3400f9e242688602ff2ff6d5d5521558980a3f8f12a18e4bea4b5419"
+        },
+        {
+          "path": "contracts/neon/include/stdint.h",
+          "sha256": "9a9a497c82624e6e39aa407d99405dff3d7b67cc2c832784287ac7e6c18ab045"
+        }
+      ],
+      "intrinsics": {
+        "qcpo_vmaxq_f32 / qcpo_vmax_f32": "FMAX Vd.4S / 2S: neon_fmax per lane (out-parameter form)",
+        "qcpo_vpmax_f32": "FMAXP Vd.2S: pack32 (neon_fmax l0 l1) (neon_fmax m0 m1)",
+        "qcpo_vget_lane_f32(.,0)": "lane32 v 0",
+        "qcpo_vld1q_f32 / qcpo_vld1q_dup_f32 / qcpo_vld1_f32 / qcpo_vld1_dup_f32": "bits of Znth (idx+i) (floats flushed with fz)",
+        "qcpo_vget_low_f32 / qcpo_vget_high_f32": "pack32 of lanes 0,1 / 2,3",
+        "qcp_copy_float32x4_t / qcp_copy_float32x2_t": "vector copy (dst undefined before, equal to src after)",
+        "xnn_max_f32 / xnn_loadu_f32 / xnn_set1_f32 / load_tail_reduce_minmax_f32 (original functions)": "proved bodies in the unit; the tail result is tail_red"
+      }
+    },
+    "rvv": {
+      "isa": "RISC-V RVV 1.0 (qemu-riscv64-static -cpu rv64,v=true,vlen=<VLEN>,vext_spec=v1.0), VLEN 128/256/512, rvv_ta_all_1s false and true",
+      "files": [
+        {
+          "path": "contracts/rvv/decls.h.in",
+          "sha256": "99753a383dd85c8e6dd2d619ea311dde5ffbc2a66b300e120e84b06732cdcb94"
+        },
+        {
+          "path": "contracts/rvv/frontend.h.in",
+          "sha256": "01667d4fa7de2e39b284ecc30a518d464488f8936bf5f111f6714d7fddc95cf4"
+        },
+        {
+          "path": "contracts/rvv/Model.v.in",
+          "sha256": "cd268a1e6ef301a8e5f9d34068e540057995c344fcb7655719b448be65c7f033"
+        },
+        {
+          "path": "contracts/rvv/RvvLanes.v",
+          "sha256": "ccd797f4471b9808a199c14d766d611862a71be66f2cc8e2b52d92ae2ec52553"
+        }
+      ],
+      "intrinsics": {
+        "vsetvl_e32m8": "vsetvl_rel (relation: RVV 1.0 three-segment model, checked per case by a Coq proof)",
+        "qcp_p_vle32_v_f32m8 / qcp_p_vle32_v_f32m1": "vle32_list vl L (tail lanes: exists T)",
+        "qcp_p_vfmax_vv_f32m8_tu": "vfmax_tu_list (rvv_fmax per lane, tail undisturbed)",
+        "qcp_p_vfredmax_vs_f32m8_f32m1": "vredmax_val (fold rvv_fmax over vl lanes onto the scalar element)",
+        "qcp_p_vfmv_f_s_f32m1_f32": "lane 0 as float"
+      }
+    },
+    "cex_c_level": {
+      "policy": "COMMON-RULES gate 3 (audit 11-09): the main result \"original not equivalent\" is re-run by the gate on the unmodified impl/ kernels: A compiled for aarch64 and run on qemu-aarch64, B compiled for riscv64 (+v) and run on qemu-riscv64 at VLEN 128/256/512 x rvv_ta_all_1s false/true; witness batch=4, X=[1.0], Init=NaN gives A = 7fc00000, B = 3f800000; every NaN case (NaN in Init or X, not all NaN) gives A NaN / B non-NaN; every NaN-free case is related (controls). QEMU 7.2 results are compared byte for byte with the shipped expected_results.json.",
+      "files": [
+        {
+          "path": "proof/cex/harness.c",
+          "sha256": "5740040938c3f518d555e5cb81e84c862c3812b5ff27335542ad6078936e01cf"
+        },
+        {
+          "path": "proof/cex/expected_results.json",
+          "sha256": "f3a2132a220977c330b09e4f8b2f48c11b09549b8df74fa61d7f601474a16d53"
+        },
+        {
+          "path": "proof/lib/cexrun.py",
+          "sha256": "ea55684ea2d4b91aeec6c9c8192ef939ea4e5204768a9e686d78ba0ef4a93d8f"
+        }
+      ]
+    },
+    "difftest_harness": [
+      {
+        "path": "proof/difftest/pool.h",
+        "sha256": "de7fe54df2dda36eb9e540f36f6ed4c1042dc62920aa778ad743bda864c1b025"
+      },
+      {
+        "path": "proof/difftest/neon_dt.c",
+        "sha256": "bb5f5a9d946a6dd261902356b1f4e0cd7ccd1fde3a8f2930b42e686903778459"
+      },
+      {
+        "path": "proof/difftest/rvv_dt.c",
+        "sha256": "ce909e13e4d2f5a3badea12a3e009f7f42794eb205033953e693e81b904092b0"
+      },
+      {
+        "path": "proof/lib/difftest.py",
+        "sha256": "c060da8ff6cbf936d78b7fa70f3f511f54a116f134e4cfb1e475e8773252ae2a"
+      }
+    ]
+  }
+}

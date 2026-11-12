@@ -1,0 +1,271 @@
+{
+ "package": "f32-vcopysign (E3-36), XNNPACK 867d5a34: NEON u8 / AVX u16 / HVX u128 whole kernels + spec.c::equivalent",
+ "layout": "v2",
+ "status": "all proofs and gates implemented; rule tool v1.14.0 (R43 replaces the former G6 draft step)",
+ "tool": {
+  "version": "rvv_ptr_lower 1.14.0",
+  "path": "tool/rvv_ptr_lower/rvv_ptr_lower.py",
+  "note": "in-package copy of the repository tools/rvv_ptr_lower v1.14.0 (sha256 pinned in files; check.py compares it with the repository copy); NEON: --isa neon --preprocessed --config config-neon-xc.json (config sha in files.tool_config_neon_xc) --entry <kernel> on the gcc -E unit of spec/unit-neon.c; AVX: --isa x86 --preprocessed on spec/unit-avx.c; HVX: --isa hvx on the original source"
+ },
+ "environment": {
+  "neon": {
+   "arch": "AArch64",
+   "FPCR.RMode": "RN",
+   "FPCR.FZ": 0,
+   "FPCR.DN": 0,
+   "XNN_EXTRA_BYTES": 16,
+   "evidence": "proof/difftest/run.py checks that the harness reads FPCR = 0 under qemu-aarch64"
+  },
+  "avx": {
+   "MXCSR": "RNE (round-to-nearest-even), DAZ/FTZ off",
+   "XNN_EXTRA_BYTES": 16,
+   "evidence": "proof/difftest/run_avx.py reads MXCSR in the harness"
+  },
+  "hvx": {
+   "__HVX_ARCH__": 66,
+   "vector_length_bytes": 128,
+   "XNN_EXTRA_BYTES": 128,
+   "size_t": "size_t is 32 bit on Hexagon; the proof models a 64-bit size_t (the batch values in range are identical: the kernels only take batch / 4 and compare with the 128-byte vector size; difftest runs the real 32-bit build)"
+  }
+ },
+ "sources": {
+  "src/f32-vcopysign/gen/f32-vcopysign-avx.c": {
+   "path": "impl/src/f32-vcopysign/gen/f32-vcopysign-avx.c",
+   "sha256": "79dfcd82ed3e798f54b4448ce878defdec8f96d5e21cd75622d4a6be5d5ce766"
+  },
+  "src/f32-vcopysign/gen/f32-vcopysign-hvx.c": {
+   "path": "impl/src/f32-vcopysign/gen/f32-vcopysign-hvx.c",
+   "sha256": "635ec1298402f8562097c73249023afd235438eb8f2fec988c6b14dc8d6c505b"
+  },
+  "src/f32-vcopysign/gen/f32-vcopysign-neon.c": {
+   "path": "impl/src/f32-vcopysign/gen/f32-vcopysign-neon.c",
+   "sha256": "3c3f5bc5c362f75c4fd553006e9971c06a96b6a518cb4d726f3fe12035381526"
+  },
+  "src/xnnpack/simd/f32-avx-base.h": {
+   "path": "impl/src/xnnpack/simd/f32-avx-base.h",
+   "sha256": "7ccd3bb622be82cd3fe86327f097ee933329d4973a27dab8947c29320d4f6b9f"
+  },
+  "src/xnnpack/simd/f32-avx.h": {
+   "path": "impl/src/xnnpack/simd/f32-avx.h",
+   "sha256": "8b3ab75d5e25947e6ab9e666cead4ee9e205b29689b0e0791c3ca7e2469267ec"
+  },
+  "src/xnnpack/simd/f32-neon.h": {
+   "path": "impl/src/xnnpack/simd/f32-neon.h",
+   "sha256": "5020ec15e9d657c010dd449481f3949f37c6dafa08ca82d73cb9ee3913275358"
+  }
+ },
+ "trees": {
+  "tool": {
+   "path": "tool",
+   "tree_sha256": "fd93c53022c060cd23dbf13c1cf64f11fca9d3ebca9629647863220d2a98f494"
+  },
+  "contracts_coq": {
+   "path": "contracts/coq",
+   "tree_sha256": "e03fe4b7524a1c2ed41a9974b48ff7f3bfd4b20ff226852800c87358b86ffc1e"
+  },
+  "contracts_c": {
+   "path": "contracts/c",
+   "tree_sha256": "3e6c503b7840b75e3709eaf4702bae4a579f319d747a5c0ac0a035b52c4f253d"
+  },
+  "contracts_include": {
+   "path": "contracts/include",
+   "tree_sha256": "5357b2e47d4cdccab921e212925d54e33a760e0abd154c19c50306669513a273"
+  },
+  "contracts_include_x86": {
+   "path": "contracts/include-x86",
+   "tree_sha256": "7d3f433dc5f2ebe92d6a41ed2b4436fbdefe7b7582e71f6be90b9ecbaada40d4"
+  },
+  "contracts_include_hvx": {
+   "path": "contracts/include-hvx",
+   "tree_sha256": "b2dd6df9a7de7ca256e4eaec594317fb79fa8f1dd4b28a595a9ddf6842bbff42"
+  },
+  "difftest": {
+   "path": "proof/difftest",
+   "tree_sha256": "53f90f60d9f8fd86a37c88c435b27a54cb5bf1ff4edd66025a227a5f2eab800f"
+  },
+  "bridge_libs": {
+   "path": "proof/bridge",
+   "tree_sha256": "ad62a6d6b6baef49dd0978a0ead91d01204ffa5a3859085cd709e8da90f58b35"
+  },
+  "manual_proofs": {
+   "path": "proof/manual",
+   "tree_sha256": "d306ebc5161fddb2e25d34717c3d856559128c1734a960fa2792ac827f8c026e"
+  },
+  "proof_lib": {
+   "path": "proof/lib",
+   "tree_sha256": "6eca8a10eb417adf8aa246ee06d14e9223e4d1cb6b0355189227066c8214b2a0"
+  },
+  "proof_c": {
+   "path": "proof/c",
+   "tree_sha256": "3685fb7291b4d18460e799b69262a08cadd92b4b725b788153c557d3c13524c7"
+  },
+  "proof_coq": {
+   "path": "proof/coq",
+   "tree_sha256": "089566fcf962c21abe24bed2bb2d82a12ff9d8937f0e132cc62f49ac305ca6df"
+  },
+  "proof_witness": {
+   "path": "proof/witness",
+   "tree_sha256": "f8bfe67f22d4b617cefa4a38ea44dfed0184cc04c76c95215881395594051e58"
+  },
+  "proof_tools": {
+   "path": "proof/tools",
+   "tree_sha256": "0d0af8cda890592340b3d6fbb12cc8737a1700ff3510a4ea47c3c2f1d3f8dff4"
+  },
+  "spec": {
+   "path": "spec",
+   "tree_sha256": "18f343513d6804057c3d4de3f62ebcb25b15dc954f21c70c0bd3d87813f5ca10"
+  }
+ },
+ "files": {
+  "tool_py": {
+   "path": "tool/rvv_ptr_lower/rvv_ptr_lower.py",
+   "sha256": "6c77a19e228a2aa81c48b4f7a8b389049a0a22391b25d9390ef63ff90e5fedd3"
+  },
+  "tool_config": {
+   "path": "tool/rvv_ptr_lower/config.json",
+   "sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69"
+  },
+  "tool_config_neon_xc": {
+   "path": "tool/rvv_ptr_lower/config-neon-xc.json",
+   "sha256": "df022550459d936238843b8c981519476e0b7921cd89a7f2abfcff6cf224fab7"
+  },
+  "allowlist": {
+   "path": "proof/assumptions-allowlist.txt",
+   "sha256": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc"
+  },
+  "spec_c": {
+   "path": "spec.c",
+   "sha256": "74ca7ea9e7ce21946d1a74b14df10f301c81ed721f5616ddf63c1e102bb0af87"
+  },
+  "hvx_deps": {
+   "path": "proof/lowered/hvx/deps.json",
+   "sha256": "c13bcb9e4efa862c89014aafe2b4708784aa3db8a611bc08bd59c6ec9771ae90"
+  }
+ },
+ "libraries": {
+  "neon": {
+   "path": "contracts/c/neon/qcpo_contracts.h",
+   "sha256": "d82385de82866fa544e47fb3ff4304d0b5cbd2be6830cc31a7aeb8a912fecf9c",
+   "functions": [
+    "qcp_copy_float32x4_t",
+    "qcp_vst1_f32",
+    "qcp_vst1_lane_f32",
+    "qcp_vst1q_f32",
+    "qcpo_vabsq_f32",
+    "qcpo_vandq_s32",
+    "qcpo_vdupq_n_f32",
+    "qcpo_vget_high_f32",
+    "qcpo_vget_low_f32",
+    "qcpo_vld1q_f32",
+    "qcpo_vorrq_s32",
+    "qcpo_vreinterpretq_f32_s32",
+    "qcpo_vreinterpretq_s32_f32",
+    "vbslq_f32",
+    "vcltq_s32",
+    "vdupq_n_f32",
+    "vget_high_f32",
+    "vget_low_f32",
+    "vld1q_f32",
+    "vmovq_n_s32",
+    "vmulq_f32",
+    "vreinterpretq_s32_f32",
+    "__assert_fail"
+   ],
+   "shim_headers": {
+    "contracts/include/arm_neon.h": "8cd7a7dc189efe3518a6b17ccd45f59f213bd963f459bcb8fe483273240f8d61",
+    "contracts/include/assert.h": "5e147e3731eef32b370dde927aefa29f417f030e9d8cff8c553ec755b38c05b8"
+   },
+   "lane_functions": "contracts/coq/AvxShim/NeonModel.v",
+   "difftest": "proof/difftest/run.py (qemu-aarch64)",
+   "note": "qcp_vst1q_f32 / qcp_vst1_f32 / qcp_vst1_lane_f32 / qcpo_vld1q_f32 ... are pure data movement (cells := lane values); __assert_fail (contracts/include/assert.h) has Require 0 != 0: every assert() of the original source becomes a proof obligation (G1)"
+  },
+  "x86": {
+   "path": "contracts/c/x86/decls.h.in",
+   "sha256": "7cd0f5a4c274925b5459361c2976d833d0831626b19a9966ee85c985a539e93a",
+   "functions": [
+    "qcp_copy___m128",
+    "qcp_copy___m256",
+    "qcpo__mm256_and_ps",
+    "qcpo__mm256_castps256_ps128",
+    "qcpo__mm256_castsi256_ps",
+    "qcpo__mm256_extractf128_ps",
+    "qcpo__mm256_loadu_ps",
+    "qcpo__mm256_loadu_si256",
+    "qcpo__mm256_maskload_ps",
+    "qcpo__mm256_or_ps",
+    "qcpo__mm256_set1_epi32",
+    "qcpo__mm256_set1_ps",
+    "qcpo__mm256_storeu_ps",
+    "qcpo__mm_movehl_ps",
+    "qcpo__mm_store_ss",
+    "qcpo__mm_storel_pi",
+    "qcpo__mm_storeu_ps",
+    "__assert_fail"
+   ],
+   "lane_functions": "contracts/coq/AvxX/AvxLists.v, AvxLanes.v, LaneBase.v",
+   "difftest": "proof/difftest/run_avx.py (gcc -mavx, real intrinsics)",
+   "note": "the xnn_* wrappers of f32-avx-base.h (and_f32, or_f32, abs, loadu, storeu, load_tail, store_tail) are NOT in the library: they have proved bodies in the AVX unit"
+  },
+  "hvx": {
+   "path": "contracts/include-hvx/qcp_hvx_ptr_ops.h",
+   "sha256": "2bbcf805d2cd667b336fdfd2a197a5c6d117c30a139a6a303e99385887835ba8",
+   "functions": [
+    "qcp_p_Q6_V_vsplat_R",
+    "qcp_p_copy_HVX_Vector",
+    "qcp_p_xnn_abs_f32",
+    "qcp_p_xnn_and_f32",
+    "qcp_p_xnn_load_tail_f32",
+    "qcp_p_xnn_loadu_f32",
+    "qcp_p_xnn_or_f32",
+    "qcp_p_xnn_store_tail_f32",
+    "qcp_p_xnn_storeu_f32",
+    "__assert_fail"
+   ],
+   "lane_functions": "contracts/coq/HvxX/HvxLists.v",
+   "difftest": "proof/difftest/run_hvx.py (qemu-hexagon, real xnn_* bodies of f32-hvx.h)",
+   "forwarders": {
+    "xnn_and_f32": {
+     "intrinsic": "Q6_V_vand_VV",
+     "preprocessed_intrinsic": "__builtin_HEXAGON_V6_vand_128B"
+    },
+    "xnn_or_f32": {
+     "intrinsic": "Q6_V_vor_VV",
+     "preprocessed_intrinsic": "__builtin_HEXAGON_V6_vor_128B"
+    }
+   },
+   "tested_original_bodies": [
+    "xnn_abs_f32",
+    "xnn_loadu_f32",
+    "xnn_storeu_f32",
+    "xnn_load_tail_f32",
+    "xnn_store_tail_f32"
+   ],
+   "forwarder_header": {
+    "path": "benchmark/XNNPACK/src/xnnpack/simd/f32-hvx.h",
+    "sha256": "624823846ac05d999f1ff0238adfc483ebf51dba2fd165cc34adf581d8a187f1"
+   },
+   "note": "the HVX pointer-form shim: bodyless functional contracts qcp_p_* of the tool-generated prototypes (qcp_hvx_ptr_ops.proto.h). xnn_and_f32 / xnn_or_f32 are trivial forwarders (mechanically checked: proof/lib/fwd_check.py).  xnn_abs_f32, xnn_loadu_f32, xnn_storeu_f32, xnn_load_tail_f32, xnn_store_tail_f32 are NOT trivial forwarders; they are bodyless contracts whose only faithfulness evidence is the differential test of the real wrapper bodies (gate hvx_wrapper_difftest; supervisor ruling 11-09: a body-carrying helper may be used as a bodyless contract when the difftest executes the original body)"
+  }
+ },
+ "conditions": [
+  {
+   "id": "C-016",
+   "status": "[VEKTO-C-016]",
+   "text": "mag and sign of `equivalent` hold batch/4 + 31 readable floats; every output holds batch/4 writable floats; batch > 0, batch % 4 == 0, non-null pointers.  Per-ISA guarantee: NEON +3 floats within XNN_EXTRA_BYTES = 16, AVX +7 within 16 bytes, HVX +31 within 128 bytes; the shared spec takes the union (31).  Each kernel contract also uses +31 (it holds with its own bound).",
+   "basis": "include/xnnpack.h:28-32 (XNN_EXTRA_BYTES), the kernels are declared XNN_OOB_READS; XNNPACK asserts batch != 0 and batch % sizeof(float) == 0"
+  },
+  {
+   "id": "C-018",
+   "status": "[VEKTO-C-018]",
+   "text": "mag, sign, output_neon, output_avx, output_hvx are pairwise disjoint (separating conjunction): in-place calls (output == input) are NOT covered by this specification.",
+   "basis": "supervisor notice NOTICE-C018"
+  },
+  {
+   "id": "C-env",
+   "status": "[VEKTO-C-环境]",
+   "text": "the AVX kernel reads the file-scope table mask_table_avx_f32[14] (-1 x7, 0 x7) of f32-avx-base.h; it is part of the AVX kernel contract and of `equivalent` (read-only, returned unchanged); the gate compares the table literal of the header with the Coq table.",
+   "basis": "impl/src/xnnpack/simd/f32-avx-base.h"
+  }
+ ],
+ "pending": []
+}

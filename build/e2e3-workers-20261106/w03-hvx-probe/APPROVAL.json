@@ -1,5 +1,5 @@
 {
-  "status": "approved (probe result, conditional): HVX s8-rmax fixed variant V-007 fully proven",
+  "status": "PROBE ONLY (not final): HVX s8-rmax V-007 meets the rmax spec; draft tool, H7 rewrite and ungated difftest (audit 2026-11-09)",
   "approved_utc": "2026-11-07T08:14:00Z",
   "what_is_proven": "lowered xnn_s8_rmax_ukernel__hvx_u256_acc2 with rule H7 (= XNN-004 fix, V-007) satisfies spec.c::equivalent (rmax of seed and all inputs, exact int8) on the full domain n>0; original A has UB for negative max, so the claim is for V-007 only",
   "supervisor_recheck": {
@@ -15,5 +15,8 @@
     "replace hvx_ptr_lower with unified tools/rvv_ptr_lower (--isa hvx, to be added by W05) plus manual-rewrites patches: P4 do-while workaround (user signs) and H7 as V-007 fix patch",
     "split HvxModel.v intrinsic contracts into the shared HVX contract library with per-function differential tables",
     "rerun check.py from a fresh dir after refactor"
+  ],
+  "notes": [
+    "2026-11-09 audit: package still uses draft tool proof/tool/hvx_ptr_lower.py (0.1-draft) and its H7 rewrite; per-intrinsic difftest evidence lives outside the package and is not gated. Remains a PROBE result, not a final E2/E3 result."
   ]
 }

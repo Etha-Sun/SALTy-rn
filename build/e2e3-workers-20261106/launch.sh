@@ -16,17 +16,20 @@ while [ $# -gt 0 ]; do
   esac
 done
 MODEL=${MODEL:-claude-sonnet-5-5}
-MEM=${MEM:-128G}
+MEM=${MEM:-256G}  # user 2026-11-07: larger verifier budget
 n=$(find "$W/runs" -mindepth 1 -maxdepth 1 -name "run*" 2>/dev/null | wc -l || true)
 RUN=$(printf '%s/runs/run%02d' "$W" $((n+1)))
 mkdir -p "$RUN" "$W/work"
 name=$(basename "$W")
+EFFORT="${EFFORT:-high}"  # user 2026-11-07: workers run at high effort
+export CLAUDE_EFFORT="$EFFORT"
 python3 -I - "$RUN/meta.json" "$name" "$MODEL" "$MEM" "$RESUME" "$MSG" <<'EOF'
 import json, sys, time, hashlib
 out, name, model, mem, resume, msg = sys.argv[1:]
 text = open(msg, 'rb').read()
 json.dump({'worker': name, 'model': model, 'memory_max': mem, 'resume': resume or None,
            'prompt_file': msg, 'prompt_sha256': hashlib.sha256(text).hexdigest(),
+           'effort': __import__('os').environ.get('CLAUDE_EFFORT'),
            'started_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}, open(out, 'w'), indent=2)
 EOF
 # Sandbox: Bash runs inside bubblewrap, writes confined to the worker dir (like codex workspace-write).
@@ -39,7 +42,7 @@ WEB=''
 SETTINGS='{"sandbox":{"enabled":true,"autoAllowBashIfSandboxed":true,"allowUnsandboxedCommands":false},"permissions":{"allow":["Read(//srv/home/yuechunsun/tools/lean/**)","Read(//tmp/**)"'"$WEB"']}}'
 export ZIG_GLOBAL_CACHE_DIR="$W/work/.zig-cache" ZIG_LOCAL_CACHE_DIR="$W/work/.zig-cache" TMPDIR="/tmp/vk-$(basename "$W")"
 mkdir -p "$TMPDIR"
-args=(-p --model "$MODEL" --permission-mode acceptEdits --settings "$SETTINGS" --output-format stream-json --verbose --debug-file "$RUN/debug.log"
+args=(-p --model "$MODEL" --effort "$EFFORT" --permission-mode acceptEdits --settings "$SETTINGS" --output-format stream-json --verbose --debug-file "$RUN/debug.log"
       --append-system-prompt "$(cat "$ROOT/COMMON-RULES.zh-CN.md")")
 [ -n "$RESUME" ] && args+=(--resume "$RESUME")
 cd "$W/work"

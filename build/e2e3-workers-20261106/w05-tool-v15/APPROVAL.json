@@ -1,12 +1,93 @@
 {
-  "status": "approved, v1.7.0 merged into tools/rvv_ptr_lower (uncommitted)",
-  "approved_utc": "2026-11-07T10:20:00Z",
-  "rounds": {"run02": "v1.5.0 merged", "run03": "v1.6.0 (R23) merged", "run04": "v1.7.0 (--isa hvx, R25 --entry, R26 lane-0) merged"},
-  "supervisor_recheck_run04": {
-    "dir": "rechecks/w05-v17",
-    "rule_tests": "73/73",
-    "regression_vs_repo_v16": "83 .c and all .h outputs identical after version-string normalization; rc identical on 75 inputs",
-    "not_rerun": "mutants17, hvx qemu differential (worker logs only)"
+ "status": "approved; repo at v1.13.0 (v1.10–v1.13 merged after supervisor rechecks); v1.14 in progress",
+ "approved_utc": "2026-11-07T12:10:00Z",
+ "rounds": {
+  "run02": "v1.5.0 merged",
+  "run03": "v1.6.0 (R23) merged",
+  "run04": "v1.7.0 (--isa hvx, R25 --entry, R26 lane-0) merged",
+  "run05": "v1.8.0 (R27 empty asm) merged"
+ },
+ "supervisor_recheck_run04": {
+  "dir": "rechecks/w05-v17",
+  "rule_tests": "73/73",
+  "regression_vs_repo_v16": "83 .c and all .h outputs identical after version-string normalization; rc identical on 75 inputs",
+  "not_rerun": "mutants17, hvx qemu differential (worker logs only)"
+ },
+ "repo_v16_backup": "rechecks/w05-v17/repo-v16-backup",
+ "supervisor_recheck_run05": {
+  "dir": "rechecks/w05-v18",
+  "rule_tests": "99/99",
+  "regression_vs_repo_v17": "all .c/.h identical after version normalization, rc identical",
+  "x86_targets": "velu avx2 lut4 u32 and vsigmoid avx rr2 u16: rc=0 with R27 events",
+  "not_rerun": "mutants18, x86 host differential (worker logs only)"
+ },
+ "repo_v17_backup": "rechecks/w05-v18/repo-v17-backup",
+ "v1.9": {
+  "status": "approved, merged into tools/rvv_ptr_lower (uncommitted)",
+  "when": "2026-11-07T16:55Z",
+  "recheck": "rechecks/w05-v19",
+  "tool_sha256": "44e2108815ca968becb37851a39e8e0938e0c3d2be2ce79975822e57dacb8e3e"
+ },
+ "v1.10": {
+  "status": "approved, merged into tools/rvv_ptr_lower (uncommitted)",
+  "when": "2026-11-07T22:45Z",
+  "recheck": "rechecks/w05-v110 (194/194 fixtures; RVV/NEON regression identical to v1.9 after version normalisation; 5 x86 kernels sha256 equal to worker report)",
+  "tool_sha256": "16d95282818eb4fc95c1624677ad5b940f62af02811dc64e1f982fb99179dfb0"
+ },
+ "v1.11": {
+  "status": "approved and merged into tools/rvv_ptr_lower (2026-11-08 04:42Z)",
+  "sha256": {
+   "rvv_ptr_lower.py": "2d3b75bb832151439fe9e1eab26bc0b4b6937527d404846cdd573d0146fe87ba",
+   "config.json": "ff9fd63fe98842544644a05d59d1571aa34472ed04d66fd741906036965eadce"
   },
-  "repo_v16_backup": "rechecks/w05-v17/repo-v16-backup"
+  "recheck": "rechecks/w05-v111: rule_tests 271/271; RVV35+NEON40 regression byte-identical to worker out-v111e; vs v1.10: only 20 NEON R29 kernels + RVV gemm/igemm (R23b) changed; x86 5 kernels sha256 identical to v1.10",
+  "semantic_evidence": "worker QEMU differentials (NEON R29 19/20 identical, igemm no harness; RVV gemm/igemm VLEN 128/256/512) not rerun by supervisor",
+  "repo_backup": "rechecks/w05-v111/repo-v110-backup; packages pinned to 1.10.0 use VEKTO_TOOL_DIR=rechecks/w05-v110/tool (byte-identical v1.10)",
+  "open": [
+   "real vabs --preprocessed still rejected (G5, v1.13)",
+   "qd8-f32-qc8w-igemm-minmax NEON has no upstream harness"
+  ]
+ },
+ "v1.12": {
+  "status": "approved and merged into tools/rvv_ptr_lower (2026-11-08 07:30Z)",
+  "sha256": {
+   "rvv_ptr_lower.py": "cea46c1cb57b2337ba6970fcc7629d7dbe3f4be079eb04702c1104b7f465145a",
+   "config.json": "267352191be4140b0c2e606b19a490313b30975dfe247b0f7ef38db5e41020db",
+   "config-neon-xc.json": "5b066e6ffacca38476169ecc62507002567e10466888af674ea0c98497a7d14b"
+  },
+  "recheck": "rechecks/w05-v112: rule_tests 285/285; default-config regression (RVV35+NEON40) byte-identical to v1.11; x86 5 kernels sha256 identical; with config-neon-xc.json the raw (non-preprocessed) NEON regression set is rejected 40/40 (R31 `__ret =`), as documented: NEON X-C needs --preprocessed shim units",
+  "b1_evidence": "w05-tool-v15/work/repro/evidence-vc.txt: after rewrite the duplicated output_pre |->_ is gone; W15 vcopysign NEON unit QCP rc=0 (123 s); W13 vtanh unit rewrite 0 rejections, QCP timeout 7200 s x2 (to be rerun by W13 with 14400 s)",
+  "repo_backup": "rechecks/w05-v112/repo-v111-backup",
+  "usage": "NEON packages: --isa neon --preprocessed --config config-neon-xc.json"
+ },
+ "v1.12.1": {
+  "status": "approved and merged (2026-11-08 08:55Z)",
+  "sha256": {
+   "rvv_ptr_lower.py": "930b533a166fa5d4469d6fbc7ff7f59f573a29d0db1788130e9a552420719d08"
+  },
+  "recheck": "rechecks/w05-v1121: rule_tests 301/301; vs v1.12 only NEON x32-packw-gemm-goi (while (k) -> while (k != 0)) and RVV f32-gemm-minmax (__builtin_expect(...) != 0) changed, in both default and neon-xc configs; x86 5 kernels identical; W21 AVX f32-rmax-avx-u32-acc4 rc=0 (25 rewrites)",
+  "repo_backup": "rechecks/w05-v1121/repo-v112-backup"
+ },
+ "v1.13": {
+  "merged": "2026-11-09 04:20Z",
+  "sha256": "6c61715975bced94361bf7c375935caf504f805d2682a8d4234abde521f68d13",
+  "recheck": "rechecks/w05-v113: rule_tests 341/341; RVV35+NEON40 default and neon-xc outputs byte-identical to v1.12.1; x86 6 kernels identical",
+  "rules": "R39 do-while(0) unwrap, R40 XNN_SIMD_CONST expansion, R41 table-driven macro-intrinsic fold, R42 vector multi-declarator split, R34, G1, G5",
+  "backup": "rechecks/w05-v113/repo-v1121-backup"
+ },
+ "v1_14": {
+  "status": "APPROVED_MERGED",
+  "time": "2026-11-09T09:55Z",
+  "sha256": "6c77a19e228a2aa81c48b4f7a8b389049a0a22391b25d9390ef63ff90e5fedd3",
+  "recheck": "rechecks/w05-v114/",
+  "backup": "rechecks/repo-v113-backup/",
+  "note": "rule fixtures 388/388; regression vs v1.13 only version strings + expected R45 velu diff"
+ },
+ "v1_15": {
+  "status": "APPROVED_MERGED",
+  "time": "2026-11-09T21:10Z",
+  "sha256": "93fa15c972378864846e036f61509520cf56819d6cdc75ce3d3b3cc4380edaf7",
+  "recheck": "rechecks/w05-v115/",
+  "backup": "rechecks/repo-v114-backup/"
+ }
 }

@@ -1,0 +1,38 @@
+{
+ "status": "approved: E2 f32-vsigmoid AVX rr2_p5_div_u16 (original) == RVV rr2_p5_div_u2v (generated target), VLEN 128/256/512, no conditions",
+ "approved_utc": "2026-11-08T04:20:00Z",
+ "supervisor_recheck": {
+  "dir": "rechecks/w10-final",
+  "command": "env-exec.sh python3 pkg/proof/check.py --jobs 32 --run-dir <fresh empty run/>",
+  "rc": 0,
+  "gates": "286 PASS / 0 FAIL; gate set identical to worker's logs/final.log (only the measured x86 QCP CPU time differs: 1508 s vs 1311 s, cap 1800 s)",
+  "tool": "repo rvv_ptr_lower 1.10.0 (no VEKTO_TOOL_DIR)",
+  "first_attempt": "rc=1: package references ../target-gen/ (frozen RVV target copy) outside the package; recheck dir supplied the copy (run-try1/, check-try1.log)"
+ },
+ "spec_review": "Require: batch != 0, batch % 4 == 0, three disjoint buffers of batch/4 floats (kernels' own asserts; no XNN_OOB_READS); Ensure: outputs_related = Forall2 (same bits or both NaN); conditions: none",
+ "b1_check": "no `where ...=&` call in the package (x86 X-C out-parameter form, RVV pointer form): not affected by QCP defect B1",
+ "follow_up": [
+  "move the frozen target-gen copy inside the package (self-contained)",
+  "x86 QCP CPU-time gate (1800 s) has ~16% margin under host load; consider raising before re-runs",
+  "HVX target for E2 (second target of the op) not started"
+ ],
+ "notes": [
+  "2026-11-09: C-018 applies (user decision P-alias): the spec covers only non-aliased buffers; XNNPACK supports and tests in-place calls (output == input) for this op, which the proof does not cover.",
+  "2026-11-09 audit: AVX contract gate is a substring test (qcp_spec.py:37); supervisor verified by hand that contract.txt equals the bridge contract of xnn_f32_vsigmoid_ukernel__avx_rr2_p5_div_u16 exactly (1 occurrence). Lane difftest gate only re-hashes outputs (does not regenerate DiffData.v). Follow-up: tighten both gates."
+ ],
+ "v3_proofs_recheck": {
+  "status": "PROOFS OK, PACKAGING PENDING",
+  "time": "2026-11-09T15:55Z",
+  "recheck": "rechecks/w10b/run (target-gen placed beside package)",
+  "result": "rc=0; B1 3004 VCs 0 dup",
+  "pending": "MSG-FIX2: make package self-contained"
+ },
+ "v3_audit_fix": {
+  "status": "APPROVED",
+  "time": "2026-11-09T23:15Z",
+  "package": "w10-e2-f32vsigmoid/work/f32-vsigmoid-v3 (self-contained, target-gen inside)",
+  "recheck": "rechecks/w10c/run (relocated, no sibling target-gen)",
+  "result": "rc=0 RESULT: PASS, failed_gates=[]; B1 3004 VCs 0 dup; qemu_crash_retries recorded"
+ },
+ "known_issue_nan_bits": "RECORDED, DEFERRED (user 2026-11-10): intrinsic contracts give QCP FloatLib NaN bits (0x7F800001) / operand-order-fixed NaN choice, unfaithful to hardware NaN bits; observation relation ignores NaN bits; no NaN-bit-reading op found by manual reading (not formalized). See PENDING-USER P-NaN-bits, w30/w31/w32 REPORT."
+}

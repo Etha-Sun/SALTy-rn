@@ -1,0 +1,27 @@
+{
+ "status": "approved: E3-33 family — s8-rmin, s8-rminmax, u8-rmin, u8-rmax, u8-rminmax: NEON A (original) == RVV B_fixed (_tu variant), VLEN 128/256/512; original RVV B != A (XNN-003 family, QEMU rvv_ta_all_1s counterexamples kept as main result)",
+ "approved_utc": "2026-11-08T05:05:00Z",
+ "supervisor_recheck": {
+  "dir": "rechecks/w17-final",
+  "command": "env-exec.sh python3 pkgs/<k>/proof/check.py --jobs 32 --run-dir <fresh empty>",
+  "rc": "0 for all 5",
+  "gates": "passed=true, 12/12 gates true (incl. original_counterexample, call_closure, nonemptiness_witness), 123-155 modules",
+  "note": "copied .vo/.glob/.aux deleted before recheck"
+ },
+ "b1_check": "W18 audit: 40 files, 0 duplicate-address LHS, 2 where-&-callees both PURE: not affected",
+ "spec_review": "no conditions in spec.c; tail lanes of RVV vle8/vredmax/min contracts are existential (tail-agnostic), same accepted exception as E3-33",
+ "open": [
+  "original A!=B is QEMU differential evidence (not a Coq theorem) for these 5 kernels",
+  "worker's gates.py fix for check_no_forbidden_text false positive on 'Axioms' library name: candidate for shared gates"
+ ],
+ "notes": [
+  "2026-11-09 audit: OK (engine-generated, counterexample gated). spec.c header says \"both unmodified\" while B is the _tu variant. RVV intrinsic contracts are trusted declarations with QEMU difftest only (TCB)."
+ ],
+ "v3_audit_fix": {
+  "status": "APPROVED",
+  "time": "2026-11-09T15:55Z",
+  "package": "w17-e3-rminmax-family/work/pkg-v3 (5 packages)",
+  "recheck": "rechecks/w17-run",
+  "result": "supervisor clean-dir rc=0 for all 5; B1 3952 VCs 0 dup"
+ }
+}

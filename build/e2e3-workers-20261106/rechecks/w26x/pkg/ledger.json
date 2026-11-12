@@ -1,0 +1,217 @@
+{
+ "conditions": {
+  "C-018-class": "input and the two outputs are pairwise disjoint (separating conjunction); in-place calls are not covered",
+  "C-022": "block_width >= 1 and block_height >= 1 (pthreadpool 2d_tile_2d passes min(tile, range-start) >= 1; transpose-config.c:51 tile_size = 32); pthreadpool source not in the repository",
+  "C-024": "PI + nin <= UINT64_MAX and PO + nout <= UINT64_MAX for input and both outputs (C11 6.5.6p8: one-past-the-end address exists)",
+  "XNN_OOB_READS": "input readable for nin = (bh-1)*is + 16*ceil(bw/4) bytes (both kernels are XNN_OOB_READS; XNN_EXTRA_BYTES = 16); number to be assigned by the supervisor",
+  "axioms": "the Print Assumptions allowlist is proof/assumptions-allowlist.txt (supervisor standard list); CNotation.addr_of_arrow_field_inv is forbidden"
+ },
+ "difftest_expected": {
+  "_ndO0": {
+   "cases": 56541,
+   "failing": 9,
+   "failing_tags": [
+    "D"
+   ],
+   "md5": "82057845d1feb24b2e53df24a3bebd4d"
+  },
+  "_ndO2": {
+   "cases": 56541,
+   "failing": 9,
+   "failing_tags": [
+    "D"
+   ],
+   "md5": "82057845d1feb24b2e53df24a3bebd4d"
+  },
+  "assertsO0": {
+   "cases": 56413,
+   "failing": 9,
+   "failing_tags": [
+    "D"
+   ],
+   "md5": "636336cecd63da74f6a60fb89938b52f"
+  },
+  "assertsO2": {
+   "cases": 56413,
+   "failing": 9,
+   "failing_tags": [
+    "D"
+   ],
+   "md5": "636336cecd63da74f6a60fb89938b52f"
+  }
+ },
+ "environment": {
+  "neon": "AArch64, little endian; the kernel only moves data (vld1q/vqtbl4q/vst1): no floating-point operation, FPCR irrelevant; the uninitialised fourth table register of the tail is modelled as an arbitrary value (R47 qcpo_vindet_u8x16: modelling assumption, not an equivalence rewrite)",
+  "qcp": "QCP 2.1.4, --arch=64 --endian=little --no-float-finite-vc --no-exec-info; Coq 8.20.1",
+  "tool": "rvv_ptr_lower 1.15.0 (R39 do{}while(0), R44 tuple scalarisation, R47 uninitialised vector; X-C form)",
+  "x86": "x86-64 with SSE2 (xmmintrin.h shim; _MM_TRANSPOSE4_PS from clang 20.1.2 xmmintrin.h:3157); data movement only, MXCSR irrelevant"
+ },
+ "intrinsic_contract_libs": {
+  "neon": {
+   "path": "contracts/neon/neon_xc.h",
+   "sha256": "bf8264d433199aa66cd4ff1bb581d50b4ba2e4e06a901c5a9857fda6fd304d33"
+  },
+  "x86": {
+   "path": "contracts/x86/sse_xc.h",
+   "sha256": "2327f610e1e5556cd8a999966c1b1720b04ac07cff24c116082ed587915d6038"
+  }
+ },
+ "manual_rewrites": {
+  "neon": {
+   "note": "manual-rewrites/01-02-bh-selfassign.md",
+   "note_sha256": "452248cda78115fad736c048e03e1d5fa8604957ccaea8a7f040f041e29fa9ca",
+   "patch": "manual-rewrites/01-neon-bh-selfassign.patch",
+   "patch_sha256": "7d07420c6fa54ba07adb3aec11e2ba3ebf06493abc7c80dd1607a198802fbe1b",
+   "signed": "user, 2026-11-09T20:40Z (supervisor notice SUPERVISOR-NOTICE-patch-signed.md)"
+  },
+  "sse": {
+   "note": "manual-rewrites/01-02-bh-selfassign.md",
+   "note_sha256": "452248cda78115fad736c048e03e1d5fa8604957ccaea8a7f040f041e29fa9ca",
+   "patch": "manual-rewrites/02-sse-bh-selfassign.patch",
+   "patch_sha256": "b2ba998c8c0f248aa2ca142308519e0d1aac0a1468230082579949b401179567",
+   "signed": "user, 2026-11-09T20:40Z (supervisor notice SUPERVISOR-NOTICE-patch-signed.md)"
+  }
+ },
+ "package": "E3-35: x32-transposec 4x4, NEON tbl128 (AArch64) versus SSE (x86), XNNPACK 867d5a344790802ee067be62f572c2e2722bf6fb",
+ "sources": {
+  "contracts/neon/neon_xc.h": {
+   "path": "contracts/neon/neon_xc.h",
+   "sha256": "bf8264d433199aa66cd4ff1bb581d50b4ba2e4e06a901c5a9857fda6fd304d33"
+  },
+  "contracts/x86/sse_xc.h": {
+   "path": "contracts/x86/sse_xc.h",
+   "sha256": "2327f610e1e5556cd8a999966c1b1720b04ac07cff24c116082ed587915d6038"
+  },
+  "impl/x32-transposec-4x4-aarch64-neon-tbl128.c": {
+   "path": "impl/x32-transposec-4x4-aarch64-neon-tbl128.c",
+   "sha256": "87c1e13408f7526fb4be25278bdd8c084f6e6f9fb8d0cae08e4bcfdb9aad52e8"
+  },
+  "impl/x32-transposec-4x4-sse.c": {
+   "path": "impl/x32-transposec-4x4-sse.c",
+   "sha256": "c0642bb051ff33118cdc6fcc636ccefaeeca613e5f421370dbd67f21b7060a67"
+  },
+  "kernel/xt_defs.h": {
+   "path": "kernel/xt_defs.h",
+   "sha256": "beb08601d5e4be4dad2b3cc0657193133a72d9e1ac77fd774f1826e3ec489b6b"
+  },
+  "manual-rewrites/01-02-bh-selfassign.md": {
+   "path": "manual-rewrites/01-02-bh-selfassign.md",
+   "sha256": "452248cda78115fad736c048e03e1d5fa8604957ccaea8a7f040f041e29fa9ca"
+  },
+  "manual-rewrites/01-neon-bh-selfassign.patch": {
+   "path": "manual-rewrites/01-neon-bh-selfassign.patch",
+   "sha256": "7d07420c6fa54ba07adb3aec11e2ba3ebf06493abc7c80dd1607a198802fbe1b"
+  },
+  "manual-rewrites/02-sse-bh-selfassign.patch": {
+   "path": "manual-rewrites/02-sse-bh-selfassign.patch",
+   "sha256": "b2ba998c8c0f248aa2ca142308519e0d1aac0a1468230082579949b401179567"
+  },
+  "proof/assumptions-allowlist.txt": {
+   "path": "proof/assumptions-allowlist.txt",
+   "sha256": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc"
+  },
+  "proof/bridge/contracts.json": {
+   "path": "proof/bridge/contracts.json",
+   "sha256": "97fab90db1ce13b089a376528db1fb84694be33c2de7414f335bc0117e02098a"
+  },
+  "proof/coq/VektoSpec/Observation.v": {
+   "path": "proof/coq/VektoSpec/Observation.v",
+   "sha256": "5d39a4a87f2fcf68461971ac563597f38d48cb734f00aa2898d344df978b4cf3"
+  },
+  "proof/gen/gen_auto.py": {
+   "path": "proof/gen/gen_auto.py",
+   "sha256": "46d8d0207ca40b6e89d22653e4ba6bdd075b918fb8175be1a40b6e4bb8579c94"
+  },
+  "proof/gen/gen_equiv.py": {
+   "path": "proof/gen/gen_equiv.py",
+   "sha256": "03da743e06880200ba87ad9cfe9426fc9f58388fcc06ebaeafe4535e75765ad5"
+  },
+  "proof/gen/gen_equiv_manual.py": {
+   "path": "proof/gen/gen_equiv_manual.py",
+   "sha256": "ac26b4333dca957d77c8c50f263cfba6b064f2589824d3f12f5139efdfa3259b"
+  },
+  "proof/gen/gen_manual.py": {
+   "path": "proof/gen/gen_manual.py",
+   "sha256": "51230b62f5e9ed3c5d1ab7634c5211a9034e0686a71072865117caea8a822937"
+  },
+  "proof/gen/gen_neon.py": {
+   "path": "proof/gen/gen_neon.py",
+   "sha256": "caac4b62897677d7859576f5c67ffdfe81a0ce1927fc524c036bc974ebade068"
+  },
+  "proof/gen/gen_sse.py": {
+   "path": "proof/gen/gen_sse.py",
+   "sha256": "acb458bfd83f501373c9f20a2e5e2b6e39c2f94e3cf7f5cdb697343aa018c78b"
+  },
+  "proof/gen/unit-neon.c": {
+   "path": "proof/gen/unit-neon.c",
+   "sha256": "cdf7152092c8dcb1bff71fdd7bf99017f2d17473e55a88b8dcf480b7f9aae15d"
+  },
+  "proof/gen/unit-sse.c": {
+   "path": "proof/gen/unit-sse.c",
+   "sha256": "161473aa55634882f39e7742eb386677397ce7fed14b3e527d0b79211d9b2730"
+  },
+  "proof/lib/scan_goal.py": {
+   "path": "proof/lib/scan_goal.py",
+   "sha256": "618456bdf0efd018482eaf4b691e9a98bad4f650d67285262b4da4c0fc7234d5"
+  },
+  "proof/witness/NonEmpty.v": {
+   "path": "proof/witness/NonEmpty.v",
+   "sha256": "bde36cc8c7cc72d23afbb54d4795ad537e28f14a7e929edf2151bf0c3f5a0dc9"
+  },
+  "spec.c": {
+   "path": "spec.c",
+   "sha256": "9bff85480693c450375fa1f83d13c8aadddc3ea5e078d8cd30bcc95c3ca90f3a"
+  },
+  "spec/observation.v": {
+   "path": "spec/observation.v",
+   "sha256": "5d39a4a87f2fcf68461971ac563597f38d48cb734f00aa2898d344df978b4cf3"
+  }
+ },
+ "tools": {
+  "config-neon-xc.json": {
+   "path": "tools/rvv_ptr_lower/config-neon-xc.json",
+   "sha256": "df022550459d936238843b8c981519476e0b7921cd89a7f2abfcff6cf224fab7"
+  },
+  "config.json": {
+   "path": "tools/rvv_ptr_lower/config.json",
+   "sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69"
+  },
+  "rvv_ptr_lower.py": {
+   "path": "tools/rvv_ptr_lower/rvv_ptr_lower.py",
+   "sha256": "93fa15c972378864846e036f61509520cf56819d6cdc75ce3d3b3cc4380edaf7"
+  }
+ },
+ "trees": {
+  "proof/coq/XtLib": {
+   "path": "proof/coq/XtLib",
+   "suffixes": [
+    ".v"
+   ],
+   "tree_sha256": "7c2320a35398b27a1d64fde275bf44d4185f00f915390aee3a131945f07311b8"
+  },
+  "proof/lowered": {
+   "path": "proof/lowered",
+   "tree_sha256": "0e729f76c62b55c6ee8e0b642fe7313a63989b7efa758b275d9051642fc1cb5e"
+  },
+  "proof/strategies": {
+   "path": "proof/strategies",
+   "tree_sha256": "94a2c45a37e987767c3936aff7756787db2341f4c118aa5167f1e0d02694949a"
+  },
+  "shim": {
+   "path": "shim",
+   "tree_sha256": "325046960f20d8beb058323396304d73cfceaf8beba91bec97d67d1f3e831c89"
+  }
+ },
+ "xnnpack": {
+  "neon": {
+   "path": "impl/x32-transposec-4x4-aarch64-neon-tbl128.c",
+   "sha256": "87c1e13408f7526fb4be25278bdd8c084f6e6f9fb8d0cae08e4bcfdb9aad52e8",
+   "xnnpack_path": "benchmark/XNNPACK/src/x32-transposec/x32-transposec-4x4-aarch64-neon-tbl128.c"
+  },
+  "sse": {
+   "path": "impl/x32-transposec-4x4-sse.c",
+   "sha256": "c0642bb051ff33118cdc6fcc636ccefaeeca613e5f421370dbd67f21b7060a67",
+   "xnnpack_path": "benchmark/XNNPACK/src/x32-transposec/x32-transposec-4x4-sse.c"
+  }
+ }
+}

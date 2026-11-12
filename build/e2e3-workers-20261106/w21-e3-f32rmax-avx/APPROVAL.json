@@ -1,0 +1,21 @@
+{
+ "status": "approved (conditional, C-017): E3-10 f32-rmax NEON u16-acc4 (original) == AVX u32-acc4 (original) when Init and X contain no NaN; original A != B on NaN kept as main result (Init=NaN, X=[1.0]: A=NaN, B=1.0)",
+ "approved_utc": "2026-11-09T07:50:00Z",
+ "supervisor_recheck": {
+  "dir": "rechecks/w21-final (pkg rechecks/w21-final-pkg)",
+  "rc": 0,
+  "gates": "12/12 incl. goal_scan_b1, original_inequivalence_cex, 29 modules"
+ },
+ "follow_up": [
+  "counterexample is model-level (Cex.v); gate a C/QEMU-level run of the original kernels (gate rule 3); move diff_kernels.json into the package",
+  "C-018 applies (no in-place)"
+ ],
+ "v3_audit_fix": {
+  "status": "APPROVED",
+  "time": "2026-11-09T14:25Z",
+  "package": "w21-e3-f32rmax-avx/work/pkg-v3",
+  "recheck": "rechecks/w21v3/run",
+  "result": "supervisor clean-dir rc=0, 13 gates true incl. original_inequivalence_c_level; B1 744 VCs 0 dup",
+  "packaging_note": "tools-vendor/root relative symlinks are depth-dependent; recheck run at equal depth"
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "status": "approved (conditional): E3-25 qs8-f32-vcvt NEON u32 (original) == AVX2 u16 (original) under C-007 (zero_point in int8), batch+7 readable input bytes (XNN_OOB_READS / XNN_EXTRA_BYTES), batch <= 2^61-1; original A != B kept as main result (zero_point outside [-32640,32640], e.g. zp=32641, x=-128)",
+ "approved_utc": "2026-11-08T08:40:00Z",
+ "supervisor_recheck": {
+  "dir": "rechecks/w16-final",
+  "command": "env-exec.sh python3 pkg/proof/check.py --jobs 32 --run-dir <fresh empty run/r1>",
+  "rc": 0,
+  "gates": "passed=true, 11/11 gates true, 98 modules",
+  "note": "copied .vo/.glob/.aux deleted before recheck; package vendors its own rule tool copy"
+ },
+ "b1_check": "scan_goal.py over all *_goal.v of the recheck run: 0 VCs with duplicate-address LHS",
+ "spec_review": "scale is any float incl. NaN/Inf; observation = numeric equality or both NaN; no NaN condition (independent of P-NaN)",
+ "notes": [
+  "partial correctness (no termination theorem), as for all QCP packages",
+  "qcp_copy___m* struct-copy primitives are the X-C contract-library entries (v1.10 design)",
+  "2026-11-09 audit: OK. qcp_vmulq_f32 contract claims canonical NaN (Flocq) which is false for NaN payloads on hardware; conclusion unaffected because the observation ignores NaN payload. Follow-up: weaken the contract to NaN-ness for NaN inputs."
+ ],
+ "v3_audit_fix": {
+  "status": "APPROVED",
+  "time": "2026-11-09T15:55Z",
+  "package": "w16-e3-qs8f32cvt/work/pkg-v3",
+  "recheck": "rechecks/w16v3/run",
+  "result": "supervisor clean-dir rc=0, passed, all gates true incl. original_inequivalence_c_level; B1 1984 VCs 0 dup",
+  "change": "NaN-product contracts made relational (more faithful); spec unchanged"
+ }
+}

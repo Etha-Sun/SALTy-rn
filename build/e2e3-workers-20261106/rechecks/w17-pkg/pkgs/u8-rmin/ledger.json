@@ -1,0 +1,333 @@
+{
+ "package": "u8-rmin-neon-u32-acc2-vs-rvv-u8v",
+ "schema": "vekto-package-v2",
+ "key": "u8-rmin",
+ "kernel": "XNNPACK u8-rmin: A = u8-rmin-neon-u32-acc2.c (AArch64 NEON), B = u8-rmin-rvv-u8v.c (RISC-V RVV); benchmark/XNNPACK @ 867d5a34",
+ "sources": {
+  "impl/u8-rmin-neon-u32-acc2.c": {
+   "path": "impl/u8-rmin-neon-u32-acc2.c",
+   "sha256": "7461c3706d7a35aa801d7734dfaf8a18d173970f58c22aeb6b5162a543cf3427",
+   "origin_path": "benchmark/XNNPACK/src/u8-rminmax/gen/u8-rmin-neon-u32-acc2.c",
+   "origin": "benchmark/XNNPACK/src/u8-rminmax/gen/u8-rmin-neon-u32-acc2.c @ 867d5a34 (byte-identical)"
+  },
+  "impl/u8-rmin-rvv-u8v.c": {
+   "path": "impl/u8-rmin-rvv-u8v.c",
+   "sha256": "f43c6e4480213ee7aad8d56bbc8fc6611f5ee7ceea7c420b3d58900eeb5e824a",
+   "origin_path": "benchmark/XNNPACK/src/u8-rminmax/gen/u8-rmin-rvv-u8v.c",
+   "origin": "benchmark/XNNPACK/src/u8-rminmax/gen/u8-rmin-rvv-u8v.c @ 867d5a34 (byte-identical)"
+  },
+  "impl/u8-neon.h": {
+   "path": "impl/u8-neon.h",
+   "sha256": "d22c3923cbae72efac16681545c0734144f8ee23a459e6c1e6bc9c44d1246302",
+   "origin_path": "benchmark/XNNPACK/src/xnnpack/simd/u8-neon.h",
+   "origin": "benchmark/XNNPACK/src/xnnpack/simd/u8-neon.h @ 867d5a34 (byte-identical)"
+  },
+  "variants/u8-rmin-rvv-u8v.tu.c": {
+   "path": "variants/u8-rmin-rvv-u8v.tu.c",
+   "sha256": "20b788658a813e85a6a63a27b4d6ea56775ecd8bf59f037815c0d8ce73b85ed9",
+   "origin": "V-006-style variant: B with the tail-agnostic accumulator update replaced by the tail-undisturbed `__riscv_v{min,max}[u]_vv_<t>m8_tu(acc, acc, vinput, vl)`; check.py verifies impl + b_tu.patch = variant"
+  },
+  "variants/b_tu.patch": {
+   "path": "variants/b_tu.patch",
+   "sha256": "7bfddfc3551e8fdbae6a06745a3c210d1b8c63bc4ae57984e851032e2dff4ed8",
+   "origin": "the patch defining the _tu variant"
+  }
+ },
+ "libraries": {
+  "files": [
+   {
+    "path": "lib/assumptions-allowlist.txt",
+    "sha256": "c2369f42801990cfd658bc1a6ee7b8ff25be1f9054ffc6773a7a9b32769b7668"
+   },
+   {
+    "path": "lib/cex/harness.c",
+    "sha256": "db58d4a6143b64bf49367d3695c44bc000b0713c732967b09510aee1bdee3c0d"
+   },
+   {
+    "path": "lib/cex/stub-include/pthreadpool.h",
+    "sha256": "4757b0bcd82a7bc8178873f0b5ff4ed4adedff8d6e12698f817b91582d3b1532"
+   },
+   {
+    "path": "lib/contracts/neon/decls.h",
+    "sha256": "dbfea136c623182b3eb66519c652b70c8cf70b6cef6b18e70f32c1ecb27b3644"
+   },
+   {
+    "path": "lib/contracts/neon/frontend.h",
+    "sha256": "a6c229c065a4b0f1037a73e571ba47da5b0436357b81a18f7d35e29cfa38012f"
+   },
+   {
+    "path": "lib/contracts/rvv/decls.h.in",
+    "sha256": "cdfea34df54332b1aea17abdab192aeafdcacd7ca5b23dd9310e0eef8a1ab4db"
+   },
+   {
+    "path": "lib/contracts/rvv/frontend.h.in",
+    "sha256": "d74cf5f42231ffd7f27d9124e8d329cff2661eaeff30870a3f5a938264ca2adb"
+   },
+   {
+    "path": "lib/contracts/rvv/Model.v.in",
+    "sha256": "9d0c61a3c21a970206df569ccdac10cda5482e4341fb0c4095907a7945b7b5ee"
+   },
+   {
+    "path": "lib/coq/Vspec.v",
+    "sha256": "c5bb0d46f58d22c9e7899b79fedcc304737a3c714286959a19622ebb32f8fe21"
+   },
+   {
+    "path": "lib/coq/NeonModel.v",
+    "sha256": "b29b940797447a07010f090fdfc27f28c95010a876dae36ca9230b70c128527e"
+   },
+   {
+    "path": "lib/coq/NeonLanes.v",
+    "sha256": "e3a182ccdeed231dcf89f8d76c3ab15be16bcdde5f97b77abd3fc46cc86b918f"
+   },
+   {
+    "path": "lib/coq/RvvLanes.v",
+    "sha256": "1443fd8a9fe764de6261fb25bd26c86e12a20e4ed95bcd2d8e692e33d38a53c4"
+   },
+   {
+    "path": "lib/difftest/neon_dt.c",
+    "sha256": "20b07aab2a985ff0ed96b468bf944c90efcd1171af0f0797088e5240f0f6c161"
+   },
+   {
+    "path": "lib/difftest/rvv_dt.c",
+    "sha256": "c8cec7640811e3dd412e83339f77035848c30b23862c858b098456f08a1b4b92"
+   },
+   {
+    "path": "lib/strategies/mod1.strategies",
+    "sha256": "237879ec5de2749eb9c3057dd4dee8fc56d15dc090c2cfec336c96f9ccc2df49"
+   },
+   {
+    "path": "lib/strategies/mod1_strategy_proof.v",
+    "sha256": "fcc08b4f21af46ff07dc0185c7d8e43084a50fc963821e36e256f949c9012c9c"
+   },
+   {
+    "path": "lib/strategies/neon_char.strategies",
+    "sha256": "50436fce1a80c81c1b49479407d1050ca77ac1f9c22fef96d3159c26ddea9d0b"
+   },
+   {
+    "path": "lib/strategies/neon_char_strategy_proof.v",
+    "sha256": "a70cbef91c844dff93bff502be57f54a52ee945b73f593614e0df88c86f8bcd9"
+   },
+   {
+    "path": "lib/strategies/neon_uchar.strategies",
+    "sha256": "5bc031ad035a97339bee346ad1760e880165ef0e1ff4fc115fd1a3f7e0d008c0"
+   },
+   {
+    "path": "lib/strategies/neon_uchar_strategy_proof.v",
+    "sha256": "735ae90db34ba93ad32ad9e2a317605b99b05ddd311a832a7981200866117804"
+   },
+   {
+    "path": "lib/strategies/rvv_char.strategies",
+    "sha256": "d7cb52d110052fcff728c3ce2a183a0375c272604849835f8a7a7604bf2fcea7"
+   },
+   {
+    "path": "lib/strategies/rvv_char_strategy_proof.v",
+    "sha256": "45d9c47ad3b5a71b66af430bc9f7708034eadc9d855f2996f323359e1b1443ac"
+   },
+   {
+    "path": "lib/strategies/rvv_uchar.strategies",
+    "sha256": "2e81d44c0be9cfb2d5db65a6f91ac5385714b3bae55921562b79c2e48c954925"
+   },
+   {
+    "path": "lib/strategies/rvv_uchar_strategy_proof.v",
+    "sha256": "f6e598e3210598d99a6af393b85967288a583cf98a843a4ecaae47f19ea28611"
+   },
+   {
+    "path": "lib/engine/bridgebody.py",
+    "sha256": "0253d4d0435065d2ba7e77921c6ad94e1803567e36b480c6befe1e376d1b06c4"
+   },
+   {
+    "path": "lib/engine/bridgegen.py",
+    "sha256": "68796ab4ab09670b999148298b394d3b83fa3c55d71f6bad2ff350722277a356"
+   },
+   {
+    "path": "lib/engine/cexgate.py",
+    "sha256": "6ec50a76ee7ae591b22b2ceb75dc645aaa2b0b96029e779c173dbd326cc387f5"
+   },
+   {
+    "path": "lib/engine/check_engine.py",
+    "sha256": "ff666ef537a48d9faf51bbca657fc8a4637570588b99b3b433c785f16007436d"
+   },
+   {
+    "path": "lib/engine/difftest.py",
+    "sha256": "16314b7cb2813004799345cd34f8b6634053c8b1eab2ca6856ada5d89c12ddee"
+   },
+   {
+    "path": "lib/engine/gates.py",
+    "sha256": "3634ce6eefad43c9521697fc20e03c681527c1266c36d348d98d91f539819576"
+   },
+   {
+    "path": "lib/engine/kdef.py",
+    "sha256": "b3500cec4764fbd035995afda1b92226a2466942c5fc84b12386c45bf06d47c1"
+   },
+   {
+    "path": "lib/engine/neonbody.py",
+    "sha256": "7b3bf4c90829e38399fe8307065b2e7f2eb2e112c466279bc9f31ddaefbe93cc"
+   },
+   {
+    "path": "lib/engine/neonbody2.py",
+    "sha256": "55ec918d86ec463313ab672051f82e773d9a12bd7fa67ec9ac28a3ce9ece317e"
+   },
+   {
+    "path": "lib/engine/parallel.py",
+    "sha256": "9049d00121a83d2fe25b4e30fb3b9df41013f5006814fe430fde69a5ab3b9ed2"
+   },
+   {
+    "path": "lib/engine/rvvbody.py",
+    "sha256": "e16d4ef6ad09782062ea0d848853b0095fa4a9b82a6dd9b38e1f95e325143c72"
+   },
+   {
+    "path": "lib/engine/rvvbody2.py",
+    "sha256": "3efb6554093d1e2bebe017bf3d8106377b72616a779116b37c4f68f3906082c4"
+   },
+   {
+    "path": "lib/engine/units_neon.py",
+    "sha256": "9bf7537b09463c897f5ebaf1fe7e3419341d7232968849a09c6ca09ace33b85c"
+   },
+   {
+    "path": "lib/engine/units_rvv.py",
+    "sha256": "5de627c896915b83e6774fc185441373bf29f30ac309bf0a0a9d2baa0ac9005d"
+   },
+   {
+    "path": "lib/engine/witness.py",
+    "sha256": "43271334d433b265f000c038018a1bb72d369ef9045590d315c168f32ad8e204"
+   }
+  ],
+  "note": "shared by the five packages of this family (work/lib); contract libraries per ISA are listed in intrinsic_contract_libraries"
+ },
+ "trees": {
+  "tools-vendor": {
+   "path": "tools-vendor/root/tools",
+   "tree_sha256": "d23dd69161712e54750d3f286b35727b54e787fc88044fccf13a1beac9c828b4",
+   "origin": "rvv_ptr_lower 1.14.0 vendored verbatim from repository tools/rvv_ptr_lower; the config paths resolve against the repository root"
+  }
+ },
+ "tool": {
+  "rvv_ptr_lower_sha256": "6c77a19e228a2aa81c48b4f7a8b389049a0a22391b25d9390ef63ff90e5fedd3",
+  "config_json_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+  "version": "rvv_ptr_lower 1.14.0 (repository tools/rvv_ptr_lower, merged v1.14.0; TOOLS-114-READY.md sha256 6c77a19e...)"
+ },
+ "lowering": [
+  {
+   "name": "neon",
+   "input": "impl/u8-rmin-neon-u32-acc2.c",
+   "isa": "neon",
+   "lowered_dir": "proof/lowered/neon"
+  },
+  {
+   "name": "rvv-orig",
+   "input": "impl/u8-rmin-rvv-u8v.c",
+   "isa": "rvv",
+   "lowered_dir": "proof/lowered/rvv-orig"
+  },
+  {
+   "name": "rvv-tu",
+   "input": "variants/u8-rmin-rvv-u8v.tu.c",
+   "isa": "rvv",
+   "lowered_dir": "proof/lowered/rvv-tu"
+  }
+ ],
+ "environment_premises": {
+  "RVV": "frm = RNE (irrelevant: integer-only kernel); RVV 1.0 vsetvl non-deterministic three-section model; tail lanes arbitrary; VLEN checked: 128, 256, 512 with LMUL = 8 for e8 (VLMAX = VLEN lanes)",
+  "NEON": "AArch64; FPCR.RMode = RN, FPCR.FZ = 0 (not used: integer-only kernel); little-endian",
+  "x86": "not used",
+  "HVX": "not used"
+ },
+ "conditions": [],
+ "conditions_note": "No condition beyond the original input domain was added. Input domain of spec.c::equivalent: 0 < n <= INT64_MAX, the n input bytes readable, the writable output cell(s) of both kernels hold the same initial value(s) (the reduction accumulates onto the output); every int8/uint8 value allowed for input and initial values.",
+ "program_variants": {
+  "V-006-tu": {
+   "what": "B_fixed = B with the tail-agnostic accumulator update replaced by the tail-undisturbed `_tu` intrinsic with vd == vs2",
+   "why": "Original B is NOT equivalent to A (XN-003 family): the accumulator is updated with a tail-agnostic vmin/vmax; the final reduction covers vlmax lanes (= vl of the first chunk), but a later shorter chunk (batch = k*VLMAX + r, 0 < r < VLMAX) makes lanes [r, vlmax) tail elements, which RVV 1.0 allows to be all-ones. The original conclusion A != B stays (gate original_counterexample, QEMU rvv_ta_all_1s=true, VLEN 128/256/512); the Coq proof is for the _tu variant only.",
+   "status": "needs supervisor review (L1)"
+  }
+ },
+ "observation": "spec/observation.v: outputs_related x y := x = y (int8/uint8 values as Z; integer-exact).",
+ "rule_requests": {
+  "R23": "NEON: `*input++` as an expression statement / initializer: handled by rvv_ptr_lower 1.14.0 (`input += 1;` form) -- no manual rewrite; no new rule needed."
+ },
+ "limits": [
+  "Original B is NOT equivalent to A (gate original_counterexample); the Coq proofs are A == B_fixed (the _tu variant) at VLEN 128/256/512.",
+  "Partial correctness (QCP VC soundness), no termination theorem.",
+  "Intrinsics need no C bodies: their contracts are the trusted ISA model (one shared library per ISA), validated by differential tests against the real instructions (evidence, not proof).",
+  "RVV contracts quantify the tail lanes existentially (RVV 1.0 tail-agnostic nondeterminism; defined lanes are functional); vsetvl is the relation vsetvl_rel (three-section model). Flagged for supervisor review.",
+  "The _tu contract requires vd == vs2; the kernel calls it only in that form.",
+  "QCP / Coq / AUXLib / SimpleC libraries are reused as installed (allowlisted axioms in lib/assumptions-allowlist.txt)."
+ ],
+ "tools": {
+  "qcp": "2.1.4",
+  "coq": "8.20.1",
+  "qcp_flags": "qcp --arch=64 --endian=little --no-float-finite-vc --no-exec-info"
+ },
+ "witness": {
+  "file": "proof/witness/NonEmpty.v",
+  "statement": "generated by lib/engine/gates.py from the hypotheses of the QCP goal equivalent_safety_wit_1 (= the Require of spec.c::equivalent)",
+  "instance": "n = 2, input at 1000, out_neon = 2000, out_rvv = 3000 (see proof/witness/NonEmpty.v)"
+ },
+ "intrinsic_contract_libraries": {
+  "policy": "user decision 11-07: intrinsics need no C body and no body proof; one shared contract library per ISA; functional contracts; every named Coq function is difftested against the real instruction (gate intrinsic_difftest)",
+  "neon": {
+   "isa": "AArch64 NEON (qemu-aarch64-static)",
+   "files": [
+    {
+     "path": "lib/contracts/neon/decls.h",
+     "sha256": "dbfea136c623182b3eb66519c652b70c8cf70b6cef6b18e70f32c1ecb27b3644"
+    },
+    {
+     "path": "lib/contracts/neon/frontend.h",
+     "sha256": "a6c229c065a4b0f1037a73e571ba47da5b0436357b81a18f7d35e29cfa38012f"
+    },
+    {
+     "path": "lib/coq/NeonModel.v",
+     "sha256": "b29b940797447a07010f090fdfc27f28c95010a876dae36ca9230b70c128527e"
+    },
+    {
+     "path": "lib/coq/NeonLanes.v",
+     "sha256": "e3a182ccdeed231dcf89f8d76c3ab15be16bcdde5f97b77abd3fc46cc86b918f"
+    },
+    {
+     "path": "lib/coq/Vspec.v",
+     "sha256": "c5bb0d46f58d22c9e7899b79fedcc304737a3c714286959a19622ebb32f8fe21"
+    }
+   ]
+  },
+  "rvv": {
+   "isa": "RISC-V RVV 1.0 (qemu-riscv64-static -cpu rv64,v=true,vlen=<VLEN>,vext_spec=v1.0), VLEN 128/256/512",
+   "files": [
+    {
+     "path": "lib/contracts/rvv/decls.h.in",
+     "sha256": "cdfea34df54332b1aea17abdab192aeafdcacd7ca5b23dd9310e0eef8a1ab4db"
+    },
+    {
+     "path": "lib/contracts/rvv/frontend.h.in",
+     "sha256": "d74cf5f42231ffd7f27d9124e8d329cff2661eaeff30870a3f5a938264ca2adb"
+    },
+    {
+     "path": "lib/contracts/rvv/Model.v.in",
+     "sha256": "9d0c61a3c21a970206df569ccdac10cda5482e4341fb0c4095907a7945b7b5ee"
+    },
+    {
+     "path": "lib/coq/RvvLanes.v",
+     "sha256": "1443fd8a9fe764de6261fb25bd26c86e12a20e4ed95bcd2d8e692e33d38a53c4"
+    },
+    {
+     "path": "lib/coq/Vspec.v",
+     "sha256": "c5bb0d46f58d22c9e7899b79fedcc304737a3c714286959a19622ebb32f8fe21"
+    }
+   ]
+  },
+  "difftest_harness": [
+   {
+    "path": "lib/difftest/neon_dt.c",
+    "sha256": "20b07aab2a985ff0ed96b468bf944c90efcd1171af0f0797088e5240f0f6c161"
+   },
+   {
+    "path": "lib/difftest/rvv_dt.c",
+    "sha256": "c8cec7640811e3dd412e83339f77035848c30b23862c858b098456f08a1b4b92"
+   },
+   {
+    "path": "lib/engine/difftest.py",
+    "sha256": "16314b7cb2813004799345cd34f8b6634053c8b1eab2ca6856ada5d89c12ddee"
+   }
+  ]
+ }
+}

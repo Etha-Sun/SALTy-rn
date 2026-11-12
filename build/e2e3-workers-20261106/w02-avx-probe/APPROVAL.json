@@ -1,0 +1,29 @@
+{
+ "status": "approved (conditional, C-018, C-020): E3-22 f32-vlrelu NEON u8 == AVX u16 (v3, repo tool v1.13, no private tools)",
+ "when": "2026-11-07T21:40Z",
+ "recheck": "rechecks/w02-e3-22 (fresh run dir, --jobs 32, rc=0, 7 gates true, passed=true; allowlist entries identical to assumptions-allowlist.STANDARD.txt, comments differ)",
+ "conditions": [
+  "C-015: input readable for batch/4+3 floats (XNN_OOB_READS, covered by XNN_EXTRA_BYTES=16)"
+ ],
+ "why_conditional": "built with the worker-local tool copy 1.6.0+R24+R25 and local profile --isa x86neon, not the unified tools/rvv_ptr_lower. R24 is now part of X-C (v1.10, W05); R25 is superseded by R29 (to be enabled for NEON); x86neon not adopted. Regenerate with the unified tool after v1.10 (+ R29 for NEON) and rerun check.py before counting as final.",
+ "review_items": {
+  "R24": "approved as part of X-C",
+  "R25": "superseded by R29",
+  "x86neon": "not adopted",
+  "rvalue_expr_equiv": "already in STANDARD allowlist",
+  "xnnpack_stub_headers": "accepted: compared line-by-line with XNNPACK 867d5a34 (only XNN_UNLIKELY drops __builtin_expect, value-preserving)",
+  "batch/4+3": "adopted as C-015"
+ },
+ "notes": [
+  "2026-11-09: C-018 applies (user decision P-alias): the spec covers only non-aliased buffers; XNNPACK supports and tests in-place calls (output == input) for this op, which the proof does not cover.",
+  "2026-11-09 audit: lowering uses unapproved private tool 1.6.0+R24+R25-PROPOSED with local --isa x86neon profile; difftest not part of the gate. Result is PROVISIONAL until regenerated with the repo tool (>= v1.13, neon-xc) and difftest added to check.py."
+ ],
+ "status_before_v3": "PROVISIONAL (not final): E3-22 f32-vlrelu NEON u8 == AVX u16 under C-015/C-018; must be regenerated with the unified repo tool and difftest gated (audit 2026-11-09)",
+ "v3": {
+  "time": "2026-11-09T12:07Z",
+  "package": "w02-avx-probe/work/e3-22-v3",
+  "recheck": "rechecks/w02-v3-run",
+  "result": "supervisor clean-dir check.py --jobs 32 rc=0, 11 gates true; B1 1194 VCs 0 dup; no addr_of_arrow_field_inv"
+ },
+ "known_issue_nan_bits": "RECORDED, DEFERRED (user 2026-11-10): intrinsic contracts give QCP FloatLib NaN bits (0x7F800001) / operand-order-fixed NaN choice, unfaithful to hardware NaN bits; observation relation ignores NaN bits; no NaN-bit-reading op found by manual reading (not formalized). See PENDING-USER P-NaN-bits, w30/w31/w32 REPORT."
+}

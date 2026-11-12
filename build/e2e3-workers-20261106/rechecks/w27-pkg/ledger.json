@@ -1,0 +1,202 @@
+{
+ "package": "f32-vcmul: A = NEON u8 (AArch64) vs B = FMA3 u16 (x86); `equivalent` is REFUTED (proof/bridge/Cex.v)",
+ "xnnpack_commit": "867d5a344790802ee067be62f572c2e2722bf6fb",
+ "xnnpack_headers": {},
+ "sources": {
+  "impl/f32-vcmul-neon-u8.c": {
+   "path": "impl/f32-vcmul-neon-u8.c",
+   "sha256": "4bce2e3084b2a80fade4ece87cf4ea30878a14f50041bc09408fc92289738074",
+   "xnnpack_path": "src/f32-vcmul/gen/f32-vcmul-neon-u8.c"
+  },
+  "impl/f32-vcmul-fma3-u16.c": {
+   "path": "impl/f32-vcmul-fma3-u16.c",
+   "sha256": "d716807a17b7e1f71dc59a082701964bd8c178f108d00bd66a6620d883cd48de",
+   "xnnpack_path": "src/f32-vcmul/gen/f32-vcmul-fma3-u16.c"
+  },
+  "spec.c": {
+   "path": "spec.c",
+   "sha256": "b45db049fdee9cb40f92bcb94c309cd80ce1a9dd39410101b76df1bcd2e9f609"
+  },
+  "spec/observation.v": {
+   "path": "spec/observation.v",
+   "sha256": "f57910135b78bfad7029b3562a61cf3ff0a951da1da6a62104ea295f2ccadd72"
+  },
+  "proof/bridge/bridge.c": {
+   "path": "proof/bridge/bridge.c",
+   "sha256": "509bb8621b86ccc7ec356f7b3bc38f602acbff3e39975853a82fbb8d570c93c1"
+  },
+  "proof/check.py": {
+   "path": "proof/check.py",
+   "sha256": "fbc660ef1f511dfc99d786f64a7e412ca1d747003becfc75c36db92c81aaf373"
+  },
+  "proof/assumptions-allowlist.txt": {
+   "path": "proof/assumptions-allowlist.txt",
+   "sha256": "46d3357cfc5b57e3930508c27fbf91e900fe3b801e89a777cf4d7201c8281cb9"
+  }
+ },
+ "trees": {
+  "contracts": {
+   "path": "contracts",
+   "tree_sha256": "b2d86573fe93ab459cb73457df1cb87e3e41aedc2b3c188e1eed6a91a1d11923"
+  },
+  "proof/lib": {
+   "path": "proof/lib",
+   "tree_sha256": "52e47a224cd40a5c8857cd888e896d053b476c6694d7fbdfa2823a3bbfc8746a"
+  },
+  "proof/c": {
+   "path": "proof/c",
+   "tree_sha256": "8d68db6722a8348e4dec97474e37b186b313388b8447f06e1b601c7ee1ac3dcc"
+  },
+  "proof/coq": {
+   "path": "proof/coq",
+   "tree_sha256": "474b3dd4d87f544b897a2b4ec286df0b7f8fa6d0938ccd225a0ae3f282a81e99"
+  },
+  "proof/bridge": {
+   "path": "proof/bridge",
+   "tree_sha256": "c4c02a975a6147cc6b79cffe15a8c758bcab1d781e792eea6aeccb27a5317f99"
+  },
+  "proof/witness": {
+   "path": "proof/witness",
+   "tree_sha256": "24b5f6f80e6d6fedb162053c8569df74e9e7804b01459e4260b54f76153d1add"
+  },
+  "spec": {
+   "path": "spec",
+   "tree_sha256": "3ac4843ccc569a3125e3743d800fbb5fc566ca2aee59aa059de11a148bbb3151"
+  },
+  "tools-vendor": {
+   "path": "tools-vendor",
+   "tree_sha256": "62a0ed3f88b376eebd0c903aaaca2791de42168290d32639a10d9a8028479ba3"
+  }
+ },
+ "tool": {
+  "rvv_ptr_lower_sha256": "930b533a166fa5d4469d6fbc7ff7f59f573a29d0db1788130e9a552420719d08",
+  "repo_tool_sha256_at_vendoring": "6c61715975bced94361bf7c375935caf504f805d2682a8d4234abde521f68d13",
+  "configs": {
+   "tools-vendor/rvv_ptr_lower/config.json": "267352191be4140b0c2e606b19a490313b30975dfe247b0f7ef38db5e41020db",
+   "tools-vendor/rvv_ptr_lower/config-neon-xc.json": "5b066e6ffacca38476169ecc62507002567e10466888af674ea0c98497a7d14b"
+  },
+  "rules_used": "x86: --isa x86 (default config); neon: --isa neon with config-neon-xc.json (X-C: by-reference callee parameters)"
+ },
+ "environment": {
+  "x86": "MXCSR = RNE (round to nearest even), DAZ = 0, FTZ = 0; compiled -mavx with shim headers (intrinsics are modelled by the shared contract library contracts/x86)",
+  "aarch64": "AArch64 (A64), FPCR.RMode = RN, FZ = 0, DN = 0, AH = 0 (default FPCR of qemu-aarch64 user mode)",
+  "fp_contraction": "NEON side: vmlaq_f32/vmlsq_f32 are modelled with the source-level meaning a + b*c with a rounded product (compilation premise -ffp-contract=off); clang defaults would fuse them. x86 side: the FMA3 kernel uses explicit _mm256_fmadd/fnmadd, which ARE fused (single rounding); this is the source of the refutation",
+  "headers": "the kernels include only <assert.h>/<stddef.h>/<stdint.h>/<immintrin.h> or <arm_neon.h> and src/xnnpack/{common,microparams,vbinary}.h; all are resolved to the shim headers in proof/lib/shim*/include (first on the include path, hashed in the proof/lib tree), so no XNNPACK header is read (xnnpack_headers is empty); the shim common.h only defines the macros the kernels use (XNN_OOB_READS, XNN_UNLIKELY, XNN_INLINE, XNN_ALIGN, ...)",
+  "abi": "LP64, little endian (qcp --arch=64 --endian=little); size_t = 64 bit unsigned"
+ },
+ "intrinsic_libraries": {
+  "x86": {
+   "decls": {
+    "path": "contracts/x86/decls.h.in",
+    "sha256": "1ec8b2946ee2290601785a2d0ea23cd50b696d72c9e4bedcb30c411832a2a45c"
+   },
+   "lanes": [
+    {
+     "path": "contracts/x86/lanes/LaneBase.v",
+     "sha256": "7d4bcf2f4fa5040dd884651ce109d29bb04891ceb07ad83f672fba50a49311c6"
+    },
+    {
+     "path": "contracts/x86/lanes/AvxLanes.v",
+     "sha256": "220b7b72a9b890ea9fd378e8e2528e599a59b9f6bf49528a5d67f283477a9608"
+    },
+    {
+     "path": "contracts/x86/lanes/AvxLists.v",
+     "sha256": "cd5542dbecab169e89719a12079c2f9f9a40786e7b1526f03f1b866e5be065b9"
+    }
+   ]
+  },
+  "aarch64": {
+   "decls": {
+    "path": "contracts/neon/decls.h.in",
+    "sha256": "1f52463426932cd31129729e5add52a08d10dd7d81cd305986e88f494bbd2a99"
+   },
+   "lanes": [
+    {
+     "path": "contracts/neon/lanes/NeonLanes.v",
+     "sha256": "93a3b2b1b6f36fd099d5f963f3cb5bb57fe9aa8d4d2352608b3a0722d765184e"
+    },
+    {
+     "path": "contracts/neon/lanes/NeonLists.v",
+     "sha256": "b4b2bfe25b71bbe0f5c06d3724b9b5320617ae6f2e4ef89a1856eac80441d40a"
+    }
+   ]
+  }
+ },
+ "difftest": {
+  "avx": {
+   "dt_out_sha256": "08ec4b8d5290fb5c331f70d67f9e556a850137767f145474360f5f680dd1b539",
+   "cases": {
+    "sqrt_list": 25600,
+    "loadu256": 200,
+    "cast256_128": 200,
+    "extractf128_hi": 200,
+    "movehl": 200,
+    "storeu256": 200,
+    "storeu128": 200,
+    "storel_pi": 200,
+    "store_ss": 200,
+    "loadu_si256_table": 7,
+    "maskload_rand": 200,
+    "maskload_prefix": 1800,
+    "mul256": 19800,
+    "mul128": 13800,
+    "add128": 19800,
+    "sub128": 19800,
+    "fmadd256": 19800,
+    "fnmadd256": 19800,
+    "loadu_f256": 1122,
+    "loadu_f128": 1386
+   },
+   "total_cases": 144515,
+   "arith_cases": 112800
+  },
+  "neon": {
+   "dt_out_sha256": "89c260fb7675192e7333228fb6e502cfdc295ef3678a4b882fa7d972fc238ce8",
+   "cases": {
+    "sqrt_list": 13600,
+    "ld1q": 400,
+    "st1q": 400,
+    "st1_low": 400,
+    "st1_high": 400,
+    "st1_lane0_low": 400,
+    "st1_lane0_high": 400,
+    "get_low": 400,
+    "get_high": 400,
+    "mul": 20000,
+    "mla": 20000,
+    "mls": 20000,
+    "ld1q_at": 1386
+   },
+   "total_cases": 78186,
+   "arith_cases": 60000
+  }
+ },
+ "conditions": [
+  {
+   "id": "C1",
+   "marker": "[VEKTO-C-候选]",
+   "where": "spec.c Require",
+   "text": "2n + 3 readable floats per input (n = batch/4): both kernels load a whole 4-float vector for a 1..3 float tail (XNN_OOB_READS); XNNPACK guarantees XNN_EXTRA_BYTES after every input buffer"
+  },
+  {
+   "id": "C2",
+   "marker": "size_t typing",
+   "where": "spec.c Require",
+   "text": "0 <= (batch >> 2): batch is size_t, QCP models it as a Z that must be stated non-negative"
+  },
+  {
+   "id": "C-018",
+   "marker": "[VEKTO-C-018]",
+   "where": "spec.c Require",
+   "text": "pairwise non-overlapping buffers (separating conjunction): in-place calls are NOT covered (a modelling limit, not an XNNPACK premise)"
+  }
+ ],
+ "limits": {
+  "coqc_timeout_s": 7200,
+  "coqc_as_bytes": 34359738368,
+  "qcp_timeout_s": 7200
+ },
+ "missing_items": [
+  "equivalent (spec.c) is REFUTED, not proved: proof/bridge/Cex.v proves cmul_neon / cmul_fma3 are not outputs_related for n = 16 (finite 1-ulp-class difference; overflow NaN vs -Inf). Each kernel is proved equal to its named function; no weakened spec was substituted."
+ ]
+}

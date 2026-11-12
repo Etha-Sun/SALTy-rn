@@ -1,0 +1,244 @@
+{
+  "package": "x8-lut-v3",
+  "schema": "vekto-package-v3",
+  "status": "v3 gates added (contract identity + mutation, difftests re-run in the gate, kernel-level difftest, no --update switch, command line recorded); proofs unchanged from v2. See REPORT.md for the run that supports this status.",
+  "kernel": "XNNPACK x8-lut (benchmark/XNNPACK @ 867d5a34)",
+  "sources": {
+    "x8-lut-avx2-u128.c": {
+      "path": "impl/x8-lut-avx2-u128.c",
+      "sha256": "49af599ef68be17c5e65e543261d30ef8281f702da056c5cf592c7f43b3e028e"
+    },
+    "x8-lut-rvv-u8v.c": {
+      "path": "impl/x8-lut-rvv-u8v.c",
+      "sha256": "d2ccff7d79781034c8cf655c89821dab05a44cee53c1da1d52e9a4154af5f929"
+    },
+    "x8-lut-hvx-vlut32-u128.c": {
+      "path": "impl/x8-lut-hvx-vlut32-u128.c",
+      "sha256": "08ec0f611663844d563d9f983f18186a6c96e8f3257aabeccfca154ba3aaeee7"
+    },
+    "x8-lut-scalar-u4.c": {
+      "path": "impl/x8-lut-scalar-u4.c",
+      "sha256": "008a95ce66d6cd08027091f259932d1d4bfcb95bbbbb69b49a3fe447dda23b6e"
+    }
+  },
+  "contract_libraries": {
+    "rvv": {
+      "path": "contracts/rvv.h",
+      "sha256": "3dd30d8aea08f46d4d9a9325327af66a55af7f49f8be3094d03f6b453c39ea34"
+    },
+    "rvv_model": {
+      "path": "contracts/rvv_model.v.in",
+      "sha256": "2f20bca0fa61d13b45555aadb0aaa0e2f790c12b38cc6dcc349a44db098d418d"
+    },
+    "avx": {
+      "path": "contracts/avx.h",
+      "sha256": "19ca933a015f6cf78b337fe99e49bb686cfcf1f4c972fc74bbd25185b1e60847"
+    },
+    "avx_model": {
+      "path": "contracts/AvxModel.v",
+      "sha256": "7734087e25f64451f31d3d667b707a9712f9c000c97ebc1326fc4748de2337d0"
+    },
+    "avx_generator": {
+      "path": "contracts/gen_avx.py",
+      "sha256": "a81fa4478533851a999665bd001fef20b9dc0639f83c1dfd894e4faf4fe4c9a6"
+    },
+    "avx_lists": {
+      "path": "contracts/AvxLists.v",
+      "sha256": "114d53fb509255f7cbbb4019436da2e1e9469376e86aedfe33e0deac0d75df06"
+    },
+    "hvx": {
+      "path": "contracts/hvx.h",
+      "sha256": "57f016fb8e9a9b694bb222eae48d74f3a2a90a37eb7bfd60dc971fbb1e5f5481"
+    },
+    "hvx_model": {
+      "path": "contracts/HvxModel.v",
+      "sha256": "64e781ae2bc75d13b51c18f1de52758941e1af456bc8d5d5c4b50da90bd89df2"
+    },
+    "hvx_struct_model": {
+      "path": "contracts/HvxStructModel.v",
+      "sha256": "201702bd7d6b1742a5710683bddbfcedd001adaf32626987003b39723b93bdb1"
+    },
+    "avx_struct_model": {
+      "path": "contracts/AvxStructModel.v",
+      "sha256": "2b35589e44fa4d68779e848233a95718e9c2f9877e1780fcd56b4c499f17e352"
+    }
+  },
+  "difftest_evidence": {
+    "note": "Re-run by proof/check.py on every run (regenerated Coq data files; results in status.json difftest_*); the stored results files of v2 were removed.",
+    "avx": {
+      "driver": "contracts/difftest/avx/run.sh",
+      "program": "contracts/difftest/avx/hw.c"
+    },
+    "rvv": {
+      "driver": "contracts/difftest/rvv/run_rvv_dt.py",
+      "program": "contracts/difftest/rvv/rvv_dt.c"
+    },
+    "hvx": {
+      "driver": "contracts/difftest/run_hvx.sh",
+      "programs": "contracts/difftest/hvx_*.c"
+    },
+    "coverage": "contracts/difftest/coverage.json",
+    "kernels": "difftest/lut_dt.c on the verbatim impl/ kernels (scalar reference, AVX2 host, RVV QEMU VLEN 128/256/512, HVX qemu-hexagon v67)"
+  },
+  "environment_premises": {
+    "rvv": "frm = RNE (integer kernel, not used); vsetvl = RVV 1.0 three-segment model, tail agnostic arbitrary",
+    "x86": "x86-64 with SSE4.1+AVX2; integer-only kernel, MXCSR RNE and DAZ/FTZ off are not used (no floating-point instruction)",
+    "hvx": "__HEXAGON_ARCH__=67, __HVX_ARCH__=66, __HVX_LENGTH__=128 (128-byte HVX, QEMU hexagon v67); intrinsics Q6_V_vror_VR, Q6_W_vshuff_VVR, Q6_V_lo_W, Q6_Vb_vlut32_VbVbR, Q6_Vb_vlut32or_VbVbVbR"
+  },
+  "target_generation": {
+    "frozen": {
+      "rvv": {
+        "path": "impl/x8-lut-rvv-u8v.c",
+        "sha256": "d2ccff7d79781034c8cf655c89821dab05a44cee53c1da1d52e9a4154af5f929",
+        "attempts": 2,
+        "failures": [
+          "attempt 1: compile error, heredoc turned \\!= into \\\\!= (toolchain quoting, not semantic)"
+        ]
+      },
+      "hvx": {
+        "path": "impl/x8-lut-hvx-vlut32-u128.c",
+        "sha256": "08ec0f611663844d563d9f983f18186a6c96e8f3257aabeccfca154ba3aaeee7",
+        "attempts": 1,
+        "failures": []
+      }
+    },
+    "difftest": "3175 cases, 0 BAD (scratch/dt/*.txt; REPORT.md section 目标生成)",
+    "performance_baseline": "xnn_x8_lut_ukernel__scalar_u4 (config fallback for RVV/HVX; not measured)"
+  },
+  "conditions": {
+    "C1": {
+      "status": "adopted as CONDITIONS C-011 (with C3)",
+      "text": "AVX2: input extent N >= round-up(batch,16) (the kernel loads whole 16-byte vectors for the tail)",
+      "evidence": "XNNPACK include/xnnpack.h: XNN_EXTRA_BYTES (16 on x86): \"The caller must allocate at least this many extra bytes after the tensor data\".",
+      "original_conclusion": "Without C1 the AVX2 kernel reads out of bounds (undefined behaviour); inequivalence is not a value difference."
+    },
+    "C2": {
+      "status": "adopted as CONDITIONS C-012",
+      "text": "AVX2: table % 16 == 0 (aligned _mm_load_si128 of the 256-byte table)",
+      "evidence": "src/operators/unary-elementwise-nc.c allocates the lookup table with xnn_allocate_simd_memory; src/xnnpack/common.h XNN_ALLOCATION_ALIGNMENT = 64 on x86 (>=16 elsewhere except wasm 4); test/lut-microkernel-tester.h uses XNN_ALIGN(64) std::array<uint8_t,256>.",
+      "original_conclusion": "A misaligned table pointer faults/UB in the AVX2 kernel."
+    },
+    "C3": {
+      "status": "adopted as CONDITIONS C-011 (HVX part)",
+      "text": "HVX: input extent N >= round-up(batch,128) (XNN_OOB_READS: whole 128-byte vector loads past batch)",
+      "evidence": "include/xnnpack.h: XNN_EXTRA_BYTES = 128 when XNN_ARCH_HEXAGON, which gives N >= batch + 127 >= round-up(batch,128).",
+      "original_conclusion": "Without C3 the HVX kernel reads out of bounds. RVV needs no extent condition (vle8/vluxei8 are tail-exact)."
+    },
+    "note": "spec.c carries these as [VEKTO-C-候选] markers for supervisor review; the combined Require of equivalent() is N >= (batch+127)/128*128, table % 16 == 0."
+  },
+  "rule_tool": {
+    "name": "tools/rvv_ptr_lower",
+    "version": "rvv_ptr_lower 1.14.0",
+    "path": "tools/rvv_ptr_lower/rvv_ptr_lower.py",
+    "sha256": "6c77a19e228a2aa81c48b4f7a8b389049a0a22391b25d9390ef63ff90e5fedd3",
+    "config_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69"
+  },
+  "strategy_libraries": {
+    "AvxStrat": {
+      "avx2.strategies": "814e22007ec4f7faa1df08e136874d7070b80217821e9c026b6e284542259493",
+      "mod1.strategies": "5ca6ab04569c103340b6b61a5e2de4f67efc13e043e597f912481ade923cfbb2"
+    },
+    "HvxStrat": {
+      "hvx.strategies": "7a6301e3de91b3d6ff7ea79c32b8d115773a8a65d62728b9a39bd0b26e323bc5",
+      "mod1.strategies": "5ca6ab04569c103340b6b61a5e2de4f67efc13e043e597f912481ade923cfbb2"
+    }
+  },
+  "frontend_note": "XNN_UNLIKELY(c) is a QCP-frontend macro defined in contracts/avx.h (frontend section); it is not part of the kernel C token stream",
+  "proof_files": {
+    "proof/bridge/avx/Avx2LutCore.v": "e4075856214d7f77108a5138fc9435d672029c25eee8c9fe879f8aec348120fa",
+    "proof/bridge/avx/AvxChain.v": "03065f0ef4627987ace85d778bdd01fe58b1e7fdb6ffcda890c86fe46175be0f",
+    "proof/bridge/avx/AvxLane.v": "307aa1872e0b5ce02e0c99c54cb3229d9a491177fef507e011f5f46ac1c4c1e1",
+    "proof/bridge/avx/AvxMatch.v": "fb2135cb530c912bc8d27eddf210610c6295fd3f171cdf0712fb0222d4a1196a",
+    "proof/bridge/avx/AvxRange.v": "d6c98360c3e117aa3ce486c0dea7a18f86df58e457bce962847b322c711f991e",
+    "proof/bridge/avx/AvxVec.v": "cc489ec63b3d9cf8e6597f0c598e93496f0fbd7b9e2ee96ce13ce4c30466210f",
+    "proof/bridge/avx/LutAvx.v": "f62b35a6736215b92ce566aebbe7a2b9c5a12fadbf06f6fa9c7411d8a624f111",
+    "proof/bridge/hvx/HvxLoop.v": "eadf9589a7f5a5c4a5d27c944db0982646eeb8f9bc98bce3ac89ab5a2d601b5e",
+    "proof/bridge/hvx/HvxLutCore.v": "a3eb5d0c1d090cd13fad9b89040bd0a41453047380bd40c6699552e74c955e3f",
+    "proof/bridge/LutSpec.v": "283d88e1940893cde81b1df53efb254aa91b7583d0d634a68c358847215bc910",
+    "proof/avx_annotations.json": "75eeeed919a3ee7c3f269596c068ef1b3c95332105d889595a0040563e76b0b9",
+    "proof/hvx_annotations.json": "262385c2d3d5264292a89a7f19cdb6497a52f364f865ac194a9c37b530e7a2ff",
+    "proof/rvv_annotations.json": "cda0e9bca27a8e15ad18a6a695bac9fa1bf8299aa6eb3356beabd214e9d86736",
+    "proof/assumptions-allowlist.txt": "46d3357cfc5b57e3930508c27fbf91e900fe3b801e89a777cf4d7201c8281cb9",
+    "proof/coq/avx2/kernel_proof.v": "b5411d590162d5fbacc7c678e6a68190e2530eecfafbc591415db9bac7a82175",
+    "proof/coq/avx2/shard_00.v": "5ab8e7b55e781352b48bbd0b71a3d5d339b866853886fb97f35f6d893999cd8b",
+    "proof/coq/avx2/shard_01.v": "fb73b35395a7bef09c5a2737ead43ad93280b2dcdf9cc40b5c9c00aa25d9dca2",
+    "proof/coq/avx2/shard_02.v": "eafb81ff0e303647c2ce006413a86d3e186c9cc67b0f3f597bda1147c3487c3e",
+    "proof/coq/avx2/shard_03.v": "5b2fe4b3d1a7c5524fc6be7334ef0cf9cf2544def49e9769b05971e6b08f5e35",
+    "proof/coq/avx2/shard_04.v": "050166b6580e8baf5639e9ed0229ea6aa3bec47f0e90b571665382a937fbc4de",
+    "proof/coq/avx2/shard_05.v": "eda0fcb9dac1277d41b0615f49c0ba1661d01685e9ab1dcfa52412105f75df4d",
+    "proof/coq/avx2/shard_06.v": "3f25f2716b04e5225211cc7a6c1df7f80e9d4df9826538ef55f0afe83fb4a370",
+    "proof/coq/avx2/shard_07.v": "b84282687172751483459ee81c5a0ae4ecc46b64c4f2a7a8ed88fe085c9eda76",
+    "proof/coq/avx2/shard_08.v": "14e4e9df53aad9f147bec6c77e49455205d907685f2f6a9b1fe43a03f935f7be",
+    "proof/coq/avx2/shard_09.v": "6722a028f98c844292f77e007a2fcf18624ba19ce2e3fb4f290aca4991436732",
+    "proof/coq/avx2/shard_10.v": "449670183f0add3554bdc9dcc895761ae63ba780659e8450d543f4acecfb3b3b",
+    "proof/coq/avx2/shard_11.v": "b02aa8f7c003b1a24da1f4f715998a6aab07e6af6ae97c976afb8a043c252d91",
+    "proof/coq/avx2/shard_12.v": "903685c6264c71654177f44cc05ed96116f9afe89d0a35c8d6aedf9b7c465790",
+    "proof/coq/avx2/shard_13.v": "b33949739360763f804f0fcd924320cbaa1cc30e35c2742789911ed6ef99b4be",
+    "proof/coq/avx2/shard_14.v": "25db5e39e43fff623b82d6eeb8c8048d3ca185cabcd2a60f83433caa444aa6ae",
+    "proof/coq/avx2/shard_15.v": "ebe4a8eec30512a99c0583401ae56d04e1c82af6d1a2a1c70f241365206baa81",
+    "proof/coq/avx2/shard_16.v": "55ce62500c9ac535d534656a379964a9a7c16f8bed10ea143adb08290a392d5c",
+    "proof/coq/avx2/shard_17.v": "9c0cfdf946d8353a12e7e9d76459ce87fc3a88ae04de1472ec141d3f1a773549",
+    "proof/coq/avx2/shard_18.v": "5f4a81ae54c4373bee9ba58e98c10d17daa5e7add8ab6067bad805e3d30e365d",
+    "proof/coq/avx2/shard_19.v": "844b71fb1dcee498529a20b767f39ad9d3d52e2180e2fd321e372a276db1a510",
+    "proof/coq/avx2/shard_20.v": "efae2244d60bb759238f92aff9528720d0fb7db6110ababf8c7dce3cc62f9f01",
+    "proof/coq/avx2/shard_21.v": "ce731911c17f469aeff7aba8858c463136f8f842601096ea5016c99d9e642266",
+    "proof/coq/avx2/shard_22.v": "52b9042572e9626a23f7c242c4048170ded6242f4f9c3eb9c40f7b110608c5ee",
+    "proof/coq/avx2/shard_23.v": "bc6e45b94ac4d946d9661c5abf10685108366d79dc4bd9a4000e06cf22430efe",
+    "proof/coq/avx2/shard_24.v": "32589984a3bfff60e697871626cb204cde60a42f5739a519cedd99fb4077526f",
+    "proof/coq/avx2/shard_25.v": "bd6983992b8433b7ab5a73dc7fa78b022a580143ce2c0d8dce62f4dd496dadfb",
+    "proof/coq/avx2/shard_26.v": "f8b600b76b9ce11c41b2bfc9693788e60631b44567550a4da14932b1638847de",
+    "proof/coq/avx2/shard_27.v": "0a6e40acd46e58264b5a9bfbd526bf8c83c4bee29a6869c3c00df5722727eaea",
+    "proof/coq/avx2/shard_28.v": "eb535a9b07c1e48150f6c2c562fe9aa94ef6418e957af288f9e4fd6fc16fe0b9",
+    "proof/coq/avx2/shard_29.v": "c88b1e14e9b61ba1e16412fd09b09c9e9b86bf7066a48015e7ed5bf63ecb2c67",
+    "proof/coq/avx2/shard_30.v": "775d520471381107af95f2c9d9726c22b2d07b474cfbffe2d282c1e30b3dc936",
+    "proof/coq/avx2/shard_31.v": "363d5029c17412a2069c3640d8ce17b7c3534d45a837c51902a4931b9da557f0",
+    "proof/coq/hvx/kernel_proof.v": "9f0bf006f1db68be6d07fe7d55365fe65349226b0f8a17788d949b638a1d0d55"
+  },
+  "lowered_files": {
+    "proof/lowered/avx2/qcp_x86_ptr_ops.h": "d5cba0b3e2917bad9eefb225c24f4e2f0e5eb2de792501bbab5a708dee80fa04",
+    "proof/lowered/hvx/qcp_hvx_ptr_ops.h": "28753c74860588c433002cf1bbf4d8bc112220c9021d9fc459c9f531eb441156",
+    "proof/lowered/avx2/avx_kernel_exp_goal.v": "99c594bea25ccc98ce96cd89e0b442c92bbe02567e905467d81239c5c52db5c2",
+    "proof/lowered/hvx/hvx_kernel_exp_goal.v": "c2f73f70883b62f7963d79c50cf83e03280718899b818752a88d8940178a28c9"
+  },
+  "review_pending": [
+    {
+      "id": "HVX-vtail-align",
+      "text": "impl/x8-lut-hvx-vlut32-u128.c declares vtail[128] __attribute__((aligned(128))) and stores it with an aligned vector store; the QCP local-array rule takes the 128-byte alignment of the local array as a premise (a property of the C declaration, not proved)",
+      "status": "pending supervisor review"
+    },
+    {
+      "id": "avx-strategy-opaque",
+      "text": "proof/bridge/avx/AvxLane.v adds Strategy opaque [av_xor av_pshufb av_sub8 av_subs8 av_ldw av_set1_8]: kernel conversion hint only, no logical content (makes the Qed of the lane-chain equalities take seconds instead of hours)",
+      "status": "info"
+    }
+  ],
+  "contract_fingerprints": {
+    "xnn_x8_lut_ukernel__avx2_u128": "b4a70d910b62deee63496b06ccd4dd6fe128af9c6d2680e95b677d836bb74edc",
+    "xnn_x8_lut_ukernel__rvv_u8v": "3dc56eae432b1072b767ecfb6b047a1faffc88cac7f13731afd18e3204abf4ce",
+    "xnn_x8_lut_ukernel__hvx_vlut32_u128": "953b2d5006335c3d1ef2f378ff0b493b5c1b9d3b977d483a3a2bb86b136a98fa"
+  },
+  "difftest_files": {
+    "contracts/difftest/avx/Defs.v": "d9472132a73459f29005eb16ab6aea7da752f8ee574c14d0aee1d84235c07703",
+    "contracts/difftest/avx/Driver.v": "abbecf6829999ea58c4835ade89eb29ddcd94613234428af7d5b2136a3479362",
+    "contracts/difftest/avx/README.md": "9eae2e9dea13718c06bf758c5181fe918ad19ff4831d475852c929fa1963f8f1",
+    "contracts/difftest/avx/check.py": "f9b5a128d6233119a24d979a6682031fc14736900f4e16b50e93f96c17cffb20",
+    "contracts/difftest/avx/coqrun.py": "0ac4d35cf3965c3f6de07b92f55d15e7ea64d06dba5fdc894bf9d3c8d0aa52dc",
+    "contracts/difftest/avx/hw.c": "6fbe6f61b7b7eb2cbc25d7e002c6f101fc3a89b7456588333d35d683003c5c31",
+    "contracts/difftest/avx/mk_model.py": "3545c7dae55face08a7c189f52aa3be36d87d5e6846148a487803050c3bb70f7",
+    "contracts/difftest/avx/run.sh": "1b4ec28486813aaa5d07762f3ff6e5bc09b521218c77af2d6903cc6bcf3dc80b",
+    "contracts/difftest/coverage.json": "525090cd7b1db1067810892e7f897fd32cb7f0fb2db964809abef5c3fa898523",
+    "contracts/difftest/hvx_arch.c": "d1adb38ba84c18b16208382c87a44c20ac36f86bd2d5c5649409819722c1de82",
+    "contracts/difftest/hvx_block.c": "0001adcc99668884b40f9fbf8cbc442e024de75d9c9897b787666e68285f4c52",
+    "contracts/difftest/hvx_common.h": "901b59369911424e35f5da46e1c0721dfd29c59235073919fed044e4896ac80f",
+    "contracts/difftest/hvx_mem.c": "5ae8e981e6a578f71b1cb7a7ca95f0e0eee996a82549285694a882ac8b185b11",
+    "contracts/difftest/hvx_probe.c": "86af0dc1fcef4a0d2388498383a0895475acf7b3bab8f78b8122faee3d1a2191",
+    "contracts/difftest/hvx_vlut32.c": "4e57102071bcab6e1d95992093cbb88aa0517dd9b330f6279b8591f9c13fc738",
+    "contracts/difftest/hvx_vror.c": "0cc0d6a08302666fcb3ae555e3c91ffebafb9f59e8e407c218186aeb38bd3c3c",
+    "contracts/difftest/hvx_vshuff.c": "4001c739466a6ac968f8ce9030b89fdc4f887502a56942f4a9c13048ca63ac83",
+    "contracts/difftest/run_hvx.sh": "ce900f9bdba7f1ea9ddd413328c9c99292c2a1f9ec0c634fd05f4451db0d99a5",
+    "contracts/difftest/rvv/run_rvv_dt.py": "e7ff74bcbe344553382d3e72cbe2a227cd8d6a9109e1eadc95438eed3051e21c",
+    "contracts/difftest/rvv/rvv_dt.c": "6b78c25329dc052ef99a54a4abe044cfa45d282fb4282c69cddd67382b735b5a",
+    "difftest/lut_dt.c": "8670834b851817bd0f03b9e87f685c6d7b97b85dd8f476b486cc830ab9de0862",
+    "difftest/stub_common.h": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

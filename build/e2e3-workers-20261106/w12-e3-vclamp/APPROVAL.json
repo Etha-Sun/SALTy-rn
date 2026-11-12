@@ -1,0 +1,24 @@
+{
+ "status": "approved (conditional): E3-34 s8-vclamp and u8-vclamp NEON u64 (original) == AVX2 u128 (original) under C-019 (lo <= hi, init assert); original A != B for lo > hi kept as main result (XNN-001); environment premise Hsz: sizeof(__m256i) = 32 (x86-64 ABI, user-approved 2026-11-09)",
+ "approved_utc": "2026-11-09T05:10:00Z",
+ "supervisor_recheck": {
+  "dir": "rechecks/w12-final (pkg rechecks/w12-final-pkg)",
+  "rc": 0,
+  "gates": "11/11, 134 modules"
+ },
+ "b1_check": "1574 VCs, 0 duplicate-address LHS (NEON not generated with neon-xc; accepted as exception because scan is clean)",
+ "notes": [
+  "unaligned_store_u16/u32 treated as contracts with hardware difftest evidence",
+  "C-018 applies (no in-place calls)",
+  "W20 duplicate stage-1 results reused",
+  "2026-11-09 audit: unaligned_store_u16/u32 (C body = type-punned store, unaligned.h:78-81) are treated as contracts; current evidence only checks host little-endian byte order, not the original body. Follow-up: difftest original body vs contract. Hsz now user-approved."
+ ],
+ "v3_audit_fix": {
+  "status": "APPROVED",
+  "time": "2026-11-09T11:35Z",
+  "package": "w12-e3-vclamp/work/pkg-v3",
+  "recheck": "rechecks/w12-v3-run",
+  "result": "supervisor clean-dir check.py --jobs 32 rc=0, all gates true; B1 scan 0 dup; no addr_of_arrow_field_inv",
+  "supersedes": "earlier package remains historical; pkg-v3 is now the evidence"
+ }
+}

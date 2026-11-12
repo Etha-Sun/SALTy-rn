@@ -1,0 +1,107 @@
+{
+ "package": "f32-velu-avx2-rr1-lut4-p4-perm-u32-vs-rvv-rr1-lut4-p4-perm-u2v",
+ "schema": "vekto-package-v2",
+ "status": "NOT PROVEN: x86 lowering rejected by rvv_ptr_lower 1.6.0 (rule MACRO, XNN_FORCE_REALIZATION); no QCP proof, no contract library written. Differential-test evidence only.",
+ "kernel": "XNNPACK f32-velu (ELU); A = AVX2 rr1-lut4-p4-perm-u32 (x86, registered at src/configs/unary-elementwise-config.c:1138), B = generated RVV rr1-lut4-p4-perm-u2v (E2 target); benchmark/XNNPACK @ 867d5a34",
+ "sources": {
+  "impl/src/f32-velu/gen/f32-velu-avx2-rr1-lut4-p4-perm-u32.c": {
+   "sha256": "70a7140b7227b7e139555ca9c273d549f42c00599d34ed3400f6fd184f4a1350",
+   "origin": "benchmark/XNNPACK/src/f32-velu/gen/f32-velu-avx2-rr1-lut4-p4-perm-u32.c (byte-identical)",
+   "xnnpack_path": "benchmark/XNNPACK/src/f32-velu/gen/f32-velu-avx2-rr1-lut4-p4-perm-u32.c"
+  },
+  "impl/src/f32-velu/gen/f32-velu-rvv-rr1-lut4-p4-perm-u2v.c": {
+   "sha256": "bdf21047870f9e5b380111b7f0d8154f49938187176d0f6320c677935642743d",
+   "origin": "E2 generated target (new code), frozen after attempt 1"
+  }
+ },
+ "target_generation": {
+  "attempts": 1,
+  "attempt_log": "attempt 1: compiled, passed the whole differential suite unchanged; no edit since. sha256 above.",
+  "lmul": "m2 (vbool16_t), vsetvl_e32m2 do-while, table loaded once with vle32 (vl=4) and indexed by vrgather_vv",
+  "differential_evidence": {
+   "suite": "target-gen/run_suite.sh -> logs/suite_final.log (15801 calls, 2422935 elements; QEMU 7.2 and 11.1.3 x VLEN 128/256/512; all 0 mismatches for beta finite nonzero)",
+   "exhaustive_2^32": "target-gen/run_exh_sharded.sh, FNV chunk hashes over all 2^32 inputs (NaN canonicalised), prescale=beta=1; alpha=1 and alpha=0.7; VLEN 128/256/512; QEMU 7.2 and 11.1.3: IDENTICAL (logs/exh_full_*.log; one QEMU-7.2 sporadic segfault in a first alpha=0.7 run, rerun IDENTICAL, QEMU 11.1.3 IDENTICAL)",
+   "mutants": "logs/mutants.log: 9 of 10 detected; the undetected one (vmfle instead of vmflt in the saturation mask) is semantically equivalent"
+  },
+  "performance_baseline": "xnn_f32_velu_ukernel__scalar_rr2_lut16_p3_u4 (config fallback for RISC-V, line 1182)"
+ },
+ "tool": {
+  "version": "rvv_ptr_lower 1.14.0 (repository tools/rvv_ptr_lower, working tree; not vendored)",
+  "rvv_ptr_lower_sha256": "6c77a19e228a2aa81c48b4f7a8b389049a0a22391b25d9390ef63ff90e5fedd3",
+  "stub_include_tree_sha256": "12eb845e38bcd687f2f6b4528180285da8f92ff84727c41f31f8fee79631dbf5",
+  "config_json_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+  "rvv_config_used": "proof/tool-config-r21.json",
+  "rvv_config_used_sha256": "5e1b39b7088275b0093cfa375996d169ff33e86c680b09593ee571b0f20dd03d",
+  "note": "RVV side uses the repo tool with proof/tool-config-r21.json (= repo config.json with isa.rvv.enable_r21 = true); recommendation: make R21 the repo default for rvv. The x86 side uses the repo tool unmodified (default config) in the qcpo out-param form (R24/R28-R32) and, since v1.14, rule R45 (function-local static const float table hoisted to a file-scope qcp_<kernel>_table). The rvv config is the repo config.json with isa.rvv.enable_r21 = true."
+ },
+ "lowering": [
+  {
+   "name": "rvv",
+   "isa": "rvv",
+   "input": "impl/src/f32-velu/gen/f32-velu-rvv-rr1-lut4-p4-perm-u2v.c",
+   "config": "proof/tool-config-r21.json",
+   "entry": "xnn_f32_velu_ukernel__rvv_rr1_lut4_p4_perm_u2v",
+   "committed": "proof/lowered/rvv",
+   "result": "OK, 30 rewrites, 0 rejections"
+  },
+  {
+   "name": "x86",
+   "isa": "x86",
+   "input": "impl/src/f32-velu/gen/f32-velu-avx2-rr1-lut4-p4-perm-u32.c",
+   "entry": "xnn_f32_velu_ukernel__avx2_rr1_lut4_p4_perm_u32",
+   "committed": "proof/lowered/x86",
+   "result": "OK, 294 rewrites (see proof/lowered/x86/*.lowering.json; includes R45), 0 rejections"
+  }
+ ],
+ "environment_premises": {
+  "RVV": "frm = RNE; RVV 1.0 vsetvl non-deterministic three-section model, tail values arbitrary; VLEN 128/256/512 checked in tests",
+  "x86": "x86-64, MXCSR = RNE (round-to-nearest-even), DAZ = 0, FTZ = 0, AVX2 + FMA3",
+  "NEON": "not used",
+  "HVX": "not used (out of scope this round)"
+ },
+ "conditions": [
+  {
+   "id": "C-beta",
+   "marker": "[VEKTO-C-候选]",
+   "text": "beta is finite and nonzero",
+   "status": "needs supervisor review (L1)",
+   "basis": "XNNPACK always sets beta = 1.0f (src/microparams-init.c:640-649). For beta in {0, +-Inf, NaN}, x*beta can be a NaN whose sign bit differs between x86 (default NaN 0xFFC00000 / propagated beta sign) and RISC-V (canonical positive NaN), so the final sign-bit blend picks different branches. Counterexample x=-Inf, beta=0: A=0xBF800000, B=0x7FC00000. Original conclusion A != B retained. 0 mismatches for beta finite nonzero over the whole suite and the 2^32 sweep (beta = 1 only for the sweep)."
+  }
+ ],
+ "allowlist": {
+  "path": "proof/assumptions-allowlist.txt",
+  "sha256": "e7bcf28d95a29a89f56d7260168f85e7da8cfab556db9724d4f44cf85925345c",
+  "origin": "build/e2e3-workers-20261106/assumptions-allowlist.STANDARD.txt (copied; plus one added line SeparationLogic.Snaive_C_Rules64.addr_of_arrow_field, pending supervisor review)"
+ },
+ "contract_libraries": {
+  "rvv": {
+   "files": {
+    "contracts/rvv/Lanes.v": "1f5d48df7bd1af8c3f51a74d2c6b3987471742e5076703cbf8dc1fd0cc547c2a",
+    "contracts/rvv/contracts.h.in": "5fc8a9ffdb02f88922fe1459fdef818c83590b70c391581ca65df2b118a47210",
+    "contracts/rvv/frontend.h.in": "2fb027e0385688af03fcd4578270d1aefebfc9f59f3e0d85c87df8300617d312",
+    "contracts/rvv/Model.v.in": "a916862de3cb4db8fddb193a17e005d5021b96c93e21b241842e810aba41db38"
+   },
+   "difftest": "difftest/run_difftest.py (QEMU 7.2 and 11.1.3, VLEN 128/256/512); the evidence of each check.py run is in status.json"
+  },
+  "x86": {
+   "files": {
+    "x86/contracts/avx2/Lanes.v": "1b22cecdfafa9de0c0b3d4b81236456444be1fdc739388894d7eb510df7c5be0",
+    "x86/contracts/avx2/Model.v": "2ea303c13e4c9da2e6def23fb0691e16e716a37b7fa2f16ddea304f7d664aa32",
+    "x86/contracts/avx2/ModelUnf.v": "fcfafe1d09c160e72f1ae8f9c1342d87bf2442984987440515c3bfba6925c036",
+    "x86/contracts/avx2/contracts.h": "176df5a18e08b46553ae079620e9ff8767a08b929fcff46d8f1e45c332bc3e7e",
+    "x86/contracts/avx2/gen_contracts.py": "1295189b8c1f2d56f189e5aab732a49a0ba27cb01f2aff424d780e43342cade1",
+    "x86/difftest/x86_dt.c": "3e9113035fd769445fbdcd76d6b370c837dab93eabbf3dfa86d891f95a8fb698",
+    "x86/difftest/run_difftest_x86.py": "ac828f58bf161b53b8c91d390152be880b620767fc77ab0f5ff98142be0a9c5a",
+    "x86/cq.py": "c871b4a2695d64a91e3944266e8c16bdc5eb2a6405942411a7a81afc2cc4b392"
+   },
+   "form": "out-parameter (qcpo_*, qcp_copy_T) as emitted by rvv_ptr_lower >= 1.10 rule X-C; contracts.h is generated by gen_contracts.py",
+   "difftest": "x86/difftest/run_difftest_x86.py: native gcc -mavx2 -mfma, every xv_* function against the real instruction; evidence in status.json"
+  }
+ },
+ "pinned_files": {
+  "spec/observation.v": "fb242d794a28507f558cde890d5f9846c40c150ed7f68f11a5936454b98060a9",
+  "spec/observation.h": "53d50bbdc8bb0911f33b866d6723a5f11ea8258dab751e77b965387d4154d001",
+  "cex/cex.c": "57f8956f0b8aaaf17bbf78a1dbe7849541a63fc00b846d05e71be63178877d71",
+  "cex/run_cex.py": "2385d875c88d3e915dd00c0a75faf1c0c5aed48bffc5414e0849cda29f282424"
+ }
+}

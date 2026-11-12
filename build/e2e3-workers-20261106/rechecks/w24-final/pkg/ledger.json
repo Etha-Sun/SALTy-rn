@@ -1,0 +1,188 @@
+{
+ "package": "f32-vsqrt NEON(aarch64) u4/u8/u16 vs AVX u8/u16/u32",
+ "xnnpack_commit": "867d5a344790802ee067be62f572c2e2722bf6fb",
+ "xnnpack_headers": {
+  "src/xnnpack/simd/f32-avx-base.h": "7ccd3bb622be82cd3fe86327f097ee933329d4973a27dab8947c29320d4f6b9f",
+  "src/xnnpack/simd/f32-avx.h": "8b3ab75d5e25947e6ab9e666cead4ee9e205b29689b0e0791c3ca7e2469267ec",
+  "src/xnnpack/simd/f32-neon.h": "5020ec15e9d657c010dd449481f3949f37c6dafa08ca82d73cb9ee3913275358"
+ },
+ "sources": {
+  "impl/f32-vsqrt-avx-sqrt.c": {
+   "path": "impl/src/f32-vsqrt/gen/f32-vsqrt-avx-sqrt.c",
+   "sha256": "b2f7e5043b5641dbcec15d140baceac69d61537db292e10a4249a73ecfd11a52",
+   "xnnpack_path": "src/f32-vsqrt/gen/f32-vsqrt-avx-sqrt.c"
+  },
+  "impl/f32-vsqrt-aarch64-neon-sqrt.c": {
+   "path": "impl/src/f32-vsqrt/gen/f32-vsqrt-aarch64-neon-sqrt.c",
+   "sha256": "8b75a03e4cbfbcedfc3ff45ef9f9e76fafd01b10286fb14a7d7341ab1f09f539",
+   "xnnpack_path": "src/f32-vsqrt/gen/f32-vsqrt-aarch64-neon-sqrt.c"
+  },
+  "impl/f32-vsqrt-avx-rsqrt.c": {
+   "path": "impl/src/f32-vsqrt/gen/f32-vsqrt-avx-rsqrt.c",
+   "sha256": "f063e4ca15ddf5f38a43b1f4972c3f62e2c60f176e98fc091fb73d6b7abb7e51",
+   "xnnpack_path": "src/f32-vsqrt/gen/f32-vsqrt-avx-rsqrt.c"
+  },
+  "spec.c": {
+   "path": "spec.c",
+   "sha256": "dcf2c6fa0e5c0dea32e02b1d6426604cce99f6348a92883b3f3cdc4023544c2c"
+  },
+  "spec/observation.v": {
+   "path": "spec/observation.v",
+   "sha256": "3dfead01186fb8a95dc4108e5bae9c174bd96faa52944ba7b45dd54e3eb4c99c"
+  },
+  "proof/bridge/bridge.c": {
+   "path": "proof/bridge/bridge.c",
+   "sha256": "b0bee48464764f3e76911e343e3c9c64b769a28db9c44e1dce982ffdf497c3b5"
+  },
+  "proof/check.py": {
+   "path": "proof/check.py",
+   "sha256": "2f34ca0ea9cdf27e70c347eee7da3d12d374b5bb5b00edac4cf7823a749f64c1"
+  },
+  "proof/assumptions-allowlist.txt": {
+   "path": "proof/assumptions-allowlist.txt",
+   "sha256": "46d3357cfc5b57e3930508c27fbf91e900fe3b801e89a777cf4d7201c8281cb9"
+  }
+ },
+ "trees": {
+  "contracts": {
+   "path": "contracts",
+   "tree_sha256": "271a702c3a665bfb9cca609f83e7e4e3b6af03d5053e5f11289bfecf01b7f611"
+  },
+  "proof/lib": {
+   "path": "proof/lib",
+   "tree_sha256": "eda7e858710f54e9b2fe3fdcdbd5d985c197d8d8541ea63ece7ec27a87b28f91"
+  },
+  "proof/c": {
+   "path": "proof/c",
+   "tree_sha256": "b5955af3120b1329c1ed6db07068a4fe6f66fb92b2f48c5b385f932edd42f635"
+  },
+  "proof/coq": {
+   "path": "proof/coq",
+   "tree_sha256": "1cc37e1403b21ecec08d272662ff64b807b91506289ffcb903fce3c295171d4a"
+  },
+  "proof/bridge": {
+   "path": "proof/bridge",
+   "tree_sha256": "2bad17567661045274f36e220d9a508af140ccd74ba3346cb8f6823b5d076cc4"
+  },
+  "proof/witness": {
+   "path": "proof/witness",
+   "tree_sha256": "31bf5d975ea070fe26f22597cd572fe52e308faa1c3b41835f9a5db420e9ca2d"
+  },
+  "spec": {
+   "path": "spec",
+   "tree_sha256": "06e0f7b010d004067aae167f76269401a0dd86ceefa974cea5359b9daab995da"
+  },
+  "tools-vendor": {
+   "path": "tools-vendor",
+   "tree_sha256": "97a6d323939c01be304bcb5e0ec38a5fbe068f0163f390f652a5ecd76de2a91d"
+  }
+ },
+ "tool": {
+  "rvv_ptr_lower_sha256": "cea46c1cb57b2337ba6970fcc7629d7dbe3f4be079eb04702c1104b7f465145a",
+  "repo_tool_sha256_at_vendoring": "930b533a166fa5d4469d6fbc7ff7f59f573a29d0db1788130e9a552420719d08",
+  "configs": {
+   "tools-vendor/rvv_ptr_lower/config.json": "267352191be4140b0c2e606b19a490313b30975dfe247b0f7ef38db5e41020db",
+   "tools-vendor/rvv_ptr_lower/config-neon-xc.json": "5b066e6ffacca38476169ecc62507002567e10466888af674ea0c98497a7d14b"
+  },
+  "rules_used": "x86: --isa x86 (default config); neon: --isa neon with config-neon-xc.json (X-C: by-reference callee parameters)"
+ },
+ "environment": {
+  "x86": "MXCSR = RNE (round to nearest even), DAZ = 0, FTZ = 0; compiled -mavx (vsqrtps/vmaskmovps, no FMA/AVX2 needed)",
+  "aarch64": "AArch64 (A64), FPCR.RMode = RN, FZ = 0, DN = 0, AH = 0 (default FPCR of qemu-aarch64 user mode)",
+  "abi": "LP64, little endian (qcp --arch=64 --endian=little); size_t = 64 bit unsigned",
+  "avx_mask_table": "file-scope table mask_table_avx_f32 (14 ints) in the AVX unit, state avx_mask_table (contracts/x86), in the Require of every AVX kernel"
+ },
+ "intrinsic_libraries": {
+  "x86": {
+   "decls": {
+    "path": "contracts/x86/decls.h.in",
+    "sha256": "7a5f4ce2ddf166a8364ea839961617ebe1430adfa21302c40be338a741601171"
+   },
+   "lanes": [
+    {
+     "path": "contracts/x86/lanes/LaneBase.v",
+     "sha256": "c49b94d877234e5eb756f014fd4301142149c578b1e22b38710b0b160a67c23f"
+    },
+    {
+     "path": "contracts/x86/lanes/AvxLanes.v",
+     "sha256": "e0391ef04c09b3ed2c9bd7f7f4f234b02c647244ca566c9a44440d77f924add5"
+    },
+    {
+     "path": "contracts/x86/lanes/AvxLists.v",
+     "sha256": "fed75bcbe5cd5a613bdc1401eebad4e615bc6716ed72f27095b16855dd26a04f"
+    }
+   ]
+  },
+  "aarch64": {
+   "decls": {
+    "path": "contracts/neon/decls.h.in",
+    "sha256": "d3e5b4a4103e7868e21aa09355cc6cb75bb7bd165ba0f13a14ac649ddf34a328"
+   },
+   "lanes": [
+    {
+     "path": "contracts/neon/lanes/NeonLanes.v",
+     "sha256": "ab8862d6652f42d2dc742e00f19e2d14a54f69e4a98c28058c4050aa5886fd12"
+    },
+    {
+     "path": "contracts/neon/lanes/NeonLists.v",
+     "sha256": "3cfd64a6c624e4e1a823819ea7fbd4472dd27ab5cae5649d525fdc6982959d63"
+    }
+   ]
+  }
+ },
+ "difftest": {
+  "avx": {
+   "dt_out_sha256": "bb1423ca305d5f9939b0560dd5a280fc8c5b3ba82b55dee3152f7941514367c2",
+   "cases": {
+    "sqrt_list": 25600,
+    "loadu256": 200,
+    "cast256_128": 200,
+    "extractf128_hi": 200,
+    "movehl": 200,
+    "storeu256": 200,
+    "storeu128": 200,
+    "storel_pi": 200,
+    "store_ss": 200,
+    "loadu_si256_table": 7,
+    "maskload_rand": 200,
+    "maskload_prefix": 1800
+   },
+   "total_cases": 29207
+  },
+  "neon": {
+   "dt_out_sha256": "ad29497954912c2e7c8821d85bec7355a5c0263b84009498646469c0623984ae",
+   "cases": {
+    "sqrt_list": 13600,
+    "ld1q": 400,
+    "st1q": 400,
+    "st1_low": 400,
+    "st1_high": 400,
+    "st1_lane0_low": 400,
+    "st1_lane0_high": 400,
+    "get_low": 400,
+    "get_high": 400
+   },
+   "total_cases": 16800
+  }
+ },
+ "conditions": [
+  {
+   "id": "C1",
+   "marker": "[VEKTO-C-候选]",
+   "where": "spec.c Require",
+   "text": "batch/4 + 3 readable floats at input (XNN_OOB_READS / XNN_EXTRA_BYTES): the NEON tail loads a whole float32x4_t"
+  },
+  {
+   "id": "C2",
+   "marker": "size_t typing",
+   "where": "spec.c Require",
+   "text": "0 <= batch: batch is size_t, QCP models it as a Z that must be stated non-negative"
+  }
+ ],
+ "limits": {
+  "coqc_timeout_s": 7200,
+  "coqc_as_bytes": 34359738368,
+  "qcp_timeout_s": 7200
+ },
+ "missing_items": []
+}

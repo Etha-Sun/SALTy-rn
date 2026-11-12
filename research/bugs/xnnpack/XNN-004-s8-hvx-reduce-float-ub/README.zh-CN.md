@@ -17,3 +17,10 @@
 
 ## 影响
 W03 的 HVX s8-rmax 证明是对 V-007 的证明。论文中作为 E2/E3 的发现，与 XNN-003 同类处理。
+
+---
+
+## 补充（2026-11-07，W11 排查）
+- 只有 `xnn_reduce_max_s8` 返回 float 并受影响（s8 rmax、s8 rminmax）；`xnn_reduce_min_s8` 与 u8 的 HVX kernel 不受影响（修正原记录"很可能也影响 s8-rmin"的推测）。
+- 触发条件比原记录宽：`batch=1`、`output[0]=-128` 即可触发越界转换（UBSan 实测）。
+- 一行修复（按 `int8_t` 读 lane 0）在 UBSan 下 0 不一致。证据：W11 `work/REPORT.md` §2，`logs/hvx-*.log`。

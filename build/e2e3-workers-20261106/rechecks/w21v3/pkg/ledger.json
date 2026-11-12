@@ -1,0 +1,256 @@
+{
+  "package": "f32-rmax-neon-u16-acc4-vs-avx-u32-acc4",
+  "schema": "vekto-package-v2",
+  "kernel": "XNNPACK f32-rmax: A = f32-rmax-neon-u16-acc4.c (AArch64 NEON), B = f32-rmax-avx-u32-acc4.c (x86-64 AVX, 256-bit VEX); benchmark/XNNPACK @ 867d5a34",
+  "xnnpack_commit": "867d5a34",
+  "sources": {
+    "impl/f32-rmax-neon-u16-acc4.c": {
+      "path": "impl/f32-rmax-neon-u16-acc4.c",
+      "sha256": "8358b1c4545b503af67eb847d808d70d961387c252cc63aafcebe850f184d44a",
+      "origin": "benchmark/XNNPACK/src/f32-rminmax/gen/f32-rmax-neon-u16-acc4.c (A: NEON kernel)",
+      "xnnpack": "src/f32-rminmax/gen/f32-rmax-neon-u16-acc4.c"
+    },
+    "impl/f32-rmax-avx-u32-acc4.c": {
+      "path": "impl/f32-rmax-avx-u32-acc4.c",
+      "sha256": "94648186aea485137798279176ba294934b23de8e0dabee25e096d7783028980",
+      "origin": "benchmark/XNNPACK/src/f32-rminmax/gen/f32-rmax-avx-u32-acc4.c (B: AVX kernel)",
+      "xnnpack": "src/f32-rminmax/gen/f32-rmax-avx-u32-acc4.c"
+    },
+    "impl/f32-neon.h": {
+      "path": "impl/f32-neon.h",
+      "sha256": "5020ec15e9d657c010dd449481f3949f37c6dafa08ca82d73cb9ee3913275358",
+      "origin": "benchmark/XNNPACK/src/xnnpack/simd/f32-neon.h (header of A: xnn_loadu_f32, xnn_max_f32, xnn_set1_f32)",
+      "xnnpack": "src/xnnpack/simd/f32-neon.h"
+    },
+    "impl/f32-avx.h": {
+      "path": "impl/f32-avx.h",
+      "sha256": "8b3ab75d5e25947e6ab9e666cead4ee9e205b29689b0e0791c3ca7e2469267ec",
+      "origin": "benchmark/XNNPACK/src/xnnpack/simd/f32-avx.h (header of B: xnn_loadu_f32, xnn_max_f32, xnn_set1_f32, xnn_reduce_max_f32)",
+      "xnnpack": "src/xnnpack/simd/f32-avx.h"
+    },
+    "impl/f32-avx-base.h": {
+      "path": "impl/f32-avx-base.h",
+      "sha256": "7ccd3bb622be82cd3fe86327f097ee933329d4973a27dab8947c29320d4f6b9f",
+      "origin": "benchmark/XNNPACK/src/xnnpack/simd/f32-avx-base.h (base header included by f32-avx.h)",
+      "xnnpack": "src/xnnpack/simd/f32-avx-base.h"
+    }
+  },
+  "trees": {},
+  "tool": {
+    "rvv_ptr_lower_sha256": "930b533a166fa5d4469d6fbc7ff7f59f573a29d0db1788130e9a552420719d08",
+    "config_sha256": "267352191be4140b0c2e606b19a490313b30975dfe247b0f7ef38db5e41020db",
+    "config_neon_xc_sha256": "5b066e6ffacca38476169ecc62507002567e10466888af674ea0c98497a7d14b",
+    "scan_goal_sha256": "618456bdf0efd018482eaf4b691e9a98bad4f650d67285262b4da4c0fc7234d5",
+    "scan_goal_origin": "build/e2e3-workers-20261106/w18-qcp-byvalue-audit/work/tools/scan_goal.py (supervisor, defect B1), copied verbatim",
+    "version": "rvv_ptr_lower 1.12.1 (vendored verbatim from repository tools/rvv_ptr_lower; tools-vendor/root/{research,benchmark,third_party,build} are symlinks to the repository)"
+  },
+  "lowering": [
+    {
+      "name": "neon",
+      "input": "impl/f32-rmax-neon-u16-acc4.c",
+      "isa": "neon",
+      "lowered_dir": "proof/lowered/neon",
+      "mode": "shim-preprocessed unit (gcc -E -P -CC -nostdinc -I contracts/neon/include [+ impl/f32-neon.h as src/xnnpack/simd/f32-neon.h]) then rvv_ptr_lower --isa neon --preprocessed --config config-neon-xc.json --entry xnn_f32_rmax_ukernel__neon_u16_acc4 (X-C form, avoids QCP defect B1)"
+    },
+    {
+      "name": "x86",
+      "input": "impl/f32-rmax-avx-u32-acc4.c",
+      "isa": "x86",
+      "lowered_dir": "proof/lowered/x86",
+      "mode": "shim-preprocessed unit (gcc -E -P -CC -nostdinc -mavx -I contracts/x86/include [+ impl/f32-avx.h, impl/f32-avx-base.h as src/xnnpack/simd/]) then rvv_ptr_lower --isa x86 --preprocessed --config config.json (X-C form)"
+    }
+  ],
+  "environment_premises": {
+    "RVV": "not used",
+    "HVX": "not used",
+    "NEON": "AArch64 little-endian; FPCR.RMode = RN (round to nearest even), FPCR.FZ = 0, FPCR.DN = 0 (default NaN off; FMAX returns the quieted input NaN)",
+    "x86": "x86-64 with AVX (VEX-256, no FMA/AVX-512 used); MXCSR.RC = RNE, MXCSR.DAZ = 0, MXCSR.FTZ = 0 (MAXPS/MAXSS read denormals as they are)"
+  },
+  "conditions": [
+    {
+      "id": "C-017",
+      "marker": "[VEKTO-C-017]",
+      "text": "no_nan(Init) && no_nan_list(X, batch >> 2): neither the initial maximum nor any input element is a NaN",
+      "basis": "LESSONS L1 / supervisor ruling P-NaN (NaN divergence is one error family, XNN-005): NEON FMAX propagates a NaN operand; x86 MAXPS/MAXSS return their second operand when either operand is a NaN, so the AVX result depends on the position of the NaN. No simple fix: swapping the operands only makes a NaN sticky in the accumulator and loses an incoming NaN; a faithful NaN-propagating AVX maximum needs extra compare/blend instructions. XNNPACK test/rminmax.cc:62 uses a std::max reference over inputs and output[0]; inputs/initial values come from DatatypeGenerator<float> (src/xnnpack/buffer.h:973-978), which flushes NaN to 0.",
+      "original_result": "ORIGINAL kernels are NOT equivalent: batch=4, X=[1.0], Init=NaN gives A=NaN, B=1.0 (proof/bridge/Cex/Cex.v: original_kernels_not_equivalent; logs/diff_kernels.json, whole-kernel QEMU NEON vs native AVX); reproduced on the ORIGINAL kernels at C level by gate original_inequivalence_c_level (proof/lib/cexrun.py: NEON on qemu-aarch64, AVX native gcc/clang -O0/-O2; results pinned byte for byte in proof/cex/expected/)",
+      "status": "adopted by supervisor ruling P-NaN; the proved equivalence is NARROWER than the original specification"
+    }
+  ],
+  "limits": [
+    "Conditional result: the equivalence is proved under [VEKTO-C-017] no NaN in Init or X; the original kernels are not equivalent (NaN, XNN-005).",
+    "Both kernel units are the repository tool output (v1.12.1, X-C form) plus annotations only; no manual rewrite.",
+    "Both sides are lowered from shim-preprocessed translation units: contracts/{neon,x86}/include replace the system intrinsic/std headers and the XNNPACK headers common.h/microparams.h/reduce.h (value-preserving macros: XNN_INLINE = inline, XNN_UNLIKELY(c) = (!!(c)); the xnn_f32_default_params definition is the original one); the intrinsic headers declare vector types as structs of 32-bit lanes and no intrinsic bodies (contracts are in decls.h).",
+    "The wrappers xnn_max_f32, xnn_loadu_f32, xnn_set1_f32, xnn_reduce_max_f32 and the static helper load_tail_reduce_minmax_f32 are ordinary functions with proved bodies (no forwarder shortcut).",
+    "qcp_assert is declared by each unit with Require c != 0 (assert(c) => qcp_assert(c)): every assert in the kernels becomes a proof obligation.",
+    "Partial correctness (QCP VC soundness), no termination theorem.",
+    "Intrinsics need no C body: contracts are the trusted ISA model, one shared library per ISA (intrinsic_contract_libraries), validated by differential tests (faithfulness evidence, not proof). The x86 library (contracts/x86, namespace X86Lanes) was written by this worker for f32-rmax and is proposed for merging into the shared x86 library.",
+    "The AVX kernel contract is `exists R, fp32_eq(R, rmax_values(...))`: the sign of a zero maximum depends on lane order (+0 and -0 compare equal), the NEON contract gives the exact maximum; the observation relation (spec/observation.v) is numeric equality or both NaN, so +0/-0 are not distinguished.",
+    "QCP / Coq / AUXLib / SimpleC libraries are reused as installed (allowlisted axioms in proof/assumptions-allowlist.txt)."
+  ],
+  "tools": {
+    "qcp": "2.1.4",
+    "coq": "8.20.1",
+    "qcp_flags": "qcp --arch=64 --endian=little --no-float-finite-vc --no-exec-info"
+  },
+  "witness": {
+    "file": "proof/witness/NonEmpty.v",
+    "statement": "generated by proof/lib/gates.py from the hypotheses of the QCP goal equivalent_safety_wit_1 (= the Require of spec.c::equivalent)",
+    "instance": "batch = 4, X = [1.0], Init = 1.0; input at 40, out_neon at 44, out_avx at 48"
+  },
+  "primitives": {},
+  "intrinsic_contract_libraries": {
+    "policy": "user decision 11-07: one shared contract library per ISA, functional contracts, named Coq lane functions differential-tested against the real instructions (gate intrinsic_difftest; per-run summary in <run>/difftest/summary.json)",
+    "neon": {
+      "isa": "AArch64 NEON (qemu-aarch64-static)",
+      "files": [
+        {
+          "path": "contracts/neon/Model.v",
+          "sha256": "18f245a0033124dd247c3b6236608941fb66c39bb609c30e04034079eddda4e3"
+        },
+        {
+          "path": "contracts/neon/NeonLanes.v",
+          "sha256": "4962ba0db56bfda7e7b2552f288f62a8703ca312506436dd4caa64021aa8b168"
+        },
+        {
+          "path": "contracts/neon/decls.h",
+          "sha256": "7914464db2588089ea87a8d210a465b77877bfd4a3203a46f743808b50580739"
+        },
+        {
+          "path": "contracts/neon/frontend.h",
+          "sha256": "a78d2c31b8aa32423e25bd1b0aa12b95390bf73c9c159a2cbfe02756548e832a"
+        },
+        {
+          "path": "contracts/neon/include/arm_neon.h",
+          "sha256": "c7d24daff6ea0a4f2db400c13e30a7aba921ed5988a259dfff97117803ff6948"
+        },
+        {
+          "path": "contracts/neon/include/assert.h",
+          "sha256": "7012f89f8ab7931d8be40da5fbdaded37066711c4df3b185a653690b85de99db"
+        },
+        {
+          "path": "contracts/neon/include/src/xnnpack/common.h",
+          "sha256": "ea195792f6b38d89ebbbc495429f881733e94e24fdda1c774df4d398225803c1"
+        },
+        {
+          "path": "contracts/neon/include/src/xnnpack/microparams.h",
+          "sha256": "4ece4f38e08c161c79f03dd0335b902c45a502ae430ef34f604805ecfee7fa33"
+        },
+        {
+          "path": "contracts/neon/include/src/xnnpack/reduce.h",
+          "sha256": "276e4b18f6642e31917a6575573bd2092a2b83e0cf49064ce30af0621f38ff6e"
+        },
+        {
+          "path": "contracts/neon/include/stddef.h",
+          "sha256": "6f335a2c3400f9e242688602ff2ff6d5d5521558980a3f8f12a18e4bea4b5419"
+        },
+        {
+          "path": "contracts/neon/include/stdint.h",
+          "sha256": "9a9a497c82624e6e39aa407d99405dff3d7b67cc2c832784287ac7e6c18ab045"
+        }
+      ],
+      "intrinsics": {
+        "qcpo_vmaxq_f32 / qcpo_vmax_f32": "FMAX Vd.4S / 2S: neon_fmax per lane (out-parameter form)",
+        "qcpo_vpmax_f32": "FMAXP Vd.2S: pack32 (neon_fmax l0 l1) (neon_fmax m0 m1)",
+        "qcpo_vget_lane_f32(.,0)": "lane32 v 0",
+        "qcpo_vld1q_f32 / qcpo_vld1q_dup_f32 / qcpo_vld1_f32 / qcpo_vld1_dup_f32": "bits of Znth (idx+i) (floats flushed with fz)",
+        "qcpo_vget_low_f32 / qcpo_vget_high_f32": "pack32 of lanes 0,1 / 2,3",
+        "qcp_copy_float32x4_t / qcp_copy_float32x2_t": "vector copy (dst undefined before, equal to src after)",
+        "xnn_max_f32 / xnn_loadu_f32 / xnn_set1_f32 / load_tail_reduce_minmax_f32 (original functions)": "proved bodies in the unit; the tail result is tail_red"
+      }
+    },
+    "x86": {
+      "isa": "x86-64 AVX (native execution on the checking machine, gcc -mavx)",
+      "files": [
+        {
+          "path": "contracts/x86/AvxLists.v",
+          "sha256": "6b29f755712e8948bafca98335243fad901771a6ff32ac987de0d1d8ebdb6571"
+        },
+        {
+          "path": "contracts/x86/Model.v",
+          "sha256": "cf8813fba708e1e144122497dab590fe0deb16a4b874f38826e9a75349da365c"
+        },
+        {
+          "path": "contracts/x86/decls.h",
+          "sha256": "ff38ce44f052eb26f10501537d74396cd5d83588fb5e806acb882089289d22e4"
+        },
+        {
+          "path": "contracts/x86/frontend.h",
+          "sha256": "bde8c80c175cead939c4b710af7d2cf207aaa49a5b0b488dd95a539d11e073b9"
+        },
+        {
+          "path": "contracts/x86/include/assert.h",
+          "sha256": "c5b4ec186eca5032219a10b8fc789137e3a7044396a8a7b4457c4792ec4139bb"
+        },
+        {
+          "path": "contracts/x86/include/immintrin.h",
+          "sha256": "c7e811dd084a8d80e520d4a0819a599d7512cb73b1a43ea34b310cc98bfa0e52"
+        },
+        {
+          "path": "contracts/x86/include/src/xnnpack/common.h",
+          "sha256": "ea195792f6b38d89ebbbc495429f881733e94e24fdda1c774df4d398225803c1"
+        },
+        {
+          "path": "contracts/x86/include/src/xnnpack/microparams.h",
+          "sha256": "4ece4f38e08c161c79f03dd0335b902c45a502ae430ef34f604805ecfee7fa33"
+        },
+        {
+          "path": "contracts/x86/include/src/xnnpack/reduce.h",
+          "sha256": "276e4b18f6642e31917a6575573bd2092a2b83e0cf49064ce30af0621f38ff6e"
+        },
+        {
+          "path": "contracts/x86/include/stddef.h",
+          "sha256": "6f335a2c3400f9e242688602ff2ff6d5d5521558980a3f8f12a18e4bea4b5419"
+        },
+        {
+          "path": "contracts/x86/include/stdint.h",
+          "sha256": "9a9a497c82624e6e39aa407d99405dff3d7b67cc2c832784287ac7e6c18ab045"
+        }
+      ],
+      "intrinsics": {
+        "qcpo__mm256_loadu_ps": "avx_loadu_ps_list (bits of L[idx..idx+7])",
+        "qcpo__mm256_set1_ps": "avx_set1_list (8 copies of the bits)",
+        "qcpo__mm256_max_ps / qcpo__mm_max_ps": "lanewise x86_maxps (a > b ? a : b: the second operand on equal or unordered input)",
+        "qcpo__mm_max_ss": "avx_max_ss_list (lane 0 = x86_maxps, lanes 1..3 from the first operand)",
+        "qcpo__mm256_castps256_ps128 / qcpo__mm256_extractf128_ps(.,1)": "low / high 128 bits",
+        "qcpo__mm_movehl_ps / qcpo__mm_movehdup_ps": "avx_movehl_list / avx_movehdup_list",
+        "qcpo__mm_cvtss_f32": "avx_cvtss_bits (lane 0)",
+        "qcp_copy___m128 / qcp_copy___m256": "vector copy (dst undefined before, equal to src after)",
+        "xnn_max_f32 / xnn_loadu_f32 / xnn_set1_f32 / xnn_reduce_max_f32 / load_tail_reduce_minmax_f32 (original functions)": "proved bodies in the unit; the reduction is avx_reduce_list, the tail result is avx_tail_red"
+      }
+    },
+    "difftest_harness": [
+      {
+        "path": "proof/difftest/pool.h",
+        "sha256": "de7fe54df2dda36eb9e540f36f6ed4c1042dc62920aa778ad743bda864c1b025"
+      },
+      {
+        "path": "proof/difftest/neon_dt.c",
+        "sha256": "bb5f5a9d946a6dd261902356b1f4e0cd7ccd1fde3a8f2930b42e686903778459"
+      },
+      {
+        "path": "proof/difftest/x86_dt.c",
+        "sha256": "0ef363e4fab4f7b6e5e71f06dd52d20e8fb3a8b86b474fbfb99a335d32c7ce95"
+      },
+      {
+        "path": "proof/lib/difftest.py",
+        "sha256": "0022260b0fc77ec2b3488440345ad7bed2f5f0bc5046f9e2318a9f6a3f8b7231"
+      },
+      {
+        "path": "proof/cex/harness.c",
+        "sha256": "c3ebbcea8e96fe2cef83ec0a353ba1912dd8b6d79f8ce69c0408b6469d1f4cae"
+      },
+      {
+        "path": "proof/cex/expected/min_cex.json",
+        "sha256": "d658433f66042719b75a03e9b4028359258d1611871c63391d71c77d66f23175"
+      },
+      {
+        "path": "proof/cex/expected/diff_kernels.json",
+        "sha256": "faa4aec72b4a0ef6aa1bed0c304bed558d7e0d28d8185521760035c453a181cb"
+      },
+      {
+        "path": "proof/lib/cexrun.py",
+        "sha256": "ec57552f7071def6c6fcb4c95dfef84b78c3c5ab6410d1354ae3b934e7b0cfbb"
+      }
+    ]
+  }
+}
