@@ -10,7 +10,7 @@ XNNPACK（`benchmark/XNNPACK`，`867d5a34`）中某个操作在 x86 上有成熟
    - **逐操作沿用源的算法**：同样的常数、同样的运算顺序、同样的 FMA/非 FMA 选择，使源和目标在 IEEE 语义下逐位相同（NaN 按观察关系处理）。不要换成"更好"的算法；如果目标 ISA 没有对应指令，用等价的指令序列，并在报告里说明。
    - RVV：向量长度无关（`vsetvl`），说明 LMUL 选择；必须在 VLEN 128/256/512 下都正确。HVX：128 字节向量，整数优先；浮点 HVX 只按 best effort 做（见下）。
 3. **测试后冻结。** 差分测试：目标（QEMU）对 scalar 参考和对 x86 源（本机直接运行）逐位比较，覆盖 batch 的边界（0 除外的小值、非整倍数尾部、多个 VLEN 倍数）、特殊值（±0、±Inf、NaN、denormal、饱和边界）和随机输入。通过后**冻结**：记录 sha256，写进 `ledger.json` 的 `target_generation`，包括生成尝试次数、每次失败原因（编译失败/差分不一致/语义问题）。冻结后若发现问题需要改目标，算一次新尝试，重新差分并更新 sha256。
-4. **证明等价。** v2 布局（样板 `build/e2e3-workers-20261106/w01-v2-template/work/f32-vadd-v2/`），`impl/` 放源原版和冻结后的目标。两侧都用统一规则工具 `tools/rvv_ptr_lower`（v1.6；x86 用 `--isa x86`）改写；工具拒绝而又必须处理的构造，在报告里提出新规则，不要自己写草稿工具进最终包。观察关系默认逐位相等（float 用"数值相等或两边 NaN"），不得放宽。RVV 三个 VLEN 都要检查。
+4. **证明等价。** v2 布局（样板 `build/e2e3-workers-20261106/w01-v2-template/work/f32-vadd-v2/`），`impl/` 放源原版和冻结后的目标。两侧都用统一规则工具 `tools/rvv_ptr_lower`（x86 用 `--isa x86`）改写（以仓库当前版本为准，记版本串与 sha256）；工具拒绝而又必须处理的构造，在报告里提出新规则，不要自己写草稿工具进最终包。观察关系默认逐位相等（float 用"数值相等或两边 NaN"），不得放宽。RVV 三个 VLEN 都要检查。
 5. **白名单**用 `build/e2e3-workers-20261106/assumptions-allowlist.STANDARD.txt`（用户已批准）；新 QCP `Parameter` 列出即可，新 `Axiom` 必须单独报告。
 
 ## intrinsic 合同

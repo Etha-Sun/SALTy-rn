@@ -4,6 +4,7 @@
 #   First run reads <worker-dir>/BRIEF.md as the prompt.
 # Each run gets runs/runNN/{events.jsonl,stderr.log,meta.json}; ledger.py aggregates them.
 set -euo pipefail
+export PATH=/home/yuechunsun/.nvm/versions/node/v24.15.0/bin:$PATH
 ROOT=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$ROOT/../.." && pwd)
 W=$(cd "$1" && pwd); shift
@@ -47,7 +48,7 @@ args=(-p --model "$MODEL" --effort "$EFFORT" --permission-mode acceptEdits --set
 [ -n "$RESUME" ] && args+=(--resume "$RESUME")
 cd "$W/work"
 set +e
-systemd-run --user --scope -q --unit="vekto-$name-$(basename "$RUN")" -p MemoryMax="$MEM" \
+systemd-run --user --scope -q --slice=vekto.slice --unit="vekto-$name-$(basename "$RUN")" -p MemoryMax="$MEM" \
   claude "${args[@]}" < "$MSG" > "$RUN/events.jsonl" 2> "$RUN/stderr.log"
 rc=$?
 set -e

@@ -1,0 +1,14 @@
+unfold test_rvv_entail_wit_2. right. intros. cvt_norm.
+subst input output.
+replace (input_pre + k_2 - input_pre) with k_2 by ring.
+replace (input_pre + k_2 + vlmax - input_pre) with (k_2+vlmax) by ring.
+unfold rv_vreinterpret.
+fold (cvt_rvv_block vlmax (sublist k_2 (batch_pre+7) X) zp sc T T_3 T_4 T_6).
+fold (cvt_rvv_block vlmax (sublist (k_2+vlmax) (batch_pre+7) X) zp sc T_2 T_5 T_7 T_8).
+rewrite !cvt_rvv_block_values by lia.
+replace (output_pre + k_2*4 + vlmax*4) with (output_pre+(k_2+vlmax)*4) by ring.
+replace (batch_pre-(batch-2*vlmax)) with ((k_2+vlmax)+vlmax) by lia.
+match goal with H : Zlength X = batch_pre + 7 |- _ => rewrite <- H end.
+sep_apply (join_output_prefix output_pre k_2 vlmax X zp sc ltac:(lia) ltac:(lia) ltac:(lia)).
+sep_apply (join_output_prefix output_pre (k_2+vlmax) vlmax X zp sc ltac:(lia) ltac:(lia) ltac:(lia)).
+entailer!; lia.

@@ -18,6 +18,13 @@ while True:
             if (key,'FINISHED') not in seen and not later: hits.append((key,'FINISHED',f"exit_code={m['exit_code']}"))
             continue
         ev=run/'events.jsonl'
+        unit=f"e1c-{run.parent.parent.name}-{run.name}.scope"
+        import subprocess as _sp
+        active=_sp.run(['systemctl','--user','is-active','-q',unit]).returncode==0
+        if not active:
+            if ev.exists() and (key,'FINISHED') not in seen and not later and (time.time()-ev.stat().st_mtime)<1800:
+                hits.append((key,'FINISHED','exit_code=unknown (scope ended)'))
+            continue
         if ev.exists() and not later and (time.time()-ev.stat().st_mtime)/60>=150 and (key,'HUNG') not in seen:
             hits.append((key,'HUNG','no events 150 min'))
     q=quota(); u=q.get('used_percent',-1)

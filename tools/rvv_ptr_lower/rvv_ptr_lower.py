@@ -119,6 +119,16 @@ Rules (see README.zh-CN.md for the full table and the semantic argument):
       of another macro intrinsic is located in the main file's text (name and order, argument tokens
       verified) and handled like a nested call: lifted by R29 when pure; if it cannot be located
       the statement is rejected with the reason
+  v1.22:
+  R54 (--isa hvx) vector loads/stores `*((VT *)p)` through pointers to uint32_t/int32_t/int/float (as for char classes): element-typed library names
+  R55 (non-preprocessed) `v = M(v);` with `#define M(x) x` in the main file (v a non-volatile non-aggregate variable)  ->  `;`
+  R56 (non-preprocessed) `#define A(p..) F(p..)` in the main file (F a declared function, not a macro): uses `A(e..)` -> `F(e..)`
+  R57 (R29 extension) `*E = (T) f(g(..));` with an effect-free `E`: the nested pure calls are lifted like for `x = f(g(..))`
+  R67 (v1.23.9, opt-in, --hvx-typed-uvector, hvx only) `*(HVX_UVector*)E` with E a pointer to a 16/64-bit integer: byte-pointer lowering\n  R64b (v1.23.9) with --local-aligned-sidefile: `aligned(N) static const` local arrays with initialiser (then R17/R45) keep their alignment record\n  --lp64-view (v1.23.8, opt-in, hvx only, [VEKTO-M-ilp32]) R66 judges integer widths by QCP's LP64 view of the HVX unit; recorded in the result JSON\n  R17b (v1.23.7, opt-in, --trust-intrinsic-vocabulary, x86 --preprocessed) R17/R45 accept a body-less `_mm*` callee that the system intrinsic headers declare\n      with a pointer-to-const at the array's argument position (no pointer result)\n  R66 (v1.23.5, opt-in, --u64-conv-provider) `(ptrdiff_t|long long|int64_t) E`, E 64-bit unsigned -> `qcp_conv_u64_s64(E)` (QCP-017)\n  R65 (v1.23.4, opt-in, --unsigned-intptr-arith) `(intptr_t) p + e` with e unsigned and as wide -> `(uintptr_t) p + e` (QCP rejects the signed conversion)\n  R62-R64 (v1.23.3, opt-in) --drop-always-inline / --drop-fallthrough-attr / --local-aligned-sidefile: GNU attributes that QCP cannot parse are\n      removed (aligned(N) of a local array is recorded in <stem>.alignments.json, never dropped silently)\n  R61 (v1.23.2, opt-in, --drop-vector-self-assign) `v = v;` of an unqualified local vector variable is deleted (empty statement)
+  R60 (v1.23.1, opt-in, --brace-case-body) the expression statement directly after `case N:`/`default:` is wrapped in `{ }` (for R23)
+  R59 (v1.23, opt-in, --alpha-rename-shadowed) block-scope locals that shadow a local/parameter of an enclosing scope
+      -> `<name>__s<depth>` (with all uses); refused for macros, static locals, labels/goto, address-of, unrecognised tokens
+  R58 (opt-in, --do-while-normalise) `do { S } while (C);` -> `while (1) { S if (!(C)) break; }` (no `continue` bound to the loop, no capture of C by S)
   v1.18:
   R51 (all ISAs, before R23) `__builtin_expect(e, c)` / `__builtin_expect_with_probability(e, c, p)` -> `(e)` when the callee is clang's implicit
       builtin declaration, c (p) are constant expressions, e has an integer, bool or pointer type and the call is a condition (if/while/do/for/?:,
@@ -155,7 +165,7 @@ from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 
-TOOL_VERSION = "rvv_ptr_lower 1.18.0"
+TOOL_VERSION = "rvv_ptr_lower 1.23.10"
 HERE = Path(__file__).resolve().parent
 
 
@@ -213,7 +223,8 @@ def clang_command(cfg, profile, src, preprocessed=False):
     lenient = ["-Wno-implicit-function-declaration"] if LENIENT[0] else []
     if preprocessed:
         # self-contained, already preprocessed unit: no system/user include path, no prelude
-        return cmd + cfg["target_flags"] + lenient + ["-fsyntax-only", "-nostdinc", "-x", "c", str(src)]
+        pre = [x for h in PRE_INCLUDES for x in ("-include", h)]
+        return cmd + cfg["target_flags"] + lenient + ["-fsyntax-only", "-nostdinc"] + pre + ["-x", "c", str(src)]
     cmd += cfg["target_flags"] + lenient + ["-fsyntax-only", "-nostdinc",
                                   "-isystem", str(REPO / cfg["clang_resource_include"])]
     for inc in cfg["libc_includes"]:
@@ -221,6 +232,8 @@ def clang_command(cfg, profile, src, preprocessed=False):
     for inc in cfg["user_includes"]:
         cmd += ["-I" + str(resolve_include(inc))]
     for h in cfg["profiles"][profile]:
+        cmd += ["-include", h]
+    for h in PRE_INCLUDES:
         cmd += ["-include", h]
     return cmd + [str(src)]
 
@@ -356,6 +369,12 @@ def has_side_effect(n):
 
 CHAR_CLASS = {"char", "signed char", "unsigned char"}
 LOAD_POINTEES = CHAR_CLASS | {"void"}
+# v1.22 (R37b): element types of the other pointee classes accepted for HVX vector loads/stores. Desugared names;
+# `uint32_t`/`int32_t` desugar to these on every target of this tool (32-bit types).
+LOAD_POINTEES_WORD = {"unsigned int", "int", "float"}
+# v1.23.9 (R67, opt-in `--hvx-typed-uvector`): the other integer pointees of an HVX_UVector access (16/64-bit; `long`, 32-bit on Hexagon); 32-bit int/unsigned
+# keep their typed library names (R54) also under the flag
+R67_INTEGERS = {"short", "unsigned short", "long", "unsigned long", "long long", "unsigned long long"}
 
 
 def parse_macro_defs(dm_text):
@@ -393,6 +412,7 @@ class Lowerer:
         self.lifted = []
         self.fn = None
         self.idents = set(re.findall(r"\b[A-Za-z_]\w*\b", text))
+        self.r67_nodes = set()   # R67: HVX_UVector accesses lowered through a byte pointer
         self.puns = {}           # id(`*` node) -> pun description (R26)
         self.pun_amps = set()
         self.vars = {}
@@ -761,14 +781,43 @@ class Lowerer:
         while re.fullmatch(r"\w+", elem) and elem in self.typedefs and elem not in seen:
             seen.add(elem)
             elem = re.sub(r"\b(?:const|volatile)\b", "", self.typedefs[elem]).strip()
-        if elem not in LOAD_POINTEES:
-            return None
+        byte_view = False
+        if elem not in LOAD_POINTEES and elem not in LOAD_POINTEES_WORD:
+            # R67 (opt-in `--hvx-typed-uvector`): a pointer to another integer type (16/64 bit, `long`) is read and written as the bytes it points to
+            if self.cfg and self.cfg.get("hvx_typed_uvector") and elem in R67_INTEGERS:
+                byte_view = True
+            else:
+                return None
         spelled = re.sub(r"\b(?:const|volatile|restrict|__restrict)\b", "", pt.get("qualType", ""))
         spelled = re.sub(r"\*", "", spelled).strip()
-        if not re.fullmatch(r"\w+", spelled):
+        if not byte_view and not re.fullmatch(r"\w+", spelled):
             return None
-        return {"vt": self.decl_type(n["type"]), "cls": self.cls(n["type"]), "elem": spelled,
-                "elem_desugared": elem, "ptr": ptr, "const": bool(re.search(r"\bconst\b", q.rsplit("*", 1)[0]))}
+        const = bool(re.search(r"\bconst\b", q.rsplit("*", 1)[0]))
+        info = {"vt": self.decl_type(n["type"]), "cls": self.cls(n["type"]), "elem": spelled,
+                "elem_desugared": elem, "ptr": ptr, "const": const}
+        if byte_view:
+            if "uint8_t" not in self.typedefs:
+                raise Reject("R67", "uint8_t is not declared in the unit (the byte view is spelled with it)", n)
+            info.update({"elem": "uint8_t", "elem_desugared": "unsigned char", "cast": "(const uint8_t*)" if const else "(uint8_t*)"})
+            self.r67_nodes.add(id(n))
+        return info
+
+    def byte_ptr(self, info, txt):
+        """Pointer argument of the library operation: for R67 the typed pointer is converted to a byte pointer."""
+        if not info.get("cast"):
+            return txt
+        if re.fullmatch(r"\w+", txt):
+            return info["cast"] + " " + txt
+        depth = 0
+        for i, ch in enumerate(txt):
+            depth += ch == "("
+            depth -= ch == ")"
+            if depth == 0 and i < len(txt) - 1:
+                break
+        else:
+            if txt.startswith("(") and txt.endswith(")"):       # already one parenthesised unit: `(out + 64)`
+                return info["cast"] + txt
+        return info["cast"] + "(" + txt + ")"
 
     def pun_info(self, n):
         """R26: `*(T *)&v` with v a local automatic vector variable, T a char class or the
@@ -907,7 +956,7 @@ class Lowerer:
             if self.inv(p):
                 raise Reject("VECEXPR", "vector code in the address of a vector load", p)
             s, e = self.span(p, "load address")
-            return [p], [self.text[s:e]], [(s, e)], None
+            return [p], [self.byte_ptr(info, self.text[s:e])], [(s, e)], None
         _, _, macro, spans = self.call_site(call, bound)
         return kids(call)[1:], [self.text[s:e] for s, e in spans], spans, macro
 
@@ -970,7 +1019,7 @@ class Lowerer:
         ps, pe = self.span(p, "store address")
         u = self.vec_operand(rhs, pre)
         op = self.record_store(info, n)
-        self.emit_stmt(n, parent_kind, s, e, pre + [f"{op}({self.text[ps:pe]}, &{u});"], "R37")
+        self.emit_stmt(n, parent_kind, s, e, pre + [f"{op}({self.byte_ptr(info, self.text[ps:pe])}, &{u});"], "R37")
 
     def record_op(self, call, out_type, parts=None):
         if self.hvx:
@@ -1795,6 +1844,957 @@ def r39_macro_names(ast, text, main_file):
     return names
 
 
+# ----------------------------------------------------------------------------
+# R55 / R56 (v1.22): forwarding macros defined in the main file.
+#   R56  `#define A(p1, .., pn) F(p1, .., pn)` (F an ordinary function, never a macro), every code-level use `A(e1, .., en)`
+#        -> `F(e1, .., en)` (only the identifier token A is replaced; arguments and parentheses stay).
+#   R55  `#define M(x) x` (or `(x)`), the statement `v = M(v);` (v a non-volatile, non-aggregate variable) -> `;`.
+# Both only fire on the exact shapes; any other use of the macro leaves it alone (no change, the later rules decide).
+
+R56_KEYWORDS = frozenset(["sizeof", "_Alignof", "alignof", "__alignof__", "__alignof", "typeof", "__typeof__", "typeof_unqual",
+                          "_Generic", "if", "while", "for", "switch", "return", "do", "else", "case", "default", "goto",
+                          "__builtin_offsetof", "_Static_assert", "static_assert", "__attribute__", "__asm__", "asm", "__asm",
+                          "defined", "__extension__"])
+R56_ID = re.compile(r"[A-Za-z_]\w*")
+R56_NUMBER = re.compile(r"\.?[0-9](?:[eEpP][+-]|[\w.])*")
+
+
+def code_idents(text, dirs):
+    """(offset, name) of every identifier token of the code: not in a comment, a string or character literal,
+    or a preprocessor directive."""
+    spans = sorted((s, e) for s, e, _, _ in dirs)
+    out, i, n, k = [], 0, len(text), 0
+    while i < n:
+        while k < len(spans) and spans[k][1] <= i:
+            k += 1
+        if k < len(spans) and spans[k][0] <= i < spans[k][1]:
+            i = spans[k][1]
+            continue
+        c = text[i]
+        if text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+        elif c in "\"'":
+            j = i + 1
+            while j < n and text[j] != c:
+                j += 2 if text[j] == "\\" else 1
+            i = j + 1
+        elif c.isdigit() or (c == "." and i + 1 < n and text[i + 1].isdigit()):
+            i = R56_NUMBER.match(text, i).end()
+        elif c.isalpha() or c == "_":
+            m = R56_ID.match(text, i)
+            out.append((i, m.group(0)))
+            i = m.end()
+        else:
+            i += 1
+    return out
+
+
+def _balanced(s):
+    d = 0
+    for ch in s:
+        d += ch == "("
+        d -= ch == ")"
+        if d < 0:
+            return False
+    return d == 0
+
+
+def forwarding_macros(text, dirs):
+    """Candidates among the macros defined in the main file: name -> {kind: alias|identity, params, body, target, end}.
+    A candidate has exactly one `#define` and no `#undef` in the file, written on one line without comments."""
+    count, last = {}, {}
+    for s, e, d, name in dirs:
+        if d in ("define", "undef") and name:
+            count[name] = count.get(name, 0) + (1 if d == "define" else 100)
+            last[name] = (s, e)
+    out = {}
+    for name, c in count.items():
+        if c != 1:
+            continue
+        s, e = last[name]
+        full = text[s:e]
+        if "\\\n" in full or "\\\r" in full or "/*" in full or "//" in full:
+            continue
+        m = re.fullmatch(r"[ \t]*#[ \t]*define[ \t]+(\w+)\(([^()]*)\)[ \t]+(.*?)[ \t]*\r?\n?", full, re.S)
+        if not m or m.group(1) != name:
+            continue
+        params = [p.strip() for p in m.group(2).split(",")]
+        if not params or not all(R56_ID.fullmatch(p) for p in params) or len(set(params)) != len(params):
+            continue
+        body = m.group(3)
+        if len(params) == 1 and re.sub(r"\s+", "", body) in (params[0], "(" + params[0] + ")"):
+            out[name] = {"kind": "identity", "params": params, "body": body, "end": e}
+            continue
+        mb = re.fullmatch(r"([A-Za-z_]\w*)\s*\((.*)\)", body, re.S)
+        if mb and mb.group(1) not in R56_KEYWORDS and mb.group(1) != name and _balanced(mb.group(2)):
+            args = split_top_commas(mb.group(2))
+            if args == params:
+                out[name] = {"kind": "alias", "params": params, "body": body, "target": mb.group(1), "end": e}
+    return out
+
+
+def macro_table_text(cfg, profile, src):
+    """name -> raw definition line of the `clang -E -dM` dump of the main file (all macros, object-like too)."""
+    cmd = clang_command(cfg, profile, src, False)
+    cmd = [c for c in cmd if c != "-fsyntax-only"]
+    cmd[-1:-1] = ["-E", "-dM"]
+    p = subprocess.run(cmd, capture_output=True, text=True, env=clang_env())
+    if p.returncode != 0:
+        raise Reject("PARSE", "clang -E -dM failed: " + p.stderr[:300])
+    table = {}
+    for line in p.stdout.splitlines():
+        m = re.match(r"#define\s+(\w+)(.*)$", line)
+        if m:
+            table[m.group(1)] = line
+    return table
+
+
+def _squash(s):
+    return re.sub(r"\s+", "", s)
+
+
+def forwarding_in_effect(cands, table, ast):
+    """Keep the candidates whose definition is the one that is in effect at the end of the translation unit."""
+    funcs = {d.get("name") for d in kids(ast) if d.get("kind") == "FunctionDecl"}
+    ok = {}
+    for name, c in cands.items():
+        want = "#define " + name + "(" + ",".join(c["params"]) + ")" + c["body"]
+        if _squash(table.get(name, "")) != _squash(want):
+            continue
+        if c["kind"] == "alias" and (c["target"] in table or c["target"] not in funcs):
+            continue
+        ok[name] = c
+    return ok
+
+
+def r56(cfg, text, ast, main_file, profile):
+    """R56: replace the identifier A by F at every code-level use of an alias macro `#define A(p..) F(p..)`."""
+    dirs = directives(text)
+    cands = {n: c for n, c in forwarding_macros(text, dirs).items() if c["kind"] == "alias"}
+    if not cands:
+        return text, []
+    cands = forwarding_in_effect(cands, macro_table_text(cfg, profile, Path(main_file)), ast)
+    if not cands:
+        return text, []
+    low = Lowerer(text, main_file)
+    toks = code_idents(text, dirs)
+    plan = {}
+    for name, c in cands.items():
+        sites, good = [], True
+        for o, nm in toks:
+            if nm != name:
+                continue
+            j = o + len(name)
+            while j < len(text) and text[j].isspace():
+                j += 1
+            if o < c["end"] or j >= len(text) or text[j] != "(":
+                good = False
+                break
+            try:
+                spans, close = low.paren_args(j)
+            except (IndexError, ValueError):
+                good = False
+                break
+            if len(spans) != len(c["params"]):
+                good = False
+                break
+            sites.append(o)
+        if good and sites:
+            plan[name] = sites
+    fn_of = {}
+    for f in top_decls(ast, main_file):
+        if f.get("kind") == "FunctionDecl" and has_body(f):
+            r = f.get("range", {})
+            b, e = r.get("begin", {}), r.get("end", {})
+            if "offset" in b and "offset" in e:
+                fn_of[f["name"]] = (b["offset"], e["offset"])
+    for name, sites in sorted(plan.items()):
+        for o in sites:
+            low.fn = next((k for k, (b, e) in fn_of.items() if b <= o <= e), None)
+            low.edit(o, o + len(name), cands[name]["target"], "R56", None)
+    return low.apply(), low.log
+
+
+def r55(cfg, text, ast, main_file, profile):
+    """R55: delete the statement `v = M(v);` when M is the identity macro `#define M(x) x` of the main file."""
+    dirs = directives(text)
+    cands = {n: c for n, c in forwarding_macros(text, dirs).items() if c["kind"] == "identity"}
+    if not cands:
+        return text, []
+    cands = forwarding_in_effect(cands, macro_table_text(cfg, profile, Path(main_file)), ast)
+    if not cands:
+        return text, []
+    low = Lowerer(text, main_file)
+    alt = "|".join(re.escape(n) for n in sorted(cands))
+
+    def statement(c):
+        if c.get("kind") != "BinaryOperator" or c.get("opcode") != "=" or len(kids(c)) != 2:
+            return
+        lhs, rhs = strip(kids(c)[0]), strip(kids(c)[1])
+        if lhs.get("kind") != "DeclRefExpr" or rhs.get("kind") != "DeclRefExpr":
+            return
+        a, b = lhs.get("referencedDecl", {}), rhs.get("referencedDecl", {})
+        if a.get("id") != b.get("id") or a.get("kind") not in ("VarDecl", "ParmVarDecl"):
+            return
+        for t in (lhs.get("type", {}), rhs.get("type", {}), a.get("type", {})):
+            q = t.get("desugaredQualType") or t.get("qualType", "")
+            if "volatile" in str(t) or re.search(r"\b(?:struct|union)\b|\[", q):
+                return
+        s = c.get("range", {}).get("begin", {})
+        if not low.plain(s):
+            return
+        pat = re.compile(re.escape(a["name"]) + r"\s*=\s*(" + alt + r")\s*\(\s*" + re.escape(a["name"]) + r"\s*\)\s*;")
+        m = pat.match(text, s["offset"])
+        if not m:
+            return
+        low.edit(s["offset"], m.end(), "; /* R55 removed: " + " ".join(m.group(0).split()) + " */", "R55", c)
+
+    def visit(n):
+        k, ch = n.get("kind"), kids(n)
+        if k == "CompoundStmt":
+            for c in ch:
+                statement(c)
+        elif k == "IfStmt" and ch:
+            for c in (ch[-2:] if n.get("hasElse") else ch[-1:]):   # the unbraced then/else bodies, never the condition
+                statement(c)
+        elif k in ("WhileStmt", "ForStmt") and ch:
+            statement(ch[-1])
+        elif k == "DoStmt" and ch:
+            statement(ch[0])
+        for c in ch:
+            visit(c)
+
+    for f in top_decls(ast, main_file):
+        if f.get("kind") == "FunctionDecl" and has_body(f):
+            low.fn = f["name"]
+            visit(f)
+    return low.apply(), low.log
+
+
+# ----------------------------------------------------------------------------
+# R58 (v1.22, opt-in: `--do-while-normalise`): `do { S } while (C);`  ->  `while (1) { S if (!(C)) break; }`.
+# QCP 2.1.4 can crash (segmentation fault) in the second symbolic pass over a do-while body; the loop written this way is accepted.
+
+R58_ID = re.compile(r"[A-Za-z_]\w*")
+
+
+def _body_declared_names(body):
+    """Names declared directly in the compound statement `body` (variables, typedefs, functions, enumerators)."""
+    out = set()
+
+    def walk_decl(d):
+        if d.get("name"):
+            out.add(d["name"])
+        for c in kids(d):
+            if c.get("kind") in ("EnumConstantDecl", "EnumDecl", "VarDecl", "TypedefDecl", "FunctionDecl"):
+                walk_decl(c)
+    for c in kids(body):
+        if c.get("kind") == "DeclStmt":
+            for d in kids(c):
+                walk_decl(d)
+        if c.get("kind") == "LabelStmt" and c.get("name"):
+            out.add(c["name"])
+    return out
+
+
+def r58(text, ast, main_file):
+    """R58: `do { S } while (C);` -> `while (1) { S if (!(C)) break; }`.
+    Conditions (else the rule rejects): S is a block, no `continue` binds to this loop, C has no assignment or increment
+    (R15/R16 have already moved those), C is spelled without line comments, no name declared at the top level of S
+    occurs in C (the condition moves into the scope of S), the do/while keywords and the `while (C);` are plain text."""
+    low = Lowerer(text, main_file)
+
+    def handle(n):
+        body, cond = kids(n)[0], kids(n)[1]
+        rb, re_ = n.get("range", {}).get("begin"), n.get("range", {}).get("end")
+        if not (low.plain(rb) and low.plain(re_)) and _zero_literal(cond):
+            # v1.23.10: a `do { S } while (0)` that comes from a macro expansion (XNN_UNREACHABLE, XNN_FALLTHROUGH-style
+            # wrappers) never iterates; it needs no rewrite and is left untouched. Any other macro-made do-while still
+            # reaches low.span below and is rejected (MACRO).
+            return
+        if body.get("kind") != "CompoundStmt":
+            raise Reject("R58", "do-while body is not a block", n)
+        if _loop_continue(body):
+            raise Reject("R58", "do-while body contains a continue that binds to the loop (it would skip the moved condition)", n)
+        if _cond_side_effect(cond):
+            raise Reject("R58", "do-while condition has an assignment or increment", n)
+        s0, _ = low.span(n, "do-while statement")
+        bs, be = low.span(body, "do-while body")
+        ne = low.stmt_end(n)
+        if not re.fullmatch(r"do\s*", low.text[s0:bs]):
+            raise Reject("R58", "do-while with comments or unusual spelling before the body", n)
+        m = re.fullmatch(r"\s*while\s*\((.*)\)\s*;", low.text[be:ne], re.S)
+        if not m:
+            raise Reject("R58", "do-while with comments or unusual spelling around the condition", n)
+        c = m.group(1).strip()
+        if not c or "//" in c or c.count("(") != c.count(")"):
+            raise Reject("R58", "do-while condition text cannot be moved verbatim", n)
+        clash = _body_declared_names(body) & set(R58_ID.findall(c))
+        if clash:
+            raise Reject("R58", f"the condition mentions {sorted(clash)}, which the body declares at its top level (capture)", n)
+        low.edit(s0, bs, "while (1) ", "R58", n)
+        close = be - 1
+        assert low.text[close] == "}"
+        ls = low.text.rfind("\n", 0, close) + 1
+        if low.text[ls:close].strip() == "":
+            ind = low.text[ls:close]
+            low.edit(ls, ls, f"{ind}  if (!({c})) break;  /* R58: moved from the do-while condition */\n", "R58", body, original="")
+        else:
+            low.edit(close, close, f" if (!({c})) break; /* R58 */ ", "R58", body, original="")
+        low.edit(be, ne, "", "R58", n)
+
+    def visit(n):
+        if n.get("kind") == "DoStmt" and len(kids(n)) == 2:
+            handle(n)
+        for c in kids(n):
+            visit(c)
+
+    for f in top_decls(ast, main_file):
+        if f.get("kind") == "FunctionDecl" and has_body(f):
+            low.fn = f["name"]
+            visit(f)
+    return low.apply(), low.log
+
+
+# ----------------------------------------------------------------------------
+# R59 (v1.23, opt-in: `--alpha-rename-shadowed`): alpha-renaming of block-scope locals that shadow a local or parameter of an
+# enclosing scope of the same function. QCP names memory cells by variable name, so a shadowed outer local cannot be named in an
+# Assert any more and the verification conditions of the inner scope are unbalanced (w35 T3, E1 c05). The rename is purely lexical.
+
+def _tu_names(ast):
+    names = set()
+
+    def rec(n):
+        if isinstance(n, dict):
+            if isinstance(n.get("name"), str):
+                names.add(n["name"])
+            rd = n.get("referencedDecl")
+            if isinstance(rd, dict) and isinstance(rd.get("name"), str):
+                names.add(rd["name"])
+            for c in n.get("inner", []) or []:
+                rec(c)
+    rec(ast)
+    return names
+
+
+def r59(text, ast, main_file):
+    """R59: every local variable declared in a nested scope with the name of a local variable or parameter that is visible
+    at that point (same function) is renamed, with all its uses, to `<name>__s<depth>` (made unique against every identifier
+    of the program). Refused (R59): a declaration or a use of a renamed variable or of the shadowed variable that is not
+    plain main-file text (macro expansion, macro argument, other file); `static`/`extern` locals; `&v` of a renamed variable or
+    an array-typed renamed variable; a function with a label or `goto`; a token with the variable's name in its scope that is not
+    a recognised use (member name, asm operand name, `typeof` operand, ...)."""
+    low = Lowerer(text, main_file)
+    used = set(re.findall(r"[A-Za-z_]\w*", text)) | _tu_names(ast)
+    sites = []            # (decl, depth, shadowed decl, function name)
+    uses = {}             # decl id -> [DeclRefExpr nodes]
+    funcs_with_labels = set()
+
+    def is_local(d):
+        return d.get("kind") in ("VarDecl", "ParmVarDecl")
+
+    def collect_function(f):
+        fname = f["name"]
+        has_label = [False]
+        scopes = [{}]
+        for p in kids(f):
+            if p.get("kind") == "ParmVarDecl" and p.get("name"):
+                scopes[0][p["name"]] = p
+
+        def declare(d, scope_node):
+            nm = d.get("name")
+            if not nm:
+                return
+            for s in reversed(scopes):
+                if nm in s:
+                    sites.append((d, len(scopes) - 1, s[nm], fname, scope_node))
+                    break
+            scopes[-1][nm] = d
+
+        def walk(n, scope_node):
+            k = n.get("kind")
+            if k in ("LabelStmt", "GotoStmt", "IndirectGotoStmt"):
+                has_label[0] = True
+            if k == "DeclRefExpr" and is_local(n.get("referencedDecl", {})):
+                uses.setdefault(n["referencedDecl"]["id"], []).append(n)
+            if k in ("CompoundStmt", "ForStmt"):
+                scopes.append({})
+                for c in kids(n):
+                    walk(c, n)
+                scopes.pop()
+                return
+            if k == "DeclStmt":
+                for d in kids(n):
+                    if d.get("kind") == "VarDecl":
+                        declare(d, scope_node)
+                    walk(d, scope_node)
+                return
+            for c in kids(n):
+                walk(c, scope_node)
+        for c in kids(f):
+            if c.get("kind") == "CompoundStmt":
+                walk(c, c)
+        if has_label[0]:
+            funcs_with_labels.add(fname)
+
+    for f in top_decls(ast, main_file):
+        if f.get("kind") == "FunctionDecl" and has_body(f):
+            collect_function(f)
+    if not sites:
+        return text, []
+    edits = {}            # offset -> (length, old name, new name, function)
+    plan = []
+    for d, depth, outer, fname, scope_node in sites:
+        nm = d["name"]
+        if fname in funcs_with_labels:
+            raise Reject("R59", f"{fname} has a label or goto; the scope analysis does not cover it", d)
+        for x in (d, outer):
+            if x.get("storageClass") in ("static", "extern"):
+                raise Reject("R59", f"{nm}: the shadowing or the shadowed declaration is {x['storageClass']}", d)
+        if not (low.plain(d.get("loc")) and low.plain(outer.get("loc"))):
+            raise Reject("R59", f"{nm}: the shadowing or the shadowed declaration is not plain main-file text (macro)", d)
+        if "[" in (d.get("type", {}).get("qualType", "")):
+            raise Reject("R59", f"{nm}: array-typed shadowing variable", d)
+        refs = uses.get(d["id"], [])
+        for r in refs:
+            b = r.get("range", {}).get("begin")
+            if not low.plain(b):
+                raise Reject("R59", f"{nm}: a use is inside a macro expansion or a macro argument", r)
+        new = f"{nm}__s{depth}"
+        while new in used:
+            new += "_"
+        used.add(new)
+        plan.append((d, refs, nm, new, fname, scope_node))
+    address_taken = set()
+
+    def addr(n):
+        if n.get("kind") == "UnaryOperator" and n.get("opcode") == "&":
+            v = strip(kids(n)[0])
+            if v.get("kind") == "DeclRefExpr":
+                address_taken.add(v.get("referencedDecl", {}).get("id"))
+        for c in kids(n):
+            addr(c)
+    for f in top_decls(ast, main_file):
+        if f.get("kind") == "FunctionDecl" and has_body(f):
+            addr(f)
+    for d, refs, nm, new, fname, scope_node in plan:
+        if d["id"] in address_taken:
+            raise Reject("R59", f"{nm}: the address of the renamed variable is taken", d)
+        for node, length in [(d, None)] + [(r, None) for r in refs]:
+            loc = node["loc"] if node is d else node["range"]["begin"]
+            off, ln = loc["offset"], loc["tokLen"]
+            if text[off:off + ln] != nm:
+                raise Reject("R59", f"{nm}: the token at the recorded location is {text[off:off + ln]!r}", node)
+            edits[off] = (ln, nm, new, fname)
+    # every token spelled like a renamed variable inside its scope must be a recognised use
+    toks = code_idents(text, directives(text))
+    for d, refs, nm, new, fname, scope_node in plan:
+        s = d["loc"]["offset"]
+        e_loc = scope_node.get("range", {}).get("end", {})
+        if not low.plain(e_loc):
+            raise Reject("R59", f"{nm}: the end of the scope is not plain text", d)
+        e = e_loc["offset"] + e_loc["tokLen"]
+        for o, t in toks:
+            if t == nm and s <= o < e and o not in edits:
+                raise Reject("R59", f"{nm}: a token with this name inside its scope (offset {o}) is not a recognised use", d)
+    for off, (ln, nm, new, fname) in sorted(edits.items()):
+        low.fn = fname
+        low.edit(off, off + ln, new, "R59", None)
+    return low.apply(), low.log
+
+
+# ----------------------------------------------------------------------------
+# R62 / R63 / R64 (v1.23.3, opt-in): GNU attributes that QCP 2.1.4's front end cannot parse (w35 T11).
+#   R62 (--drop-always-inline)      `__attribute__((__always_inline__))` on a function definition is deleted.
+#   R63 (--drop-fallthrough-attr)   the statement `__attribute__((fallthrough));` (a null statement with the attribute) becomes `;`.
+#   R64 (--local-aligned-sidefile)  `__attribute__((aligned(N)))` on a local array is deleted and recorded in `<stem>.alignments.json`.
+
+ATTR_WRAP = re.compile(r"__attribute__\s*\(\s*\(\s*$")
+ATTR_CLOSE = re.compile(r"^\s*\)\s*\)")
+R63_TEXT = re.compile(r"(?:__attribute__\s*\(\(\s*(?:__)?fallthrough(?:__)?\s*\)\)|\[\[\s*(?:gnu\s*::\s*)?(?:__)?fallthrough(?:__)?\s*\]\])\s*;")
+ALIGN_RECORDS = []
+
+
+def _attr_wrap(text, b, e):
+    """Span of `__attribute__(( <text[b:e]> ))` around the attribute text [b, e), or None if the attribute list has anything else in it."""
+    m = ATTR_WRAP.search(text[max(0, b - 40):b])
+    c = ATTR_CLOSE.match(text[e:e + 40])
+    if not m or not c:
+        return None
+    return b - (len(text[max(0, b - 40):b]) - m.start()), e + c.end()
+
+
+def _drop_span(text, s, e):
+    """Delete text[s:e] together with the whitespace that follows it when whitespace precedes it (no double blanks)."""
+    if s > 0 and text[s - 1].isspace():
+        while e < len(text) and text[e] in " \t":
+            e += 1
+    return s, e
+
+
+def _own_attrs(n, kind):
+    return [c for c in kids(n) if c.get("kind") == kind and not c.get("inherited")]
+
+
+def r62(text, ast, main_file):
+    """R62: for a function defined in the main file, the attribute `__attribute__((__always_inline__))` (also `always_inline`) written in the
+    definition itself is deleted (a pure inlining directive). Refused (R62): the attribute shares its list with others, or is spelled
+    through a macro. Inherited attributes (from an earlier declaration) and other attributes are untouched."""
+    low = Lowerer(text, main_file)
+    for f in top_decls(ast, main_file):
+        if f.get("kind") != "FunctionDecl" or not has_body(f):
+            continue
+        for a in _own_attrs(f, "AlwaysInlineAttr"):
+            b, e = a.get("range", {}).get("begin", {}), a.get("range", {}).get("end", {})
+            if not (low.plain(b) and low.plain(e)):
+                raise Reject("R62", f"{f['name']}: always_inline comes from a macro expansion", f)
+            w = _attr_wrap(text, b["offset"], e["offset"] + e["tokLen"])
+            if w is None:
+                raise Reject("R62", f"{f['name']}: always_inline is not written as the only attribute of its `__attribute__((...))`", f)
+            s0, e0 = _drop_span(text, *w)
+            low.fn = f["name"]
+            low.edit(s0, e0, "", "R62", f)
+    return low.apply(), low.log
+
+
+def r63(text, ast, main_file):
+    """R63: an attributed statement whose only attribute is `fallthrough` and whose substatement is a null statement,
+    `__attribute__((fallthrough));` (or `[[fallthrough]];`), becomes the null statement `;`. Refused (R63): any other shape."""
+    low = Lowerer(text, main_file)
+
+    def visit(n, fn):
+        if n.get("kind") == "AttributedStmt":
+            ch = kids(n)
+            attrs = [c.get("kind") for c in ch if c.get("kind", "").endswith("Attr")]
+            if "FallThroughAttr" in attrs:
+                if len(ch) != 2 or attrs != ["FallThroughAttr"] or ch[1].get("kind") != "NullStmt":
+                    raise Reject("R63", "an attributed statement with a fallthrough attribute that is not `attribute; ` alone", n)
+                b, e = n.get("range", {}).get("begin", {}), n.get("range", {}).get("end", {})
+                if not (low.plain(b) and low.plain(e)):
+                    raise Reject("R63", "the fallthrough statement comes from a macro expansion", n)
+                s0, e0 = b["offset"], e["offset"] + e["tokLen"]
+                if not R63_TEXT.fullmatch(text[s0:e0]):
+                    raise Reject("R63", f"unexpected spelling of the fallthrough statement: {text[s0:e0]!r}", n)
+                low.fn = fn
+                low.edit(s0, e0, ";", "R63", n)
+                return
+        for c in kids(n):
+            visit(c, fn)
+    for f in top_decls(ast, main_file):
+        if f.get("kind") == "FunctionDecl" and has_body(f):
+            visit(f, f["name"])
+    return low.apply(), low.log
+
+
+def r64(text, ast, main_file):
+    """R64: on a local array variable (block scope, automatic; or, R64b, `static const` with an initialiser, which R17/R45 then make automatic) the attribute `__attribute__((aligned(N)))` (N a constant integer) is deleted
+    and recorded in ALIGN_RECORDS (written as `<stem>.alignments.json` by main). Refused (R64): the attribute on a non-array local, an
+    unevaluable N, a spelling other than `__attribute__((aligned(N)))` alone in its list (`_Alignas`, several attributes, macros).
+    Alignment attributes on globals and parameters are not touched."""
+    low = Lowerer(text, main_file)
+    done = set()
+
+    def visit(n, fn):
+        if n.get("kind") == "VarDecl" and fn is not None:
+            for a in _own_attrs(n, "AlignedAttr"):
+                q = n.get("type", {}).get("qualType", "")
+                # R64b: a `static const` array with an initialiser (R17 / R45 turn it into an automatic array afterwards, under the same conditions: read-only,
+                # address not escaping) keeps its alignment fact in the side file; the attribute is never dropped without the record
+                static_const = (n.get("storageClass") == "static" and q.startswith("const ") and "volatile" not in q and "[" in q and
+                                any(not c.get("kind", "").endswith("Attr") for c in kids(n)))
+                if (n.get("storageClass") in ("static", "extern") and not static_const) or "[" not in q:
+                    raise Reject("R64", f"{n.get('name')}: aligned on a local that is not an automatic array or a static const array with initialiser ({q})", n)
+                vals = [x.get("value") for x in kids(a) if x.get("kind") in ("ConstantExpr", "IntegerLiteral")]
+                if len(vals) != 1 or not str(vals[0]).isdigit() or int(vals[0]) == 0 or int(vals[0]) & (int(vals[0]) - 1):
+                    raise Reject("R64", f"{n.get('name')}: the alignment of the attribute is not a constant power of two", n)
+                b, e = a.get("range", {}).get("begin", {}), a.get("range", {}).get("end", {})
+                if not (low.plain(b) and low.plain(e)):
+                    raise Reject("R64", f"{n.get('name')}: the aligned attribute comes from a macro expansion", n)
+                w = _attr_wrap(text, b["offset"], e["offset"] + e["tokLen"])
+                if w is None:
+                    raise Reject("R64", f"{n.get('name')}: aligned is not written as the only attribute of its `__attribute__((...))`", n)
+                n_al = int(vals[0])
+                if w not in done:
+                    done.add(w)
+                    low.fn = fn
+                    low.edit(w[0], w[1], f"/* R64: aligned({n_al}) recorded in alignments.json */", "R64", n)
+                ALIGN_RECORDS.append({"function": fn, "variable": n["name"], "type": q, "alignment": n_al,
+                                      "line": text.count("\n", 0, n["loc"]["offset"]) + 1})
+        for c in kids(n):
+            visit(c, fn)
+    for f in top_decls(ast, main_file):
+        if f.get("kind") == "FunctionDecl" and has_body(f):
+            visit(f, f["name"])
+    return low.apply(), low.log
+
+
+# ----------------------------------------------------------------------------
+# R65 (v1.23.4, opt-in: `--unsigned-intptr-arith`): `(intptr_t) p + e` with `e` unsigned and as wide as `intptr_t` -> `(uintptr_t) p + e`.
+# QCP 2.1.4 rejects the pointer -> signed 64-bit conversion ("Constant size is too large", the constant 2^64; same family as QCP-017) but accepts
+# `(uintptr_t) p` (w37 T1: `weights = (const int8_t*)((intptr_t) weights + nc * kc);`).
+
+R65_CAST = re.compile(r"\(\s*intptr_t\s*\)")
+R65_SIGNED = {"short": 16, "int": 32, "long": None, "long long": 64}
+
+
+def _desugared(t):
+    return re.sub(r"\s+", " ", ((t or {}).get("desugaredQualType") or (t or {}).get("qualType") or "").strip())
+
+
+def _r65_width(cfg, name):
+    """Width in bits of a standard integer type (desugared spelling, signed or unsigned) on the ISA's target; None if unknown."""
+    base = re.sub(r"^unsigned ", "", name)
+    if base not in R65_SIGNED:
+        return None
+    if base == "long":
+        flags = cfg.get("target_flags", [])
+        triple = next((flags[i + 1] for i, f in enumerate(flags) if f == "-target" and i + 1 < len(flags)), "")
+        return 64 if re.match(r"(?:x86_64|aarch64|riscv64)", triple) else 32
+    return R65_SIGNED[base]
+
+
+def r65(cfg, text, ast, main_file):
+    """R65: in `A + B` or `A - B` (main-file text), an operand that is `(intptr_t) P` with P a pointer and that the usual arithmetic
+    conversions convert to an unsigned integer type U of the same width as intptr_t is rewritten to `(uintptr_t) P`. Equal widths make
+    the conversion of the N-bit signed value to U the identity on bits, which is also what `(uintptr_t) P` converted to U is, given that
+    the pointer -> integer conversion keeps the bit pattern (implementation-defined, C11 6.3.2.3p6; GCC and clang document it).
+    Refused (R65): `uintptr_t` is not an unsigned type of intptr_t's width; the cast is not spelled `(intptr_t)` in plain text.
+    Left alone: `(intptr_t) p + 5`, signed or narrower or wider other operands, comparisons, other contexts."""
+    low = Lowerer(text, main_file)
+    utypes = {_desugared(d.get("type")) for d in kids(ast) if d.get("kind") == "TypedefDecl" and d.get("name") == "uintptr_t"}
+
+    def visit(n, fn):
+        if n.get("kind") == "BinaryOperator" and n.get("opcode") in ("+", "-"):
+            for c in kids(n):
+                ch = kids(c)
+                if c.get("kind") != "ImplicitCastExpr" or c.get("castKind") != "IntegralCast" or not ch:
+                    continue
+                cast = strip(ch[0])
+                if cast.get("kind") != "CStyleCastExpr" or cast.get("castKind") != "PointerToIntegral" or (cast.get("type") or {}).get("qualType") != "intptr_t":
+                    continue
+                signed, unsigned = _desugared(cast.get("type")), _desugared(c.get("type"))
+                ws, wu = _r65_width(cfg, signed), _r65_width(cfg, unsigned)
+                if signed.startswith("unsigned") or not unsigned.startswith("unsigned ") or ws is None or ws != wu:
+                    continue                  # the sum is signed, or the conversion widens: nothing to do
+                if len(utypes) != 1 or not all(u.startswith("unsigned ") and _r65_width(cfg, u) == ws for u in utypes):
+                    raise Reject("R65", f"uintptr_t is not declared as an unsigned type of {ws} bits (found {sorted(utypes)})", n)
+                b = cast.get("range", {}).get("begin", {})
+                if not low.plain(b):
+                    raise Reject("R65", "the (intptr_t) cast comes from a macro expansion", n)
+                m = R65_CAST.match(text, b["offset"])
+                if not m:
+                    raise Reject("R65", "the cast is not written as `(intptr_t)`", n)
+                low.fn = fn
+                low.edit(m.start(), m.end(), "(uintptr_t)", "R65", cast)
+        for c in kids(n):
+            visit(c, fn)
+    for f in top_decls(ast, main_file):
+        if f.get("kind") == "FunctionDecl" and has_body(f):
+            visit(f, f["name"])
+    return low.apply(), low.log
+
+
+# ----------------------------------------------------------------------------
+# R66 (v1.23.5, opt-in: `--u64-conv-provider`): the explicit conversion `(ptrdiff_t) E` / `(long long) E` / `(int64_t) E` of an expression E of a
+# 64-bit unsigned type becomes `qcp_conv_u64_s64(E)` (QCP-017: QCP 2.1.4 cannot translate the conversion, "Constant size is too large").
+# The provider's contract is in the common library (v1.7.1); the tool emits no declaration (a parse-only pre-include declares it for clang).
+
+R66_PROVIDER = "qcp_conv_u64_s64"
+R66_SPELLINGS = {"ptrdiff_t", "long long", "long long int", "int64_t", "long", "long int", "ssize_t", "intptr_t", "intmax_t", "__int64_t"}
+# `--lp64-view` ([VEKTO-M-ilp32]): the HVX unit is proved under QCP's LP64 reading (hvx_types.h: size_t = unsigned long long, ptrdiff_t = long long),
+# although Hexagon is ILP32. In that view these typedef names (the spelling of the type as written, not its Hexagon desugaring) are 64-bit.
+R66_LP64_SIGNED = {"ptrdiff_t", "intptr_t", "int64_t", "long long", "long long int"}
+R66_LP64_UNSIGNED = {"size_t", "uintptr_t", "uint64_t", "unsigned long long", "unsigned long long int"}
+R66_INT = re.compile(r"(?:unsigned )?(?:char|short|int|long|long long)|_Bool")
+R66_TYPE = re.compile(r"\(\s*([A-Za-z_][\w ]*?)\s*\)\s*")
+PRE_INCLUDES = []
+PROVIDER_DECL = [None]
+
+
+def _r66_end(low, loc):
+    """(offset, token length, macro context) of an end of a cast in main-file text: a plain token (context None), or a token written as an argument
+    of a macro invocation in the main file (context = offset of that invocation); None for tokens of a macro body or of another file."""
+    if low.plain(loc):
+        return loc["offset"], loc["tokLen"], None
+    if low.argtoken(loc):
+        sp = loc["spellingLoc"]
+        return sp["offset"], sp["tokLen"], loc["expansionLoc"]["offset"]
+    return None
+
+
+def r66(cfg, text, ast, main_file):
+    """R66: an explicit cast `(T) E` (CStyleCastExpr, IntegralCast) in main-file text, with T spelled ptrdiff_t / long long / int64_t / long /
+    ssize_t / intptr_t / intmax_t and 64 bits wide on the target, signed, and E of a 64-bit unsigned type, becomes `qcp_conv_u64_s64(E)`.
+    C11 6.3.1.3p3: the result is implementation-defined; GCC, clang and every target of the project give E modulo 2^64 read as two's complement,
+    which is the contract of the provider. A cast written by hand as an argument of a macro invocation is rewritten; refused (R66): a cast whose
+    text comes from a macro body or crosses a macro boundary; the program uses the provider's name itself.
+    Left alone: other target or source widths, signed or smaller sources, implicit conversions, other spellings.
+    With cfg["lp64_view"] (`--lp64-view`, hvx only) the widths are those of QCP's LP64 view: a cast whose target is spelled ptrdiff_t / intptr_t /
+    int64_t / long long and whose operand type is spelled size_t / uintptr_t / uint64_t / unsigned long long is rewritten even though Hexagon
+    is ILP32 ([VEKTO-M-ilp32]); an operand of any other spelling (`unsigned int`, `uint32_t`, an expression that lost its typedef name) is left alone."""
+    low = Lowerer(text, main_file)
+    if re.search(r"\b" + R66_PROVIDER + r"\b", text):
+        raise Reject("R66", f"the program already mentions {R66_PROVIDER}")
+
+    def visit(n, fn):
+        if n.get("kind") == "CStyleCastExpr" and n.get("castKind") == "IntegralCast" and kids(n):
+            tgt, src_t = _desugared(n.get("type")), _desugared((kids(n)[0].get("type")))
+            std = tgt in ("long", "long long") and _r65_width(cfg, tgt) == 64 and src_t.startswith("unsigned ") and _r65_width(cfg, src_t) == 64
+            # --lp64-view: judged by the spelling of the types as written (QCP's view), not by the target's desugaring
+            view = bool(cfg.get("lp64_view")) and ((n.get("type") or {}).get("qualType") or "").strip() in R66_LP64_SIGNED and \
+                ((kids(n)[0].get("type") or {}).get("qualType") or "").strip() in R66_LP64_UNSIGNED
+            if std or view:
+                b, e = n.get("range", {}).get("begin", {}), n.get("range", {}).get("end", {})
+                bs, es = _r66_end(low, b), _r66_end(low, e)
+                # both ends are plain main-file text, or both are tokens of the same macro invocation's argument that are spelled in the main file
+                # (a cast written by hand inside the arguments of a macro); a cast whose text comes from a macro body, or that starts or ends in
+                # one (`(long long) MAC(n)` with a body token last), is refused
+                if bs is None or es is None or bs[2] != es[2]:
+                    raise Reject("R66", "the conversion comes from a macro expansion or crosses a macro boundary", n)
+                m = R66_TYPE.match(text, bs[0])
+                if m and re.sub(r"\s+", " ", m.group(1)) in R66_SPELLINGS:
+                    end = es[0] + es[1]
+                    if text[m.end():end].count("(") != text[m.end():end].count(")") or end < m.end():
+                        raise Reject("R66", "the operand text of the conversion is not balanced in the main file (macro boundary)", n)
+                    low.fn = fn
+                    low.edit(m.start(), m.end(), R66_PROVIDER + "(", "R66", n)
+                    low.edit(end, end, ")", "R66", n, original="")
+        for c in kids(n):
+            visit(c, fn)
+    for f in top_decls(ast, main_file):
+        if f.get("kind") == "FunctionDecl" and has_body(f):
+            visit(f, f["name"])
+    return low.apply(), low.log
+
+
+# ----------------------------------------------------------------------------
+# R61 (v1.23.2, opt-in: `--drop-vector-self-assign`): the statement `v = v;` of a plain local vector variable is deleted.
+# On the preprocessed path `vacc = xnn_pre_store_impl(vacc);` (with `#define xnn_pre_store_impl(x) x`) is already `vacc = vacc;`, which
+# R55 (macro form) cannot see and R32 rejects (w35 T10).
+
+R61_QUAL = re.compile(r"\b(?:const|volatile|restrict|__restrict|__restrict__|_Atomic)\b")
+
+
+def r61(cfg, text, ast, main_file):
+    """R61: an expression statement `v = v;` (optionally `v = (v);`) whose two sides are the same local variable or parameter `v` of a
+    by-value vector type with no qualifier at all (`const`, `volatile`, `restrict`, `_Atomic`), `v` not a vector tuple (struct), the statement a
+    direct statement of a block or the unbraced body of if/else/while/do/for, written in plain main-file text, is replaced by an empty
+    statement `;`. Anything else is left alone (R32 then rejects a vector self-assignment as before)."""
+    low = Lowerer(text, main_file)
+
+    def statement(c):
+        if c.get("kind") != "BinaryOperator" or c.get("opcode") != "=" or len(kids(c)) != 2:
+            return
+        lhs, rhs = strip(kids(c)[0]), strip(kids(c)[1])
+        if lhs.get("kind") != "DeclRefExpr" or rhs.get("kind") != "DeclRefExpr":
+            return
+        a, b = lhs.get("referencedDecl", {}), rhs.get("referencedDecl", {})
+        if a.get("id") != b.get("id") or a.get("kind") not in ("VarDecl", "ParmVarDecl") or a.get("storageClass") in ("static", "extern"):
+            return
+        for t in (lhs.get("type", {}), rhs.get("type", {}), a.get("type", {})):
+            q = (t.get("qualType") or "") + " " + (t.get("desugaredQualType") or "")
+            if R61_QUAL.search(q) or re.search(r"^\s*(?:struct|union)\b", t.get("desugaredQualType") or t.get("qualType") or ""):
+                return
+        if not is_vec(cfg, a.get("type", {})):
+            return
+        s = c.get("range", {}).get("begin", {})
+        if not low.plain(s):
+            return
+        pat = re.compile(re.escape(a["name"]) + r"\s*=\s*(?:\(\s*" + re.escape(a["name"]) + r"\s*\)|" + re.escape(a["name"]) + r")\s*;")
+        m = pat.match(text, s["offset"])
+        if not m:
+            return
+        low.edit(s["offset"], m.end(), "; /* R61 removed: " + " ".join(m.group(0).split()) + " */", "R61", c)
+
+    def visit(n):
+        k, ch = n.get("kind"), kids(n)
+        if k == "CompoundStmt":
+            for c in ch:
+                statement(c)
+        elif k == "IfStmt" and ch:
+            for c in (ch[-2:] if n.get("hasElse") else ch[-1:]):
+                statement(c)
+        elif k in ("WhileStmt", "ForStmt") and ch:
+            statement(ch[-1])
+        elif k == "DoStmt" and ch:
+            statement(ch[0])
+        for c in ch:
+            visit(c)
+
+    for f in top_decls(ast, main_file):
+        if f.get("kind") == "FunctionDecl" and has_body(f):
+            low.fn = f["name"]
+            visit(f)
+    return low.apply(), low.log
+
+
+# ----------------------------------------------------------------------------
+# R60 (v1.23.1, opt-in: `--brace-case-body`): the unbraced expression statement that directly follows a `case N:` / `default:` label is
+# wrapped in braces: `case 3: *d++ = *input++;` -> `case 3: { *d++ = *input++; }`. R23 handles `*p++` only as a direct statement of a
+# compound statement; in the label's substatement position it rejects (w35 T8, `xnn_load_tail_safe_*`).
+
+def r60(text, ast, main_file):
+    """R60: for every CaseStmt/DefaultStmt whose substatement (the single statement after the label) is an expression statement, wrap exactly
+    that statement in `{ }`. The following statements and the fall-through stay as they are. Refused (R60): a declaration directly after
+    the label; a substatement that is not plain main-file text (macro). Other substatements (compound, break, return, if, a further label,
+    an attributed statement, ...) are left alone."""
+    low = Lowerer(text, main_file)
+
+    def visit(n):
+        k = n.get("kind")
+        if k in ("CaseStmt", "DefaultStmt") and kids(n):
+            sub = kids(n)[-1]
+            sk = sub.get("kind", "")
+            if sk == "DeclStmt":
+                raise Reject("R60", "a declaration directly after a case or default label", n)
+            if sk and not sk.endswith("Stmt"):      # an expression statement (expressions are not named ...Stmt)
+                s, _ = low.span(sub, "case substatement")
+                e = low.stmt_end(sub)
+                before = low.text[:s].rstrip()
+                if not before.endswith(":"):
+                    raise Reject("R60", "the substatement does not directly follow the label's colon", n)
+                low.edit(s, s, "{ ", "R60", n, original="")
+                low.edit(e, e, " }", "R60", n, original="")
+        for c in kids(n):
+            visit(c)
+
+    for f in top_decls(ast, main_file):
+        if f.get("kind") == "FunctionDecl" and has_body(f):
+            low.fn = f["name"]
+            visit(f)
+    return low.apply(), low.log
+
+
+R59_ANON = re.compile(r"\((?:unnamed|anonymous)(?: (struct|union|enum))? at [^)]*\)")
+
+
+def _anon_normaliser():
+    """Type spellings of anonymous records carry the parsed file's path and the position (`(unnamed struct at <path>:2:17)`), which differ
+    between the original and the re-parsed copy and move when a rename changes a column. Number the anonymous types in order of appearance."""
+    seen = {}
+
+    def norm(s):
+        if not isinstance(s, str):
+            return s
+
+        def one(m):
+            return f"(anonymous {m.group(1) or 'record'} #{seen.setdefault(m.group(0), len(seen))})"
+        return R59_ANON.sub(one, s)
+    return norm
+
+
+def ast_binding_signature(ast, main_file):
+    """Like ast_signature, but local variables and parameters are identified by their order of declaration instead of their
+    name (equal signatures before and after an alpha-renaming mean that every use is bound to the same declaration)."""
+    order = {}
+    anon = _anon_normaliser()
+
+    def number(i):
+        return order.setdefault(i, len(order))
+
+    def sig(n):
+        d, t = n.get("referencedDecl") or {}, n.get("type") or {}
+        v = n.get("value")
+        q, dq = anon(t.get("qualType")), anon(t.get("desugaredQualType"))
+        name = n.get("name")
+        if n.get("kind") in ("VarDecl", "ParmVarDecl") and n.get("id") is not None:
+            name = ("local", number(n["id"]))
+        dname = d.get("name")
+        if d.get("kind") in ("VarDecl", "ParmVarDecl") and d.get("id") in order:
+            dname = ("local", order[d["id"]])
+        if n.get("kind") == "StringLiteral":
+            v = v.replace(main_file, "<main file>") if isinstance(v, str) else v
+            q, dq = re.sub(r"\[\d+\]", "[N]", q or ""), re.sub(r"\[\d+\]", "[N]", dq or "")
+        return (n.get("kind"), n.get("opcode"), name, v, n.get("castKind"), n.get("valueCategory"),
+                n.get("isPostfix"), n.get("storageClass"), n.get("init"), q, dq,
+                d.get("kind"), dname, tuple(sig(c) for c in kids(n)))
+    return [sig(d) for d in top_decls(ast, main_file)]
+
+
+def ast_signature(ast, main_file, case_braces=False, drop_attrs=(), intptr_norm=False, conv_long64=None, lp64_view=False):
+    """Location-free structure of the top-level declarations of the main file (kinds, operators, names, types, literal
+    values, casts, referenced declarations): equal signatures mean the same program meaning for the tool.
+    case_braces: a `{ expr; }` that is the single substatement of a case/default label is compared as `expr` (R60)."""
+    anon = _anon_normaliser()
+
+    def children(n):
+        ch = [c for c in kids(n) if c.get("kind") not in drop_attrs] if drop_attrs else kids(n)
+        if case_braces and n.get("kind") in ("CaseStmt", "DefaultStmt") and ch:
+            last = ch[-1]
+            if last.get("kind") == "CompoundStmt" and len(kids(last)) == 1 and not kids(last)[0].get("kind", "Stmt").endswith("Stmt"):
+                return ch[:-1] + [kids(last)[0]]
+        return ch
+
+    def sig(n):
+        if lp64_view:        # R66 under --lp64-view: the unit is compared under QCP's reading, in which integer types are interchangeable up to
+            kk = n.get("kind")       # the rewritten conversion: `(T) E` (u64 -> s64 by spelling) and `qcp_conv_u64_s64(E)` are one node, implicit integral casts vanish
+            if kk == "CallExpr" and callee_name(n) == R66_PROVIDER and len(kids(n)) == 2:
+                a0 = kids(n)[1]
+                while a0.get("kind") in ("ImplicitCastExpr", "ParenExpr") and (a0.get("kind") == "ParenExpr" or a0.get("castKind") == "IntegralCast"):
+                    a0 = kids(a0)[0]
+                return ("U2S", sig(a0))
+            if kk == "CStyleCastExpr" and n.get("castKind") == "IntegralCast" and kids(n) and \
+                    ((n.get("type") or {}).get("qualType") or "").strip() in R66_LP64_SIGNED and \
+                    ((kids(n)[0].get("type") or {}).get("qualType") or "").strip() in R66_LP64_UNSIGNED:
+                a0 = kids(n)[0]
+                while a0.get("kind") in ("ImplicitCastExpr", "ParenExpr") and (a0.get("kind") == "ParenExpr" or a0.get("castKind") == "IntegralCast"):
+                    a0 = kids(a0)[0]
+                return ("U2S", sig(a0))
+            if kk == "ImplicitCastExpr" and n.get("castKind") == "IntegralCast" and kids(n):
+                return sig(kids(n)[0])
+        if conv_long64 is not None:      # R66: `(T) E` (u64 -> s64) and `qcp_conv_u64_s64(E)` compare as one node; same-width integral casts are invisible
+            kk = n.get("kind")
+            if kk == "CallExpr" and callee_name(n) == R66_PROVIDER and len(kids(n)) == 2:
+                a0 = kids(n)[1]
+                while a0.get("kind") in ("ImplicitCastExpr", "ParenExpr") and (a0.get("kind") == "ParenExpr" or a0.get("castKind") == "IntegralCast"):
+                    a0 = kids(a0)[0]
+                return ("U2S", sig(a0))
+            if kk == "CStyleCastExpr" and n.get("castKind") == "IntegralCast" and kids(n) and _desugared(n.get("type")) in ("long", "long long") and \
+                    _desugared(kids(n)[0].get("type")).startswith("unsigned "):
+                a0 = kids(n)[0]
+                while a0.get("kind") in ("ImplicitCastExpr", "ParenExpr") and (a0.get("kind") == "ParenExpr" or a0.get("castKind") == "IntegralCast"):
+                    a0 = kids(a0)[0]
+                return ("U2S", sig(a0))
+            if kk == "ImplicitCastExpr" and n.get("castKind") == "IntegralCast" and kids(n):
+                a, b2 = _desugared(n.get("type")), _desugared(kids(n)[0].get("type"))
+                same = lambda x: re.sub(r"^unsigned ", "", x) in ("long", "long long") and (conv_long64 or x.endswith("long long"))
+                if same(a) and same(b2) and a.startswith("unsigned ") == b2.startswith("unsigned "):
+                    return sig(kids(n)[0])
+        if intptr_norm:      # R65: `(unsigned T)(intptr_t) p` and `(uintptr_t) p` compare as the same pointer-to-unsigned conversion
+            kk = n.get("kind")
+            if kk == "ImplicitCastExpr" and n.get("castKind") == "IntegralCast" and kids(n):
+                c0 = strip(kids(n)[0])
+                if c0.get("kind") == "CStyleCastExpr" and c0.get("castKind") == "PointerToIntegral" and (c0.get("type") or {}).get("qualType") in ("intptr_t", "uintptr_t"):
+                    return ("PtrToUInt", tuple(sig(c) for c in kids(c0)))
+            if kk == "CStyleCastExpr" and n.get("castKind") == "PointerToIntegral" and (n.get("type") or {}).get("qualType") == "uintptr_t":
+                return ("PtrToUInt", tuple(sig(c) for c in kids(n)))
+        if "FallThroughAttr" in drop_attrs and n.get("kind") == "AttributedStmt":
+            ck = [c.get("kind") for c in kids(n)]
+            if ck == ["FallThroughAttr", "NullStmt"]:
+                return sig(kids(n)[1])       # `attribute;` compares as the null statement
+        d, t = n.get("referencedDecl") or {}, n.get("type") or {}
+        v = n.get("value")
+        q, dq = anon(t.get("qualType")), anon(t.get("desugaredQualType"))
+        if (intptr_norm or conv_long64 is not None or lp64_view) and (dq or q):
+            q = dq = dq or q         # R65 / R66
+        if lp64_view and dq and R66_INT.fullmatch(re.sub(r"\s+", " ", dq)):
+            q = dq = "INT"           # --lp64-view: the width of an integer type is exactly what the two views disagree on: the typedef sugar of an arithmetic result (`size_t` vs `unsigned long`) follows the operands; compare canonical types
+        if conv_long64:      # R66: on a target with 64-bit `long`, `long` and `long long` are interchangeable in the comparison
+            q, dq = (re.sub(r"@LL@", "long long", re.sub(r"\blong\b(?! double)", "@LL@", re.sub(r"\blong long\b", "@LL@", x))) if x else x for x in (q, dq))
+        if n.get("kind") == "StringLiteral":
+            # __FILE__ and assert messages carry the path of the parsed copy (and so its length)
+            v = v.replace(main_file, "<main file>") if isinstance(v, str) else v
+            q, dq = re.sub(r"\[\d+\]", "[N]", q or ""), re.sub(r"\[\d+\]", "[N]", dq or "")
+        return (n.get("kind"), n.get("opcode"), n.get("name"), v, n.get("castKind"), n.get("valueCategory"),
+                n.get("isPostfix"), n.get("storageClass"), n.get("init"), q, dq,
+                d.get("kind"), d.get("name"), anon((d.get("type") or {}).get("qualType")), tuple(sig(c) for c in children(n)))
+    return [sig(d) for d in top_decls(ast, main_file)]
+
+
 R34_TYPES = ("uint32_t *", "unsigned int *")
 R36_SKIP_BIN = RELOPS | {"&&", "||"}
 R36_PLAIN_KINDS = ("DeclRefExpr", "MemberExpr", "ArraySubscriptExpr", "CallExpr", "ParenExpr")
@@ -1807,6 +2807,69 @@ def _prefix_var(n):
         if v.get("kind") == "DeclRefExpr" and v.get("referencedDecl", {}).get("kind") in ("VarDecl", "ParmVarDecl"):
             return n, v
     return None
+
+
+# ----------------------------------------------------------------------------
+# R17b (v1.23.7, opt-in: `--trust-intrinsic-vocabulary`; `--preprocessed` only): R17 (and R45) turn a function-local `static const` array into an
+# automatic one and must be sure that no callee keeps the array's address. Without a system-header location (a preprocessed unit) the callee
+# `_mm*` cannot be confirmed. R17b confirms it from the intrinsic headers themselves: the profile's system headers are parsed once (a stub
+# translation unit) and the callee is accepted when (a) the unit only declares it (no body anywhere in the unit), (b) its name is declared as a
+# function in the system intrinsic headers and matches the ISA's pure_regex (reads only), (c) the system header's signature takes a
+# pointer-to-const at every argument position that receives the array, returns no pointer and is not variadic, (d) the unit's declaration has
+# the same number of parameters and a pointer-to-const at the same positions (the array is const; a non-const parameter in the unit is refused).
+
+R17_VOCAB = [None]          # the cfg of the run while R17b is active (preprocessed + flag), else None
+VOCAB_ACCEPTED = []         # audit: callees accepted by R17b, written to the result JSON
+_HEADER_CACHE = {}
+
+
+def _header_intrinsics(cfg):
+    """name -> FunctionDecl of the `_mm*` functions that the x86 profile's system headers declare (parsed once per run)."""
+    key = (cfg.get("_isa"), tuple(cfg.get("profile_order", ())))
+    if key not in _HEADER_CACHE:
+        with tempfile.TemporaryDirectory(prefix="rvv_ptr_lower_hdr_") as d:
+            stub = Path(d) / "stub.c"
+            stub.write_text("\n")
+            profile, ast, _ = parse(cfg, stub, preprocessed=False)
+            annotate_files(ast, {"file": None})
+            sysd = [os.path.realpath(x) + os.sep for x in system_dirs(cfg)]
+            out = {}
+            for f in kids(ast):
+                if f.get("kind") == "FunctionDecl" and f.get("name", "").startswith("_mm"):
+                    fl = node_file(f)
+                    if fl and (os.path.realpath(fl) + os.sep).startswith(tuple(sysd)):
+                        out.setdefault(f["name"], f)
+            _HEADER_CACHE[key] = out
+    return _HEADER_CACHE[key]
+
+
+def _ptr_to_const(q):
+    return q.count("*") == 1 and bool(re.search(r"\bconst\b", q.split("*")[0]))
+
+
+def _vocab_ok(cfg, fn_decls, defs, call, array_id):
+    """R17b conditions (a)-(d) for one call that receives the array `array_id`."""
+    c = strip(kids(call)[0])
+    ref = c.get("referencedDecl", {}) if c.get("kind") == "DeclRefExpr" else {}
+    d = fn_decls.get(ref.get("id"))
+    nm = (d or {}).get("name", "")
+    if d is None or nm in defs or not re.match(cfg["pure_regex"], nm):
+        return False
+    h = _header_intrinsics(cfg).get(nm)
+    if h is None:
+        return False
+    hp = [x for x in kids(h) if x.get("kind") == "ParmVarDecl"]
+    up = [x for x in kids(d) if x.get("kind") == "ParmVarDecl"]
+    hq = h.get("type", {}).get("qualType", "")
+    if len(hp) != len(up) or "..." in hq or "*" in hq.split("(")[0]:
+        return False
+    args = kids(call)[1:]
+    hit = [j for j, a in enumerate(args) if array_id in decl_refs(a)]
+    if not hit or any(j >= len(hp) or not _ptr_to_const(hp[j].get("type", {}).get("qualType", "")) or
+                      not _ptr_to_const(up[j].get("type", {}).get("qualType", "")) for j in hit):
+        return False
+    VOCAB_ACCEPTED.append({"callee": nm, "argument_positions": hit, "header_signature": hq})
+    return True
 
 
 def make_system_intrinsic(ast, sysdirs):
@@ -1826,6 +2889,14 @@ def make_system_intrinsic(ast, sysdirs):
             return True
         f = node_file(d)
         return bool(f) and (os.path.realpath(f) + os.sep).startswith(tuple(real_sysdirs))
+
+    defs = {d.get("name") for d in kids(ast) if d.get("kind") == "FunctionDecl" and has_body(d)}
+
+    def vocab(call, array_id):
+        """R17b (opt-in, preprocessed): the callee is a body-less declaration of a system-header intrinsic that only reads through a pointer-to-const."""
+        cfg = R17_VOCAB[0]
+        return cfg is not None and _vocab_ok(cfg, fn_decls, defs, call, array_id)
+    system_intrinsic.vocab = vocab
     return system_intrinsic
 
 
@@ -1852,7 +2923,7 @@ def static_escape_check(d, fn_body, system_intrinsic):
             if k == "CallExpr" and not is_intrinsic_call(anc):
                 nm = callee_name(anc) or ""
                 if nm.startswith("_mm"):
-                    if not system_intrinsic(anc):
+                    if not system_intrinsic(anc) and not system_intrinsic.vocab(anc, d.get("id")):
                         raise Reject("STATIC", f"static {d['name']} passed to {nm}, which is not a compiler builtin or a function declared in a system intrinsic header (it is defined or declared in the kernel file)", d)
                 elif not nm.startswith(("v", "__builtin")):
                     raise Reject("STATIC", f"static {d['name']} passed to a non-intrinsic call", d)
@@ -2495,6 +3566,45 @@ R23_SAFE_UNOPS = frozenset(["-", "+", "~", "!", "*"])
 R23_SAFE_KINDS = frozenset(["ImplicitCastExpr", "ParenExpr", "CStyleCastExpr", "ArraySubscriptExpr", "MemberExpr"])
 
 
+R57_KINDS = frozenset(["DeclRefExpr", "IntegerLiteral", "CharacterLiteral", "ImplicitCastExpr", "ParenExpr", "CStyleCastExpr",
+                       "MemberExpr", "ArraySubscriptExpr"])
+
+
+def _subtree_ids(n, out=None):
+    out = set() if out is None else out
+    out.add(id(n))
+    for c in kids(n):
+        _subtree_ids(c, out)
+    return out
+
+
+def r57_store_target(lhs):
+    """R57: `lhs` (the left operand of a top-level `=`) is a dereference `*E` through parentheses/casts, and `E` is an
+    effect-free expression: variables, literals, casts, member and subscript reads, arithmetic and `&`/`*`/unary
+    operators; no call, no assignment, no increment, no `?:`/`&&`/`||`/comma, nothing of volatile type."""
+    n = strip(lhs)
+    if n.get("kind") != "UnaryOperator" or n.get("opcode") != "*" or "volatile" in str(n.get("type", {})):
+        return False
+
+    def ok(x):
+        k = x.get("kind")
+        if "volatile" in str(x.get("type", {})):
+            return False
+        if k == "DeclRefExpr":
+            if x.get("referencedDecl", {}).get("kind") not in ("VarDecl", "ParmVarDecl", "EnumConstantDecl"):
+                return False
+        elif k == "UnaryOperator":
+            if x.get("opcode") not in R23_SAFE_UNOPS and x.get("opcode") != "&":
+                return False
+        elif k == "BinaryOperator":
+            if x.get("opcode") not in R23_SAFE_BINOPS:
+                return False
+        elif k not in R57_KINDS:
+            return False
+        return all(ok(c) for c in kids(x))
+    return all(ok(c) for c in kids(n))
+
+
 def _incdec_deref(n):
     """`*p++`, `*p--`, `*++p`, `*--p` (through parentheses and casts): returns (deref, incdec, DeclRefExpr)."""
     if n.get("kind") == "UnaryOperator" and n.get("opcode") == "*":
@@ -2610,6 +3720,195 @@ def refs_nodes(node, vid):
 
 R44_TUPLE = re.compile(r"^((?:u?int(?:8|16|32|64)|float(?:16|32|64)|bfloat16|poly(?:8|16|64))x\d+)x([234])_t$")
 R44_CALLEE = re.compile(r"^vq?t(?:bl|bx)[1-4]?q?_\w+$")
+
+
+def r52(cfg, text, ast, main_file):
+    """NEON tuple projections; keep the tuple and use the shared get/set providers.
+    Only direct block statements are lifted. Source locations, declaration identities and
+    all references are checked before any edit is committed. No contracts are generated.
+    """
+    if cfg.get("_isa") != "neon" or not cfg.get("enable_xc"):
+        return text, [], []
+    low = Lowerer(text, main_file)
+    providers = set()
+    proto_at = None
+    get = "qcpo_tuple_get_uint32x2x2_t"
+    put = "qcpo_tuple_set_uint32x2x2_t"
+
+    def walk(n, anc=()):
+        yield n, anc
+        for c in kids(n):
+            yield from walk(c, anc + (n,))
+
+    def span(n):
+        ends = []
+        for key in ("begin", "end"):
+            loc = n.get("range", {}).get(key, {})
+            if low.plain(loc):
+                p = loc
+            elif low.argtoken(loc):
+                p = loc["spellingLoc"]
+                exp = loc.get("expansionLoc", {})
+                if not re.match(r"(?:vld1_lane_u32|vst1_u32|vst1_lane_u32)\s*\(", text[exp.get("offset", -1):]):
+                    raise Reject("R52", "projection in an unsupported macro", n)
+            else:
+                raise Reject("R52", "projection is not in source text or a supported intrinsic argument", n)
+            ends.append(p["offset"] + (p["tokLen"] if key == "end" else 0))
+        return tuple(ends)
+
+    def statement(n, anc):
+        for i in range(len(anc) - 1, -1, -1):
+            a = anc[i]
+            if a.get("kind") == "CompoundStmt" and low.plain(a.get("range", {}).get("begin")):
+                child = (anc + (n,))[i + 1]
+                if child.get("kind") in ("DeclStmt", "BinaryOperator", "CallExpr", "StmtExpr") or (child.get("kind") == "UnaryOperator" and child.get("opcode") == "__extension__"):
+                    return child
+                raise Reject("R52", "projection requires a direct block statement, got " + child.get("kind", "?"), n)
+        raise Reject("R52", "tuple access is not in a plain block", n)
+
+    for f in top_decls(ast, main_file):
+        if f.get("kind") != "FunctionDecl" or not has_body(f):
+            continue
+        low.fn = f["name"]
+        nodes = list(walk(f))
+        cands = {n["id"]: n for n, a in nodes if n.get("kind") == "VarDecl" and low.plain(n.get("loc")) and
+                 _strip_cv(n.get("type", {}).get("qualType", "")) == "uint32x2x2_t"}
+        # A file with no projections is unaffected (including a second pass over our output).
+        projections = []
+        used = set()
+        for n, anc in nodes:
+            if n.get("kind") != "ArraySubscriptExpr":
+                continue
+            base, idx = map(strip, kids(n))
+            obj = strip(kids(base)[0]) if base.get("kind") == "MemberExpr" and kids(base) else {}
+            vid = obj.get("referencedDecl", {}).get("id")
+            if base.get("name") != "val" or base.get("isArrow") or vid not in cands:
+                continue
+            if idx.get("kind") != "IntegerLiteral" or int(idx["value"]) not in (0, 1):
+                raise Reject("R52", "tuple component must be the constant 0 or 1", n)
+            if _strip_cv(base.get("type", {}).get("qualType", "")) != "uint32x2_t[2]":
+                raise Reject("R52", "tuple val array does not have the ACLE component type", n)
+            s, e = span(n)
+            name = cands[vid]["name"]
+            if not re.fullmatch(re.escape(name) + r"\s*\.\s*val\s*\[\s*(?:0[xX][01]|[01])[uUlL]*\s*\]", text[s:e]):
+                raise Reject("R52", "tuple projection spelling is not a literal val[k] access", n)
+            st = statement(n, anc)
+            # Ignore macro-internal sequencing; the only permitted macro is a verified
+            # source argument of vld1_lane_u32, whose vector operand is evaluated once.
+            for a in anc[anc.index(st) + 1:]:
+                b = a.get("range", {}).get("begin", {})
+                if not low.plain(b):
+                    continue
+                if a.get("kind") in ("ConditionalOperator", "UnaryExprOrTypeTraitExpr", "GenericSelectionExpr") or \
+                        (a.get("kind") == "BinaryOperator" and a.get("opcode") in ("&&", "||", ",")) or \
+                        (a.get("kind") == "UnaryOperator" and a.get("opcode") == "&"):
+                    raise Reject("R52", "projection is under conditional evaluation, sizeof or address-taking", n)
+            projections.append((n, obj, vid, int(idx["value"]), s, e, st))
+            used.add(vid)
+        if not projections:
+            continue
+        for decl in top_decls(ast, main_file):
+            if decl.get("kind") == "FunctionDecl" and has_body(decl) and decl.get("name") in ("vzip_u32", "vld2_lane_u32", "vld1_lane_u32"):
+                raise Reject("R52", "supported intrinsic has a user body in the input", decl)
+        if re.search(r"^\s*#\s*define\s+(?:vzip_u32|vld2_lane_u32|vld1_lane_u32|vst1_u32)\b", text, re.M):
+            raise Reject("R52", "supported intrinsic is redefined by the input", f)
+        if proto_at is None:
+            proto_at = low.span(f)[0]
+        for nm in (get, put):
+            if nm in low.idents:
+                raise Reject("R52", "reserved tuple provider name is already used: " + nm, f)
+        handled = {id(p[1]) for p in projections}
+        for vid in used:
+            d = cands[vid]
+            a = next(a for n, a in nodes if n is d)
+            if not a or a[-1].get("kind") != "DeclStmt" or len(kids(a[-1])) != 1 or \
+                    len(a) < 2 or a[-2].get("kind") != "CompoundStmt" or \
+                    d.get("storageClass") in ("static", "extern") or d.get("tls") or \
+                    "volatile" in d.get("type", {}).get("qualType", ""):
+                raise Reject("R52", "tuple must be a single automatic nonvolatile block local", d)
+            init = [c for c in kids(d) if not c.get("kind", "").endswith("Attr")]
+            if init and not re.match(r"\s*(?:const\s+)?uint32x2x2_t\s+" + re.escape(d["name"]) + r"\s*=\s*vzip_u32\s*\(", low.src(a[-1])):
+                raise Reject("R52", "tuple initializer must be the supported vzip_u32 intrinsic", d)
+            for n, anc in nodes:
+                if n.get("kind") != "DeclRefExpr" or n.get("referencedDecl", {}).get("id") != vid or id(n) in handled:
+                    continue
+                st = statement(n, anc)
+                # The sole whole-value update admitted by the expanded c17 requirement.
+                if st.get("kind") == "BinaryOperator" and st.get("opcode") == "=" and \
+                        strip(kids(st)[0]).get("referencedDecl", {}).get("id") == vid:
+                    ss = st["range"]["begin"]["offset"]
+                    se = VecCalls.find_semi(low, ss, st)
+                    if re.fullmatch(re.escape(d["name"]) + r"\s*=\s*vld2_lane_u32\s*\([^;]*\)", text[ss:se], re.S):
+                        lp = text.index("(", ss, se)
+                        args, close = low.paren_args(lp)
+                        if len(args) == 3 and text[args[1][0]:args[1][1]].strip() == d["name"]:
+                            continue
+                raise Reject("R52", "tuple escapes, is used whole, or is assigned outside vld2_lane_u32", n)
+        groups = {}
+        for p in projections:
+            groups.setdefault(id(p[-1]), []).append(p)
+        for ps in groups.values():
+            st = ps[0][-1]
+            loc = st["range"]["begin"]
+            ss = loc["offset"] if low.plain(loc) else low.macro_body(loc)
+            if ss is None:
+                raise Reject("R52", "cannot locate tuple statement", st)
+            se = VecCalls.find_semi(low, ss, st) + 1
+            raw = text[ss:se]
+            lhs = strip(kids(st)[0]) if st.get("kind") == "BinaryOperator" and st.get("opcode") == "=" else None
+            writes = [p for p in ps if p[0] is lhs]
+            if len(writes) > 1:
+                raise Reject("R52", "several tuple writes in one statement", st)
+            # No nested writes, compound assignments or pointer access to subobjects.
+            for p in ps:
+                for n, anc in nodes:
+                    if n is p[0] and anc:
+                        parent = anc[-1]
+                        if parent.get("kind") in ("BinaryOperator", "CompoundAssignOperator") and kids(parent)[0] is n and \
+                                not (parent is st and writes):
+                            raise Reject("R52", "tuple write is not a plain complete assignment", n)
+                        if parent.get("kind") == "UnaryOperator":
+                            raise Reject("R52", "tuple component address or unary update is unsupported", n)
+            before, replaces = [], {}
+            # Deduplicate repeated AST appearances of one macro argument by source span.
+            for p in sorted(ps, key=lambda x: x[4]):
+                n, obj, vid, k, s, e, _ = p
+                if p in writes or (s, e) in replaces:
+                    continue
+                tmp = low.fresh()
+                before += [f"uint32x2_t {tmp};", f"{get}(&{tmp}, &{cands[vid]['name']}, {k});"]
+                providers.add("get")
+                replaces[s, e] = tmp
+            if writes:
+                p = writes[0]
+                # Evaluate the RHS completely before modifying the tuple; same-component
+                # read/modify/write consequently has distinct get, compute and set steps.
+                rhs = kids(st)[1]
+                eq = text.find("=", p[5], se)
+                rb, re_ = eq + 1, se - 1
+                newrhs = text[rb:re_]
+                for (s, e), tmp in sorted(replaces.items(), reverse=True):
+                    newrhs = newrhs[:s-rb] + tmp + newrhs[e-rb:]
+                tmp = low.fresh()
+                before += [f"uint32x2_t {tmp} = {newrhs.strip()};",
+                           f"{put}(&{cands[p[2]]['name']}, &{tmp}, {p[3]})" +
+                           (" /*@ where(partial) */;" if not cands[p[2]].get("init") else ";")]
+                providers.add("set")
+                new = "{ " + " ".join(before) + " }"
+            else:
+                for (s, e), tmp in sorted(replaces.items(), reverse=True):
+                    raw = raw[:s-ss] + tmp + raw[e-ss:]
+                new = " ".join(before) + " " + raw
+            low.edit(ss, se, new, "R52", st)
+    if not low.log:
+        return text, [], []
+    declarations = []
+    if "get" in providers:
+        declarations.append(f"void {get}(uint32x2_t *dst, const uint32x2x2_t *src, int component);")
+    if "set" in providers:
+        declarations.append(f"void {put}(uint32x2x2_t *dst, const uint32x2_t *src, int component);")
+    low.edit(proto_at, proto_at, "\n".join(declarations) + "\n", "R52", ast, original="")
+    return low.apply(), low.log, sorted(providers)
 
 
 def r44(text, ast, main_file):
@@ -3022,6 +4321,139 @@ def r49(text, ast, main_file):
                 visit(c)
         visit(f)
     return low.apply(), low.log
+
+
+R53_TYPES = {"i64": "long long", "u64": "unsigned long long"}
+R53_DECLS = {k: f"{t} (qcp_floor_{k})({t} x);\n" for k, t in R53_TYPES.items()}
+
+
+def r53_host(kind):
+    t = R53_TYPES[kind]
+    return ("/* Generated host implementation; QCP contracts come from the common library. */\n"
+            f"#ifndef QCP_FLOOR_{kind.upper()}_HOST_H\n#define QCP_FLOOR_{kind.upper()}_HOST_H\n"
+            "#include <math.h>\n" + R53_DECLS[kind] +
+            f"#define qcp_floor_{kind}(x) (({t})floor((double)(x)))\n#endif\n")
+
+
+def r53_unsigned(cfg, text, call_span, arg_text, arg_type, profile, preprocessed):
+    """Use the canonical AST type; ask clang for target-dependent char/enum types.
+    The diagnostic choose-expression does not enter the generated program. typeof
+    inspects E without evaluating it, and clang selects a typed integer literal.
+    """
+    if arg_type.startswith("unsigned ") or arg_type in ("_Bool", "bool"):
+        return True
+    if arg_type != "char" and not arg_type.startswith("enum "):
+        return False
+    a, b = call_span
+    probe = f"__builtin_choose_expr(((__typeof__({arg_text}))-1) < ((__typeof__({arg_text}))0), 0LL, 0ULL)"
+    with tempfile.TemporaryDirectory(prefix="r53_signedness_") as tmp:
+        path = (Path(tmp)/"type.c").resolve()
+        path.write_bytes((text[:a] + probe + text[b:]).encode("latin-1"))
+        _, tree, _ = parse(cfg, path, preprocessed=preprocessed)
+        annotate_files(tree, {"file": None})
+        selected = []
+        def visit(n):
+            loc = n.get("range", {}).get("begin", {})
+            if n.get("kind") == "ChooseExpr" and loc.get("_file") == str(path) and loc.get("offset") == a:
+                selected.append(canonical(n.get("type")))
+            for c in kids(n):
+                visit(c)
+        visit(tree)
+    if len(selected) != 1 or selected[0] not in ("long long", "unsigned long long"):
+        raise Reject("R53", "clang did not determine integer signedness")
+    return selected[0] == "unsigned long long"
+
+
+def r53(cfg, text, ast, main_file, profile, preprocessed=False):
+    """Lower only verified libc floor(integer) immediately converted to integer.
+    The source integer must satisfy the common provider's exact-value range before
+    conversion to the same-signedness 64-bit provider type; the original destination conversion must be defined.
+    This stage does not create a contract or discharge either obligation.
+    """
+    low = Lowerer(text, main_file)
+    math_headers = {str((REPO / d / "math.h").resolve()) for d in cfg["libc_includes"]}
+    decls, reserved = [], []
+    def gather(n):
+        if n.get("name") in ("qcp_floor_i64", "qcp_floor_u64"):
+            reserved.append(n)
+        if n.get("kind") == "FunctionDecl" and n.get("name") == "floor":
+            decls.append(n)
+        for c in kids(n):
+            gather(c)
+    gather(ast)
+    safe = {d["id"] for d in decls if node_file(d) in math_headers and
+            d.get("type", {}).get("qualType") == "double (double)" and not has_body(d)}
+    user_floor = any(d["id"] not in safe for d in decls)
+    macro_checked = [False]
+
+    def integer(n):
+        q = canonical(n.get("type"))
+        q = re.sub(r"\b(?:const|volatile|restrict)\b", "", q).strip()
+        return bool(R51_INT_TYPE.fullmatch(q) or q.startswith("enum "))
+
+    def visit(n, anc):
+        # A macro named floor may expand without leaving any CallExpr at all.
+        for loc in n.get("range", {}).values():
+            ex = loc.get("expansionLoc", {}) if isinstance(loc, dict) else {}
+            if ex.get("_file") == main_file and re.match(r"floor\b", text[ex.get("offset", len(text)):]):
+                raise Reject("R53", "floor is a macro expansion, not a direct math.h call", n)
+        if n.get("kind") == "CallExpr" and kids(n):
+            callee = strip(kids(n)[0])
+            rd = callee.get("referencedDecl", {})
+            if rd.get("name") == "floor":
+                if rd.get("kind") != "FunctionDecl" or rd.get("id") not in safe or user_floor:
+                    raise Reject("R53", "floor is not exclusively declared by the configured libc math.h", n)
+                if any(not low.plain(n["range"][k]) for k in ("begin", "end")):
+                    raise Reject("R53", "macro-spelled floor calls are unsupported", n)
+                args = kids(n)[1:]
+                # Remove exactly the parameter conversion, never an explicit cast in E.
+                arg = args[0] if len(args) == 1 else {}
+                while arg.get("kind") == "ParenExpr":
+                    arg = kids(arg)[0]
+                if arg.get("kind") == "ImplicitCastExpr" and arg.get("castKind") == "IntegralToFloating":
+                    arg = kids(arg)[0]
+                if len(args) != 1 or not integer(arg):
+                    raise Reject("R53", "floor argument is not an integer expression before parameter conversion", n)
+                i = len(anc) - 1
+                while i >= 0 and anc[i].get("kind") == "ParenExpr":
+                    i -= 1
+                parent = anc[i] if i >= 0 else {}
+                if parent.get("kind") not in ("ImplicitCastExpr", "CStyleCastExpr") or not integer(parent) or parent.get("castKind") not in ("FloatingToIntegral", "FloatingToBoolean"):
+                    raise Reject("R53", "floor result is not immediately converted to an integer type", n)
+                if reserved or any(name in c_tokens(text) for name in ("qcp_floor_i64", "qcp_floor_u64")):
+                    raise Reject("R53", "an R53 provider is already an input identifier", n)
+                if not macro_checked[0]:
+                    cmd = clang_command(cfg, profile, Path(main_file), preprocessed)
+                    cmd = [x for x in cmd if x != "-fsyntax-only"]
+                    cmd[-1:-1] = ["-E", "-dM"]
+                    pp = subprocess.run(cmd, capture_output=True, text=True, env=clang_env())
+                    if pp.returncode or re.search(r"^#define\s+qcp_floor_[iu]64\b", pp.stdout, re.M):
+                        raise Reject("R53", "provider macro collision or macro identity unavailable", n)
+                    macro_checked[0] = True
+                a, b = low.span(n)
+                # Derive E from the AST, including its source parentheses and explicit casts.
+                x, y = low.span(arg)
+                if not a <= x < y <= b:
+                    raise Reject("R53", "floor argument source range could not be confirmed", n)
+                arg_type = re.sub(r"\b(?:const|volatile|restrict)\b", "", canonical(arg.get("type"))).strip()
+                unsigned = r53_unsigned(cfg, text, (a, b), text[x:y], arg_type, profile, preprocessed)
+                kind = "u64" if unsigned else "i64"
+                low.edit(a, b, f"qcp_floor_{kind}(({R53_TYPES[kind]})(" + text[x:y] + "))", "R53", n)
+                low.log[-1].update({"source_integer_type": canonical(arg.get("type")),
+                                    "destination_integer_type": canonical(parent.get("type")),
+                                    "provider": "qcp_floor_" + kind,
+                                    "argument_signedness": "unsigned" if unsigned else "signed",
+                                    "range_obligation": "original E before provider cast must be in " + ("[0, 9007199254740991]" if unsigned else "[-9007199254740991, 9007199254740991]") + "; original destination conversion must be defined"})
+        for c in kids(n):
+            visit(c, anc + [n])
+    for f in top_decls(ast, main_file):
+        low.fn = f.get("name")
+        visit(f, [])
+    result = low.apply()
+    if low.log:
+        used = {e["provider"].removeprefix("qcp_floor_") for e in low.log}
+        result = "".join(R53_DECLS[k] for k in sorted(used)) + result
+    return result, low.log
 
 
 R51_NAMES = ("__builtin_expect", "__builtin_expect_with_probability")
@@ -4151,8 +5583,15 @@ def r29(cfg, text, ast, main_file, macros):
                 raise Reject("R29", f"nested call {lc.name} is not a known-pure callee", c)
         assigns = list(st.assigns)
         e = strip(c)
-        if k != "DeclStmt" and e.get("kind") == "BinaryOperator" and e.get("opcode") == "=" and _var_ref(kids(e)[0]):
-            assigns = [a for a in assigns if a is not e]
+        if k != "DeclStmt" and e.get("kind") == "BinaryOperator" and e.get("opcode") == "=":
+            if _var_ref(kids(e)[0]):
+                assigns = [a for a in assigns if a is not e]
+            elif cfg.get("enable_r57", True) and r57_store_target(kids(e)[0]):
+                # R57: the store `*E = rhs;` whose target is an effect-free dereference; the only assignment is this one.
+                inside = _subtree_ids(kids(e)[0])
+                if any(id(lc.node) in inside for lc in st.all):
+                    raise Reject("R57", "the address of the store `*E = ...` contains a call", c)
+                assigns = [a for a in assigns if a is not e]
         if assigns:
             raise Reject("R29", "the statement has an assignment or increment besides a top-level `x = ...`", c)
         impure = [lc for lc in st.all if not lc.plain and vc.call_kind(lc.name) != "pure"]
@@ -5184,6 +6623,8 @@ class XC:
                                if p.get("kind") == "ParmVarDecl" and p["id"] in self.vparams}
 
             def visit(n):
+                if self.cfg.get("_r52_active") and low.macro_body(n.get("range", {}).get("begin")) is not None:
+                    return
                 if n.get("kind") == "CompoundStmt":
                     for c in kids(n):
                         self.process(c)
@@ -5192,6 +6633,8 @@ class XC:
             visit(comp)
 
             def vec_decls(n):
+                if self.cfg.get("_r52_active") and low.macro_body(n.get("range", {}).get("begin")) is not None:
+                    return
                 if n.get("kind") == "VarDecl" and is_vec(self.cfg, n.get("type")) and n["id"] not in self.handled:
                     raise Reject("R31", f"vector variable {n.get('name')} is declared in a position the tool does not "
                                         "handle (not a direct child declaration of a compound statement)", n)
@@ -5220,7 +6663,7 @@ static inline void qcp_xc_distinct(const char *op, int n, const void *const *p) 
 XC_HOST_INCLUDE = {"x86": "immintrin.h", "neon": "arm_neon.h"}
 
 
-def gen_xc_header(ops, copies, isa="x86", vindet=()):
+def gen_xc_header(ops, copies, isa="x86", vindet=(), tupleops=()):
     out = ["/* generated by rvv_ptr_lower (X-C): host-side semantics of the out-parameter operations, as macros over the",
            "   original intrinsics (for compiling and differential-testing the lowered file). -DQCP_XC_ALIASCHECK traps",
            "   aliased vector resources (the separating-conjunction precondition of the contract library). Not a contract. */",
@@ -5249,14 +6692,22 @@ def gen_xc_header(ops, copies, isa="x86", vindet=()):
     for v in vindet:
         out.append(f"/* R47: models the read of an indeterminate value; the host implementation leaves the object as it is */")
         out.append(f"#define {v['name']}(r) ((void)(r))")
+    if "get" in tupleops:
+        out.append('#define qcpo_tuple_get_uint32x2x2_t(d, s, k) (QCP_XC_DISTINCT("tuple_get", (d), (s)), *(d) = (s)->val[k])')
+    if "set" in tupleops:
+        out.append('#define qcpo_tuple_set_uint32x2x2_t(d, s, k) (QCP_XC_DISTINCT("tuple_set", (d), (s)), (d)->val[k] = *(s))')
     out.append("#endif")
     return "\n".join(out) + "\n"
 
 
-def gen_xc_proto(ops, copies, vindet=()):
+def gen_xc_proto(ops, copies, vindet=(), tupleops=()):
     out = ["/* generated by rvv_ptr_lower (X-C): prototypes of the out-parameter operations the lowered file calls;",
            "   the contracts live in the contract library, this file only names the operations and their roles. */",
            "#include <stddef.h>", "#include <stdint.h>"]
+    if "get" in tupleops:
+        out.append("void qcpo_tuple_get_uint32x2x2_t(uint32x2_t *dst, const uint32x2x2_t *src, int component);")
+    if "set" in tupleops:
+        out.append("void qcpo_tuple_set_uint32x2x2_t(uint32x2x2_t *dst, const uint32x2_t *src, int component);")
     for o in ops:
         name = o["name"]
         ps = ([f"{o['result_type']} *qcp_r"] if o["result"] == "vec" else [])
@@ -5325,11 +6776,36 @@ def xc_postcheck(cfg, ast, main_file):
 
 
 def lower_file(cfg, src, work_dir, header_name="qcp_rvv_ptr_ops.h", isa="rvv", preprocessed=False, entry=None):
+    saved = list(PRE_INCLUDES)
+    VOCAB_ACCEPTED.clear()
+    with tempfile.TemporaryDirectory(prefix="rvv_ptr_lower_pre_") as d:
+        # parse-only declaration of the R66 provider (never part of the output): used when R66 introduces the calls, and when a re-run reads
+        # an output that already contains them
+        decl = Path(d) / "qcp_conv_u64_s64.parse-only.h"
+        decl.write_text("long long " + R66_PROVIDER + "(unsigned long long x);\n")
+        PROVIDER_DECL[0] = str(decl)
+        try:
+            if R66_PROVIDER.encode() in Path(src).read_bytes():
+                PRE_INCLUDES.append(str(decl))
+            return _lower_file(cfg, src, work_dir, header_name, isa, preprocessed, entry)
+        finally:
+            PRE_INCLUDES[:] = saved
+            R17_VOCAB[0] = None
+
+
+def _lower_file(cfg, src, work_dir, header_name="qcp_rvv_ptr_ops.h", isa="rvv", preprocessed=False, entry=None):
+    ALIGN_RECORDS.clear()
     src = Path(src).resolve()
     # clang reports byte offsets; latin-1 maps each byte to one character, so string
     # indices equal byte offsets and the file round-trips byte-exactly.
     orig_text = src.read_bytes().decode("latin-1")
     cfg = cfg_for(cfg, isa)
+    cfg["_isa"] = isa
+    if cfg.get("hvx_typed_uvector") and isa != "hvx":
+        raise Reject("R67", "--hvx-typed-uvector is accepted only with --isa hvx")
+    if cfg.get("lp64_view") and isa != "hvx":
+        raise Reject("LP64VIEW", "--lp64-view is accepted only with --isa hvx ([VEKTO-M-ilp32]: HVX units are proved under QCP's LP64 view)")
+    R17_VOCAB[0] = cfg if (cfg.get("enable_r17b") and preprocessed and isa == "x86") else None
     if isa == "hvx":
         header_name = cfg["ops_header"]
     if preprocessed and isa == "rvv":
@@ -5347,8 +6823,14 @@ def lower_file(cfg, src, work_dir, header_name="qcp_rvv_ptr_ops.h", isa="rvv", p
             annotate_files(a, {"file": None})
             return prof, a, str(path)
 
+        r53log = []
+        if cfg.get("enable_r53", True):
+            text, r53log = r53(cfg, text, ast, main_file, profile, preprocessed)
+            if r53log:
+                profile, ast, main_file = reparse(text, "r53")
+                cfg["pure_extra"] = list(cfg.get("pure_extra", ())) + ["qcp_floor_i64", "qcp_floor_u64"]
         if isa == "rvv":
-            text, r12 = expand_local_macros(cfg, orig_text, ast, str(src), work_dir)
+            text, r12 = expand_local_macros(cfg, text, ast, main_file, work_dir)
             if r12:
                 epath = (work_dir / (src.stem + ".r12-expanded.c")).resolve()
                 epath.write_bytes(text.encode("latin-1"))
@@ -5372,6 +6854,74 @@ def lower_file(cfg, src, work_dir, header_name="qcp_rvv_ptr_ops.h", isa="rvv", p
                     text, r39log = expand_local_macros(cfg, text, ast, main_file, work_dir, hdefs, "R39")
                     if r39log:
                         profile, ast, main_file = reparse(text, "r39")
+        r56log = []
+        if not preprocessed and cfg.get("enable_r56", True):
+            text, r56log = r56(cfg, text, ast, main_file, profile)
+            if r56log:
+                sig56 = ast_signature(ast, main_file)
+                profile, ast, main_file = reparse(text, "r56")
+                if ast_signature(ast, main_file) != sig56:
+                    raise Reject("INTERNAL", "R56 changed the structure of the program")
+        r55log = []
+        if not preprocessed and cfg.get("enable_r55", True):
+            text, r55log = r55(cfg, text, ast, main_file, profile)
+            if r55log:
+                profile, ast, main_file = reparse(text, "r55")
+        r59log = []
+        if cfg.get("enable_r59", False):   # opt-in (--alpha-rename-shadowed): historical outputs keep their shadowing declarations
+            text, r59log = r59(text, ast, main_file)
+            if r59log:
+                sig59 = ast_binding_signature(ast, main_file)
+                profile, ast, main_file = reparse(text, "r59")
+                if ast_binding_signature(ast, main_file) != sig59:
+                    raise Reject("INTERNAL", "R59 changed the binding structure of the program")
+        r60log = []
+        if cfg.get("enable_r60", False):   # opt-in (--brace-case-body)
+            text, r60log = r60(text, ast, main_file)
+            if r60log:
+                sig60 = ast_signature(ast, main_file, True)
+                profile, ast, main_file = reparse(text, "r60")
+                if ast_signature(ast, main_file, True) != sig60:
+                    raise Reject("INTERNAL", "R60 changed the structure of the program")
+        r61log = []
+        if cfg.get("enable_r61", False):   # opt-in (--drop-vector-self-assign)
+            text, r61log = r61(cfg, text, ast, main_file)
+            if r61log:
+                profile, ast, main_file = reparse(text, "r61")
+        r62log, r63log, r64log = [], [], []
+        for flag, fn62, kind62, tag in (("enable_r62", r62, "AlwaysInlineAttr", "r62"), ("enable_r63", r63, "FallThroughAttr", "r63"),
+                                        ("enable_r64", r64, "AlignedAttr", "r64")):
+            if cfg.get(flag, False):   # opt-in (--drop-always-inline / --drop-fallthrough-attr / --local-aligned-sidefile)
+                text, lg = fn62(text, ast, main_file)
+                if lg:
+                    sig62 = ast_signature(ast, main_file, False, (kind62,))
+                    profile, ast, main_file = reparse(text, tag)
+                    if ast_signature(ast, main_file, False, (kind62,)) != sig62:
+                        raise Reject("INTERNAL", f"{tag.upper()} changed the structure of the program")
+                {"r62": r62log, "r63": r63log, "r64": r64log}[tag].extend(lg)
+        r65log = []
+        if cfg.get("enable_r65", False):   # opt-in (--unsigned-intptr-arith)
+            text, r65log = r65(cfg, text, ast, main_file)
+            if r65log:
+                sig65 = ast_signature(ast, main_file, False, (), True)
+                profile, ast, main_file = reparse(text, "r65")
+                if ast_signature(ast, main_file, False, (), True) != sig65:
+                    raise Reject("INTERNAL", "R65 changed the structure of the program")
+        r66log = []
+        if cfg.get("enable_r66", False):   # opt-in (--u64-conv-provider)
+            text, r66log = r66(cfg, text, ast, main_file)
+            if r66log:
+                # the provider has a pure contract (Require emp, Ensure __return == conv_u64_s64(x) && emp): R29 may lift it out of a nested call
+                if R66_PROVIDER not in cfg.get("pure_extra", ()):
+                    cfg["pure_extra"] = list(cfg.get("pure_extra", ())) + [R66_PROVIDER]
+                long64 = _r65_width(cfg, "long") == 64
+                lp64 = bool(cfg.get("lp64_view"))
+                sig66 = ast_signature(ast, main_file, False, (), False, long64, lp64)
+                if PROVIDER_DECL[0] not in PRE_INCLUDES:
+                    PRE_INCLUDES.append(PROVIDER_DECL[0])       # parse-only: the output text carries no declaration (the contract is in the common library)
+                profile, ast, main_file = reparse(text, "r66")
+                if ast_signature(ast, main_file, False, (), False, long64, lp64) != sig66:
+                    raise Reject("INTERNAL", "R66 changed the structure of the program")
         r41log = []
         if cfg.get("enable_r41") and preprocessed:
             for _ in range(8):
@@ -5403,6 +6953,12 @@ def lower_file(cfg, src, work_dir, header_name="qcp_rvv_ptr_ops.h", isa="rvv", p
             text, r44log = r44(text, ast, main_file)
             if r44log:
                 profile, ast, main_file = reparse(text, "r44")
+        r52log, tupleops = [], []
+        if cfg.get("enable_r52", True):
+            text, r52log, tupleops = r52(cfg, text, ast, main_file)
+            if r52log:
+                cfg["_r52_active"] = True
+                profile, ast, main_file = reparse(text, "r52")
         r48log = []
         if cfg.get("enable_r48", True):
             text, r48log = r48(text, ast, main_file)
@@ -5431,6 +6987,11 @@ def lower_file(cfg, src, work_dir, header_name="qcp_rvv_ptr_ops.h", isa="rvv", p
             profile, ast, cmd = parse(cfg, npath, preprocessed=preprocessed)
             annotate_files(ast, {"file": None})
             main_file, text = str(npath), ntext
+        r58log = []
+        if cfg.get("enable_r58", False):   # opt-in (--do-while-normalise): historical outputs keep their do-while loops
+            text, r58log = r58(text, ast, main_file)
+            if r58log:
+                profile, ast, main_file = reparse(text, "r58")
         text, r28log = r28(text, ast, main_file, cfg.get("enable_r43", True))
         if r28log:
             before = fl_values(ast)
@@ -5487,7 +7048,13 @@ def lower_file(cfg, src, work_dir, header_name="qcp_rvv_ptr_ops.h", isa="rvv", p
             text, r22log = r22(cfg, text, ast, main_file)
         if r22log:
             profile, ast, main_file = reparse(text, "r22")
-    nlog = r40log + r39log + r41log + r20log + r25log + r45log + r44log + r48log + r49log + r51log + r23log + nlog + r28log + r29log + r21log + r42log + xclog + r22log
+    nlog = r53log + r40log + r39log + r56log + r55log + r59log + r60log + r61log + r62log + r63log + r64log + r65log + r66log + r41log + r20log + r25log + r45log + r44log + r52log + r48log + r49log + r51log + r23log + nlog + r58log + r28log + r29log + r21log + r42log + xclog + r22log
+    if tupleops:
+        # Temporary declarations served only to type-check intermediate sources.
+        # Final pointer calls use the common library or the generated host header.
+        for decl in ("void qcpo_tuple_get_uint32x2x2_t(uint32x2_t *dst, const uint32x2x2_t *src, int component);\n",
+                     "void qcpo_tuple_set_uint32x2x2_t(uint32x2x2_t *dst, const uint32x2_t *src, int component);\n"):
+            text = text.replace(decl, "")
     if isa not in ("rvv", "hvx"):
         res = {"tool": TOOL_VERSION, "isa": isa, "input": src.name,
                "input_sha256": hashlib.sha256(orig_text.encode("latin-1")).hexdigest(),
@@ -5495,11 +7062,15 @@ def lower_file(cfg, src, work_dir, header_name="qcp_rvv_ptr_ops.h", isa="rvv", p
                "output_sha256": hashlib.sha256(text.encode("latin-1")).hexdigest()}
         if preprocessed:
             res["r20_retained"] = r20_retained
+        if VOCAB_ACCEPTED:
+            res["r17b_vocabulary_accepted"] = list(VOCAB_ACCEPTED)
         if entry:
             res["r25_retained"] = r25_retained
         if xcinfo is not None:
+            if tupleops:
+                xcinfo["tuple_providers"] = tupleops
             res["xc"] = xcinfo
-            return res, text, (gen_xc_header(xcinfo["ops"], xcinfo["copies"], isa, xcinfo.get("vindet", ())), gen_xc_proto(xcinfo["ops"], xcinfo["copies"], xcinfo.get("vindet", ())))
+            return res, text, (gen_xc_header(xcinfo["ops"], xcinfo["copies"], isa, xcinfo.get("vindet", ()), tupleops), gen_xc_proto(xcinfo["ops"], xcinfo["copies"], xcinfo.get("vindet", ()), tupleops))
         return res, text, None
     low = Lowerer(text, main_file, cfg, ast, macros)
     low.log.extend(r12)
@@ -5520,6 +7091,15 @@ def lower_file(cfg, src, work_dir, header_name="qcp_rvv_ptr_ops.h", isa="rvv", p
               "rejections": rejects}
     if isa == "hvx":
         result["isa"] = isa
+    if cfg.get("hvx_typed_uvector"):
+        result["hvx_typed_uvector"] = {"enabled": True, "view": "byte view: `*(HVX_UVector*)E` with E a pointer to a 16/64-bit integer type is lowered as an access "
+                                       "through `(uint8_t*)E` / `(const uint8_t*)E` (qcp_p_{load,store}_<VT>_uint8_t)",
+                                       "sites": len(low.r67_nodes)}
+    if cfg.get("lp64_view"):
+        result["lp64_view"] = {"enabled": True, "condition": "VEKTO-M-ilp32",
+                               "meaning": "R66 judged integer widths by QCP's LP64 view of the HVX unit (size_t, uintptr_t, uint64_t 64-bit unsigned; ptrdiff_t, intptr_t, "
+                                          "int64_t 64-bit signed) although Hexagon is ILP32; the package relies on [VEKTO-M-ilp32]",
+                               "r66_rewrites_relying_on_it": sum(1 for e in nlog if e.get("rule") == "R66")}
     if preprocessed:
         result["r20_retained"] = r20_retained
     if entry:
@@ -5556,9 +7136,66 @@ def main():
     ap.add_argument("--lowered-input", action="store_true",
                     help="the input is this tool's own X-C output: accept calls of the undeclared qcpo_*/qcp_copy_* "
                          "library functions (re-running the tool on its output must change nothing)")
+    ap.add_argument("--do-while-normalise", action="store_true",
+                    help="R58 (opt-in): `do { S } while (C);` -> `while (1) { S if (!(C)) break; }` (QCP do-while crash workaround); "
+                         "off by default so that historical outputs stay byte-identical")
+    ap.add_argument("--alpha-rename-shadowed", action="store_true",
+                    help="R59 (opt-in): rename block-scope locals that shadow a local or parameter of an enclosing scope to <name>__s<depth> "
+                         "(QCP names cells by variable name); off by default so that historical outputs stay byte-identical")
+    ap.add_argument("--brace-case-body", action="store_true",
+                    help="R60 (opt-in): wrap the expression statement after a `case N:`/`default:` label in braces (R23 needs a direct "
+                         "statement of a compound statement); off by default so that historical outputs stay byte-identical")
+    ap.add_argument("--drop-vector-self-assign", action="store_true",
+                    help="R61 (opt-in): delete the statement `v = v;` of an unqualified local vector variable (R32 rejects it; on the preprocessed "
+                         "path an identity macro leaves exactly this); off by default so that historical outputs stay byte-identical")
+    ap.add_argument("--drop-always-inline", action="store_true",
+                    help="R62 (opt-in): delete __attribute__((__always_inline__)) on function definitions (QCP cannot parse it)")
+    ap.add_argument("--drop-fallthrough-attr", action="store_true",
+                    help="R63 (opt-in): turn the statement __attribute__((fallthrough)); into a null statement (QCP cannot parse it)")
+    ap.add_argument("--local-aligned-sidefile", action="store_true",
+                    help="R64 (opt-in): delete __attribute__((aligned(N))) on local arrays and record variable and N in <stem>.alignments.json")
+    ap.add_argument("--unsigned-intptr-arith", action="store_true",
+                    help="R65 (opt-in): `(intptr_t) p + e` with e unsigned and as wide as intptr_t -> `(uintptr_t) p + e` (QCP rejects the "
+                         "pointer -> signed 64-bit conversion); off by default so that historical outputs stay byte-identical")
+    ap.add_argument("--u64-conv-provider", action="store_true",
+                    help="R66 (opt-in): `(ptrdiff_t|long long|int64_t) E` with E 64-bit unsigned -> qcp_conv_u64_s64(E) (QCP-017: QCP cannot translate "
+                         "the conversion; the contract is in the common library); off by default so that historical outputs stay byte-identical")
+    ap.add_argument("--trust-intrinsic-vocabulary", action="store_true",
+                    help="R17b (opt-in, --isa x86 --preprocessed): R17/R45 accept a prototype-only `_mm*` callee that the x86 system intrinsic headers declare "
+                         "and that only reads through a pointer-to-const; off by default")
+    ap.add_argument("--lp64-view", action="store_true",
+                    help="(--isa hvx only) judge integer widths for R66 by QCP's LP64 view of the HVX unit ([VEKTO-M-ilp32]): size_t/uintptr_t/uint64_t are "
+                         "64-bit unsigned, ptrdiff_t/intptr_t/int64_t 64-bit signed, although Hexagon is ILP32; recorded in the result JSON; off by default")
+    ap.add_argument("--hvx-typed-uvector", action="store_true",
+                    help="R67 (opt-in, --isa hvx only): `*(HVX_UVector*)E` with E a pointer to a 16/64-bit integer type is lowered as an access through a byte pointer "
+                         "(qcp_p_{load,store}_<VT>_uint8_t with a (uint8_t*) / (const uint8_t*) cast); recorded in the result JSON; off by default")
     a = ap.parse_args()
     LENIENT[0] = a.lowered_input
     cfg = json.loads(Path(a.config).read_text())
+    if a.do_while_normalise:
+        cfg["enable_r58"] = True
+    if a.alpha_rename_shadowed:
+        cfg["enable_r59"] = True
+    if a.brace_case_body:
+        cfg["enable_r60"] = True
+    if a.drop_vector_self_assign:
+        cfg["enable_r61"] = True
+    if a.drop_always_inline:
+        cfg["enable_r62"] = True
+    if a.drop_fallthrough_attr:
+        cfg["enable_r63"] = True
+    if a.local_aligned_sidefile:
+        cfg["enable_r64"] = True
+    if a.unsigned_intptr_arith:
+        cfg["enable_r65"] = True
+    if a.u64_conv_provider:
+        cfg["enable_r66"] = True
+    if a.trust_intrinsic_vocabulary:
+        cfg["enable_r17b"] = True
+    if a.lp64_view:
+        cfg["lp64_view"] = True
+    if a.hvx_typed_uvector:
+        cfg["hvx_typed_uvector"] = True
     out_dir = Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = Path(a.input).stem
@@ -5567,6 +7204,17 @@ def main():
     except Reject as r:
         result, out, header = {"tool": TOOL_VERSION, "input": Path(a.input).name,
                                "rejections": [{"rule": r.rule, "message": r.message}]}, None, None
+    if out is not None and cfg.get("enable_r64"):
+        # R64: the alignment facts of the deleted `aligned(N)` attributes (the consumer turns them into assertions or contract premises)
+        side = {"tool": TOOL_VERSION, "input": Path(a.input).name, "input_sha256": result.get("input_sha256"),
+                "meaning": "each entry: the local array `variable` of `function` had __attribute__((aligned(alignment))); the attribute was deleted from the output",
+                "alignments": list(ALIGN_RECORDS)}
+        (out_dir / f"{stem}.alignments.json").write_text(json.dumps(side, indent=1) + "\n")
+    if out is not None and any(e.get("rule") == "R53" for e in result.get("rewrites", [])):
+        used = {e["provider"].removeprefix("qcp_floor_") for e in result["rewrites"] if e.get("rule") == "R53"}
+        for kind in sorted(used):
+            (out_dir / f"qcp_floor_{kind}_host.h").write_text(r53_host(kind))
+            (out_dir / f"qcp_floor_{kind}.proto.h").write_text(R53_DECLS[kind])
     if out is not None and a.isa not in ("rvv", "hvx"):
         (out_dir / f"{stem}.normalized.c").write_bytes(out.encode("latin-1"))
         (out_dir / f"{stem}.normalization.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n")

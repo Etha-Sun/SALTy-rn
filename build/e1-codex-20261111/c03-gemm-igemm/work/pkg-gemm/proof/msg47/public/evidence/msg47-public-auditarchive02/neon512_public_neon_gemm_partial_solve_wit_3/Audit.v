@@ -1,0 +1,5 @@
+Require C03Msg47Publicneon512.unit_goal.
+Require C03Msg47Publicneon512.VC_public_neon_gemm_partial_solve_wit_3.
+Definition checked : C03Msg47Publicneon512.unit_goal.public_neon_gemm_partial_solve_wit_3 := C03Msg47Publicneon512.VC_public_neon_gemm_partial_solve_wit_3.proof_of_public_neon_gemm_partial_solve_wit_3.
+Set Printing All.
+Print Assumptions checked.

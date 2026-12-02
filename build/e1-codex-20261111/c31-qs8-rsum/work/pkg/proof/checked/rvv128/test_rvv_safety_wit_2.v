@@ -1,0 +1,44 @@
+Require Import Coq.ZArith.ZArith.
+Require Import Coq.Bool.Bool.
+Require Import Coq.Strings.String.
+Require Import Coq.Strings.Ascii.
+Require Import Coq.Lists.List.
+Require Import Coq.Classes.RelationClasses.
+Require Import Coq.Classes.Morphisms.
+Require Import Coq.micromega.Psatz.
+Require Import Coq.Sorting.Permutation.
+From AUXLib Require Import int_auto Axioms Feq Idents ListLib VMap.
+Require Import SetsClass.SetsClass. Import SetsNotation.
+From SimpleC.SL Require Import Mem SeparationLogic.
+Require Import Logic.LogicGenerator.demo932.Interface.
+Local Open Scope Z_scope.
+Local Open Scope sets.
+Local Open Scope string_scope.
+Local Open Scope list.
+Import Snaive_C_Rules64.
+Require Import VektoRvv.RvvModel.
+Require Import Qs8Rsum.Model Qs8Rsum.RvvState RsumRvv128.Types.
+Local Open Scope sac.
+From RsumStrategies Require Import rsum_strategy_goal.
+From RsumStrategies Require Import rsum_strategy_proof.
+
+
+Local Opaque CharArray.full UCharArray.full UIntArray.full UShortArray.full rs_rwide rs_rnarrow rs_prefix.
+From RsumRvv128 Require Import flat_goal.
+Lemma proof_of_test_rvv_safety_wit_2 : test_rvv_safety_wit_2.
+Proof.
+  unfold test_rvv_safety_wit_2.
+  pre_process; unfold UndefStructPredvint8m2_t, UndefStructPredvint16m4_t, UndefStructPredvint32m1_t, UndefStructPredvint32m2_t, UndefStructPredvint32m4_t, UndefStructPredvint32m8_t, rs_c004 in *;
+  repeat match goal with H: _ /\ _ |- _ => destruct H end;
+  cbn [sizeof_front_end_type sizeof_front_end_type_of_ptr_size] in *;
+  rewrite ?local_field_address;
+  repeat rewrite Z.quot_1_r in *;
+  repeat match goal with |- ?lhs |-- ?rhs =>
+    match rhs with
+    | context[UShortArray.undef_full ?p ?n] => match lhs with context[UShortArray.full p n ?v] => sep_apply(UShortArray.full_to_undef_full p n v) end
+    | context[UIntArray.undef_full ?p ?n] => match lhs with context[UIntArray.full p n ?v] => sep_apply(UIntArray.full_to_undef_full p n v) end
+    | context[UCharArray.undef_full ?p ?n] => match lhs with context[UCharArray.full p n ?v] => sep_apply(UCharArray.full_to_undef_full p n v) end
+    end
+  end; entailer!; try lia.
+Qed.
+Print Assumptions proof_of_test_rvv_safety_wit_2.

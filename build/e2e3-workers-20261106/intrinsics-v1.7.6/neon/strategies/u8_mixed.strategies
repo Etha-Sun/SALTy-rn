@@ -1,0 +1,42 @@
+#include "u8_mixed_def.h"
+
+id : 1
+priority : core(1)
+left : UCharArray::full(?p, ?n, ?l) at 0
+right : UCharArray::mixed_full(p, n, ?s) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(s == u8_some_all(l));
+
+id : 2
+priority : core(1)
+left : UCharArray::mixed_full(?p, ?n, ?s) at 0
+right : UCharArray::full(p, n, ?l) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(s == u8_some_all(l));
+
+/* v1.6: UCharArray: v1.4 prefix form (m defined cells, u undefined cells) <-> mixed_full (some_pre) */
+id : 3
+priority : core(1)
+left : UCharArray::full(?p, ?m, ?l) at 0
+       UCharArray::undef_full(pointer_offset(p, m, unsigned char), ?u) at 1
+right : UCharArray::mixed_full(p, ?n, ?s) at 2
+check : infer(0 <= u);
+action : left_erase(1);
+         left_erase(0);
+         right_erase(2);
+         right_add(s == u8_some_pre(l, u));
+         right_add(n == m + u);
+
+id : 4
+priority : core(1)
+left : UCharArray::mixed_full(?p, ?n, ?s) at 0
+right : UCharArray::full(p, ?m, ?l) at 1
+        UCharArray::undef_full(pointer_offset(p, m, unsigned char), ?u) at 2
+check : infer(0 <= u);
+action : left_erase(0);
+         right_erase(2);
+         right_erase(1);
+         right_add(s == u8_some_pre(l, u));
+         right_add(n == m + u);

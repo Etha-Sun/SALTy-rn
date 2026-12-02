@@ -43,7 +43,7 @@ case("R37 positive (hvx): a vector store through a (U)Vector pointer cast of a c
 
 R37_NEG = [
     ("store through a pointer to const", "const uint8_t* cp = out;\n  *((HVX_UVector*) cp) = b;"),
-    ("store through an int pointer (the pointee must be a char class or void)", "int32_t* ip = (int32_t*) out;\n  *((HVX_UVector*) ip) = b;"),
+    ("store through an int16 pointer (the pointee must be a char class, void or, since v1.22 (R54), uint32_t/int/float)", "int16_t* ip = (int16_t*) out;\n  *((HVX_UVector*) ip) = b;"),
     ("side effect in the address", "*((HVX_UVector*) out++) = b;"),
     ("vector code in the address", "*((HVX_UVector*) (out + *(int8_t*) &b)) = a;"),
     ("the stored value is a conditional expression, not an operand", "*((HVX_UVector*) out) = in[0] ? a : b;"),

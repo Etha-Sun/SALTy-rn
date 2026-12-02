@@ -1,0 +1,15 @@
+unfold test_rvv_entail_wit_2. right. intros.
+cbn [sizeof_front_end_type sizeof_front_end_type_of_ptr_size] in *.
+repeat rewrite Z.mul_1_r in *.
+subst input output.
+replace (input_pre + k_2 - input_pre) with k_2 by ring.
+replace (input_pre + k_2 + retval - input_pre) with (k_2 + retval) by ring.
+fold (cvt_rvv_block retval (sublist k_2 (batch_pre+7) X) zp sc T T_2 T_4 T_6).
+fold (cvt_rvv_block retval_2 (sublist (k_2+retval) (batch_pre+7) X) zp sc T_3 T_5 T_7 T_8).
+rewrite !cvt_rvv_block_values by lia.
+replace (output_pre + k_2 * 4 + retval * 4) with (output_pre + (k_2+retval)*4) by ring.
+replace (batch_pre - (batch - (retval + retval_2))) with ((k_2+retval)+retval_2) by lia.
+match goal with H : Zlength X = batch_pre + 7 |- _ => rewrite <- H end.
+sep_apply (join_output_prefix output_pre k_2 retval X zp sc ltac:(lia) ltac:(lia) ltac:(lia)).
+sep_apply (join_output_prefix output_pre (k_2+retval) retval_2 X zp sc ltac:(lia) ltac:(lia) ltac:(lia)).
+entailer!; lia.

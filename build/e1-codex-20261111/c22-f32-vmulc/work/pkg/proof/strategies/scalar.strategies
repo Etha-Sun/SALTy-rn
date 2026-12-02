@@ -1,0 +1,14 @@
+#include "scalar_def.h"
+id : 1
+priority : core(0)
+left : FloatArray::full(?p, 1, ?l) at 0
+right : store(?q, float, ?v) at 1
+check : infer(q == p);
+action : left_erase(0); right_erase(1); right_add(same_bits(v, l[0]));
+
+id : 2
+priority : core(0)
+left : store(?p, float, ?v) at 0
+right : FloatArray::full(?q, 1, ?l) at 1
+check : infer(q == p);
+action : left_erase(0); right_erase(1); right_add(l == cons{fp32}(v, nil{fp32}));

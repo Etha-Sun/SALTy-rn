@@ -1,0 +1,12 @@
+unfold test_neon_entail_wit_3. intros.
+cbn [sizeof_front_end_type sizeof_front_end_type_of_ptr_size] in *.
+repeat rewrite Z.mul_1_r in *; repeat rewrite Z.rem_1_r in *.
+assert (HB : batch=1 \/ batch=2 \/ batch=3 \/ batch=4 \/ batch=5 \/ batch=6 \/ batch=7) by lia.
+destruct HB as [HB|[HB|[HB|[HB|[HB|[HB|HB]]]]]]; subst batch.
+- do 6 (rewrite <- derivable1_orp_intros1). Exists Y_2. Exists k_2. entailer_with ltac:(first [reflexivity|assumption|lia]).
+- do 5 (rewrite <- derivable1_orp_intros1). rewrite <- derivable1_orp_intros2. Exists Y_2. Exists k_2. entailer_with ltac:(first [reflexivity|assumption|lia]).
+- do 4 (rewrite <- derivable1_orp_intros1). rewrite <- derivable1_orp_intros2. Exists Y_2. Exists k_2. entailer_with ltac:(first [reflexivity|assumption|lia]).
+- do 3 (rewrite <- derivable1_orp_intros1). rewrite <- derivable1_orp_intros2. Exists Y_2. Exists k_2. entailer_with ltac:(first [reflexivity|assumption|lia]).
+- do 2 (rewrite <- derivable1_orp_intros1). rewrite <- derivable1_orp_intros2. Exists Y_2. Exists k_2. entailer_with ltac:(first [reflexivity|assumption|lia]).
+- do 1 (rewrite <- derivable1_orp_intros1). rewrite <- derivable1_orp_intros2. Exists Y_2. Exists k_2. entailer_with ltac:(first [reflexivity|assumption|lia]).
+- rewrite <- derivable1_orp_intros2. Exists Y_2. Exists k_2. entailer_with ltac:(first [reflexivity|assumption|lia]).

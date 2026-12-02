@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+k=$1; s=${k%%-*}${2:-}; rm -rf /srv/home/yuechunsun/tools/lean/build/newserver-check-20261129/$s; mkdir -p /srv/home/yuechunsun/tools/lean/build/newserver-check-20261129/$s; cp -a /srv/home/yuechunsun/tools/lean/build/e1-codex-20261111/$k/work/pkg /srv/home/yuechunsun/tools/lean/build/newserver-check-20261129/$s/pkg
+cd /srv/home/yuechunsun/tools/lean/build/newserver-check-20261129/$s/pkg && timeout 14400 /srv/home/yuechunsun/tools/lean/.local/qcp/env-exec.sh python3 proof/check.py --jobs 32 --run-dir /srv/home/yuechunsun/tools/lean/build/newserver-check-20261129/$s/run > /srv/home/yuechunsun/tools/lean/build/newserver-check-20261129/$s.log 2>&1; echo "$s rc=$?" > /srv/home/yuechunsun/tools/lean/build/newserver-check-20261129/$s.rc

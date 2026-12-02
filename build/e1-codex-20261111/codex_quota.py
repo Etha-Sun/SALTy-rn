@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print the latest Codex weekly used_percent seen in ~/.codex/sessions (rate_limits.primary). -1 if unknown."""
 import json,glob,os
-fs=sorted(glob.glob(os.path.expanduser('~/.codex/sessions/2026/*/*/*.jsonl')),key=os.path.getmtime)[-40:]
+fs=sorted(glob.glob(os.path.expanduser(os.environ.get('CODEX_HOME','~/.codex')+'/sessions/2026/*/*/*.jsonl')),key=os.path.getmtime)[-40:]
 best=(0,-1.0,None)
 for f in fs:
     for l in open(f,errors='replace'):

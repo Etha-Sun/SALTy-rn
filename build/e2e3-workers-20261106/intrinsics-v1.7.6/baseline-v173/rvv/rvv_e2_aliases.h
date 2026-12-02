@@ -1,0 +1,45 @@
+/* QCP-only name bindings for the v1.7.0 strided/segment family (SEW 8/16/64, LMUL 1). Include AFTER the base header and BEFORE the
+   unchanged lowered caller; run cpp -P -CC on the assembled unit (raw QCP does not expand object-like macros like a full preprocessor).
+   VEKTO_RVV_USTRIDE   : size_t byte strides (rv_decode_ustride model, as rvv_ustride_aliases.h for the u32m2 family).
+   VEKTO_RVV_BYTES_MEM : byte-memory flavour (UCharArray cells, little-endian lanes) for the SEW 16 and 64 loads and stores.
+   Not for native builds. */
+#if defined(VEKTO_RVV_USTRIDE) && defined(VEKTO_RVV_BYTES_MEM)
+#define qcp_p_vlse16_v_u16m1 qcp_p_vlse16_v_u16m1_ustride_bytes
+#define qcp_p_vlse64_v_u64m1 qcp_p_vlse64_v_u64m1_ustride_bytes
+#define qcp_p_vlse8_v_u8m1 qcp_p_vlse8_v_u8m1_ustride
+#define qcp_p_vlsseg2e16_v_u16m1x2 qcp_p_vlsseg2e16_v_u16m1x2_ustride_bytes
+#define qcp_p_vlsseg2e64_v_u64m1x2 qcp_p_vlsseg2e64_v_u64m1x2_ustride_bytes
+#define qcp_p_vlsseg2e8_v_u8m1x2 qcp_p_vlsseg2e8_v_u8m1x2_ustride
+#define qcp_p_vlsseg3e16_v_u16m1x3 qcp_p_vlsseg3e16_v_u16m1x3_ustride_bytes
+#define qcp_p_vlsseg3e64_v_u64m1x3 qcp_p_vlsseg3e64_v_u64m1x3_ustride_bytes
+#define qcp_p_vlsseg3e8_v_u8m1x3 qcp_p_vlsseg3e8_v_u8m1x3_ustride
+#define qcp_p_vlsseg4e16_v_u16m1x4 qcp_p_vlsseg4e16_v_u16m1x4_ustride_bytes
+#define qcp_p_vlsseg4e64_v_u64m1x4 qcp_p_vlsseg4e64_v_u64m1x4_ustride_bytes
+#define qcp_p_vlsseg4e8_v_u8m1x4 qcp_p_vlsseg4e8_v_u8m1x4_ustride
+#define qcp_p_vse16_v_u16m1 qcp_p_vse16_v_u16m1_bytes
+#define qcp_p_vse64_v_u64m1 qcp_p_vse64_v_u64m1_bytes
+#elif defined(VEKTO_RVV_USTRIDE)
+#define qcp_p_vlse16_v_u16m1 qcp_p_vlse16_v_u16m1_ustride
+#define qcp_p_vlse64_v_u64m1 qcp_p_vlse64_v_u64m1_ustride
+#define qcp_p_vlse8_v_u8m1 qcp_p_vlse8_v_u8m1_ustride
+#define qcp_p_vlsseg2e16_v_u16m1x2 qcp_p_vlsseg2e16_v_u16m1x2_ustride
+#define qcp_p_vlsseg2e64_v_u64m1x2 qcp_p_vlsseg2e64_v_u64m1x2_ustride
+#define qcp_p_vlsseg2e8_v_u8m1x2 qcp_p_vlsseg2e8_v_u8m1x2_ustride
+#define qcp_p_vlsseg3e16_v_u16m1x3 qcp_p_vlsseg3e16_v_u16m1x3_ustride
+#define qcp_p_vlsseg3e64_v_u64m1x3 qcp_p_vlsseg3e64_v_u64m1x3_ustride
+#define qcp_p_vlsseg3e8_v_u8m1x3 qcp_p_vlsseg3e8_v_u8m1x3_ustride
+#define qcp_p_vlsseg4e16_v_u16m1x4 qcp_p_vlsseg4e16_v_u16m1x4_ustride
+#define qcp_p_vlsseg4e64_v_u64m1x4 qcp_p_vlsseg4e64_v_u64m1x4_ustride
+#define qcp_p_vlsseg4e8_v_u8m1x4 qcp_p_vlsseg4e8_v_u8m1x4_ustride
+#elif defined(VEKTO_RVV_BYTES_MEM)
+#define qcp_p_vlse16_v_u16m1 qcp_p_vlse16_v_u16m1_bytes
+#define qcp_p_vlse64_v_u64m1 qcp_p_vlse64_v_u64m1_bytes
+#define qcp_p_vlsseg2e16_v_u16m1x2 qcp_p_vlsseg2e16_v_u16m1x2_bytes
+#define qcp_p_vlsseg2e64_v_u64m1x2 qcp_p_vlsseg2e64_v_u64m1x2_bytes
+#define qcp_p_vlsseg3e16_v_u16m1x3 qcp_p_vlsseg3e16_v_u16m1x3_bytes
+#define qcp_p_vlsseg3e64_v_u64m1x3 qcp_p_vlsseg3e64_v_u64m1x3_bytes
+#define qcp_p_vlsseg4e16_v_u16m1x4 qcp_p_vlsseg4e16_v_u16m1x4_bytes
+#define qcp_p_vlsseg4e64_v_u64m1x4 qcp_p_vlsseg4e64_v_u64m1x4_bytes
+#define qcp_p_vse16_v_u16m1 qcp_p_vse16_v_u16m1_bytes
+#define qcp_p_vse64_v_u64m1 qcp_p_vse64_v_u64m1_bytes
+#endif

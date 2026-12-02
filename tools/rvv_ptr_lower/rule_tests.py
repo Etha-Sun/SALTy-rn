@@ -441,8 +441,8 @@ case("HVX positive: Q6 macro call, vector copy, load through a char pointer, lan
     "qcp_p_load_HVX_UVector_int8_t" in t and
     "qcp_p_Q6_V_vsplat_R" in t and "qcp_p_Q6_Vb_vmax_VbVb" in t and "qcp_p_copy_HVX_Vector" in t and
     "qcp_p_lane0_HVX_Vector_int8_t(&d)" in t and len(r26_log(rw)) == 1), pre=False, isa="hvx")
-case("HVX rejected: vector load through an int pointer (the pointee must be a char class or void)",
-     HVX_HEAD + "int f(const int32_t* p) { HVX_Vector a = *((const HVX_UVector*)p); return *(int8_t*)&a; }\n",
+case("HVX rejected: vector load through an int16 pointer (the pointee must be a char class, void or, since v1.22 (R54), uint32_t/int/float)",
+     HVX_HEAD + "int f(const int16_t* p) { HVX_Vector a = *((const HVX_UVector*)p); return *(int8_t*)&a; }\n",
      "reject:VECEXPR", pre=False, isa="hvx")
 
 # ---- R27: empty-template asm with input operands only ------------------------------------------
@@ -572,7 +572,7 @@ exec(compile((HERE / "rule_tests_v116.py").read_text(), str(HERE / "rule_tests_v
 exec(compile((HERE / "rule_tests_v117.py").read_text(), str(HERE / "rule_tests_v117.py"), "exec"))   # R49 fixtures
 exec(compile((HERE / "rule_tests_v118.py").read_text(), str(HERE / "rule_tests_v118.py"), "exec"))   # R51 fixtures
 
-
+exec(compile((HERE / "rule_tests_v119.py").read_text(), str(HERE / "rule_tests_v119.py"), "exec"))
 
 TOOL_TIMEOUT = 120                 # seconds per tool subprocess (supervisor notice 2026-11-07: mutants must not hang or eat memory)
 TOOL_AS = 8 * 1024 ** 3            # address-space cap per tool subprocess
@@ -593,6 +593,12 @@ def run_tool(cmd):
         raise ToolLimit(f"OOM/CRASH: rc={p.returncode} {p.stderr[-200:]}")
     return p
 
+
+exec(compile((HERE / "rule_tests_v120.py").read_text(), str(HERE / "rule_tests_v120.py"), "exec"))
+
+exec(compile((HERE / "rule_tests_v121.py").read_text(), str(HERE / "rule_tests_v121.py"), "exec"))
+
+exec(compile((HERE / "rule_tests_v122.py").read_text(), str(HERE / "rule_tests_v122.py"), "exec"))   # R54 / R55 / R56 / R57 fixtures
 
 class ToolLimit(Exception):
     pass

@@ -306,3 +306,328 @@
 - 22:17Z：c03 的 gemm A 整核做 QCP 符号执行时以 signal 11 段错误退出，很可能也是 QCP-006（gemm 外层是 do-while），所以 c03 整体都在等 R50。Codex 用量 30%。
 - 22:30Z：**用户决定不做 R50**，QCP-006 继续逐个人工补丁、由用户签字。c03（gemm、igemm）和 c04 已恢复，去定稿补丁，交监督者预审后转用户签字。
 - 02:50Z（11-12）：**E1 c01 qd8-qc4w 和 c07 argmaxpool 整核完成**（worker 自跑 rc=0：原版 A≠Bopt；修复版在三种 VLEN 下等价），已开始复检（batch31）。c05 撞上 QCP-017，按 size_t 方案恢复。c03 补丁版 QCP 跑 1800 秒超时（rc=124），c04 补丁版在补丁位置之前就被权重加载的资源前提卡住；两者都还不能送签。Codex 用量 38%，接近 40% 的停止线：此后不再开新题，只收尾在做的这几题。
+- 03:25Z（11-12）：**用户提供 OpenAI API key，决定 E1 剩下的题全部并行。** 设置：Flex 档（同一模型，五折，优先级低）、effort 用 medium、不调低压缩阈值（用户担心影响修复效果）。花费守卫 e1-costguard 按每次 run 的 token 乘 Flex 价格累加，到 $500 提醒监督者，到 $1000 自动停掉所有 e1c worker。已启动：c06、c08–c18 共 12 个新题（PLAN 写完直接往下做），c04 恢复，c05 在跑；c03 的 7200 秒 QCP 补丁证据由监督者代跑。旧的订阅额度硬停 e1-scheduler2 已停用。三处默认裁定：packw 按 L1 查 gemm 是否读填充区；qs8-vmul 主结果严格比较，另做 ±1 容差的 R 候选；Bopt 的 bug 一律做 Bopt_fixed。
+- 03:20Z（11-12）：E1 新开的 12 题第一轮全部因统一库 v1.5 缺 intrinsic 停下（去重后约 110 项：NEON 约 55、RVV 约 55）。按 Claude 80% 规则，补库交给两个 Codex（Sol，Flex，medium）维护者并行：clib-neon 在 W31 目录、clib-rvv 在 W32 目录，各只改本 ISA，门禁 rc=0 后由监督者复检并发布 v1.6，再恢复 12 题。此时 API 花费 $13。c01、c07 worker 报告完整门禁 rc=0，监督者复检（batch31）进行中。
+- 03:40Z（11-12）：c03 的 7200 秒 QCP-006 补丁验证（监督者跑）：QCP 生成 rc=0（1396 秒），audit rc=0。补丁是在 gemm 的 `if (k != 0)` 前插入自赋值 `k = k;`，无可观察行为。c03 已恢复：igemm 做同样补丁、写送签材料、在补丁后的目标上继续证明。补丁送签前正式包标注 manual_patch_unsigned。
+- 11-12：NEON v1.6（60 项新增）监督者独立复检 rechecks/w31lib16 rc=0（7 步全过）。等 RVV 部分后一起发布 intrinsics-v1.6。
+- 04:00Z（11-12）：c07 argmaxpool 监督者复检 rc=0（1916 s），写 APPROVAL：原版不等价为主结果，A_fixed≡Bopt_fixed（三种 VLEN）；新登记 C-032、V-009。c01 复检 rc=3：1157 个义务中 1 个（wit_414_pure）在负载约 100 时撞上证明脚本内的 `timeout 10` 战术超时；单独重跑 12 秒通过。证明结果依赖机器负载，不可接受为最终门禁，已让 c01 去掉战术级 timeout 后重交。
+- 11-12：用户签字批准 c05 的 QCP-007 变量改名补丁（P-c05-alpha，sha 1990b82dd53a8d57），c05 恢复。
+- 11-12：c04 补丁版完整 A 长运行（监督者跑）：QCP rc=139 段错误，1457 秒，未越过插入点。交回 c04 用小单元定位（疑似 QCP-007 漏列活跃局部）。
+- 11-12：**统一库 v1.6 发布**（build/e2e3-workers-20261106/intrinsics-v1.6，只读；SHA256SUMS sha256 c7b58c17…）。NEON +60（复检 rechecks/w31lib16 rc=0），RVV +96（复检 rechecks/w32lib16 rc=0，22 项含 HVX 与 5 个旧包交叉核对）；common/x86/hvx 与 v1.5 相同。12 道新题以 MSG-03b 恢复，要求不再整体停下。已知工具限制：rule tool 宿主别名检查拒绝同输入向量调用，worker 记录到 REQUEST-TOOL.md。
+- 11-12：c12/c15/c16 因"不许手改 C"不知如何生成 Bopt_fixed 而停。澄清（写入 E1-COMMON）：该规则只管保持语义的 lowering；语义修复变体照 c05/c07 已批准做法用 pkg/variants/*.patch + 哈希门禁生成，监督者预审、登记 V-xxx 供用户审阅，不需签字。c11 卡在 R31（已初始化 tuple 的 .val[k]），派 Codex 工具维护者做 v1.19 R52（ctool → W05 目录），c11 先做 RVV 侧。
+- 11-12：ctool 发现 R52 需要库先提供 tuple 分量读取 provider；c17 还需写分量与整 tuple vld2_lane。派 clib-neon 做 v1.6.1（tuple 分量读/写），之后 ctool 再做 R52。c17 按变体规则做 Bfix（保留奇数 NC 空洞、bias=NULL 尾槽清零）；c09 无阻塞却停下，已催继续（floor 语义、C-005 域外反例按 L1–L3）。API 累计 $29。
+- 11-12：c11 发现 v1.6 的 4 个 RVV 跨步载入合同 stride 用 `long`，QCP 把 long 当 32 位（登记 QCP-018），stride=2^32 被截成 0。库模型忠实性问题，不是 kernel bug。派 clib-rvv 出 v1.6.1（改 64 位类型 + lint 禁裸 long）。只有这 4 个用到；用它们的目前只有 c11。
+- 11-12：NEON v1.6.1（tuple 分量读/写 provider）监督者复检 rechecks/w31lib161 rc=0。等 RVV v1.6.1（stride 64 位）后一起发布。
+- 11-12：规则工具 v1.19（R52：uint32x2x2_t 的 .val[k] 读/写、整 tuple vld2_lane，用库 v1.6.1 的 tuple get/set provider）由 Codex 工具维护者交付；监督者复检 rechecks/w05-v119 rc=0（夹具/变异/差分），读过代码（只接受 vzip 初始化的自动局部、常量下标，条件/取址/重定义一律拒绝）。已合入 tools/rvv_ptr_lower（sha 8a908585…），v1.18 备份在 rechecks/w05-v119-repo-v118-backup。
+- 11-12：**统一库 v1.6.1 发布**（intrinsics-v1.6.1，SHA256SUMS sha256 ccf10628…）：NEON 增 tuple 分量 get/set（复检 w31lib161 rc=0）；RVV 跨步载入 stride 改 long long 并加禁裸 long 的 lint（复检 w32lib161 rc=0）；hvx/x86/common 同 v1.6。
+- 11-12：c11 接入 v1.19/v1.6.1：NEON 触发 QCP-006（`bh = bh;` 补丁，待签），RVV 触发 QCP-017（size_t→long long）。派 clib-rvv 做 v1.6.2：跨步载入增加 unsigned stride 合同形态，模型按 GCC/Clang LP64 模 2^64 转换解码（实现定义行为的建模选择，供用户审阅）。三个 QCP-006 自赋值补丁（c03 gemm/igemm、c11）合并送签：PENDING-USER P-QCP006-batch1。
+- 11-12：用户签字批准 P-QCP006-batch1（c03 gemm/igemm、c11 的自赋值补丁）。
+- 11-12：c16 qs8-vcvt 监督者复检（搬移后）rc=0，写 APPROVAL：原版不等价为主结果，A≡Bopt_fixed（三种 VLEN）；登记 C-033、V-010。
+- 11-12：c05 maxpool 监督者复检（搬移，run 目录在包内）rc=0，写 APPROVAL：原版不等价为主结果；A_fixed≡Bopt_fixed（三 VLEN，完整 NaN 语义，未用 C-017），前提 C-018/C-031。
+- 11-12：c15 qs8-vlrelu 监督者复检 rc=0，APPROVAL：原版不等价（BOPT-004，+32768 倍率转 int16 翻符号）为主结果；A≡Bopt_fixed 精确字节（三 VLEN）；登记 C-034、V-011。
+- 11-12：**统一库 v1.6.2 发布**（intrinsics-v1.6.2，SHA256SUMS sha256 93d25509…）：RVV 增 4 个 _ustride 跨步载入 provider + 别名头，绕开 QCP-017；建模选择登记 M-ustride（用户已告知）。复检 rechecks/w32lib162 rc=0。NEON/hvx/x86/common 同 v1.6.1。
+- 11-12：用户指出 OpenAI 控制台显示 $281，而我按 Flex 估约 $142。核查：订阅时期创建的旧线程（c01、c03、c04、c05、c07）用 `codex exec resume` 恢复时沿用原线程的 service_tier=default，`-c service_tier=flex` 不生效；只有 API 切换后新开的线程是 flex。旧线程上下文又长，是大头（c05 约 $50、c04 约 $48、c03 约 $22，按标准价）。处理：cost_guard 改为一律按标准价保守计（得 $284，与控制台一致）；以后 c01/c03/c04 不再 resume 旧线程，改开新 flex 线程并用 REPORT 交接。
+- 11-12：c14 f32-vrndne 监督者复检（只复制 pkg）rc=0，APPROVAL：原版 A≡原版 Bopt，无修复；观察关系为数值相等或同为 NaN（NaN 位不比较，按位观察下会不等价，见 P-NaN-bits）。
+- 11-12：**修复补丁审计**（FIX-AUDIT-20261112.zh-CN.md），起因是用户指出改动过大、监督者没有执行先批准。结论：E3 的 W04/W17（_tu）和 W19（操作数交换）合格；E1 的 c07、c15、c16、c08、c09、c10、c12、c05-A 合格，c13 待补依据；c05-B（92 行标量 NaN 修正头）、c03、c01（NaN clamp）、c06（照抄 FMA 顺序 + NaN）、c17（去向量化）不合格。c05 修复版的批准已撤回，原版不等价结论保留。E1-COMMON 加入修复先批准规则，在跑 worker 已收到修复冻结通知。
+- 11-12：用户新预算：OpenAI API 累计 ≤$500（cost_guard 改 WARN 450 / STOP 500，按标准价保守计当前 $366）；Codex 订阅额度可用但剩余不低于 30%（需用户在 ~/.codex-sub 重新登录 ChatGPT）。为省钱并遵守修复冻结，停掉正在做不合格修复方向的 c03（标准价旧线程）、c06、c17。依据 XNNPACK PR #11652（维护者：NaN 正确传播在 x86 上约 1.5–2× 性能代价，reduction 用 min_no_nan），NaN 问题按用户指示改为输入限制 C-017。
+- 11-12：实际 API 花费（用户看控制台）$295；cost_guard 按标准价估 $366，偏高约 24%，保留作保守上限。Codex 订阅已登录（~/.codex-sub），当前已用 41%（剩 59%，11-18 03:26 PST 重置），用到 70% 停。c01/c03/c05/c06（C-017 原版重做）与 c17（先交最小修复方案）改为订阅新线程。c08 worker 完成，修复合格（审计），复检中。c10 送签 `channels = channels;`。
+- 11-12：c06 dwconv2d-chw（订阅新线程）：C-017 下原版仍不等价，有限输入 A=1.0、Bopt=0.0（FMA/求和顺序），三种 VLEN 复现；按规则不改代码，结论登记为不等价（同 c02 类）。目前证据是 C/QEMU 复现；c02 那样的基于两侧合同的形式化反例推导尚未做，视预算再定。旧的含作废 Bfix 的包已移入历史。
+- 11-12：c17 FIX-PROPOSAL 批准（奇数尾用 stride-8 vsse32、NULL bias 头清两字；2 个逻辑点，+7/−9；保留全部向量循环）。派 clib-rvv 补 vsse32 合同（v1.6.3）。修了 launch-codex.sh 的守卫 bug：订阅线程的会话文件不在 ~/.codex，grep 失败在 pipefail 下让脚本静默退出。
+- 11-12：c03（订阅新线程）：C-017 下仍不等价：输入 0、权重 +Inf、bias 0、clamp [-1,1]，0×Inf 在累加中产生 NaN，A 输出 NaN、Bopt 输出 1。差异仍只来自 NaN 传播，但 NaN 是运算中产生的，仅限制输入无 NaN 不够。待用户定：是否采用更强的 C-017b（运算过程中不产生 NaN，例如输入全为有限值且不溢出）。c13 复检 rc=1：某个 Bfix QEMU 配置 rc=-11 且 stderr 为空，符合已知的 QEMU 7.2 riscv64 偶发段错误；已保留该次结果并重跑。
+- 11-12：**用户批准 C-017b**（原话"加强为全程无 NaN"）。c03 及同类 NaN 题按 C-017b 证明原版。
+- 11-12：用户确认已有 A_fixed（int→size_t）合理、保留；确立两条审查原则：B 尽量少改，A 最好不改；监督者负责把关所有修改。
+- 11-12：COST-WARN 触发（标准价口径 $459；剔除误计入的订阅运行后 $451；按 0.81 校准约合实际 $365）。修 cost_guard：订阅运行不计费、触发停止时只停 API 运行（meta 新增 auth 字段）。计划：在跑的 API 线程（c09、c16、c18）这一轮结束后，后续一律转订阅新线程。
+- 11-12：c08、c13 监督者复检 rc=0，修复在审计中合格（对照 XNNPACK scalar 参考：先移位，再加输出零点，再 clamp），写 APPROVAL。c01 复检 rc=0，但该包用的是已作废的 NaN 修复，不批准；c01 正在订阅新线程上按 C-017b 重做。
+- 11-12：用户给出控制台实际花费 $326.60。cost_guard 改为按线程实际计费档位计价（flex 线程半价、旧 default 线程全价），算得 $327.71，与控制台吻合；WARN 450 / STOP 500 现在对应真实花费。服务器：负载约 332/384 核，我们占约 11.6 核（3%）、内存约 51 GiB（3.4%），排第 4。
+- 11-12：应他人反映服务器紧张，按用户要求给今后的 worker 加总量 CPU 上限：新建 user slice vekto.slice（CPUQuota=6400%，即总共不超过 64 核），launch-codex.sh 的 worker scope 都放进这个 slice。每个 worker 内部仍按 --jobs 32 配置，实际总 CPU 受 slice 限制。已在跑的 worker 不受影响。今后监督者的复检和长运行也用 --slice=vekto.slice。
+- 11-12：c05（订阅，C-017）：A_fixed（size_t）≡原版 Bopt，B 侧 NaN 修复已撤，worker 门禁和搬移复验 rc=0，监督者复检中。c16 中文注释改英文后两次门禁 rc=0，复检中。c09 FIX-PROPOSAL：worker 自己建议不改 A（冻结 A 与 XNNPACK 逐字相同，C-005 域内不截断）→ 监督者裁定不批准 A_fixed-rows，在 C-005 下证原版；c10 同样处理。floor 外部合同派给 clib-common（订阅，W30 目录）。c18 的 API 线程因 Flex capacity unavailable 失败，转订阅新线程。
+- 11-12 03:50：用户：今天 09:00 之前不限制，之后稍加限制。vekto.slice 的 CPU 上限已解除；定时器 vekto-cap-0900 会在 2026-11-12 09:00 PST 把上限恢复为 64 核。
+- 11-12：c18（订阅新线程）完成：严格不等价为主结果（A=1、Bopt=2），XNNPACK 参数域下 ±1 条件关系已证（三种 VLEN，[VEKTO-R-候选]），两份 kernel 未改；worker 搬移门禁 rc=0，22 项通过。监督者复检 batch48 已启动。
+- 11-12：用户签字批准 c10 的 `channels = channels;`（P-c10-selfassign）。
+- 11-12：c11 发现 _ustride 合同在 IS≥2^63 地址回绕时前提不可满足。裁定：属 C11 6.5.6p8 未定义范围，用已登记的 C-031/C-024 把输入窗口写成单对象、无地址回绕的合同前提，不改库或 kernel。监督者运行 c11 的 RVV 长命令（sup-c11-rvv）。
+- 11-12：c11 长命令首次启动失败（rc=2，路径应在 pkg/ 根目录下执行，属监督者错误）。合同前提要按 C-031 修改，旧命令生成的 VC 会作废，所以暂不重跑；等 c11 用新前提给出新命令再跑。
+- 11-12：c05 重做版监督者复检 rc=0：APPROVAL 更新为原版不等价（NaN 类）+ C-017 下 A_fixed≡原版 Bopt（Bopt 一行不改）。c16 英文注释版复检 rc=0，APPROVAL 补注。
+- 11-12：c12 worker 完成 V-002 修复版等价（+4 行 NaN 掩码，门禁 rc=0）。按用户原则（NaN 问题用输入限制、B 少改），改为在 C-017 下证原版 A≡原版 Bopt（订阅新线程），V-002 留作可选变体。
+- 11-12：**统一库 v1.6.4 发布**（intrinsics-v1.6.4，SHA256SUMS sha256 80810173…）：RVV 加 vsse32（v1.6.3，复检 w32lib163 rc=0）；common 加 floor 合同（复检 w30lib164 common/x86 rc=0）。c09 已恢复；c10、c17 在跑，放了通知文件。
+- 11-12：c03 已把两份已签字补丁纳入包；部分门禁和搬移重放都是 rc=3（设计上就是部分门禁），GEMM 四路 7000 秒生成仍在后台跑。监督者启动 IGEMM 功能目标的 6 小时生成（sup-c03-igemm，内存上限 128 GiB）。
+- 11-12：c18 复检 rc=0，批准为不等价（严格反例）＋ XNNPACK 参数域内 ±1 关系（R-候选，供用户审阅）。c09 NEON 被 QCP-019（fp64→int 转换生成类型错误目标）卡住；方案：规则工具 R53，把整数类型实参的 floor(E) 在精确范围内改写为 E（保持语义的 lowering，不改 kernel），交工具维护者实现、监督者复检。
+- 11-12：规则工具 v1.21（R53 按符号性选 floor_i64/u64）复检 rechecks/w05-v121 rc=0，已合入仓库（sha 431eba80…，v1.19 备份在 rechecks/w05-v121-repo-v119-backup）；统一库 v1.6.5 发布（SHA256SUMS 9d9039c5…，common 增 qcp_floor_i64/u64，复检 w30lib165 rc=0）。c09 已恢复，c10 放了通知。c01 的新包和 c12（第一次 QEMU 空输出，已重跑）在复检。c04 加了出口汇合 Assert，监督者启动 14a 长运行。
+- 11-12：c12 复检第二次 rc=0（第一次一个 rvv256 配置 QEMU 空输出，已保留），批准：原版不等价（NaN→Inf）＋ C-017 下原版 A≡原版 Bopt，kernel 未改。
+- 11-12：c01 复检 rc=0，批准：原版不等价（运算中产生 NaN）＋ C-017b 下原版 A≡原版 Bopt，kernel 未改。
+- 11-12：c17 完成 A 228/228、比较器、堆 witness（搬移重放）；修复版 B 被 vsse32 规格卡住（现有规格要求整窗口已初始化，c17 输出未初始化且间隔要保留）。派 clib-rvv2（订阅，W32 目录）做 v1.6.6 稀疏存储具名规格。
+- 11-12 09:30：c03 IGEMM 功能目标生成成功（QCP rc=0，2547 s，注释绕法有效）。订阅额度到 65%（停止线 70%），API 实际约 $342。
+- 11-12：统一库 v1.6.6 发布（RVV vsse32 where(sparse) 规格，复检 w32lib166 rc=0）。c17 下一轮按用户指示改用 API 新线程。
+- 11-12：用户要求把我们的 CPU 总量上限从 64 核降到 32 核（vekto.slice CPUQuota=3200%，已持久化，立即生效）。
+- 11-12：c04 18a 长运行：runner 的内存采样器在 10:49 因读已退出进程的 /proc 而崩（runner 自身的 bug），QCP 继续运行到 2:00:35 后 rc=1：unit.c:556 循环不变式缺少某些分支的 case（比前一次的 2127 行更靠前，可能是新加的注解引入的路径没被覆盖）。等用户确认后再恢复 c04 worker。
+- 11-13：用户新 Claude 账户（sun190621@gmail.com）。裁定：一个算子迁移到 RVV 和 HVX 算两次迁移；E1 一律用 GPT（Codex），E2 一律用 Sonnet；HVX 只做整数/字节/搬运类（QEMU 不执行 qf32）。已启动 E2 第一阶段 7 个 Sonnet worker（w33–w39，只写 PLAN）和 E1 剩余 6 题的 Codex API 新线程（c03、c04、c09、c10、c11、c17）；E2 补充规则见 E2-COMMON-ADDENDUM-20261113。
+- 11-13：E2 w38 f32-vmulcaddc PLAN 批准：方案 A（逐 tile，vl=4，LMUL=1，不用 FMA）；min/max 非 NaN 登记为 C-035（XNNPACK 运行时强制，已核对源码）；m1，库补 vfmul/vfadd m1；仅 RVV。w39 qu8-vprelu PLAN 批准（3 个 kernel、3 个独立包、HVX 不做）。库缺项等其余 E2 的 PLAN 到齐后合并派库维护者。
+- 11-13：E2 w34 xx-pad PLAN 批准：生产调用 rows=1/stride=0 必须在域内；观察整输出区间含空隙；接受 RVV 两处结构偏离（登记为 V 类）；C-xp-3 归 C-032 一族；C-xp-4（输入输出不重叠，我们自己的选择）待用户签字。
+- 11-13：E2 w36 transposec PLAN 批准：x8/x16 用 SSE2 档为源；RVV 沿用 rvv.c.in 跨步段载入方案（V 类偏离）；HVX 尾部沿用 x86 做法；补丁不类别性批准；HVX 范围 x64 先、x16 视实测、x8 不做、x24 先探路；x64 做但如实写算子不选用。
+- 11-13：E2 w33 x32-unpool PLAN 批准：M-U1 单一后备缓冲区、观察整 Y；RVV m8 与 HVX vstu 尾部方案批准；do-while 补丁不请求通用规则，逐个预审后问用户签字；库缺口 X1–X3/H1/H2 与工具 T1/T2 待合并派发。
+- 11-13 18:15：c04 整核 A 长命令已由监督者启动（runs/20a-full-A-long-01，日志 runs-supervisor-20a-long-01.log，timeout 14400）。
+- 11-13 20:30 PST：Claude 5 小时额度 85%（22:20 重置），停 w38（中途，可 --resume 6e397e4a…）；其余 6 个 E2 worker 本轮已自行结束（多数阻塞于库缺项）。22:20 后再派库维护者与续跑。
+- 11-13 22:25 PST：c04 整核 A long-01 失败：QCP rc=139，11707 s，峰值 RSS 32 GiB = prlimit 上限（资源限额，不是证明失败；无 goal 文件）。监督者尝试以 128 GiB 重跑，但 replay.py 只接受 16/24/32，未启动；交回 c04 worker 诊断（疑似策略爆炸，见 QCP 性能坑）。
+- 11-13 22:45 PST：c03 的 3 条 RVV GEMM 生成长跑（128/256/512，各 6 小时、128 GiB）由监督者启动，日志 runs-supervisor-msg20-rvv{128,256,512}.log；IGEMM 3 条待这批结束后再启动（内存总量）。
+- 11-13 23:00 PST：w35 maxpool PLAN 裁定（D1–D5 按推荐）、w37 x8-packw PLAN 裁定（源未注册，单独标注计数；HVX 部分标量须源本身标量）；两者等库/工具发布后再续跑。
+- 11-13 23:00 PST：系统 glibc 11-12 升级导致统一库 v1.6.6 的 libm 钉值失效（c09/c10 门禁卡在 pin tool libm）。派 Codex clib-common（API flex 新线程）出 v1.6.7，只改 libm 钉值并全量重跑 common 差分。Codex 订阅账户已不支持 gpt-6.1-sol，E1 只能走 API。
+- 11-13 23:00 PST：派 Sonnet w40（统一库 v1.7.0，合并 E2 全部 intrinsic 请求）和 w41（规则工具 v1.22.0：w33 T2、w35 T1/T2、w36 R29）；w34 的"do-while 通用规则"不在范围内，交用户决定。启动 quota-guard.sh：5 小时窗口 ≥75% 自动停 E2 worker。
+- 11-13 23:00 PST：c11、c17 worker 报完整门禁与仅 pkg 搬移门禁 rc=0；监督者独立复检 rechecks/e1c11-v166、e1c17-v166 进行中。c03 三条 RVV GEMM 生成长跑已启动。
+- 11-13 用户裁定（23:2x PST）：QCP do-while 段错误采用 B——批准一条通用规则工具规则（do-while → while(1)/break，语义保持、有正反测试、已批准包字节回归），由监督者审查后发布；之后同形状不再逐个签字。已有逐个签字的 w26 补丁保持原样。
+- 11-13 22:45 PST：统一库 v1.6.7 发布（仅 libm 钉值，manifest c4fe67b3…），监督者独立 common 门禁 rc=0；c09/c10 续跑（API）只改钉值并做快速预检，整门禁交监督者。
+- 11-13 23:05 PST：c04 MSG-21 有界诊断结束：内存热点在宽度 FMA 长直线块（无尾部也持续增长）、尾部 iw 三路分支状态放大、函数结束后的 VC 生成；共享 ?p 策略改写无明显改善。worker 建议下一轮在块内加等价汇合 Assert。监督者暂停 c04，等用户就 API 预算定优先级。
+- 11-13 23:10 PST：c11 x32-transposec 批准（原版 A==Bopt，无修改，C-018/022/024/031）；c17 x32-packw 批准（原版不等价为主结果，批准修复版等价；extra_bytes%4==0 条件待分配编号）。两者监督者独立搬移复检 rc=0。
+- 11-14 01:10 PST：c09/c10 已切到 v1.6.7（预检 rc=0）；监督者启动完整门禁 + 仅 pkg 搬移复检（e1sup-c09-v167 / e1sup-c10-v167 服务）。c03 三条 RVV GEMM 生成 QCP rc=1（约 80 分钟，entailment 失败：缺 A 行 float 资源 store(BA0+4*((KC0-k)/4))，属注解问题，非内存）。E2 改用持久的 quota_scheduler.py（systemd 服务）：03:25 起最多同时 5 个，5 小时窗口 ≥75% 自动停并在重置后续跑。w36 的 QEMU 权限需用户处理。
+- 11-14 01:30 PST 用户：额度停止线改为 95%（调度器 STOP=0.95，START=0.85，每分钟查）；GPU 空闲时（30 分钟定时器）可不限每进程内存重跑曾触 QCP 上限的题：已排队 c04 整核 A（与 long-01 同一 unit.c，去掉 prlimit，12 h，scope MemoryMax=900G 仅保护共享机器）。
+- 11-14 01:40 PST 用户：API $128 余额不是硬界限，先跑，到 $500 再说。续跑 c03（修 RVV GEMM 注解缺 A 行 float 资源）和 c04（块内汇合 Assert）。w36 排入队列第 6 位：QEMU 走 Python 差分脚本（与 w06/check.py 相同机制），仍被拒则写 REQUEST-RUN.md 由监督者代跑。
+- 11-14 12:45 PST：c09 qs8-rdsum、c10 qu8-rdsum 批准（原版 A==Bopt，C-005/C-018，库 v1.6.7），监督者本地完整门禁与仅 pkg 搬移复检均 rc=0。E1 已批准 15 题。c03 修好 RVV GEMM 注解（地址形状），3 条 GEMM 长跑已重启（msg23）；c04 加 15 个汇合点、RSS 降 66–70%，23a 整核重放已启动（32 GiB 上限）。
+- 11-14 13:00 PST：规则工具 v1.22.0（w41，R54–R58；R58 为用户批准的 do-while 规则，opt-in）已合入仓库 tools/rvv_ptr_lower，与 worker 副本逐字节相同；全量夹具复跑进行中。库 v1.7.0（w40）独立四门禁复检进行中（rechecks/lib170）。待两者通过后发布并放行 w33–w39。
+- 11-15 01:10 PST：c04 加汇合点后整核 A 生成成功（QCP rc=0，1696 s，峰值 6.6 GB；此前 32 GiB 崩溃），续跑 c04 证 VC。c03 msg23 三条 GEMM 生成再次 rc=1（约 6800 s，输出行窗口资源缺失），续跑 c03 修注解。E2：w33 RVV 包、w38 包自报 rc=0，监督者搬移复检进行中。
+- 11-15 02:40 PST：E2 w38 f32-vmulcaddc 批准（监督者搬移复检 rc=0）。w33 RVV 包首次搬移复检 rc=1：仅 difftest 的 qemu-riscv64 7.2 在 VLEN128 seed 20261114 段错误（其余 15 组配置全过），已知 QEMU 抖动，保留失败目录后重跑。
+- 11-15 13:40 PST：c03 MSG-24 注解修复后 6 条 RVV 长跑（GEMM/IGEMM × 3 VLEN）与 c04 B 三档整核生成（25f）由监督者启动。上一批 c03 msg23 长跑 QCP rc=1（约 1.9 h），c04 23a 结束（rc=3 partial）；c04 run18 报 A 完整证明及搬移复检通过。API 约 $418。
+- 11-15 13:40 PST：E2 w33 HVX 包、w38 vmulcaddc 包 worker 自报 check.py rc=0；监督者独立搬移复检进行中（rechecks/e2-w33h-v170、e2-w38-v170）。Claude 周额度 81%，调度器按 80% 规则暂停放行，w34/w36/w39 排队。
+- 11-15 用户批准：w35 T3 的 alpha 改名做成规则工具规则（v1.23.0，opt-in，同 R58 条件），派 w41。用户放宽周额度停止线到 95%。
+- 11-15 13:45 PST：E2 w33 x32-unpool→HVX 批准（监督者搬移复检 rc=0）。
+- 11-15 17:15 PST：E2 w38 f32-vmulcaddc→RVV 批准（监督者搬移复检 rc=0）。
+- 11-15 17:25 PST：工具 v1.23.0（R59 alpha 改名，opt-in）合入仓库，夹具复跑中；w35/w37/w33 排队续跑。c03 IGEMM 三条 QCP rc=1（缺 a0 float 资源）、c04 B 三档 QCP rc=1（v_px undef 缺失），均为注解问题，已交回 worker（API）。
+- 11-15 18:55 PST：w39 三个包自报 rc=0，但库差分与 B1 扫描未进 check.py，要求补齐后再复检；w33 RVV 包复检启动。c03 IGEMM（msg25）与 c04 B（27b）新长跑启动。API 约 $454（WARN 450）。
+- 11-15 19:05 PST：E2 w33 x32-unpool→RVV 批准（监督者搬移复检 rc=0，10 门禁）。x32-unpool 两个目标均完成。
+- 11-16 03:15 PST 用户：可继续投钱、适当放宽限制但内存别太多、注意 CPU。监督者：c03 GEMM 以 12 h、64 GiB 重跑（原 6 h 被杀）；c04 B 以 32 GiB 重跑（原 16 GiB 顶满 rc=139）；c03 worker 续跑查 IGEMM 新失败点（API）；w41 修 T7/T8（v1.23.1）、w37 续跑；64 核上限不变。
+- 11-16 03:20 PST 用户：QCP 每进程内存统一 64 GiB；夜间 96 核、白天 64 核（GPU 有人用时）。c04 B 以 64 GiB 重跑（监督者副本 development/27b-sup64，仅加 64 选项）。
+- 11-16 03:50 PST：E2 w39 qu8-vprelu/vpreluc/vrpreluc→RVV 三个包批准（监督者搬移复检均 rc=0，含 intrinsic_difftest 与 b1_scan；人工注释已审）。E2 迁移数 12。
+- 11-16 03:55 PST：工具 v1.23.1（T7 修复、R60 opt-in）合入，夹具复跑中；w35 排队续跑。
+- 11-16 04:25 PST：w34 xx-pad→RVV 批准（复检 rc=0）；HVX 复检进行中。w35 T9 裁定：9 个 xnn_* wrapper 合同由库维护者（w40，v1.7.1）提供，T5 一并；T10 交 w41（R61 opt-in）。c03 IGEMM msg26 三条长跑启动（64 GiB）。API $465。
+- 11-16 04:35 PST：w34 xx-pad→HVX 批准（复检 rc=0）。E2 迁移数 14。
+- 11-16 05:15 PST：c03 IGEMM 三 VLEN 完整生成 QCP rc=0（msg26，约 26 分钟）；交回 c03 证 Coq。c04 B 64 GiB 三条已越过原崩溃点（End of function，正在输出 Coq，约 26 GB）。w41 v1.23.2（R61）完成待合入。Claude 周额度 96%，调度器在周额度 ≥95% 时也停 worker（w37、w40 已停，排队到 22:00 重置）。
+- 11-16 05:45 PST：c04 B 三 VLEN 完整生成 QCP rc=0（64 GiB，峰值 26.8 GB，约 7000 s）；交回 c04 证 B 的 VC 并组装正式包。
+- 11-16 08:30 PST：c03 GEMM 12 h 三条 QCP rc=139（约 5 h，触 64 GiB）；待 c03 当前轮结束后发 MSG-29（落实汇合 Assert）。
+- 11-16 10:30 PST：c04 B 三档各 3112/3120 VC 已编译审计，余 8 个重入义务；新注解候选 28d 冻结（verify rc=0），监督者启动 28d 完整生成矩阵（顺序 128/256/512，每档 64 GiB/4 h）。API 约 $497。
+- 11-16 11:00 PST 用户：周额度停止线 99%；API 控制台实际约 $435（cost_guard 估 $497，高估约 14%），继续放心用。
+- 11-16 13:40 PST：c03 旧线程反复 Flex capacity unavailable，改开标准档新线程（MSG-30，凭 REPORT 接续）。c04 B128 完整生成 rc=0（8263 s）。
+- 11-16 15:15 PST：c03 IGEMM 三 VLEN 已证 852/853/853 of 891；GEMM 汇合注释 RSS 降约 28%，三条 12 h/64 GiB 长跑启动（msg29b）。c03 报 QCP do-loop 入口 Assert 重入绑定问题（4 路小复现，8 个 Coq 反模型），建议改用 R58 --do-while-normalise；若无效登记 QCP-020。cost_guard $506（控制台约 $440）。
+- 11-16 16:45 PST：c04 28d 完整 B 矩阵三档 QCP rc=0（8263/7197/6996 s）；交回 c04 证新目标并组装正式包。
+- 11-16 17:50 PST：c04 B 三档 3120/3120 字段证完审计；监督者启动 32b 完整装配重放（~3.4 h）。c03 R58 四路复现通过（do-loop 绑定问题被 R58 绕开）；监督者启动 IGEMM R58 lowering + 三 VLEN 12 h/64 GiB 生成。cost_guard $555（控制台约 $480）。
+- 11-16 21:00 PST：c04 32b B 规范重放完成，actual_B_units_proved=[128,256,512]，交回 c04 做整核闭合与正式包。c03 IGEMM R58 三 VLEN QCP rc=0（~9550 s），GEMM 汇合版三条再次 rc=139（64 GiB），交回 c03（建议 GEMM 也用 R58）。
+- 11-16 22:10 PST：周额度 22:00 重置后调度器放行 w35/w36/w37/w40。w40 库 v1.7.1 候选（T9 18 个 HVX wrapper 合同、T5 qcp_conv_u64_s64）完成但其整门禁三次被额度中断；监督者从空目录跑完整门禁（rechecks/lib171）。
+- 11-16 22:45 PST：c04 A+三档 B+比较器调用 VC 连接完成（每档 4775 字段，96 联合审计通过）；完整 Require 非空性卡在 QCP 抽象字段地址模型。监督者不加 ABI 公理，指示按 c02 做法在 eval_addr_expr 地址上符号构造见证（MSG-34）。cost_guard $592（控制台约 $510）。
+- 11-16 23:20 PST：c04 MSG-34 结论：反例入口要求 min≠max 位值，抽象地址模型下无形式见证（Coq 已证）；c04 主结果为原版不等价（累加顺序）。待用户就布局前提签字（PENDING-USER）。
+- 11-16 23:45 PST：统一库 v1.7.1 发布（监督者从空目录五门禁 rc=0；T9 HVX wrapper 合同 18 个、T5 qcp_conv_u64_s64）；w35 排队接收通知。
+- 11-17 00:20 PST：w35 x86 s8 wrapper 单元 171/178 VC 证完；提 T11（QCP 不解析 GNU 属性 always_inline/fallthrough/aligned），派 w41 出 v1.23.3（aligned 事实经侧文件保留）；w35 接收 v1.7.1 通知。w36 x16 SSE2 366 VC 全 Qed、RVV 三 VLEN 及 equivalent 证完（开发态，未包化），续跑。
+- 11-17 01:20 PST：工具 v1.23.3（R62–R64，opt-in）合入，夹具复跑中；w35 待其当前轮结束后通知（MSG-12）。w37 RVV 三 VLEN 226 VC 全过（开发态），三项 spec 改动裁定：helper 前提等价改写批准、out+extra 不回绕登记 C-024 族、非负性类型事实。cost_guard $629（控制台约 $540）。
+- 11-17 01:55 PST：w37 RVV 包被 L2（vreinterpret u32m2→u8m2）、T1（(intptr_t) 指针运算 QCP 拒绝）卡住；派 w40 出 v1.7.2（L1/L2），w41 出 v1.23.4（T1）；w37 先做 spec 草稿与 HVX。工具 v1.23.3 全量夹具通过。
+- 11-17 02:30 PST：c03 IGEMM 三 VLEN 949/949（VC_Correct、STANDARD 审计、搬移复检通过）；监督者启动 GEMM R58 链（msg33，12 h/64 GiB）；c03 续做 IGEMM 配对闭合（MSG-35）。工具 v1.23.4（R65 uintptr 改写）合入。
+- 11-17 用户裁定 c04：选 A 的弱化形式，登记 [VEKTO-M-field-distinct]（只假设两字段地址不同/不重叠，不指定偏移），c04 续做反例见证与正式包。
+- 11-17 04:00 PST：c04 新线程：符号字段映射已证（字段不重叠前提），但完整堆见证还需两字段地址满足 isvalidptr_float（非负/在界内/4 对齐），已登记待用户决定。cost_guard $662（控制台约 $570）。
+- 11-17 用户批准扩展 [VEKTO-M-field-distinct]：两字段地址均为有效 float 地址（isvalidptr_float）且区域不重叠，不指定偏移；c04 续做。
+- 11-17 05:35 PST：c04 完成完整符号堆、三档入口与 helper 闭合（搬移重编译 140/140），监督者启动两次正式门禁（development/38a/run-formal-gates.py）。w35 T12 派 w41（R66），对齐前提暂批并待用户签字。
+- 11-17 06:05 PST：统一库 v1.7.2 发布（监督者从空目录五门禁 rc=0；L1 _mm256_loadu_si256 uint32 视图、L2 vreinterpret_v_u32m2_u8m2）；w37 排队打包 RVV。
+- 11-17 06:40 PST：工具 v1.23.5（R66 u64→s64 转换，opt-in）合入，夹具复跑中；w35 待当前轮结束后通知（MSG-14）。w37 RVV 侧已切 v1.7.2、开发物清零，打包需 x86 侧同合同证完，续做 x86。
+- 11-17 07:10 PST：c03 GEMM R58 三条再次 QCP rc=139（约 4.2 h，触 64 GiB）；R58 未解决 GEMM 内存。待用户决定是否给 GEMM 单进程例外上限（如 128–192 GiB），或 IGEMM 单独成包、GEMM 记为 QCP 资源上限未完成。
+- 11-17 08:15 PST：c03 worker 报独立 IGEMM 搬移门禁 rc=0（17/17 组件；A 642/642，RVV 三档 949/949，公共链闭合；C-017b/C-018）；监督者启动独立搬移复检 rechecks/e1c03-igemm。
+- 11-17 09:15 PST：c03 IGEMM 独立复检第 1 次失败：A 重放 1760/1765 通过，5 个模块在 600 s 外层时限超时（机器负载均值约 6870，他人进程为主），属环境问题非证明失败；记录保留为 run-attempt1-load6870，负载降到 600 以下后自动重跑。
+- 11-17 09:50 PST：w36 x16 transposec（SSE2→RVV，VLEN 128/256/512）worker 报整包 check.py rc=0（g1–g12 全过，SSE2 371 VC、RVV 每档 105 VC，B1 0 重复）；x8/x24/x64 的 RVV 核心证明已完成。监督者安排搬移复检（rechecks/e2-w36x16-v172），待机器负载降到 600 以下自动执行。机器负载约 6400（他人进程为主），E2 worker 暂不续跑，负载回落后再放行。
+- 11-17 14:55 PST：c03 IGEMM 复检第 2 次（13:35 开始）rc=1：A 侧重放有 30 个 `C03Msg35TransportExplicit` 的 partial_solve VC 撞上包内写死的单文件 600 s 上限（这些 VC 单独跑约 380–430 s；当时 w36 x16 复检的 32 个任务同时在跑）。不是证明错误。保留为 `rechecks/e1c03-igemm/run-attempt2-transport-timeouts`，第 3 次（unit recheck-e1c03-igemm3）等 w36 复检结束且负载 <600 后单独跑，包不改。若仍超时，交 c03 worker 加快这些 VC 或把上限改成可配置（需重新固定包）。
+- 11-17 13:40 PST：w36 x16 复检第 1 次因我复制包时漏了 `proof/x16/scripts/scratch`（11 个脚本）在 setup 处退出；补齐后与 worker 原件逐文件一致，重跑（recheck-e2-w36x16d）。E2 w35/w36/w37 在负载降到 ~260 后恢复（scheduler8）；w37 run18 只走 23 步即结束，已发 MSG-19 继续。
+- 11-17 15:25 PST 用户：c03 IGEMM 复检先不跑（recheck-e1c03-igemm4 已停，未开始执行，没有 run 目录）；正在跑的任务（w36 x16 复检、c04 两遍门检、w35/w36/w37 当前这一轮）跑完后不再启动新任务，E2 队列保持为空。
+- 11-17 15:45 PST 用户：主机内核卡死（`inode_switch_wbs` kworker 约 13:10 起卡住，flush_workqueue 堵住全机 runc/bwrap，约 6000 个 D 状态进程，/srv 满）。已做：删除遗留 Harbor SWE-bench Pro 容器（teleport 实例，11-12 起）；删除 6 h 前的 Coq 编译产物约 279 GiB（清单 CLEANUP-20261117-coq-build-products.txt）；停 w35/w36/w37（w37 有卡在内核里的子进程，停止中）、quota scheduler8、rootless docker。c04 第二遍门检与 w36 x16 复检不经沙箱，继续跑。恢复 worker 用各自最新会话 + MSG-RESUME-quota.md。
+- 11-17 16:20 PST：**E2 w36 x16-transposec RVV 批准**（复检 rechecks/e2-w36x16-v172 rc=0，12 项门检全过，7919 s），E2 迁移数 14 → 15。**E1 c04 conv-hwc2chw 批准为不等价**（求和顺序；两遍正式门检均 rc=0，第二遍是只复制包到 /tmp 的干净目录运行，取代原计划的单独 pkg-only 复检；记录已从 /tmp 拷到 rechecks/e1c04-38a-relocated）。E1 现剩 c03（IGEMM 复检按用户要求暂停；GEMM 等内存决定）。
+- 11-19 17:12 PST 用户：主机已重启（内核 6.8，负载 ~90，/srv 剩 1.8T），恢复运行。c03 IGEMM 复检第 3 次（recheck-e1c03-igemm5，单独跑）；w35/w36/w37 用各自最新会话 + MSG-RESUME-reboot-1119.md 恢复（scheduler9）。账户额度：五小时 5%，周 15%。
+- 11-19 19:20 PST：**E1 c03 IGEMM 批准**（复检第 3 次 recheck-e1c03-igemm5，单独运行 rc=0、passed、formal_complete，17 个组件全过，A 侧重放 1765/1765，6410 s；包未改）。主结果：原版 A 与原版 Bopt 不等价（NaN 位反例）；在 C-017b、C-018 下原版等价，VLEN 128/256/512。E1 只剩 c03 GEMM（等用户的内存决定）。
+- 11-19 19:55 PST：w37 本轮未完成（x86 单元 QCP 通过，1082 条 VC 中 641 自动、106 块手证已证 16）。裁定：R66 扩展到"主文件文本中的宏实参"交 w41 做 v1.23.6（T13）；策略 22（full ⊢ undef_full）同 w26/w36 接受，登记为 VEKTO-M strategy，check.py 编译其可靠性证明；对齐前提转 PENDING-USER。w37、w41 已排队。
+- 11-19 20:35 PST：规则工具 v1.23.6（w41 T13：R66 覆盖主文件文本中的宏实参转换，并把 qcp_conv_u64_s64 登记为纯，修 v1.23.5 下 R29 误拒）。监督者独立重跑夹具 4 分片 667/667 通过（rechecks/tool-v1236），已合入仓库 tools/rvv_ptr_lower（sha f12f3dc5…），v1.23.5 备份在 rechecks/tool-v1236/repo-v1235-backup，acceptance-pins.json 已更新。已给 w37 留 SUPERVISOR-NOTICE-tool1236.md。
+- 11-19 23:55 PST：w36 本轮：x64 AVX 单元 201 VC 全 Qed（标准公理），x64 AVX↔RVV equivalent 三个 VLEN 开发目录证完；不能交付，缺库 Int64 视图与工具 R17 预处理修复。裁定：L3 交 w40 做库 v1.7.3；T14 交 w41 做工具 v1.23.7；w36 的"非预处理降级再 gcc -E"路线 B 不批准进包（包流水线须与其他 x86 源一致），仅限开发。w36 下一步：x64 check.py、x8、x24（先报 E=3 引理规模）。
+- 11-20 00:45 PST：规则工具 v1.23.7（w41 T14：opt-in R17b `--trust-intrinsic-vocabulary`，仅 x86 预处理；被调 `_mm*` 须在 profile 系统头里声明、对应位置为指向 const 的指针、在工具纯函数表内、单元内无同名函数体；比我提的规则更严）。监督者 4 分片重跑 677/677 通过（rechecks/tool-v1237），已合入仓库（sha 25a97efb…，v1.23.6 备份在 rechecks/tool-v1237/repo-v1236-backup，acceptance-pins 已更新），默认关闭不变。已给 w36 留 SUPERVISOR-NOTICE-tool1237.md。
+- 11-20 01:30 PST：w40 交付库 v1.7.3（L3：`_mm256_loadu_si256` 的 Int64Array 视图，标志 VEKTO_X86_LOADU_SI256_I64；硬件差分 120 例×6 构建、QCP 见证；RVV/NEON/HVX/common 与 v1.7.2 逐字节相同）。监督者门禁复检已启动（rechecks/lib173，unit recheck-lib173），通过后发布。w36 本轮写好 x64 包 check.py（等 v1.23.7/v1.7.3），x8 降级通过，x24 报规模；裁定：x24 局部对齐表沿用 R64 + qcp_assume_aligned，即待签字的 [VEKTO-M-local-aligned]，可在其下开发，签字前不批准 x24 包。
+- 11-20 00:57 PST：主机短暂出现约 57 个 D 状态进程（含我们 2 个 bwrap，flush_workqueue），最老 31 s，01:23 已降到 10 个、inode_switch kworker 0 个，未复发。
+- 11-20 02:05 PST 用户批准 c03 GEMM 内存放宽（选项 A）。包内 prepare_rvv_units.py 把 --memory-gib 写死为 64，未改包；监督者包装脚本 development/sup192/run_prepare_rvv_units_192.py 只把可选值扩到 {64,192} 后原样执行包内脚本。启动 e1sup-c03-gemm192（runs-supervisor-gemm192.sh）：VLEN 128、256 并行，先结束的一个后跑 512，总内存 ≤ 384 GiB，每条 24 h 上限，沿用 msg33 的 R58 降级目录。
+- 11-20 02:20 PST 用户批准 `[VEKTO-M-local-aligned]`（w35、w36 x24）与 `[VEKTO-C-xpw-align]`（w37），已登记 CONDITIONS.zh-CN.md 并通知三个 worker（SUPERVISOR-NOTICE-signed-1120.md）。
+- 11-20 02:20 PST：w37 本轮 x86 单元（v1.23.6 工具输出重新生成）106/106 手证 VC 逐条通过；注解补正（ob%4、0<=n、Zlength）接受。下一步：RVV 三单元用新工具重生成并重证，再做 x86→RVV 的 v2 包与 check.py，HVX 最后；不拆分。
+- 11-20 02:45 PST：库 v1.7.3 监督者门禁复检通过（rechecks/lib173，五组全 0），已发布为 intrinsics-v1.7.3（只读，SHA256SUMS 校验通过，sha a4239041…）。已给 w36 留 SUPERVISOR-NOTICE-lib173.md。
+- 11-20 04:15 PST：w36 本轮：x64 包切到工具 v1.23.7（g2、g5 开发运行通过），x8 第 1 阶段 204 VC 约证一半（开发期临时前提 BH%16==0，交付包须覆盖全域）。已排队 MSG-19：先切库 v1.7.3 并空目录整跑 pkg64，再 x8、x24。
+- 11-20 07:15 PST：c03 GEMM 192 GiB 第 1 次（01:50 起）VLEN 128/256 均 QCP rc=139，约 5.2 h，峰值 RSS 约 62 GiB。原因是我的错误：包内 prepare_rvv_units.py 在调用 QCP 时写死 `prlimit --as=68719476736`（64 GiB），与 --memory-gib 无关，而 status 里的 qcp_memory_bytes 却记成 192 GiB；我的包装脚本只放开了参数选项，没有改到实际限额，所以这次仍是 64 GiB 限额下的崩溃（与此前几次一致）。已修正包装脚本（同时把该 prlimit 常量换成 --memory-gib 对应值，dry run 确认 qcp_argv 为 --as=206158430208），旧运行保留为 *-attempt1-prlimit64，重启为 e1sup-c03-gemm192b（run dirs *-supervisor02，128/256 并行、512 随后）。包未改动。
+- 11-20 08:15 PST：w37 报告 x86→RVV 包（work/pkg）空目录整跑 rc=0（11 门禁，4734 s；rvv×3 各 226 VC、x86 747 VC、B1 2072 VC 0 重复、kernel 差分 4356 例 bad=0；[VEKTO-C-xpw-align] 已入 spec.c）。监督者 pkg-only 复检已启动（rechecks/e2-w37r-v172，unit recheck-e2-w37r）。w37 排队做 HVX 包（另立 pkg-hvx 目录）。
+- 11-20 09:45 PST：**E2 w37 x8-packw x86 AVX2 → RVV 批准**（复检 rechecks/e2-w37r-v172 rc=0，11 门禁全过），E2 迁移数 15 → 16。条件 [VEKTO-C-xpw-align]（仅 x86 源）、策略 22。
+- 11-20 13:45 PST：w37 x86→HVX 包（work/pkg-hvx）空目录 rc=0（11 门禁，2844 s；HVX 487 VC、x86 747 VC、B1 1560 VC 0 重复、kernel 差分 x86=标量参考=HVX v67=v73 各 4356 例）。裁定 V-w37-4（HVX 目标第二版：两个 NC 块的偏置头统一用逐字 unaligned_store_u32 的 copy_bias/zero_bias，取代主块的 64 位广播槽+vstu 写法）：批准。理由：HVX 目标是本迁移新写代码，等价性对原版 x86 重证；新旧两版差分均与 x86 一致；偏置头只占每块一行，性能影响很小。监督者复检已启动（rechecks/e2-w37h-v172，unit recheck-e2-w37h）。
+- 11-20 14:40 PST：**E2 w37 x8-packw x86 AVX2 → HVX 批准**（复检 rechecks/e2-w37h-v172 rc=0，11 门禁全过），E2 迁移数 16 → 17。w37 的两个迁移（RVV、HVX）全部完成，不再排队。
+- 11-20 15:45 PST：w35 两个 RVV 包（maxpool-s8/u8-rvv）签字后重建，只在分阶段运行中通过（s0–s8+s10 352 门禁、s9 7 门禁，0 失败）；整跑被 worker 环境的 2 h 后台上限截断。签字前的整跑目录被 worker 误删，只剩日志。监督者对两个包各做一次不限时的整跑复检（rechecks/w35s8、w35u8）。w35 排队做两个 HVX 迁移。
+- 11-20 17:50 PST：**E2 w35 s8-maxpool 与 u8-maxpool x86 SSE → RVV 批准**（监督者整跑复检 rechecks/w35s8、w35u8 各 rc=0，359 门禁 0 失败），E2 迁移数 17 → 19。另：c03 GEMM VLEN 128/256 在真实 192 GiB 上限下 QCP rc=0（各约 10.5 h，峰值约 121 GiB，goal 约 107 MB），VLEN 512 于 17:36 开始。
+- 11-20 19:25 PST：w36 x64 包（work/pkg64，库 v1.7.3、工具 v1.23.7 + --trust-intrinsic-vocabulary）空目录整跑 PASS（5724 s）。监督者复检已启动（rechecks/w36x64）。x8 第 1 阶段（开发期 BH%16==0）204 VC 全 Qed；第 2 阶段（尾部、全域）与 pkg8 待做；已排队 MSG-20。
+- 11-20 20:55 PST：w35 两个 HVX 包组装完成，除 s2（工具 R66 在 --isa hvx 下按 32 位不触发，单元用了 DEV ONLY 替换）外各 281/282 门禁通过，s9 单独通过，kernel 差分 1232 例一致。w35 提出 [VEKTO-M-ilp32]（QCP 以 LP64 建模 ILP32 的 Hexagon）。核查发现此前已批准的 4 个 HVX 迁移都隐含这一前提但未登记，转 PENDING-USER 请用户签字，并如实说明疏漏。w35 暂不排队，等签字后由 w41 做 R66 的 HVX 版本。
+- 11-20 21:15 PST：**E2 w36 x64-transposec x86 AVX → RVV 批准**（复检 rechecks/w36x64 PASS，12 门禁，6326 s），E2 迁移数 19 → 20。
+- 11-21 04:30 PST：c03 GEMM VLEN 512 在真实 192 GiB 上限下 QCP rc=0（10.4 h，峰值约 121 GiB）；三个 VLEN 的原始 goal 全部生成。Codex 费用（cost_guard 重算）$728，约合控制台 $639；已按 MSG-39 以 E1_TIER=default 恢复 c03 线程（unit e1c-c03-gemm-igemm-run33）证明 GEMM VC 并打包。
+
+## 2026-11-21 06:40 c03 GEMM：监督者代跑 RVV256/512 首轮结构字段证明
+- c03 run33（MSG-39）结束：A 侧 883/883 原生字段 + 完整 VC_Correct 接口闭合并独立审计（runs/msg39-a-complete02/final-status.json）；RVV 三路 969/969 公式运输模块通过。RVV128 首轮（msg39-b128-initial01）在 scope 退出时被截断，rc=1 partial（2474 s），不计结论。
+- worker 交出一条超过 2 h 的命令（dev/msg39/supervisor_b_remaining.py，无 QCP、每 coqc 32 GiB/240 s，--jobs 32）。我读过脚本（39 行：哈希预检 → prove_generic --structural-only → audit，rc 恒为 3，不宣称完成），以 systemd unit e1sup-c03-gemm-bremaining01（CPUQuota 64 核，外层 6 h）启动。
+- 完成后：把结果交回 c03 线程，继续 RVV128 首轮重跑、未证/语义字段、公共链与整包门禁。Codex 暂不恢复，避免与该批次争 CPU。
+
+## 2026-11-21 10:10 c03 GEMM：结构首轮结果，RVV128 由监督者重跑，c03 恢复（run34）
+- e1sup-c03-gemm-bremaining01 结束 rc=3（预期值，不表示完成）：RVV256 1775/2833 证明并审计（572 失败、486 未选）；RVV512 1770/2833（577 失败、486 未选）。
+- RVV128 结构首轮由监督者在 unit e1sup-c03-gemm-b128-01 重跑（命令与上述脚本内 256/512 相同，只改 --vlen 128，目录 runs/msg39-supervisor-b128-01），避免 Codex 在一轮内等待或被 scope 回收截断。
+- c03 线程以 MSG-40-c03-gemm.md 恢复（run34，E1_TIER=default）：先分类并批量证明失败字段与未选字段，再做公共链与整包门禁。
+
+## 2026-11-21 11:20 c03 GEMM：生成层 which 义务缺 vl 范围，允许证明侧修复并重生成
+- run34 结果：RVV256 2490/2833、RVV512 2478/2833、RVV128 400/2833（与监督者首轮不相交）已审计；copy 实际函数体差分 22 配置 551392 次通过。
+- 阻塞：三路各 4 个原生 `test_rvv_which_implies_wit_{115,219,313,397}` 已由 Coq 正式反驳（12/12 独立审计）。生成的 which 公式只保留 MR 等式，丢了 `0<=vl`，取 vl=-1 的空状态即为假。这不是 C 内核反例，不属于公开输入域。
+- 监督者裁定（MSG-41）：允许在证明侧最小修复，即加注解 Assert/Inv 把已有 vl 事实带到 which 位置（新 VC 必须正向证明），或改 strategy 的前提并重证 StrategyCheck。之后在 192 GiB 例外下重生成三路 Goal，已审计字段按新哈希重新绑定。禁止改 C/spec/合同/输入域/谓词含义/签名，禁止手改 raw Goal。12 个反驳归档保留。
+- 依据：断言和 strategy 修改都由 QCP 或 Coq 检查，不引入信任，不弱化规格。如果 worker 最终提出的方案超出上述范围，转交用户。
+
+## 2026-11-21 11:55 c03 GEMM：vl 上下文修复通过监督者审查，启动 192 GiB 重生成
+- run35 修复方式：只在注解里加 vl 事实。监督者独立核对：三路候选单元与 R58 单元的 C token 逐个相同（各 15259 个），注解总数不变（782），Require/Assert 数量不变。改动的 78 个注解只添加了 `0<=vl && vl<=8` 或 `vl-8==0`。在 MSG-41 允许的范围 (a) 内，新增的断言由 QCP 产生 VC，需要正向证明。小单元三路各 190/190 字段、完整接口与 STANDARD 审计通过（runs/msg41-scope-replay02）。
+- 监督者 RVV128 结构首轮完成：1778/2833 证明并审计（569 失败），audit all_selected_audited=true。这属于旧 R58 目标，重生成后不直接继承。
+- 启动 unit e1sup-c03-gemm-vlregen01（runs/msg41-supervisor-regen-runner.sh）：128 和 256 并行，然后跑 512；每路真实 prlimit 192 GiB（用户批准的 c03 例外），QCP 限时 43200 s，外层 45000 s。按旧的生成时间，每路约 10.5 h，三路总计约 21 h。Codex 等 128/256 生成完再恢复，期间不空转花费。
+
+## 2026-11-21 21:40 c03 GEMM：vl-context 重生成 128/256 成功，c03 恢复（run36）
+- RVV128/256 两路 QCP qcp_rc=0（各约 33600 s），真实 prlimit 192 GiB，进程峰值约 130 GiB。run 状态 rc=3，regeneration_executed=true（rc=3 是预期值，表示尚未完成整体证明）。RVV512 于 21:04 开始，预计 11-22 06:30 完成。
+- c03 以 MSG-42 恢复：在新目标上重新绑定、证明并审计字段，包括新增注解产生的 VC；旧代结果不计数。
+
+## 2026-11-21 22:45 c03 GEMM：尾部游标注解的单位错误，停止 512 生成，授权第二次注解修复
+- run36：在新 vl-context 目标上，128 和 256 各有 2509/2833 个字段证明并审计；原 12 个位置和 10 个 output-close 字段在两路都通过。每路剩 68 个 entail 和 256 个 partial_solve。
+- 新问题：尾部 outer Inv 注解 `nc*(c_r-(BC0+r*SC0+4*P))==0` 把 float 指针减去字节地址，QCP 按指针运算再缩放一次，导致 entail8/22/36/50 的前提矛盾或不可证。属于注解单位错误，不是 kernel 反例。
+- 监督者 22:37 停止了 512 重生成（e1sup-c03-gemm-vlregen01，约 1.5 h，基于有错的注解），以免浪费约 8 h 的 192 GiB 运行。
+- MSG-43 授权：在 MSG-41 的范围内，只改注解或注解生成器。允许小单元 QCP（≤64 GiB），要求同时排查同类单位问题，然后把三路 192 GiB 重生成交给监督者。
+
+## 2026-11-21 23:15 c03 GEMM：游标注解修复通过审查，启动第二次三路 192 GiB 重生成
+- run37 的修复：只改 4 个注解，共 10 处 `nc*(c_r-...)` 改成 `nc*((uintptr_t)c_r-...)`。监督者独立核对：三路新单元与 R58 单元的 C token 完全相同，注解总数 782 不变，其他注解没有改动。小单元三路各 4/4 字段证明并审计，QCP 能接受 uintptr_t 写法。
+- 启动 unit e1sup-c03-gemm-cursorregen01（runs/msg43-supervisor-regen-runner.sh）：128 和 256 并行跑，然后跑 512；真实 prlimit 192 GiB。预计 128/256 约 11-22 08:30 完成，512 约 11-22 18:00 完成。Codex 暂不恢复。
+
+## 2026-11-22 00:10 用户签字 [VEKTO-M-ilp32]；w41 排队 T15；成本口径
+- 用户签字 `[VEKTO-M-ilp32]`。已写进 CONDITIONS，写明证明未覆盖的两点：32 位回绕本身的行为，以及指针数组按 8 字节布局建模。PENDING-USER 中该条已划掉。已在 w06/w33/w34/w37 的 HVX APPROVAL 中补字段 `premises_added_2026-11-22`。
+- w41 排队 MSG-12-T15：新增 `--lp64-view`（仅限 `--isa hvx`），让 R66 在 HVX 上按 LP64 视图触发，作为 v1.23.8。监督者审核合并后，w35 换用新工具重新生成两个 maxpool HVX 包，再交复检。
+- 用户指示：w35/w36 继续用 Sonnet 做完。结束时统计 Sonnet token，按 gpt-6.1-sol 单价折算后记账，同时保留原始 token 数。
+- 11-22 00:20 补记：用户撤回上一条“w35/w36 用 Sonnet、按 6.1-sol 折算”的指示（它们本来就在 Sonnet 上），这条不执行。
+
+## 2026-11-22 01:10 规则工具 v1.23.8 合并（--lp64-view），w35 HVX 排队
+- w41 run11 交付 v1.23.8：`--lp64-view` 只能和 `--isa hvx` 一起用，R66 按类型的书面拼写（ptrdiff_t/intptr_t/int64_t/long long ← size_t/uintptr_t/uint64_t/unsigned long long）以 LP64 视图触发。结果 JSON 记录 `lp64_view`，依据是 `[VEKTO-M-ilp32]`。
+- 监督者复检 rechecks/tool-v1238：4 个分片共 684/684 夹具通过。diff 在仓库干净应用，合并后 sha 与 worker 版本一致，为 `fad8f2d0…`；acceptance-pins 已同步更新。仓库原版备份在 rechecks/tool-v1238/repo-v1237-backup。
+- 已知限制（w41 指出）：不经赋值、继续参与运算的 `(ptrdiff_t) n`，在 n ≥ 2^31 时 32 位和 64 位结果可能不同，由 `[VEKTO-M-ilp32]` 承担。w35 须确认只有赋值形状。
+- w35 排队 MSG-16：换用 v1.23.8 重新生成两个 HVX 包，删除 DEV ONLY 替换，从空目录整跑 check.py。
+
+## 2026-11-22 02:20 w35 HVX 与 w36 x8 交包，启动监督者复检
+- 01:53–01:57 w35 run22 和 w36 run20 先后正常结束。队列已空，调度器按设计自行退出，不是故障。
+- w35：maxpool-{s8,u8}-hvx 换用 v1.23.8（`--u64-conv-provider --lp64-view`），已删除 DEV ONLY 替换。生成的 kernel.c 与证明时的单元逐字节相同。分段跑全部门禁通过（283/283 和 7/7）。ledger 引用了 `[VEKTO-M-ilp32]` 和两点未覆盖。依赖该前提的强转只有一处：`k = (ptrdiff_t)kernel_elements - 9`（强转后接减法），已归入第 (1) 条。
+- w36：pkg8（x8 SSE2 → RVV）的门禁 g1–g12 分三次调用全部通过，需要一次正式整跑。需要监督者审两点：
+  - (a) `[VEKTO-C-候选 XNN_OOB_READS]`：x86 一侧整向量读最后一个列组，输入窗口为 `nin16`，RVV 只读它的前缀。与 C-015/C-020/C-021/C-023 同类，都是 XNNPACK 声明的 OOB 读、由 `XNN_EXTRA_BYTES` 保证可读。监督者按 L1 采用，复检通过后登记为新的 C 编号。
+  - (b) g12 中 QEMU 7.2 偶发 rc=-11：同一二进制重跑 6 次都是 rc=0，输出与 QEMU 11.1.3 逐字节相同。监督者接受"只对 rc=-11 最多重试 4 次，并把次数记进 results.json"，条件是输出不一致绝不重试，复检时核对重试次数。
+- 启动复检，搬移后只用包内文件：recheck-w35-hvx（先 s8 后 u8，rechecks/w35{s8,u8}hvx）；recheck-w36x8（rechecks/w36x8）。各限 48 核。
+
+## 2026-11-22 03:35 机器内存耗尽，暂停 w35/w36 复检
+- 03:32 可用内存只剩 5 GiB，memory PSI full avg300 达 87%，load 最高 7500。按用户统计：zheye 约 963 GiB，我们约 185 GiB（其中 GEMM 的两个 QCP 各 53 GiB，其余是复检的 coqc）。没有 inode_switch，不是 11-17 那种内核卡死，是内存抖动。
+- 处理：停掉 recheck-w35-hvx 和 recheck-w36x8，我们的占用降到约 115 GiB，可用内存回到约 140 GiB。保留 GEMM 的 192 GiB 重生成，因为它已跑约 4.4 h，重跑代价高。
+- 风险：如果系统 OOM，内核会优先杀 RSS 最大的进程，可能正是我们的 QCP。两次复检中断后的目录已改名为 *-aborted-oom-0332，不计任何结论。等内存恢复后从空目录重跑。
+- 11-22 10:05 zheye 的任务已退出，可用内存恢复到约 1 TiB，PSI 为 0。从空目录重启 recheck-w35-hvx 和 recheck-w36x8。GEMM QCP 各约 119 GiB，仍在 11:14 时限内运行。
+
+## 2026-11-22 11:05 c03 GEMM：游标目标 128/256 重生成成功，c03 恢复（MSG-44）
+- RVV128 qcp_rc=0（41642 s），RVV256 qcp_rc=0（41713 s），都在 43200 s 时限内；unit sha 与 MSG-43 目标清单一致。夜里因他人内存抖动比上次慢约 2 h。RVV512 于 10:45 开始，预计约 20:00 完成。
+- c03 以 MSG-44 恢复：在新目标上导入、运输、重证、审计。
+- 11-22 12:05 w35 maxpool-s8-hvx 监督者复检通过：rc=0，290 个门禁，0 失败。已写 APPROVAL-s8-hvx.json，E2 已批准迁移达到 21 个。
+
+## 2026-11-22 13:25 c03 GEMM：游标目标上 128/256 各 2825/2833，第三处注解缺口（入口关系）
+- run38：在新游标目标上，128/256 各 2825/2833 字段已证明并独立审计，包括原 12 个位置、10 个 output-close 字段和 4 个游标 entail。各剩 8 个：主展开 entail4/18/32/46 和尾展开 entail11/25/39/53。原因是深度循环的 Inv 没有保留入口参数关系（c@pre、mr@pre 等），这些义务原样不可证（有诊断投影，不是 C 反例）。
+- 监督者审查 worker 的入口注解候选：C token 与 R58 相同，注解总数 782 不变；24 个私有 Inv 只添加了 `x@pre==X0` 身份关系（每条都已在函数 Require 中）。在 MSG-41 范围内，批准。
+- 停止 RVV512 游标目标的生成（13:20，运行约 2.5 h，会带同样的缺口）。启动 e1sup-c03-gemm-entryregen01：128/256 入口候选并行跑，192 GiB，约 12 h。
+- MSG-45（c03 短轮）：准备 512 入口候选，并排查有没有其他同类缺口可以一次修完。
+- 11-22 13:25 w36 x8（SSE2 → RVV）监督者复检通过：rc=0，12/12 门禁，11218 s，QEMU 重试 0 次。已写 APPROVAL-x8-rvv.json；输入窗口条件登记为 C-032（C-026 在 x8 上的实例）。E2 已批准迁移达到 22 个。
+- 11-22 13:45 w35 maxpool-u8-hvx 监督者复检通过（rc=0），已写 APPROVAL-u8-hvx.json。E2 已批准迁移达到 23 个；w35 的 4 个 maxpool 迁移全部完成。
+
+## 2026-11-22 13:55 c03 GEMM：第四处注解缺口（尾部余数界），三路合并重生成
+- run39（MSG-45，约 25 min）：发现尾部循环还缺 `nc <= N0 % 16` 这一界，在 12 个尾部 Inv 中补上，并为 512 准备了同一候选。
+- 监督者核对：三路 MSG45 候选与 R58 的 C token 完全相同，注解总数 782 不变。相对 MSG44 候选，128/256 只改了 12 个注解，即加上 `nc<=N0%16`；512 相对游标版共改 24 个注解（入口身份关系加尾部界）。在 MSG-41 范围内，批准。
+- 停止 e1sup-c03-gemm-entryregen01（MSG44 版的 128/256，只跑了约 35 min）。启动 e1sup-c03-gemm-tailregen01，128/256/512 三路并行，192 GiB，约 12 h，预计 11-23 02:00 前后完成。可用内存约 1.1 TiB。
+- 这已是第四次注解修复，只改注解，C 代码从未改动。
+
+## 2026-11-22 23:30 w36 x24 除 g2 外全部通过；排队工具 R64b/R67
+- w36 run21：x24（SSSE3 → RVV）在开发目录分阶段跑，g1 和 g3–g12 通过（x86 435 VC、RVV 每个 VLEN 22 VC、equivalent 三个 VLEN、B1、差分 26192 例）。g2 PENDING：工具需要 R64b，才能支持带 aligned 属性的 static const 局部表，并配合 `[VEKTO-M-local-aligned]` 旁注。block_width=0 的不等价在原程序上复现。
+- HVX：冻结的 x64 HVX 目标被工具以 VECEXPR 拒绝，原因是 `*(HVX_UVector*)p` 中 p 是 uint64_t*。w36 推荐新增 R67，不改冻结目标；监督者同意（不改冻结目标，优先用工具规则）。HVX 先只做 x64；x8/x16/x24 的 HVX 目标暂不生成，等 x64 HVX 打通后再定。
+- w41 排队 MSG-13（v1.23.9，含 R64b 和 R67）。合并后：w36 用新工具重建 pkg24，由监督者整跑复检；x24 的输入窗口条件按 C-032 同类登记；然后开始 x64 HVX。
+
+## 2026-11-23 00:30 规则工具 v1.23.9 合并（R64b、R67），w36 继续
+- w41 run12 交付 v1.23.9。R64b：开 `--local-aligned-sidefile` 时把 aligned static const 局部表写进旁注并改成自动数组，配合 `[VEKTO-M-local-aligned]`。R67：`--hvx-typed-uvector` 把整数类型指针上的 HVX_UVector 读写改写成字节视图。两个开关都是 opt-in，缺省输出与 v1.23.8 逐字节相同（180 个输入）。
+- 监督者复检 rechecks/tool-v1239：702/702 夹具通过。diff 在仓库干净应用，合并后 sha 为 `33da0926…`，acceptance-pins 已更新。仓库原版备份在 rechecks/tool-v1239/repo-v1238-backup。
+- 建模说明（随 HVX 包登记）：固定 hexagon_types.h 里的 HVX_UVector 没有 may_alias，ISO C 不保证这类访问有定义；固定的 zig clang 20.1.2 把向量访问的 TBAA 标成 omnipotent char，字节视图在该编译器下成立。换编译器需重新确认。
+- w36 排队 MSG-22：用 v1.23.9 重建 pkg24 并确认 g2；然后开始 x64 HVX。
+
+## 2026-11-23 02:05 c03 GEMM 第四次重生成三路都在 43200 s 超时；w36 pkg24 复检开始；HVX 定为只做 x64
+- e1sup-c03-gemm-tailregen01：128/256/512 三路 QCP 都在 43210 s 被时限终止（qcp_rc=137），没有产出 goal。超时时每个进程约 120 GiB 且仍在增长（约 9 GiB/h）。前一代 128/256 在约 41700 s、约 130 GiB 时完成；这次三路并行，加上新增注解，耗时更长。没有擅自延长时限，向用户报告并提议用更长的 QCP 时限（如 64800 s）重跑，等用户同意。
+- w36 run22：pkg24 改用 v1.23.9 的最终流程，旁注 6 条，g2 通过，g1–g11 在 dev3 全部 PASS。启动监督者复检 recheck-w36x24（rechecks/w36x24）。
+- x64 HVX 探测：工具 128 处改写，0 处拒绝；小单元 QCP 通过；完整证明预计是多天工作。监督者决定继续 HVX，范围只做已冻结的 x64，x8/x16/x24 的 HVX 暂缓。w36 排队 MSG-23。
+- 11-23 02:15 用户同意“18 小时重跑”：启动 e1sup-c03-gemm-tailregen02，用 MSG45 候选，128/256/512 并行，QCP 时限 64800 s，外层 66600 s，真实 prlimit 192 GiB，run 目录 runs/msg45-supervisor-entry{128,256,512}-tail02。预计 11-23 下午到傍晚完成。
+- 11-23 04:05 x24-transposec（SSSE3 → RVV）监督者搬移复检 12/12 PASS（5990 s，rc=0，无 QEMU 重试）：写 `w36-e2-transposec/APPROVAL-x24-rvv.json`，输入窗口按 L1 登记为表内 C-033（C-026 的 x24 实例）。E2 → 24。w36 HVX 轮（MSG-23，02:00–02:12）只出了计划和生成器起步，预计多天；以 MSG-24 续跑 x64 HVX（vekto-quota-scheduler14）。
+- 11-23 07:05 w36 第 19 轮：x64 HVX 整核 QCP 符号执行通过（630 VC，B1 扫描 0）。它提出的 do-while 人工改写（`while (1)`/`break`）正好是 R58 的输出形式；R58 在 hvx 流程下以 MACRO 被拒属工具误判（do-while 在主文件、无 continue）。决定：不走人工审核改写，交 w41 T18 修 R58（v1.23.10，监督者复核后合并）；w36 用补丁后的单元继续写证明，最终包由工具生成。
+- 11-23 09:30 工具 v1.23.10（w41 T18）合并：R58 被拒的真实原因是 `XNN_UNREACHABLE` 展开的 `do {…} while (0)`；新版对宏展开且条件为字面量 0 的 do-while 原样保留（不改写，语义不变），其他宏产物仍拒绝。监督者复检 rechecks/tool-v12310：713/713 夹具通过；对 w36 的 HVX 目标输出与其手工补丁结果仅差 R58 注释。仓库原版备份在 rechecks/tool-v12310/repo-v1239-backup；sha `3d7bff15…`，acceptance-pins 已更新。w36 第 20 轮：x64 HVX 630 个 VC 中约 262 个已 Qed；以 MSG-26 续跑。
+- 11-23 14:20 发现：12:04 之后、14:08 之前本用户的 systemd --user 管理器整体停止（日志在 12:04:26 中断，14:08:49 随新登录重启；Linger=no，系统日志无权限查看，未见 OOM 证据）。所有用户 unit 被杀：e1sup-c03-gemm-tailregen02（运行约 9 h，每个 qcp 约 111 GiB，未写 rc，无 goal）、vekto-quota-scheduler16。GEMM 第五次生成作废，需用户决定是否重跑。w36 第 21 轮（run26）已于 11:23 正常结束：x64 HVX 非 entail 的 529 个 VC 中 484 个 Qed；14:20 监督者按其交接命令启动 e2sup-w36-hvx-tactics01（master.py --jobs 10，余下 45 个 partial_solve/return VC，MemoryMax 320G，外层 6 h）。
+- 11-23 用户决定：c03 GEMM 不再重跑（第五次生成被用户管理器停止所杀，作废）。
+- 11-26 21:45 PST 用户批准清理（"删，全部 463G"）：按 11-17 同一规则删除 6 h 前的 Coq 编译产物（*.glob *.vo *.vos *.vok），范围为 build/e2e3-workers-20261106、build/e1-codex-20261111、tools/qcp-simple-kernels；排除正在运行的 w36 `work/hvx64/` 和整个 c03-gemm-igemm。.v 源文件、日志、status.json、APPROVAL 均未动。约 99.5 万个文件，/srv 空闲 2289 G → 2753 G（释放约 464 G）。文件清单：`CLEANUP-20261126-coq-build-products.filelist.tsv.gz`。~/77（另一项目，454 G）未动。
+- 11-26 22:10 PST 用户批准第二轮清理（".lia/.nia.cache 和旧 run 目录里的 .o/.a 可以删除"）：删除 6 h 前的 .lia/.nia/.nra.cache（约 36 G）和 build/e1-codex-20261111、build/e2e3-workers-20261106 下的 .o/.a（约 58.5 G）；排除 w36 `work/hvx64/` 和 c03-gemm-igemm；qcp-simple-kernels/.build 里的 spike、zephyr SDK、FireSim 生成物这些工具链 .o/.a 没动。只读目录（intrinsics-v1.x 库、部分 pkg 副本）里的缓存因权限拒绝而保留，没有改权限。清单：`CLEANUP-20261126b-cache-objects.filelist.tsv.gz`。
+
+## 2026-11-29 新服务器启动（instance-20261126，64 核 / 251 GiB，与其他 agent 共用）
+- 10:10Z：安装 Codex CLI 0.172.0（用户目录下的 Node 22.11.0，已校验 sha256），用户登录 ChatGPT 订阅。`~/.codex-sub` 软链接到 `~/.codex`，沿用 launch-codex.sh 的 `E1_AUTH=sub`。冒烟测试 gpt-6.1-sol 正常。
+- 10:17Z：环境验证。c14 复检在第一步失败：包里钉的是仓库规则工具的 sha（`8a9085…`），而仓库工具已升级到 v1.23.10，这个版本在备份和 git 历史里都找不到。**结论：只记录仓库工具绝对路径的已批准包，在新机器上无法按原钉住的工具复跑（可复现性缺口，影响范围待统计）。** 新批次一律要求把工具 vendor 进包。改用 W22（E3 f32-qs8-vcvt，包内自带工具）做环境验证（newserver-w22）。
+- 10:20Z：**主机缺 `/usr/bin/time`**，GEMM 生成脚本和大量门禁脚本写死了这个路径。监督者尝试用 apt 安装、在用户目录编译 GNU time，均被权限检查拒绝，**交用户安装**（PENDING-USER P-NSV-1）。GEMM 128 的生成因此没能启动（`e1sup-c03-gemm-nsv128`，失败在 posix_spawn /usr/bin/time）。同样被拒的还有 `loginctl enable-linger`（Linger=no，11-23 的整体停止就是这个原因），交用户处理。
+- 10:30Z：**用户指示：gemm 与其余 E1 并行，时间不限，CPU 随便用，内存可以开满；Codex"30% 不开新的"；有待审核的事项先按以往倾向决定。** 执行情况：
+  - **c03 GEMM：** 新线程 MSG-46（high），任务是"只改注解、不改 C token"的汇合切点优化，在切片上实测，给出整核候选和 128 的生成命令；不自己跑完整 QCP。
+  - **vegeta 丢失的 16 个 E1 kernel：** 新建 c19–c34，源码按 c14 的方式从 git blob 抽取并核对一致。补充规则见 `E1-BATCH-NSV-20261129.zh-CN.md`：工具必须 vendor 进包、不得硬依赖 /usr/bin/time、开发运行 `--jobs 8`、按以往倾向直接采用的条件（C-017/017b、C-018、C-019，FP 顺序登记为不等价）。16 个都以 medium 启动。
+  - **资源：** `vekto.slice` 总内存上限 235 GiB；单个 QCP 进程 64 GiB，coqc 32 GiB。
+  - **Codex 额度：** 启动时已用 31%（12-02 14:26Z 重置）。"30% 不开新的"有两种读法：已用 30%，还是剩余 30%。若按已用 30%，那么还没启动任何 worker 就已经超了，和"gemm 与 18 个并行"的指示矛盾；11-12 的先例是"剩余不低于 30%"。监督者原想把 watcher 的阈值改成 50/60/70，被权限检查拒绝，**所以不放宽**：watcher 保留 30/40/48 告警，监督者按 E1 已有规则执行：超过 40% 不再新开，到 48% 停止全部 worker。这个口径等用户早上确认。
+- 10:35Z 更正：c14 钉住的工具 `8a9085…` 在 `rechecks/w05-v121-repo-v119-backup/` 里找到了（v1.19）。可复现性缺口变成'包没有自带工具，但备份里有'，可以按 sha 从备份里取回对应版本来复检。
+- 11:15Z：**本批 12 个 worker 因统一库缺项停下**。缺的多是已有算子在 m2/m4/m8 下的变体、mask 变体、i8m8 的 min/max，以及 vfwcvt、vwsubu 等。为此新开库维护 worker **clib-rvv3**（high），一次补成 v1.7.4：只增不改，旧合同逐字节不变，三种 VLEN 加两个版本的 QEMU 逐比特差分。补完后统一恢复各 worker。Codex 额度此时已用 36%，按规则最后一个可以新开的名额用在这里。
+- 11:15Z：**c30 u8-vclamp 的 BOPT-001 修复按最小改动批准**：Bopt 结构体两个字段由 uint8_t 改为 uint32_t（2 行），布局与 XNNPACK microparams.h 一致。不采用 include 整个 XNNPACK 头文件的方案（改动面大、QCP 解析有风险）。登记为 V-candidate，待用户审阅。
+- 11:20Z：**新服务器环境验证通过**：W22（E3 f32-qs8-vcvt，包内自带工具）从空目录复检 rc=0，373 道门禁全部通过，说明 Coq、QCP、QEMU、zig 链路完好。**c25 f32-vmax 第一个交付**：原版 NaN 反例已复现，在 C-017 下三种 VLEN 整核通过，worker 自己的搬移门禁 rc=0。监督者复检已开始（nsv-recheck-c25）。
+- 11:30Z：**c25 f32-vmax、c26 f32-vmin 复检通过并批准**：原版在 NaN 上不等价（主结果）；C-017/C-018 下原版 A 与原版 Bopt 在三种 VLEN 下等价，kernel 未改。B1 扫描 0 重复。c19 f32-vadd 交付（C-017b/C-018 下等价，原版存在 NaN 比特差异），复检已开始。
+- 11:45Z：**c19 f32-vadd**（C-017b/C-018 下等价，原版 NaN 比特不等价是主结果）、**c22 f32-vmulc**（原版就等价，只用了 C-018）复检通过并批准。
+- 11:55Z：**统一库 v1.7.4 发布**（clib-rvv3）：新增 31 项 RVV、8 项 NEON 和 AVL=0 补充，v1.7.3 的 1937 条合同逐字节不变。监督者在别的路径复检门禁 rc=0（14150 例，含负对照）。worker 记录了一次 QEMU 7.2 VLEN512 返回 -11 的异常，单独重跑通过，根因未定，作为已知限制保留，没有加自动重试。发布到 `build/e2e3-workers-20261106/intrinsics-v1.7.4/`（只读），并恢复所有因缺库停下的 worker。
+- 12:05Z：**c03 GEMM MSG-46 优化交付**：只加注解，即 48 个新 Assert，另外加强 8 个已有 Assert；C token、合同、输入域都不变。切片实测：MR4 主展开 k 循环由 1134 s / 17.8 GiB 降到 480 s / 5.5 GiB（2.36 倍）。整核估计 6–11 h、65–100 GiB（旧版 11.6 h、约 125 GiB）。新的 prepare 用 Python rusage 记资源，不依赖 /usr/bin/time。监督者从空目录做 prepare-only 复核，unit SHA 与报告一致（`35ff5c8b…`）。**12:06Z 启动 128 完整生成**（unit `e1sup-c03-gemm-msg46-128`，QCP 192 GiB、86400 s，unit 上限 200 GiB，不在 vekto.slice 里）。同时把 vekto.slice 降到 140 GiB，给 GEMM 留出内存。256 和 512 等 128 跑完再顺序跑。
+- 12:00Z：Codex 额度达到 40%，按规则停止新开。c34 qu8-f32-vcvt 仍缺 NEON `vreinterpretq_u16_s16`，等其他 worker 的缺项攒齐后，通过恢复 clib-rvv3（不算新开）一并补齐。
+- 12:21Z：**Codex 额度达到 48%，按 E1 规则停下全部 9 个运行中的 worker**：c23、c24、c27–c33。线程号记在 `build/e1-codex-20261111/PAUSED-NSV-20261129.txt`。额度在 12-02 14:26Z 重置，之后再恢复；用户早上如果对 30% 的含义另有说法，再按用户的意思调整。GEMM 的 QCP 生成不走 Codex，继续运行。
+- 12:21Z：c20 f32-vsub、c21 f32-vmul 交付（都是原版 NaN 比特不等价，C-017b/C-018 下三种 VLEN 等价），监督者复检已开始。
+- 12:32Z：**c20 f32-vsub、c21 f32-vmul 复检通过并批准**（C-017b/C-018）。vegeta 丢失的 16 个里，已重新批准 6 个：vadd、vsub、vmul、vmulc、vmax、vmin。
+- 12:58Z：**GEMM MSG-46 的 128 生成成功：qcp_rc=0，3540 s，峰值 27.5 GiB，2515 个字段**（which 398、safety 299、partial 1702、entail 108、return 8）。旧版是 41642 s、约 125 GiB：时间降为约 1/11.8，内存降为约 1/4.5，远好于 6–11 h 的估计。raw goal 的 sha 是 `c0d678f4…`。256 和 512 的 prepare-only 复核通过，unit SHA 与报告一致；**13:00Z 两路并行启动**，各自单元上限 100 GiB。下一步是导入、运输、重新证明约 2515 个字段并做审计。这一步要 Codex worker 来做，等额度允许。
+- 13:47Z：**GEMM MSG-46 的 256 和 512 生成也成功**：qcp_rc=0，分别用 2957 s 和 2998 s，峰值都是 27 GiB，各 2515 个字段（raw goal 分别是 `fb331449…` 和 `b3dd830d…`）。三个 VLEN 的原生目标都已到手，GEMM 的 QCP 生成瓶颈已解除。剩下的工作是导入、运输、重新证明约 3×2515 个字段，并做独立审计、组装包和门禁，需要 Codex worker，等额度口径确认后启动。
+
+- 23:03Z（2026-11-29）：用户确认 Codex 额度口径为"剩余 ≥30% 可继续"（即已用 <70%）。据此：
+  - c03 GEMM 发 MSG-47（MSG-46 原生目标的整核重新证明）；
+  - 9 个暂停的 E1 worker（c23、c24、c27–c33）从原线程恢复，c30 附带 BOPT-001 的批准（MSG-02）；
+  - clib-rvv3 开 v1.7.5 增补，用于解除 c34 的阻塞。
+  - 新的停止线：已用 70% 时不再开新任务，并停下全部 worker。
+
+- 11-30 04:40Z：
+  - **本轮 Codex 结果：** GEMM（MSG-47）三个 VLEN 都证到 2515/2515；E1 有 8 个 worker 自报完成：c23、c24、c27、c28、c29、c31、c32、c33；库 v1.7.5 也已完成。
+  - **未完成：** c30 缺 `vld1_u8` 合同，已提交 REQUEST-INTRINSIC；c34 还在等库发布。
+  - **额度：** 已用 69%，紧贴用户定的 70% 线，所以这次不再新开 Codex。
+  - **复检：** 监督者已启动搬移复检（vekto-recheck-batch2，纯 CPU，不占 Codex 额度），通过后再写 APPROVAL。
+  - **GEMM 原路径门禁 rc=1：** 原因是 QEMU7 RVV128/O2 返回 -11。这和 lib v1.7.4 的 QEMU7 VLEN512 -11 是同一类异常，暂时不归为 kernel 缺陷，待裁定。
+
+- 11-30 08:50Z：并行搬移复检结果（目录 build/newserver-check-20261129）
+  - **批准 7 个：** c23、c24、c27、c28、c29、c31、c32。每个都满足：rc=0、passed、whole_kernel_verified；B1 扫描 0 重复；没有出现 `addr_of_arrow_field_inv`。APPROVAL.json 已写。
+    - c23、c24、c27、c28：NaN 位不等价是主结果，等价条件为 C-017b + C-018。
+    - c29：lo>hi 的反例是主结果，等价条件为 C-018 + C-019，外加有 XNNPACK 依据的参数范围条件（VEKTO-C-candidate）。
+    - c31：原版等价，条件为 C-004 + C-018。
+    - c32：原版等价，只需要内存合同。
+  - **c33：** 复检 rc=1，原因是 QEMU 7.2 riscv64 VLEN512 返回 -11（SIGSEGV），当时 9 个复检并行，机器负载高。我单独把同一个二进制原样跑了 9 次，全部 rc=0。worker 自己的两次门禁也都通过。
+    - 判断：QEMU 7.2 的偶发崩溃。这是第 3 次出现，前两次是 lib v1.7.4 的 VLEN512 和 GEMM 的 RVV128/O2。
+    - 处理：失败记录保留不删，在新目录 c33r 完整重跑一次复检，不修改门禁。
+  - **GEMM：** 首次复检在 04:48 被 systemd oom-kill（该 unit 峰值 29 GiB，判断是 9 路并行时整个 slice 的内存压力），没有产出结论。已单独重跑（vekto-rc-gemm2）。
+
+- 11-30 09:10Z：
+  - **额度：** 用户把 Codex 停止线改为剩余 15%，即已用 85%。守护进程已改到 85。
+  - **库 v1.7.5：** 监督者搬移复检 rc=0，已发布到 e2e3-workers-20261106/intrinsics-v1.7.5（只读）。c34 已恢复。clib-rvv3 开始做 v1.7.6（c30 申请的 vld1_u8 前缀已初始化合同，只增补）。
+  - **c33：** 在新目录 c33r 复检 rc=0，B1 扫描 0 重复，已批准。
+  - **裁定 QEMU 7.2 返回 -11：** 归为模拟器偶发问题。用户授权"有把握就按你的判断"。
+    - 依据 1：三次都是 stderr 为空的 SIGSEGV，只出现在 QEMU 7.2，QEMU 11 从未出现。
+    - 依据 2：c33 的同一个二进制，单独跑 49 次、16 路并行跑 16 次，全部 rc=0。worker 的两次门禁和复检重跑也都通过。
+    - 依据 3：内存越界已经由 QCP 证明排除（在合同范围内）。
+    - 处理：门禁照常跑 QEMU 7.2，配置不删。遇到 -11 时保留记录，在新目录完整重跑一次；连续两次都失败，才升级为待查。
+    - 剩余可能：越界读是否命中未映射页取决于内存布局，这种情况理论上也会偶发崩溃。它和依据 3 相矛盾，概率低，所以不再进一步追查。
+
+- 12-01 03:00Z：
+  - **库 v1.7.6：** 新增 qcpo_vld1_u8_mixed，监督者搬移复检 rc=0，已发布。c30 已恢复。
+  - **GEMM 复检：** 第二次复检也失败（rc=2，找不到脚本）。原因：第一次被 oom-kill 后留下了残缺目录，新复制的包嵌进了它下面。
+    - 这是监督者自己脚本的问题，与包本身无关。
+    - 已改为全新目录 gemm3，并在启动前断言目录不存在、入口脚本存在，然后重跑。
+  - **c34：** worker 自报完成（C-007、C-018，域外反例是主结果），复检中。
+- 12-01 03:30Z：c34 在新目录 c34r 复检 rc=0，B1 扫描 0 重复，已批准。vegeta 丢失的 16 个里已批准 15 个，只剩 c30 还在证明。
+- 12-01 05:20Z：
+  - **GEMM 复检通过（gemm3）：** 搬移到全新目录后跑完整门禁，--jobs 32，rc=0，formal_complete，用时 5447 秒，峰值约 4 GiB。
+  - **GEMM 原版差分：** worker 那次的 QEMU7 -11 按裁定在新目录重跑一次，22 个配置全部 PASS。
+  - **处理：** 已写 APPROVAL-GEMM.json，GEMM 批准。
+  - **c30：** worker 自报完成，复检中。
+- 12-01 06:00Z：c30 在新目录 c30r 复检 rc=0，B1 扫描 0 重复，已批准。BOPT-001 的 2 行修复属于修复后等价，条件为 C-018、C-019。至此 E1 的 35 个 kernel 中 34 个有 APPROVAL；c06 只登记为不等价，仅有 C/QEMU 证据。

@@ -1,0 +1,22 @@
+Proof.
+ unfold test_neon_return_wit_2. left. pre_process.
+ cbn [sizeof_front_end_type sizeof_front_end_type_of_ptr_size] in *.
+ destruct (aligned_tail_cases batch ltac:(lia) ltac:(assumption)) as [E|[E|[E|E]]];
+ subst batch; simpl Z.land in *; try congruence.
+ all: try change (Z.quot 12 4) with 3 in *.
+ all: try change (Z.quot 8 4) with 2 in *.
+ all: try change (Z.quot 4 4) with 1 in *.
+ match goal with H:sqrt_ok _ X |- _ => pose proof H as Hshape end.
+ destruct Hshape as [HX Hok].
+ fsep_apply (all_to_input input_pre (Z.quot batch_pre 4+3) X).
+ replace output with(output_pre+k*4)by lia.
+ assert(HLA:n_vld1q_f32_mix_rel k (some_all X) R).
+ { replace k with(Z.quot batch_pre 4-1)by lia;assumption. }
+ match goal with H:sqrt_ok _ X |- _ => pose proof H as HOK end.
+ pose proof(neon_store_slice k 0 1 (Z.quot batch_pre 4) X R
+ ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) HOK HLA) as HC1.
+ rewrite Z.add_0_r, <-store_lane_low_slice in HC1.
+ fsep_apply(join_sqrt_block output_pre k 1 X _ ltac:(lia) ltac:(lia) ltac:(lia) HC1).
+ replace(Z.quot batch_pre 4)with((k+1))by lia.
+ try rewrite FloatArray.undef_full_empty. entailer!;lia.
+Qed.

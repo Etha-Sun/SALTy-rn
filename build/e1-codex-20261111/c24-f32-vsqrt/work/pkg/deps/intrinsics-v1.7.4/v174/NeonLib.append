@@ -1,0 +1,10 @@
+
+(* v1.7.4: AArch64 pairwise widening accumulate, byte multiply, horizontal add. *)
+Definition n_vpadalq_s8 (A B : list Z) := ngen 8 (fun j => w16 (lane j A + s8 (lane (2*j) B) + s8 (lane (2*j+1) B))).
+Definition n_vpadalq_u8 (A B : list Z) := ngen 8 (fun j => w16 (lane j A + lane (2*j) B + lane (2*j+1) B)).
+Definition n_vpadalq_s16 (A B : list Z) := ngen 4 (fun j => w32 (lane j A + s16 (lane (2*j) B) + s16 (lane (2*j+1) B))).
+Definition n_vpadalq_u16 (A B : list Z) := ngen 4 (fun j => w32 (lane j A + lane (2*j) B + lane (2*j+1) B)).
+Definition n_vmulq_s8 := map2 16 (fun a b => w8 (a*b)).
+Definition n_vmulq_u8 := map2 16 (fun a b => w8 (a*b)).
+Definition n_vaddvq_s32 (A : list Z) := s32 (w32 (fold_left Z.add (firstn 4 A) 0)).
+Definition n_vaddvq_u32 (A : list Z) := w32 (fold_left Z.add (firstn 4 A) 0).

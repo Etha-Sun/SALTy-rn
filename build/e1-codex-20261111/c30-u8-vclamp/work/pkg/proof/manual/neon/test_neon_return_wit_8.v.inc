@@ -1,0 +1,5 @@
+Proof.
+ unfold test_neon_return_wit_8;right;intros.
+ assert (HB:batch=0 \/ batch=1 \/ batch=2 \/ batch=3 \/ batch=4 \/ batch=5 \/ batch=6 \/ batch=7) by lia.
+ destruct HB as [HB|[HB|[HB|[HB|[HB|[HB|[HB|HB]]]]]]];rewrite HB in *;clear HB batch;c30_bits;lia.
+Qed.

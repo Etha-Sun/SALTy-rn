@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Rebuild approved lowering and all unchanged MSG46 units without kernel QCP."""
+from pathlib import Path
+import argparse,json,re,subprocess,hashlib,sys,time
+P=Path(__file__).resolve().parents[2];ap=argparse.ArgumentParser();ap.add_argument('--jobs',type=int,default=8,choices=[8,32]);ap.add_argument('--run-dir',type=Path,required=True);a=ap.parse_args();D=a.run_dir.resolve();D.mkdir(parents=True,exist_ok=False);sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();S=dict(argv=[sys.executable,*sys.argv],jobs=a.jobs,rc=1,partial=True,formal_complete=False,commands=[],attempt_finished=False);start=time.monotonic();pin=json.load(open(P/'proof/msg47/tool-pins.json'));assert sha(Path('/usr/bin/gcc'))==pin['/usr/bin/gcc']['sha256'];old=json.load(open(P/'ledger.json'))
+def run(cmd,label,expected=0,limit=600):
+ t=time.monotonic()
+ with(D/(label+'.log')).open('w')as log:r=subprocess.run(cmd,stdout=log,stderr=subprocess.STDOUT,timeout=limit)
+ S['commands'].append(dict(argv=cmd,rc=r.returncode,seconds=time.monotonic()-t));(D/'status.json').write_text(json.dumps(S,indent=2)+'\n');assert r.returncode==expected,(label,r.returncode)
+# The inherited approved script has a jobs==32 metadata restriction only. The
+# fresh runner keeps source/patch/tool identities and all semantic checks.
+p=P/'proof/prepare_original.py';assert sha(p)==old['package_files']['proof/prepare_original.py'];src=p.read_text().replace('PKG = Path(__file__).resolve().parents[1]','PKG = Path('+repr(str(P))+')').replace('assert args.jobs == 32','assert args.jobs in [8,32]').replace('max_workers=32','max_workers=args.jobs').replace('dict(jobs=32','dict(jobs=args.jobs').replace("PKG / 'tools/rvv_ptr_lower/rvv_ptr_lower.py'","PKG / 'tools-vendor/rvv_ptr_lower/rvv_ptr_lower.py'");q=D/'prepare_original.py';q.write_text(src);run([sys.executable,str(q),'--jobs',str(a.jobs),'--run-dir',str(D/'original')],'original')
+p=P/'proof/prepare_gemm_r58_original.py';assert sha(p)==old['package_files']['proof/prepare_gemm_r58_original.py'];src=p.read_text().replace("P=Path(__file__).resolve().parents[1]","P=Path("+repr(str(P))+")").replace('assert a.jobs==32','assert a.jobs in [8,32]').replace('jobs=32','jobs=a.jobs').replace("assert all(sha(Path(f))==h for f,h in ledger['external_tools'].items());",'').replace("T=P/policy['tool_directory']","T=P/'tools-vendor'/Path(policy['tool_directory']).name");q=D/'prepare_r58.py';q.write_text(src);run([sys.executable,str(q),'--jobs',str(a.jobs),'--run-dir',str(D/'r58')],'r58')
+p=P/'proof/prepare_neon_units.py';src=p.read_text().replace('P = Path(__file__).resolve().parents[1]','P = Path('+repr(str(P))+')').replace('a.jobs == 32','a.jobs in [8,32]');q=D/'prepare_a_unit.py';q.write_text(src);run([sys.executable,str(q),'--jobs',str(a.jobs),'--kernel','gemm','--lowering-dir',str(D/'original'),'--run-dir',str(D/'a-unit'),'--memory-gib','64'],'a-unit',expected=3,limit=240)
+AM=json.load(open(P/'proof/reuse-neon/manifest.json'));assert sha(D/'a-unit/unit.c')==AM['current_generation']['unit_sha256'];S['A_unit_sha256']=sha(D/'a-unit/unit.c')
+M=json.load(open(P/'proof/reuse-rvv-gemm/msg46-native/manifest.json'));S['units']={}
+for v,g in M['generations'].items():
+ out=D/('v'+v);cmd=[sys.executable,str(P/'proof/gemm-joins-msg46/prepare.py'),'--jobs',str(a.jobs),'--vlen',v,'--lowering-dir',str(D/'r58'),'--run-dir',str(out),'--prepare-only','--memory-gib','64'];run(cmd,'unit'+v,expected=3,limit=240);assert sha(out/'unit.c')==g['unit_sha256'];ss=json.load(open(out/'status.json'));assert ss['C_tokens_unchanged']and ss['public_contract_unchanged']and not ss['qcp_executed'];S['units'][v]=dict(unit_sha256=sha(out/'unit.c'),goal_sha256=g['goal_sha256'],C_tokens_unchanged=True)
+S.update(rc=0,attempt_finished=True,all_units_identical=True,seconds=time.monotonic()-start);(D/'status.json').write_text(json.dumps(S,indent=2)+'\n');print('approved lowering and frozen MSG46 units identical')

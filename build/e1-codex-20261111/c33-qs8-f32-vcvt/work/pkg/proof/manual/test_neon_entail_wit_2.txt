@@ -1,0 +1,20 @@
+unfold test_neon_entail_wit_2. right. intros.
+cbn [sizeof_front_end_type sizeof_front_end_type_of_ptr_size] in *.
+repeat rewrite Z.mul_1_r in *.
+repeat rewrite Z.rem_1_r in *.
+assert (Hkb : k_2+batch=batch_pre) by lia.
+replace (batch_pre-batch) with k_2 in * by lia.
+change (n_vmulq_f32_rel (neon_cvt_vec true zp (win_get k_2 8 X)) (n_vdupq_n_f32 sc) R_2) in PreH2.
+change (n_vmulq_f32_rel (neon_cvt_vec false zp (win_get k_2 8 X)) (n_vdupq_n_f32 sc) R) in PreH3.
+pose proof (neon_block_chunk false zp sc k_2 X R ltac:(lia) ltac:(lia) PreH3) as HB0.
+pose proof (neon_block_chunk true zp sc k_2 X R_2 ltac:(lia) ltac:(lia) PreH2) as HB1.
+rewrite Z.add_0_r in HB0.
+pose proof (neon_values_append k_2 4 X zp sc Y_2 (n_vst1q_f32 R) ltac:(lia) ltac:(lia) PreH14 HB0) as HP0.
+pose proof (neon_values_append (k_2+4) 4 X zp sc (Y_2++n_vst1q_f32 R) (n_vst1q_f32 R_2) ltac:(lia) ltac:(lia) HP0 HB1) as HP1.
+subst output input.
+replace (output_pre+k_2*4+4*4) with (output_pre+(k_2+4)*4) by ring.
+sep_apply (merge_output output_pre k_2 4 Y_2 (n_vst1q_f32 R) ltac:(lia) ltac:(lia)).
+sep_apply (merge_output output_pre (k_2+4) 4 (Y_2++n_vst1q_f32 R) (n_vst1q_f32 R_2) ltac:(lia) ltac:(lia)).
+assert (Hn : batch_pre-(batch-8)=k_2+4+4) by lia. rewrite Hn.
+Exists ((Y_2++n_vst1q_f32 R)++n_vst1q_f32 R_2).
+entailer!; lia.

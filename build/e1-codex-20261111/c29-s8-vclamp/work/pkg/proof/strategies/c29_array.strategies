@@ -1,0 +1,104 @@
+#include "c29_array_def.h"
+
+id : 1
+priority : core(1)
+left : CharArray::full(?p, ?n1, ?l1) at 0
+right : CharArray::full(?q, ?n2, ?l2) at 1
+check : infer(q == p);
+        infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);
+         right_add(l1 == l2);
+
+id : 2
+priority : core(2)
+left : CharArray::full(?p, ?n, ?l) at 0
+right : CharArray::full(?q, ?m, ?l2) at 1
+check : infer(q == p);
+        infer(0 <= m);
+        infer(m <= n);
+action : left_erase(0);
+         left_add(CharArray::full(p, m, sublist{Z}(0, m, l)));
+         left_add(CharArray::full(pointer_offset(p, m, char), n - m, sublist{Z}(m, n, l)));
+
+id : 3
+priority : core(1)
+right : CharArray::full(?p, ?n, ?l) at 0
+check : infer(n == 0);
+action : right_add(l == nil{Z});
+         right_erase(0);
+
+id : 4
+priority : core(1)
+left : CharArray::undef_full(?p, ?n) at 0
+right : CharArray::undef_full(?q, ?m) at 1
+check : infer(n == m);
+action : right_add(p == q);
+         right_erase(1);
+         left_erase(0);
+
+id : 5
+priority : core(2)
+left : CharArray::undef_full(?p, ?n) at 0
+right : CharArray::undef_full(?q, ?m) at 1
+check : infer(q == p);
+        infer(0 <= m);
+        infer(m <= n);
+action : left_erase(0);
+         left_add(CharArray::undef_full(p, m));
+         left_add(CharArray::undef_full(pointer_offset(p, m, char), n - m));
+
+id : 6
+priority : core(1)
+right : CharArray::undef_full(?p, ?n) at 0
+check : infer(n == 0);
+action : right_erase(0);
+
+id : 7
+priority : post(2)
+left : CharArray::full(?p, ?n, ?l) at 0
+check : infer(n == 0);
+action : left_erase(0);
+
+id : 8
+priority : post(2)
+left : CharArray::undef_full(?p, ?n) at 0
+check : infer(n == 0);
+action : left_erase(0);
+
+id : 9
+priority : core(2)
+left : CharArray::full(?p, ?n1, ?l1) at 0
+       CharArray::full(?q, ?n2, ?l2) at 1
+right : CharArray::full(p, ?n, ?l) at 2
+check : infer(0 <= n1);
+        infer(n1 <= n);
+        infer(q == pointer_offset(p, n1, char));
+        infer(n == n1 + n2);
+action : left_erase(0);
+         left_erase(1);
+         left_add(CharArray::full(p, n, app{Z}(l1, l2)));
+
+id : 10
+priority : core(1)
+left : CharArray::full(?p, ?n, ?l) at 0
+check : absense(0 <= n);
+action : left_add(0 <= n);
+
+id : 11
+priority : core(1)
+left : UCharArray::full(?p, ?n1, ?l) at 0
+right : UCharArray::undef_full(?q, ?n2) at 1
+check : infer(q == p);
+        infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);
+
+id : 12
+priority : core(3)
+left : CharArray::undef_full(?p, ?n) at 0
+right : CharArray::undef_full(?q, 1) at 1
+action : right_add(n == 1);
+         right_add(p == q);
+         right_erase(1);
+         left_erase(0);

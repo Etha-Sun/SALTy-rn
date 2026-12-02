@@ -1,0 +1,30 @@
+#include "@HEADER@"
+/*@ include strategies "u8_mixed.strategies" */
+/* Direct mixed caller. */
+void caller_mixed(uint8x8_t *r, const uint8_t *p)
+/*@ With (S : list (option Z))
+    Require UCharArray::mixed_full(p, 8, S) * UCharArray::undef_full(r->s, 8)
+    Ensure exists R, n_vld1_u8_mix_rel(0, S, R) && UCharArray::mixed_full(p@pre, 8, S) * UCharArray::full(r@pre->s, 8, R) */
+{ qcpo_vld1_u8_mixed(r,p) /*@ where base = p, n = 8, idx = 0, S = S */; }
+/* The original full contract remains available, with its original ghost ABI. */
+void caller_old(uint8x8_t *r, const uint8_t *p)
+/*@ With (L : list Z)
+    Require UCharArray::full(p, 8, L) * UCharArray::undef_full(r->s, 8)
+    Ensure UCharArray::full(p@pre, 8, L) * UCharArray::full(r@pre->s, 8, n_vld1_u8(L)) */
+{ qcpo_vld1_u8(r,p) /*@ where base = p, n = 8, idx = 0, L = L */; }
+#include "@ALIAS@"
+/* Prefix + readable padding: no initialized-padding premise. */
+void caller_prefix(uint8x8_t *r, const uint8_t *p, int m, int u)
+/*@ With (L : list Z)
+    Require 0 <= m && m <= 8 && 0 <= u && m+u == 8 &&
+      UCharArray::full(p, m, L) * UCharArray::undef_full(pointer_offset(p, m, unsigned char), u) * UCharArray::undef_full(r->s, 8)
+    Ensure exists R, n_vld1_u8_mix_rel(0, u8_some_pre(L, u@pre), R) &&
+      UCharArray::full(p@pre, m@pre, L) * UCharArray::undef_full(pointer_offset(p@pre, m@pre, unsigned char), u@pre) * UCharArray::full(r@pre->s, 8, R) */
+{ qcpo_vld1_u8(r,p) /*@ where base = p, n = m+u, idx = 0, S = u8_some_pre(L,u) */; }
+
+void caller_full_using_mixed(uint8x8_t *r, const uint8_t *p)
+/*@ With (L : list Z)
+    Require UCharArray::full(p, 8, L) * UCharArray::undef_full(r->s, 8)
+    Ensure exists R, n_vld1_u8_mix_rel(0, u8_some_all(L), R) &&
+      UCharArray::full(p@pre, 8, L) * UCharArray::full(r@pre->s, 8, R) */
+{ qcpo_vld1_u8(r,p) /*@ where base = p, n = 8, idx = 0, S = u8_some_all(L) */; }

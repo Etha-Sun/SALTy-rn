@@ -1,0 +1,5 @@
+Require C03Msg47Pair256.unit_goal.
+Require C03Msg47Pair256.VC_observe_pointer_return_wit_1.
+Definition checked : C03Msg47Pair256.unit_goal.observe_pointer_return_wit_1 := C03Msg47Pair256.VC_observe_pointer_return_wit_1.proof_of_observe_pointer_return_wit_1.
+Set Printing All.
+Print Assumptions checked.

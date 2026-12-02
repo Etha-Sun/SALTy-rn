@@ -1,0 +1,5 @@
+Require C03Msg47Pair512.unit_goal.
+Require C03Msg47Pair512.VC_equivalent_gemm_partial_solve_wit_5_pure.
+Definition checked : C03Msg47Pair512.unit_goal.equivalent_gemm_partial_solve_wit_5_pure := C03Msg47Pair512.VC_equivalent_gemm_partial_solve_wit_5_pure.proof_of_equivalent_gemm_partial_solve_wit_5_pure.
+Set Printing All.
+Print Assumptions checked.

@@ -1,0 +1,10 @@
+unfold test_rvv_entail_wit_4. right. intros. cvt_norm.
+subst input_2.
+replace (input_pre+k_3-input_pre) with k_3 by ring.
+unfold rv_vreinterpret.
+fold (cvt_rvv_block retval_2 (sublist k_3 (batch_pre+7) X) zp sc T T_2 T_3 T_4).
+rewrite cvt_rvv_block_values by lia.
+replace (batch_pre-batch_2) with k_3 by lia.
+replace (batch_pre-(batch_2-retval_2)) with (k_3+retval_2) by lia.
+match goal with H : Zlength X = batch_pre + 7 |- _ => rewrite <- H end.
+rewrite cvt_values_append by lia. entailer!.

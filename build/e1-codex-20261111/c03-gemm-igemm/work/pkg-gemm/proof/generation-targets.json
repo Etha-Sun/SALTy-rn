@@ -1,0 +1,90 @@
+{
+  "neon-gemm": {
+    "builder": "prepare_neon_units.py",
+    "builder_args": [
+      "--kernel",
+      "gemm"
+    ],
+    "scope": "GEMM NEON internal functional Cbody generation; no Coq proof success implied",
+    "unit_sha256": "ca3a61a6e949daa91a3a0cc19086446b0b7a3f081fde9c2f9dbfa61cf77c0c51"
+  },
+  "neon-igemm-memory": {
+    "builder": "prepare_neon_units.py",
+    "builder_args": [
+      "--kernel",
+      "igemm"
+    ],
+    "scope": "IGEMM NEON full Cbody memory-stage frontend only; output functionality is not yet attached",
+    "unit_sha256": "437ffa7f900161696ecfab7ce8123f675d6d68192ee31dde3038f873040bfadc"
+  },
+  "rvv-gemm-128": {
+    "builder": "prepare_rvv_units.py",
+    "builder_args": [
+      "--vlen",
+      "128"
+    ],
+    "scope": "original Bopt GEMM functional annotations; full live-value invariant at eight unroll-body merge asserts; exact clamp-bound bits retained; full Coq and public caller pending",
+    "unit_sha256": "6dbce787734dd34a61c8c487d31c6c8a2ee9957f6ac90f7a0715a57ca1bddd40"
+  },
+  "rvv-gemm-256": {
+    "builder": "prepare_rvv_units.py",
+    "builder_args": [
+      "--vlen",
+      "256"
+    ],
+    "scope": "original Bopt GEMM functional annotations; full live-value invariant at eight unroll-body merge asserts; exact clamp-bound bits retained; full Coq and public caller pending",
+    "unit_sha256": "7a9c584f07191617cc27f2db5f5b27991c1d545efc82a7e613dc8428a94a17a6"
+  },
+  "rvv-gemm-512": {
+    "builder": "prepare_rvv_units.py",
+    "builder_args": [
+      "--vlen",
+      "512"
+    ],
+    "scope": "original Bopt GEMM functional annotations; full live-value invariant at eight unroll-body merge asserts; exact clamp-bound bits retained; full Coq and public caller pending",
+    "unit_sha256": "faa5eade192201baa039b10050d297d36c9545456dac0f80d7837494220aa7e6"
+  },
+  "neon-igemm-functional": {
+    "builder": "prepare_neon_units.py",
+    "builder_args": [
+      "--kernel",
+      "igemm",
+      "--functional"
+    ],
+    "scope": "original IGEMM A with proved empty-heap identity annotation between inner for and following if; C VCs and caller remain required",
+    "unit_sha256": "d97d8e86c51069aece75e679326ed4169052d656d7ad41cf4ee1625983db0a5b"
+  },
+  "rvv-igemm-128": {
+    "builder": "prepare_igemm_rvv_units.py",
+    "builder_args": [
+      "--vlen",
+      "128"
+    ],
+    "scope": "original Bopt IGEMM functional annotation; complete existing invariant with known branch bounds; mathematical load-address subtraction; local vl and window-length facts; whole-kernel Coq and caller closure pending",
+    "unit_sha256": "29642a0f2ec2b335c0be2f8cccdb2cc2c3fa55670ce2f07cb7a6bb4165a905e4"
+  },
+  "rvv-igemm-256": {
+    "builder": "prepare_igemm_rvv_units.py",
+    "builder_args": [
+      "--vlen",
+      "256"
+    ],
+    "scope": "original Bopt IGEMM functional annotation; complete existing invariant with known branch bounds; mathematical load-address subtraction; local vl and window-length facts; whole-kernel Coq and caller closure pending",
+    "unit_sha256": "39544e8d4f854065697adf769b0ab819c1d882a4aa9f7980c70f5f9f28b0d30c"
+  },
+  "rvv-igemm-512": {
+    "builder": "prepare_igemm_rvv_units.py",
+    "builder_args": [
+      "--vlen",
+      "512"
+    ],
+    "scope": "original Bopt IGEMM functional annotation; complete existing invariant with known branch bounds; mathematical load-address subtraction; local vl and window-length facts; whole-kernel Coq and caller closure pending",
+    "unit_sha256": "f86766eb60fe8f550bad6194b607add5ab2899208868cf87dc729fea951aba6d"
+  },
+  "neon-igemm-pair": {
+    "builder": "prepare_igemm_neon_pair.py",
+    "builder_args": [],
+    "scope": "original A IGEMM with all immutable entry snapshots retained in annotations",
+    "unit_sha256": "c06caa59b0c8c0f0167510afca04026320267fbccb669716eb0ae26970f4bb78"
+  }
+}

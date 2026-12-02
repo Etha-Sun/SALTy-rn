@@ -54,3 +54,40 @@
 - **提议的规则 R50：** 在 do-while 循环体中，"带 Inv 的 for 结束后紧接着 if"的位置，插入一条对**已初始化**、非 volatile、地址未逃逸的局部标量的自赋值 `x = x;`。优先选 for 的循环变量或条件里用到的变量；找不到满足条件的变量就拒绝。自赋值不改变任何值和控制流，前提是变量已初始化，否则读取未初始化变量本身就是 UB，所以工具必须检查确定已初始化。每处改写由工具记录，加夹具和 QEMU 差分验证，和其他规则一样复检后才合入。
 - **代价对比：** 维持逐个签字，每个 kernel 都要写补丁和等价说明、做 QEMU 对比、监督者预审、你签字；E1 剩下的几题里至少还有 2 个要走这个流程。改成规则后，你只审批这一次规则本身。
 - **推荐：** 批准 R50。签过字的 W26 补丁保留不动，作为历史记录。
+
+## P-c05-alpha（11-12，待签）：c05 maxpool A_fixed 的局部变量重命名补丁（QCP-007 绕行）
+- 补丁：`build/e1-codex-20261111/c05-maxpool/work/proposals/A_fixed-qcp007-alpha.pending.patch`；说明：同目录 `REVIEW-QCP007-ALPHA.md`。
+- 内容：首组 11 个局部变量 i0..i8、o、c 改名为 first_*（后续分组同名声明遮蔽首组），QCP 前端在同名遮蔽 + 状态切分时无法清理权限（标量最小复现：遮蔽 rc=1，不遮蔽 rc=0）。
+- 监督者预审：aarch64 clang -O0 与 -O2 编译补丁前后，汇编逐字节相同（`/tmp/tmp.TeBDYLF0CT`），即词法绑定完全保持。不加 Require、不加公理。
+- **用户签字（11-12）：批准**（原话："批准"）。补丁 sha256 前缀 1990b82dd53a8d57。
+
+## P-QCP006-batch1（11-12，待签）：三个 QCP-006 自赋值兼容补丁
+三个补丁形状完全相同：在 for 循环结束后、紧接的 `if (x != 0)` 之前插入 `x = x;`（x 为已初始化、未取址、非 volatile 的自动局部 size_t），只为绕开 QCP-006 前端崩溃。作用于规则工具输出，不进正式源码，登记为"QCP 前端绕行"。
+| 包 | 补丁 | sha256 | 证据 |
+|---|---|---|---|
+| c03 gemm A | `c03-gemm-igemm/work/manual-rewrites/msg02t/03-gemm-neon-k-selfassign.patch`（`k = k;`） | 76a16984… | 监督者 7200 s 运行：QCP 生成 rc=0，越过原崩溃点 |
+| c03 igemm A | `c03-gemm-igemm/work/manual-rewrites/msg02x/04-igemm-neon-k-selfassign.patch`（`k = k;`） | 6256fc22… | 越过原崩溃点；完整生成尚未通过 |
+| c11 transposec A | `c11-x32-transposec/work/manual-rewrites/01-neon-bh-selfassign.patch`（`bh = bh;`） | db032f9a… | QCP 生成 rc=0（387 个 VC 字段）；原版/补丁 QEMU 差分 17,552 次一致 |
+预审：自赋值读出已定义值写回同一变量，无其它副作用，不改变控制流、访存和输出。说明：c03 `SIGN-REQUEST-QCP006.md`、c11 `manual-rewrites/01-neon-bh-selfassign.md`。
+- **用户签字（11-12）：三个全部批准**（原话："没问题没问题，同意同意"）。覆盖哈希：c03 gemm 76a16984…、c03 igemm 6256fc22…、c11 db032f9a…。
+
+## P-c10-selfassign（11-12，待签）：c10 qu8-rdsum NEON 的 QCP-006 自赋值补丁
+`build/e1-codex-20261111/c10-qu8-rdsum/work/manual-rewrites/01-neon-channels-selfassign/01-neon-channels-selfassign.patch`（sha256 3369259d…），在行循环结束后、`if (channels >= 8)` 前插入 `channels = channels;`。与已签的 c03/c11/W26 同形。说明：同目录 REVIEW.md。
+- **用户签字（11-12）：批准**（原话："允许签字。"），补丁 sha256 3369259df35473e1dfa483725a47bc0fe75dbedb4f7e4ee4ed068ba0e69837ea。
+- 11-13 待用户签字：w34 xx-pad 的 C-xp-4（输入输出不重叠，来源类别＝我们自己的选择），REPORT 附最小反例后提交。
+- 11-13 待用户签字：w36 transposec 的 do-while 崩溃兼容补丁（每个 x86 源一个，同形状 bh = bh;），worker 交等价说明与 QEMU 差分后由监督者预审再问用户。
+- [已裁定 11-13：B] 11-13 待用户决定：QCP 在"do { … for(…) … if(…) } while" 形状上段错误（rc=139），w26 曾用逐个签字的 `bh = bh;` 补丁绕过。本轮 w33、w34、w36、w37 都预计遇到。w34 建议做成规则工具的通用规则（do-while → while(1)/break，语义保持，有测试）。选项：A 继续逐个补丁逐个签字；B 批准一条通用工具规则（经监督者审查和字节级测试），之后不再逐个签字。监督者倾向 B，但这属于 QCP 绕法，须用户决定。
+- [已裁定 11-15：批准规则 (a)] 11-15 待用户决定：w35 maxpool 的 x86 源在后续遍的嵌套块里重声明 `i0..i8, o, c`，QCP 按变量名命名内存格，遮蔽后 VC 不可证。w35 请求规则工具加 alpha 改名规则（T3，纯词法改名，语义不变，同 E1 c05 已签字的人工补丁思路）。这与 do-while 的 R58 同属"QCP 绕法做成工具规则"，请决定是否同样批准（opt-in、有测试、已批准包字节回归）。
+- [已裁定 11-15：放宽到 95%] 11-15 待用户决定：Claude 周额度已到 81%（11-16 22:00 重置），按旧的 80% 规则调度器暂停 E2。是否放宽到例如 95%（与 5 小时窗口一致）。
+- [已裁定 11-17：用户批准 A 的弱化形式——只假设 min/max 字段地址不同（或其 4 字节区域不重叠），不指定具体偏移] 11-16 待用户决定（c04 conv-hwc2chw）：原版 A 与 Bopt 不等价（有限数累加顺序：A=0x00000000，Bopt=0x3f800000，C/QEMU 反例可复现，L1 可达性已核对 XNNPACK 调用路径）。形式上 A/三档 B/比较器全部连通（每档 4775 字段），但"反例入口非空"的形式见证需要 params->scalar.min 与 max 地址不同；QCP 的抽象地址公理允许两字段地址相等，因此无法在不加前提的情况下给出完整形式见证。选项：A 登记为"不等价（具体 C/QEMU 反例 + 形式比较器连通），形式见证依赖标准 C 结构体布局前提 offsetof(max)=offsetof(min)+4（新增建模前提 M-xx，需用户签字）"；B 不加前提，只以 C/QEMU 反例登记不等价，形式部分标为 partial。监督者倾向 A：该前提是 C ABI 事实，只用于反例见证，不进入任何等价性结论。
+- [已裁定 11-17：用户批准] 11-17 待用户决定（c04 续）：在 [VEKTO-M-field-distinct] 之外，QCP 的 float 存储还要求两个字段地址"有效"：非负、不越过地址上界、按 4 字节对齐（isvalidptr_float）。抽象字段模型推不出这一点（Coq 已给出满足全部现有公理但地址为 1/9 的解释）。是否把前提扩成"两个字段地址有效且 4 字节区域不重叠"（仍不指定偏移；只用于 originals_differ 反例见证）？
+- ~~11-17 待用户签字：[VEKTO-M-local-aligned]（w35 maxpool）：源码局部数组 `padded` 带 GNU `__attribute__((aligned(16)))`；QCP 不解析该属性，工具 R64 删去属性并记入侧文件，单元在声明后插入 `qcp_assume_aligned(&padded[0],16)` 显式写出"编译器兑现 aligned 属性"这一前提，check.py 机械核对插入位置与侧文件一致。依据：GCC 文档对 aligned 属性的保证。~~ **11-20 用户批准**，已登记 CONDITIONS。
+- ~~11-17 待用户决定（c03 GEMM）：R58 + 汇合 Assert 后 GEMM 三条仍在 64 GiB 处崩溃（rc=139，约 4.2 h）。选项：A 给 GEMM 单进程例外上限 128–192 GiB 再跑一次（三条并行最多约 0.6 TB，可改为顺序跑）；B IGEMM 单独成包，GEMM 登记为'QCP 资源上限，未完成'。~~ **11-20 用户：可以放宽（选 A）**；已按单进程 192 GiB 启动（e1sup-c03-gemm192，128/256 并行、512 随后）。
+- ~~11-19 待用户签字：[VEKTO-C-xpw-align]（w37 x8-packw，x86 源）：源码余数块 `((uint32_t*) out)[nb] = b[nb]` 以 4 字节整数写入 int8 输出，C11 6.3.2.3p7 要求地址 4 字节对齐，故需前提 `packed_weights % 4 == 0 && extra_bytes % 4 == 0`。这是缩小输入域的条件；已让 w37 核对 XNNPACK 867d5a34 所有调用路径中 extra_bytes 与 packed_weights 的实际取值（notes/align-evidence.md），签字前不进 spec.c。~~ **11-20 用户批准**，已登记 CONDITIONS。
+- ~~11-20 待用户签字：[VEKTO-M-ilp32]（所有 HVX 迁移）：Hexagon 是 ILP32（size_t/指针/long 为 32 位），QCP 只有 64 位（LP64）模型，HVX 目标代码在证明中按 LP64 语义建模。证明的输入域（尺寸 < 2^62 等）覆盖所有不发生 32 位回绕的调用；真实 Hexagon 上对象大小和地址都 < 2^32，有效指针运算不会回绕，所以对真实可达的调用两种语义一致，但 32 位回绕本身的行为不在证明内。这一前提此前在已批准的 4 个 HVX 迁移（w06 x8-lut、w33 x32-unpool、w34 xx-pad、w37 x8-packw）里是隐含的，没有登记——是我的疏漏；w35 maxpool HVX 首次明确提出。签字后补登记到这 4 个批准记录和 CONDITIONS；另需规则工具让 R66 在 HVX 单元上按 LP64 模型改写 `(ptrdiff_t) size_t` 转换（w35 的唯一阻塞）。~~ **11-22 用户已签字**，已登记 CONDITIONS 并补到 4 个 APPROVAL。
+
+## P-NSV（2026-11-29，新服务器，早上请看）
+1. **安装系统工具（需要 root）：** `sudo apt-get install -y time bubblewrap`。`/usr/bin/time` 被 GEMM 生成脚本和许多门禁脚本写死，不装就跑不了 GEMM 生成和旧包的复检；bubblewrap 是 Codex 沙箱用的（目前用的是它自带的）。可选：`clang`。
+2. **开启 linger：** `sudo loginctl enable-linger ycsun`。现在是 Linger=no，你一退出登录，所有用户服务（GEMM 长跑、worker）都会被整体杀掉，11-23 那次就是这样。
+3. ~~Codex 的 30%~~：**已解决（11-29 23:03Z）**，用户确认是"剩余 ≥30%"，停止线改为已用 70%。
+4. **可复现性缺口（10:35Z 更正：c14 钉住的工具版本找到了，在 `build/e2e3-workers-20261106/rechecks/w05-v121-repo-v119-backup/rvv_ptr_lower.py`（v1.19，sha 一致）。所以缺口比最初估计的小：旧版本工具可能都在 rechecks 的备份目录里，只是包本身没有自带。）** 部分已批准 E1 包只钉了仓库规则工具的 sha，那个工具版本已经找不到了。建议：用当前工具重新生成 lowering 结果，和包里存档的 lowered 单元逐字节比较；一致就视为可复现，不一致的逐个处理。等你同意后，由监督者来做。

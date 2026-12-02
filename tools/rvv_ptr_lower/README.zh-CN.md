@@ -1,5 +1,7 @@
 # rvv_ptr_lower：RVV intrinsic 的确定性指针化改写
 
+当前交付：v1.23.10（待监督者合并）。末尾 v1.23.10 节（R58：宏展开产生的 `do { } while (0)` 不再使某个文件整体被拒绝）补充 v1.23.9 节（R64b、R67，opt-in）补充 v1.23.8（`--lp64-view`）、v1.23.7（R17b）、v1.23.6（R66 扩展）、v1.23.5（R66）、v1.23.4（R65）、v1.23.3（R62–R64）、v1.23.2（R61）、v1.23.1（R59 比较器修复、R60）、v1.23（R59）与 v1.22（R54–R58）；v1.21 的 R53 符号性选择仍然有效；各节优先于历史版本说明。
+
 2026-11-04。用户要求：为绕开 QCP 的按值 struct 缺陷而做的源码改写，必须由工具链中的规则式确定性工具完成，不由 LLM 或 worker 手改。最终呈现时，`impl/` 放两份原版代码（NEON A 与 RVV Bopt），证明目录放本工具改写后的程序。
 
 ## 为什么需要
@@ -383,3 +385,268 @@ python3 -I tools/rvv_ptr_lower/rule_tests.py [--out <dir>]
 - **R26 只读 lane 0。** 本工具不证明 HVX lane 布局，只依据 C 对象表示规则；lane 布局与 `qcp_p_lane0_*` 的忠实性靠差分测试（qemu-hexagon）。
 - **X-C 只改写形式，不改变程序行为。** 论证见 v1.10 一节；宿主差分（-O0/-O2/-O3，`QCP_XC_ALIASCHECK`）和篡改负控是测试证据，不是证明。`qcpo_*` 合同与 intrinsic 语义是否一致属于合同库审查。
 - 生成的头文件把每个指针操作定义为对原 intrinsic 的直接调用。QCP shim 与 intrinsic 语义是否一致，是另一项需要单独审查的工作，不在本工具范围内。
+
+## v1.19：R52 已初始化/逐分量初始化 tuple 的投影
+
+来源：c11 x32-transposec 与 c17 x32-packw-gemm-goi。仅在 NEON X-C 配置下开启，`enable_r52` 缺省为 true，放在 R44 之后、R29/X-C 之前。其他 ISA 与默认非 X-C NEON 的行为不变。
+
+支持 `uint32x2x2_t` 普通自动局部：从库 intrinsic `vzip_u32` 初始化的 tuple，或者逐分量赋值初始化的 tuple。机械处理 `.val[0]`、`.val[1]` 的读取和完整赋值。整数下标目前限源码字面量 0/1（含后缀、受支持的十六进制拼写）；动态索引和其他常量表达式均拒绝。R52 不把未初始化 cell 建模为任意已初始化值。
+
+- 读取：先声明独立的 `uint32x2_t` 临时，调用 `qcpo_tuple_get_uint32x2x2_t(&tmp, &tuple, k)`，原表达式替换为普通临时变量。
+- 写入：先完整计算右侧向量到独立临时，再调用 `qcpo_tuple_set_uint32x2x2_t(&tuple, &tmp, k)`。例如 `t.val[0] = vld1_lane_u32(p,t.val[0],1)` 保持 get → lane load → set 的顺序。只改当前分量，另一分量保持。
+- 整体更新：只额外允许 `t = vld2_lane_u32(p, t, lane)`；交给现有 X-C 的同源赋值规则，先写独立 tuple 临时，再整体 copy，避免输出与输入别名。
+- 原声明无初始化式时，分量 set 带 `/*@ where(partial) */`，选择统一库的 mixed-cell 规格；包括后续的分量写入。消费者需在证明中处理 mixed/full 转换，不能把未初始化的另一分量假定为已初始化。原声明由 vzip 初始化时使用默认 full 规格。
+- 宿主头生成 get/set 宏，分别执行 `*(d) = (s)->val[k]`、`(d)->val[k] = *(s)`；是实际执行的宿主体，不是合同。宏启用既有 `QCP_XC_ALIASCHECK`。`*.proto.h` 只有对应原型；正式合同必须来自统一库 v1.6.1。`xc.tuple_providers` 记录 get/set 的使用，实际 provider 名称如上。
+
+拒绝：volatile、static/extern/thread-local、多个声明符、非普通块局部；非 vzip 初始化；不是直接块语句的使用、条件求值/sizeof 下的投影、嵌套写入；对 tuple 或分量取地址、数组衰变、整体复制/传参/返回、其他整体赋值；下标不是 0/1 字面量；源位置无法核对；用户在输入里重定义受支持的 intrinsic。原 BRIEF 的“只赋值一次”在监督者 MSG-02-ctool 中已明确扩大为允许 c17 的分量更新与自源整 tuple lane load；其他整体赋值仍拒绝。按 AST 声明身份追踪引用，嵌套同名局部互不混淆。
+
+原生头文件的 `vst1_u32`、`vst1_lane_u32`、`vld1_lane_u32` 宏实参用 clang spelling location 核对，按同一源区间去重，不编辑系统头或其临时对象。R52 活跃时，X-C 在处理逻辑 intrinsic 调用后跳过宏内部的实现语句，防止把编译器头文件的 `__ret` 当作 kernel 局部。预处理 shim 路径也受支持。再运行工具时，已经生成的指针调用不再触发 R52。
+
+语义依据：[ACLE Vector array data types](https://arm-software.github.io/acle/main/acle.html#vector-array-data-types) 规定 tuple 是包含 `val` 数组的结构，元素是对应向量类型。因此 `.val[k]` 是第 k 个向量子对象；读取是值复制，赋值只更新该子对象。统一库 v1.6.1 以 `unsigned int s[4]` 表示本类型，两个分量对应 cell 0–1 和 2–3。get/set provider 负责保持该表示对应关系。临时只在原直接块语句之前引入，不跨控制流；右侧所有读取先于写回，tuple 无地址逃逸及整体传递，因此同分量读写保持原有可观察效果。此依据不依赖将 ACLE tuple 指针强制解释为另一种对象。
+
+验收入口：`python3 check_v119.py --jobs 32 --run-dir <空目录>`。检查固定工具/库文件 SHA256、35 RVV + 40 NEON + E1 冻结输入的逐字节回归、规则夹具、变异、c11/c17 O0/O2 QEMU 差分。新差分逐 cell 比较完整输出缓冲区，包含未改写槽。`--only` 是部分运行，状态不得 rc=0。历史 R48 的三项内存实验正例按当前政策不执行，普通数组正例及拒绝/开关/不适用夹具均执行。正式结果和边界见 `../REPORT-v119.md`。
+
+## v1.20：R53 整数实参 floor 的整数结果
+
+来源：c09/c10 原版 NEON 的 QCP-019。版本 `rvv_ptr_lower 1.20.0`，基线为冻结 v1.19；配置 `enable_r53` 缺省开启，所有 ISA 在最初 AST 解析后执行，先于宏展开和其他规范化。
+
+仅处理标准库 `floor(E)`：AST 的被调声明必须来自配置所钉住 libc include 目录中的 `math.h`，签名为 `double(double)`、无函数体；同名的用户声明、定义（即使出现在调用后面）、函数指针和宏均拒绝。不会凭名称或 `BuiltinAttr` 推定身份。预处理输入失去系统头身份时也拒绝，消费者应对冻结原版先执行 R53，再进行证明用预处理。
+
+在参数的隐式整数到 double 转换之前检查 E 的整数类型，保留源码里的显式转换；支持普通 C 整数、typedef、enum 和 `_Bool`。扩展的 `__int128`、`_BitInt` 不在本版支持范围。调用到外层的路径只能经过括号，随后必须立即有隐式或显式的整数转换（包括 `_Bool`）。浮点实参、浮点返回/存储、弃值、先参与浮点算术或额外浮点 cast 的情况均以 R53 拒绝。只替换调用本身为 `qcp_floor_i64((long long)(E))`，外层转换和 E 的求值位置保持，E 恰好求值一次；不提升到条件或循环之外。输入占用 provider 标识符时拒绝。
+
+生成物：源码附加不带合同的 `long long (qcp_floor_i64)(long long x);` 声明；`qcp_floor_i64.proto.h` 仅声明；`qcp_floor_i64_host.h` 提供宿主宏 `((long long)floor((double)(x)))`。声明的函数名加括号，使同一生成源码可以在包含宿主函数式宏后编译。差分 harness 必须 include 实际生成的宿主头（若另有向量包装头也须 include），执行真实的 wrapper/copy 体，不重定义它们。正式 QCP 合同只取统一 common 库；本工具不编写合同、Require 或公理。
+
+语义依据：[WG14 N1570](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf) §6.3.1.4、§7.12.9.2。在本工具固定的 binary64 double 环境，数学整数 E 满足 |E| ≤ 2^53 时转换精确；floor 对整数值 double 返回自身；在目标整数可表示且原转换有定义时，转回得到 E。统一 provider 的范围是更保守的 |x| ≤ 2^53−1，由其库合同的 Require 显式承担，工具不证明此条件。范围外不是一概 UB：若原 double→整数超出目标类型的可表示范围，则原程序有 UB；若仍有定义，也不据此承诺本规则在合同外等价。
+
+特别是 unsigned 64 位 E：消费者必须先证明**原 E** 在精确整数范围内并可无损转为 long long，再应用 provider 合同；仅验证 cast 后的 x 落在范围内不足以排除无符号到有符号转换后的折返值。原目标转换的可表示性也须保留为源程序前提。c09/c10 的已有行数条件 C-005 可供消费者完成这些义务；本交付不宣称已经完成消费者的整核证明。
+
+验收入口：`python3 check_v120.py --jobs 32 --run-dir <空目录>`。逐字节回归比较冻结 v1.19，仅扣除版本串；只允许含本形态的输入变化。主套件保留既有 R52 等夹具（沿用不执行三项历史 R48 内存实验的政策），新增 R53 正负例、宿主 O0/O2 比较与变异。c09/c10 各在 O0/O2 下跑完整 256-cell 输出差分，覆盖 7 行与 252 行批次边界、向量与尾部通道边界、三种 stride 和输入模式。`--only` 始终记录 partial=true 并返回非零；正式结果见 `../REPORT-v120.md`。
+
+原生 NEON X-C 对 c09/c10 另有既存 R31 宏赋值限制，v1.19 与本版均拒绝该路径；本轮完整 kernel 差分使用默认 NEON 规范化路径，未生成向量 copy/provider，实际执行原 intrinsic。证明消费者按“原版先 R53，再预处理进入 X-C”的顺序使用，不将丢失系统头来源的预处理 floor 调用冒认成标准库。额外的 QCP 前端门禁使用工具实际生成的源码，只验证新调用的类型与符号执行，合同来自钉住的统一 common 开发库。
+
+## v1.21：R53 按实参整数类型的符号性选择 provider
+
+本节取代 v1.20 关于“全部转成 long long”的说明。监督者 MSG-02-ctool2 指出 unsigned64→signed64 会触发 QCP-017；旧版仅做符号执行、未编译生成 goal 的前端门禁不足以排除此问题。v1.20 作为历史交付保留，新执行器版本为 `rvv_ptr_lower 1.21.0`。
+
+R53 的标准库身份、整数实参、立即整数转换、宏/同名函数拒绝和单次求值限制保持。仅按 E 在参数转换之前的 AST 类型选择：
+
+| E 类型 | 替换调用 | 宿主实现 |
+|---|---|---|
+| 有符号整数 | `qcp_floor_i64((long long)(E))` | `(long long)floor((double)x)` |
+| 无符号整数（包括 `_Bool`） | `qcp_floor_u64((unsigned long long)(E))` | `(unsigned long long)floor((double)x)` |
+
+整数 typedef 使用 clang 的 canonical 类型；不看赋值目标的符号性，也不剥掉 E 中原有的显式转换。普通 char、enum 的符号性随目标与编译选项变化：工具在临时诊断单元内，将该调用替换为 `__builtin_choose_expr(((__typeof__(E))-1) < ((__typeof__(E))0), 0LL, 0ULL)`，读取 clang 所选择表达式的 AST 类型。typeof 的 E 不求值；诊断源码不进入生成物，原 E 的运行时求值和外层转换保持。无法确认则拒绝。夹具覆盖显式 `-fsigned-char`、`-funsigned-char` 及有符号/无符号枚举。
+
+只为实际用到的 provider 生成声明和 `qcp_floor_{i64,u64}.proto.h`、`qcp_floor_{i64,u64}_host.h`，其中没有合同。保留标准库 floor 的系统头身份检查，两个 provider 名称和宏均做冲突拒绝。事件记录源类型、目标类型、选择的 provider 与范围义务；无符号表达式绝不新增到有符号 provider 参数的转换。原目标转换原样保留，其定义性和 QCP 支持情况仍由调用方处理。
+
+两个合同均从统一 common v1.6.5 引用：i64 范围为 `-(2^53-1) <= x <= 2^53-1`，u64 范围为 `x <= 2^53-1`，非负性由参数类型提供。宿主宏实际执行上述 floor 与整数转换；本工具不编写或改变 provider 合同。对所支持的标准整数宽度，同符号的 64 位参数转换保留 E；范围内 integer→binary64 精确，floor 保持整数值，返回原整数。原目标的 double→整数越界可能是 UB；不承诺合同范围外等价。
+
+验收入口改为 `python3 check_v121.py --jobs 32 --run-dir <空目录>`：完整历史夹具、五种 signed/unsigned 宽度、bool/char/enum、边界值、两种强制 char 配置和 provider 分流变异；与冻结 v1.20 的 114 输入逐字节回归；c09/c10 默认 NEON 输出必须只调用 u64 provider，并重新跑 O0/O2 QEMU 全缓冲区差分。前端门禁以工具实际输出同时测试 size_t（unsigned long long）、native unsigned long、有符号 long long，在 common 的 CHAR/UCHAR 两种配置下运行 QCP，冷编译共享依赖并编译新生成的 Coq goal。另将 unsigned 参数改回旧 i64 路径，要求负对照被拒绝，不能只看“Successfully finished symbolic execution”。这是调用接口和目标类型验收，不是整核 VC 证明。
+
+原生 NEON X-C 的既存 R31 限制及“先原生 R53、再证明用预处理/X-C”的消费者顺序保持；默认 NEON 结果用于真实 kernel 差分。所有新代码、合同依赖、基线和工具链均钉住 SHA256；仅复制工具目录后从异地副本完整重跑。`--only` 保持 partial=true、非零退出；正式结论见 `../REPORT-v121.md`。
+
+## v1.22：R54–R57（W41，2026-11-13；E2 的 w33/w35/w36 请求）
+
+版本串 `rvv_ptr_lower 1.22.0`，基线是仓库 v1.21.0。`config.json`、`config-neon-xc.json` 不改（新开关用 `cfg.get(..., True)`，缺省开启）。**不改变任何原先被接受输入的输出**：新规则只在原先被拒绝的形态上起作用（见"不变性"）。规则表：
+
+| 规则 | 适用条件 | 改写 | 语义依据 | 拒绝／不动 |
+|---|---|---|---|---|
+| R54（`--isa hvx`；R37 及向量 load 的扩展；无开关） | `*((VT *)p)` 作向量读，或 `*((VT *)p) = v;` 作向量写，VT 是 `HVX_Vector`/`HVX_UVector`，`p` 指向 `uint32_t`/`int32_t`/`int`/`float`（脱糖后 `unsigned int`/`int`/`float`；写 `unsigned int *` 这种带空格的拼写不支持，同 `unsigned char *`） | 与原有字符类 pointee 同形：`qcp_p_load_<VT>_<元素拼写>(p)`、`qcp_p_store_<VT>_<元素拼写>(p, &v)`；元素拼写取指针类型里写的名字（`uint32_t`、`int32_t`、`int`、`float`），原型用脱糖类型（`unsigned int *`、`int *`、`float *`） | 一次 `HVX_UVector`/`HVX_Vector` 访问就是对 `p` 起的 128 字节的一次向量 load/store（vmemu/vmem），与 `p` 的静态元素类型无关；小端下 32 个 32 位元素的 lane 顺序即内存字节顺序，所以以元素类型命名只是让统一库合同选用相应的内存谓词（`UIntArray`/`IntArray`/`FloatArray`）。工具只改写调用形式，不写合同；库里必须有同名合同（见 REQUEST-INTRINSIC H1）。严格别名在证明层面不起作用（QCP 的存储是字节/cell 模型），原 XNNPACK 代码本来就这样写 | 其他 pointee（16 位、64 位、`double`、指向指针）、指向 const 的写、地址里有副作用或向量代码：仍以 `VECEXPR` 拒绝，与原有字符类相同 |
+| R55（非 `--preprocessed`；`enable_r55`） | 主文件里 `#define M(x) x`（或 `M(x) ( x )`，单参数，主文件里唯一一次 `#define`，没有 `#undef`，一行内无注释），且 `clang -E -dM` 的最终宏表里仍是同一定义；语句 `v = M(v);`（也可是不带花括号的 `if/else/while/do/for` 的体；整条语句从 `v` 起直接写在主文件，不来自别的宏），AST 为 `v = v`，`v` 是同一个 `VarDecl`/`ParmVarDecl`，非 volatile，类型不是 struct/union/数组；标记 `v`、`M`、括号的文本形态必须是 `v\s*=\s*M\s*\(\s*v\s*\)\s*;` | 整条语句换成 `; /* R55 removed: <原语句文本> */`（空语句，控制流位置不变） | C11 6.10.3：宏替换是纯文本替换，展开后是 `v = v;`。6.5.16.1p2/p3：简单赋值把右操作数的值存入左对象；两边是同一个非 volatile 对象、同一类型，所存的值就是刚读到的值，对象没有变化；两个操作数之间没有其他求值，无副作用，所以整条语句不可观察。若 `v` 此时不确定（未初始化的自动变量），原语句读它本来是 UB，删除只是精化。struct/union 因为填充字节的赋值语义而排除 | 不同变量、右端不是裸变量（`ID(v + 0)`、`ID((v))`）、volatile、聚合类型、宏体不是恒等（`((x)+0)`）、宏有多处定义或 `#undef`、语句来自另一个宏的展开、无 `v = v;` 的宏：都不动（不报错，由后面的规则决定，行为同 v1.21） |
+| R56（非 `--preprocessed`；`enable_r56`；排在 R12/R39/R40 之后） | 主文件里 `#define A(p1, …, pn) F(p1, …, pn)`：恰一次 `#define`、无 `#undef`、一行内无注释、形参互异且非可变参数；宏体是 `F(` 实参列表 `)`，实参列表恰是形参按原顺序各出现一次，没有常量实参、转换、嵌套调用、`#`/`##`；`F` 是普通标识符而非关键字（`sizeof` 等），在最终宏表里**不是宏**（对象式也不是），并且在 AST 里是已声明的函数；`A` 在主文件的每个代码位置（不在注释、字符串、预处理行里）都写成 `A(` 且位于 `#define` 之后、实参个数等于形参个数 | 每个使用点只把标识符 `A` 换成 `F`，括号和实参原样；`#define` 保持原样 | C11 6.10.3：`A(e1,…,en)` 展开为 `F(e1',…,en')`（`ei'` 是实参的完全宏展开），重扫描后因 `F` 不是宏而不再变化；直接写 `F(e1,…,en)` 时实参同样先完全宏展开。两者逐 token 相同。工具再做一次自检：改写前后主文件全部顶层声明的 AST 签名（节点种类、运算符、名字、类型、字面量值、转换、被引用声明；去掉位置和 `__FILE__` 路径）必须逐项相同，否则 `INTERNAL` 拒绝 | 任一使用点不是 `A(` 形态、使用在定义之前、`F` 是宏／函数指针变量／未声明、形参重排、重复、常量实参、转换、`#undef`／多处定义：该宏**整个不动**（不报错） |
+| R57（R29 的扩展，随 `enable_r29`，另有 `enable_r57`，x86/NEON） | R29 的语句形态里，顶层赋值的左端不是普通变量而是解引用 `*E`（可经括号、转换），`E` 无副作用：只含变量、整数/字符字面量、转换、成员和下标读取、`+ - * / % << >> < > <= >= == != & \| ^`、一元 `- + ~ ! * &`；没有调用、赋值、自增、`?:`、`&&`、`\|\|`、逗号，任一节点的类型都不是 volatile；整条语句里除这条顶层赋值外没有别的赋值或自增 | 与 R29 对 `x = f(g(..))` 完全相同：把嵌套的纯调用依次提成 `const T qcpv_hN = g(..);` 放在语句之前，原处换成 `qcpv_hN` | C11 6.5.16p3：赋值的两个操作数的值计算彼此无序，存储的副作用在两者之后。`E` 无副作用、不含调用，被提升的是 R29 已有判据下的纯调用（不写存储、不改状态；读取允许），所以把它们挪到语句之前求值，既不改变 `E` 的值，也不改变被读存储的内容；存储仍在所有值计算之后；每个提升的调用在原程序里被无条件求值恰好一次（路径上无 `?:`/`&&`/`\|\|`/逗号/`sizeof`，R29 原判据）。`*p++ = …` 先由 R23 化为 `*p = …; p += 1;` 再进入本规则 | 下标目标 `p[i] = …`、复合赋值 `*p += …`、`E` 里有调用、赋值、自增、volatile、`?:`：仍按 R29 拒绝；其余 R29 条件（嵌套调用必须纯、不在 `?:` 下、至多一个外层非纯调用）不变 |
+
+- **R55/R56 的位置：** `normalize` 之前，R39 之后；`R56` 先于 `R55`，两者之后各重新解析一次。R56 另有 AST 签名自检（见表）。事件记在 `rewrites` 里：R56 每个使用点一条（`original` 是宏名，`rewritten` 是函数名）；R55 每条被删语句一条。
+- **R55/R56 不报错的原因：** 这两条只在形态完全吻合时起作用，其余一律不动，所以对没有这类宏的输入（包括所有已批准包）输出逐字节不变；不吻合的用法仍由后面的规则（X-C 的 R31、HVX 的 MACRO 等）按 v1.21 的方式拒绝。
+- **R55 的 X-C 交互：** v1.21 里 `vacc = xnn_pre_store_impl(vacc);` 在 R31 报 `assignment text … is not 'vacc ='`；删除之后 R31/R32 看到的是空语句。
+- **R56 的 X-C/HVX 交互：** 原来 X-C 把 `xnn_load_impl(i0)` 当成宏 intrinsic（`qcpo_xnn_load_impl`，形参类型错成 `int`），HVX 报 `MACRO: call through macro … which is not a trivial HVX forwarding macro`；改写后它们是对头文件 `static inline` 函数的普通调用（`qcpo_xnn_loadu_s8` 等；按规定要证明函数体或进统一库），HVX 走 `qcp_p_<函数名>`。
+- **不变性：** 逐字节回归见 `work/REPORT.md`：对 158 个已记录输入（35 RVV + 40 NEON 的 v1.21 冻结输入、E1 的 A-neon/Bopt-rvv、w01/w06–w10 及其它 E2/E3 包的 `impl/` 原版，含 NEON X-C 与 c11 预处理单元）用 v1.21.0 与本版各跑一次，全部文件逐字节相同（仅扣除版本串），唯一的变化是 w36 的 `x24-transposec-4x4-ssse3.c`（v1.21.0 以 R29 拒绝，本版接受）。
+- **测试：** `rule_tests_v122.py`：R54 正例 1 + 拒绝 8；R55 正例 3（x86/NEON/RVV）+ 开关 1 + HVX 联合 1 + 不动 9；R56 正例 3 + 开关 2 + 不动 16；R57 正例 2（含 R23 联动，宿主 gcc 执行原程序与降级程序比较）+ 开关 1 + 拒绝 9。旧夹具 R37 的"int 指针存储被拒绝"改为 int16 指针（`int32_t`/`int`/`float` 现在被接受，见 R54）。变异检查 `scripts/mutants.py`：24 个变异全部被夹具抓住（`work/REPORT.md`）。
+- **w35 T3（嵌套作用域同名局部的 α 改名）：** v1.22 未做；用户 2026-11-15 批准后作为 R59 在 v1.23 实现，见末尾 v1.23 节。
+### R58：do-while → `while (1)`/`break`（opt-in，用户 2026-11-14 批准；来源 w34 T1）
+
+| 规则 | 适用条件 | 改写 | 语义依据 | 拒绝 |
+|---|---|---|---|---|
+| R58（`--do-while-normalise`，即 `cfg["enable_r58"]`；**缺省关闭**；在 `normalize`（R15/R16/R36）之后、R28 之前；非预处理与预处理输入都可） | `do { S } while (C);`：`S` 是复合语句；没有 `continue` 绑定到该循环（嵌套的 for/while/do 里的 `continue` 属于内层，switch 不捕获 `continue`，故 switch 里的算数）；`C` 没有赋值/自增（R15/R16 已经把 `--n`、`n--` 这类移到了体尾；其余的由 `NORMCOND` 在更早处拒绝）；`do`、`while (C);` 是普通文本，`do` 与 `{` 之间、`}` 与 `while` 之间没有注释；`C` 不含 `//` 注释；`S` 顶层声明的名字（变量、typedef、函数、枚举常量、标号）不出现在 `C` 的标识符里 | `while (1) { S if (!(C)) break; }`：`do` 换成 `while (1) `，在体的收尾 `}` 前插入 `if (!(C)) break;`，删去 `while (C);` | C11 6.8.5.2：`do` 的体先执行，每次体执行完之后求值 `C`，为 0 即离开；6.8.5.1/6.8.6.3：`while (1)` 永不因控制表达式离开，`break` 结束最内层循环。新形式在每次体（的正常出口，即 `S` 执行完毕）之后求值 `C` 一次，为 0 就 `break`，等价于原来的"控制表达式为 0 则离开"；`C` 的求值（含调用）发生在同一程序点、同一次数。`S` 里的 `break` 在两种形式里都结束同一循环；`goto` 进出循环的目标不变。**`continue` 排除**：原版里它跳到 `C` 的求值，新版里它跳回循环头、跳过 `if`，含义改变。**捕获检查**：原版 `C` 在 `S` 的作用域之外，新版放进了 `S` 的块里，所以 `S` 顶层声明的名字若出现在 `C` 里，会被重新绑定到体内的同名变量（嵌套块里的声明包围不了 `if`，不影响）。这是保守的名字检查（成员名同名也拒绝） | `continue`（含 switch 内的）、体不是块、条件含 `//`、`do`/`while` 周围有注释、`C` 的名字被体顶层声明捕获（`R58`）；条件有赋值/自增（`NORMCOND`）；循环来自宏展开（`MACRO`） |
+
+- **为什么 opt-in：** 工具缺省输出里 do-while 保持不变，历史包的输出逐字节不变。只有消费者显式传 `--do-while-normalise`（`check.py` 要把这个参数写进命令行和 ledger）才改写；`config.json` 不改。
+- **用途与证据：** QCP 2.1.4 在 do-while 附近的符号执行有段错误（QCP-006 类；W08 pK6、w26 的 `bh` 循环、w34 的 HVX 行循环）。`scripts/qcp_repro.py`：W08 `pK6.c` 与按 w26 形态写的最小例，原 do-while 形式 QCP 段错误（SIGSEGV），经本规则后在 `while (1)` 前写循环头不变式，QCP 到 `Successfully finished symbolic execution`（rc=0）。w34 的 HVX 目标经本规则得到 `rows -= 1; … if (!(rows != 0)) break;`，与请求里手写的 `out36` 形态一致（请求记录该手写形态 QCP 通过）。注意：不变式的位置由 do-while 的"体后"变成 `while (1)` 的"循环头"，这是消费者的注解步骤，不是工具的输出。
+- w35 T3：见 v1.23 的 R59。
+
+- **测试（R58）：** 正例 5（x86/NEON/RVV/HVX、体内局部名未被条件提及，宿主 gcc 执行原程序与改写程序比较）、缺省关闭 1、拒绝 8；变异 5 个。
+
+## v1.23：R59 局部变量遮蔽的 α 改名（opt-in，2026-11-15；来源 w35 T3，用户批准）
+
+版本串 `rvv_ptr_lower 1.23.0`，基线是仓库 v1.22.0（含 R54–R58）。`config.json`、`config-neon-xc.json` 不改；命令行开关 `--alpha-rename-shadowed`（即 `cfg["enable_r59"]`），**缺省关闭**，所以缺省输出与 v1.22.0 逐字节相同。
+
+| 规则 | 适用条件 | 改写 | 语义依据 | 拒绝（`R59`，整个输入被拒） |
+|---|---|---|---|---|
+| R59（`--alpha-rename-shadowed`；在 R56/R55 之后、R41/R20 之前；非预处理与预处理输入都可） | 主文件里某个函数的块作用域（复合语句或 `for` 头）内声明了局部变量 D，而在 D 声明处，同一函数的外层作用域里已有同名的局部变量或形参 O 可见（作用域用 clang AST 逐个复合语句/`for` 维护，声明在其声明符之后才进入作用域；函数外的全局、类型名、函数名不算） | 把 D 的声明名和 AST 里指向 D 的**全部** `DeclRefExpr` 的标识符换成 `<name>__s<depth>`（depth = 声明所在的嵌套层数，函数体为 1）；若该名字已在程序里出现（主文件所有标识符以及 AST 里的所有声明名）或已被前面的改名占用，就在末尾加 `_` 直到唯一；外层的 O 以及 D 声明之前对 O 的使用一字不动 | 纯词法的 α 改名。每个标识符的绑定由 clang 决定：D 的使用点就是引用 D 的 `DeclRefExpr`，D 的作用域内没有别的东西能引用到 D（块作用域，C11 6.2.1）；新名字在整个程序里没有出现过，所以不会捕获或被捕获，也不改变任何其他声明的可见性（O 在 D 作用域里本来就被遮蔽，改名后只是不再被遮蔽，D 声明前对 O 的使用本来就绑定到 O）。变量的类型、初始化、求值顺序、存储期和地址都不变，故程序行为不变。工具另做两道自检：(1) D 的作用域区间（从 D 的声明名到所在复合语句/`for` 的末尾）内所有拼写为该名字的 token（去掉注释、字符串、预处理行）都必须是已改的位置，否则拒绝（成员名、`asm` 命名操作数、`typeof` 里的使用等无法分类的情形）；(2) 改写后重新解析，全部顶层声明的 AST 签名（局部变量与形参按声明顺序编号而不是按名字）必须与改写前逐项相同，否则 `INTERNAL`——即每个使用点仍绑定到同一个声明 | D 或 O 的声明、或 D 的任一使用不是主文件的普通文本（宏展开里、宏实参里、其他文件里）；D 或 O 是 `static`/`extern`；D 被取地址（`&D`）或是数组类型；该函数里有标号或 `goto`；D 的作用域里有无法归类的同名 token |
+
+- **动机：** QCP 按源码里的变量名给局部变量的内存格命名（`&("i0")`）。内层块重声明同名局部后，外层的格仍在 VC 左端，却无法在内层的 Assert 里再被命名；QCP 的逻辑不是仿射的，这些格丢不掉，VC 左端比右端多出 1–11 个格而无法证明（w35 在 RVV 目标上复现；x86 原版和上游 HVX 模板实例化都有同样的嵌套重声明，`impl/` 与 `targets/` 不能改）。E1 c05 曾用用户签字的人工补丁解决（首组 11 个名字加 `first_`），本规则把它做成机械规则。
+- **证据（w35 的真实输入）：** x86 `s8-maxpool-9p-minmax-sse41-u16.c`、`u8-maxpool-9p-minmax-sse2-u16.c` 与 HVX 目标 `s8-/u8-maxpool-9p-minmax-hvx-u128.c`：各 83 处改名（`i0..i8`、`o`、`c` 共 11 个名字的声明与使用，后续遍的 `__s4`），无拒绝（先经 R56/R55，所以宏别名和恒等宏已不在）。VC 平衡：按 x86 源的作用域结构写的标量骨架（`scripts/mkskel.py`；名字、嵌套、`i1..i8` 的 R48 形态与原版一致，向量操作和指针表读取略去），QCP 符号执行后，w35 的 `vc_shape2.py`：不改名时 9 条 VC 的左端比右端多 11 个格（`L11 R0`）、另一条 `L21 R288`；改名后 63 条蕴含全部平衡（`L=R`）。这是骨架上的证据，不是完整 x86 kernel 的 QCP 运行（w35 目前没有 x86 的整核注解单元）。
+- **限制：** 凡是使用点在宏展开或宏实参里的都拒绝。NEON 的 `vld1q_f32(i0)` 在 clang 的 `arm_neon.h` 里是宏，所以 R59 对 NEON 的 maxpool（E1 c05，w05 的 f32-maxpool）拒绝（c05 仍用其签字补丁）。若需要，可在用户裁定后放宽为"宏实参里单纯的名字 token 允许改名"（AST 签名自检会拦住字符串化等改变值的情形）；本版按监督者要求不放宽。
+- **测试（R59）：** `rule_tests_v122.py`：正例 5（x86/NEON/RVV/HVX/预处理单元；嵌套块、`for` 头、三层、同级块、形参被遮蔽、名字冲突，宿主 gcc 执行原程序与改写程序比较）、缺省关闭 1、不改动 1（同级块同名、局部遮蔽全局）、拒绝 10（宏实参使用、宏体使用、宏声明、static 遮蔽、被遮蔽的 static、取地址、数组、成员名、typeof、标号）；变异 12 个，全部被抓住。
+
+## v1.23.1：R59 的比较器修复（T7）与 R60（T8）（2026-11-16；来源 w35）
+
+版本串 `rvv_ptr_lower 1.23.1`，基线是仓库 v1.23.0。`config.json`、`config-neon-xc.json` 不改；新开关 `--brace-case-body`（`cfg["enable_r60"]`）缺省关闭，T7 的修复不改变任何缺省输出，所以缺省下与 v1.23.0 逐字节相同。
+
+**T7（R59 的缺陷）：** 主文件含匿名 struct/union 时，`R59 changed the binding structure` 的 `INTERNAL` 误报。原因：AST 里匿名类型的类型名带着被解析文件的路径和位置（`struct (unnamed struct at <path>/pre.c:2:17)`、`struct params::(unnamed at <path>:2:17)`），原文件与改写后重新解析的副本（`pre.r59.c`）的路径不同，改名还会移动同一行里后面的列。修复：`ast_binding_signature`（以及同样依赖类型名的 `ast_signature`，R56 的自检）把形如 `(unnamed [struct|union|enum] at …)`、`(anonymous … at …)` 的拼写按**出现顺序**编号成 `(anonymous <kind> #N)`；比较仍逐项进行，不放宽其他任何字段（节点种类、运算符、名字（局部变量按声明顺序编号）、类型、值、转换、被引用声明）。不同的匿名类型仍然得到不同的编号，所以把两个匿名类型对调会被发现。
+
+| 规则 | 适用条件 | 改写 | 语义依据 | 拒绝（`R60`） |
+|---|---|---|---|---|
+| R60（`--brace-case-body`；在 R59 之后、R23 之前；非预处理与预处理输入都可） | `case N:` 或 `default:` 标号的子语句（标号后的那一条语句）是表达式语句（AST 节点不是 `…Stmt`，如 `*d++ = *input++;`） | 只把这一条语句包进花括号：`case 3: { *d++ = *input++; }`；其后的语句、`__attribute__((fallthrough))`、下一个标号一字不动 | C11 6.8.1：标号语句的子语句只有一条语句；6.8.2：复合语句里的单条语句与单独出现时语义相同（块里没有声明，不引入新标识符，作用域不变）；switch 的控制转移只看标号位置，直通（fall-through）靠后续语句顺序，不受影响。动机：R23 只改写复合语句的直接子语句，标号子语句位置的 `*p++` 它拒绝（`xnn_load_tail_safe_*` 的 15 路直通 switch）。工具自检：改写前后全部顶层声明的 AST 签名逐项相同，其中"case/default 的单一子语句是只含一条表达式的复合语句"按该表达式比较，否则 `INTERNAL` | 标号后直接是声明（clang 接受为扩展，这里拒绝）；子语句不是普通主文件文本（来自宏）；子语句不紧跟标号冒号。其他子语句（复合语句、`break`、`return`、`if`、再一个标号、带属性的语句等）不动，也不报错 |
+
+- **R60 与 R23 的交互：** 包住以后，R23/R23b 把 `{ *d++ = *input++; }` 改写成 `{ *d = *input; d += 1; input += 1; }`（w35 的 `t8.c`：6 处 R60，R23 随后改写，`*d++` 不再出现，直通属性保留）。
+- **测试（`rule_tests_v122.py`）：** T7：R59 正例 2（含匿名 struct/union、同一行里重命名在匿名类型之前，宿主 gcc 执行原程序与改写程序比较；w35 的 `t7.c` 预处理形式）。R60：正例 5（x86/NEON/RVV/HVX/预处理的 w35 `t8.c`；宿主 gcc 执行 9 个 n 值的 switch 前后比较：直通、`break`、叠放标号、已有花括号、`default`）、缺省关闭 1（R23 照旧拒绝）、无改动 1、拒绝 2（宏来源、标号后的声明）；变异 7 个（匿名类型按原拼写比较、非表达式也包、接受标号后声明、缺省开启、结构自检不展开、只处理第一个标号）全部被抓住。
+
+## v1.23.2：R61 向量变量的自赋值（opt-in，2026-11-16；来源 w35 T10）
+
+版本串 `rvv_ptr_lower 1.23.2`，基线是仓库 v1.23.1。`config.json`、`config-neon-xc.json` 不改；新开关 `--drop-vector-self-assign`（`cfg["enable_r61"]`）缺省关闭，缺省输出与 v1.23.1 逐字节相同。
+
+动机：预处理路径上，kernel 自己的 `#define xnn_pre_store_impl(x) x` 与 `vacc = xnn_pre_store_impl(vacc);` 展开成 `vacc = vacc;`。R55 只在非预处理路径、看得见宏时才能删它；预处理之后宏已不存在，X-C 的 R32 又把向量自赋值作为 `R32: self-assignment of the vector variable` 拒绝。
+
+| 规则 | 适用条件 | 改写 | 语义依据 | 不动 |
+|---|---|---|---|---|
+| R61（`--drop-vector-self-assign`；在 R60 之后、R41/R20 之前；预处理与非预处理输入都可） | 表达式语句 `v = v;`（右端可多一对括号 `v = (v);`），两端是同一个局部变量或形参 `v`（AST 里是同一个 `VarDecl`/`ParmVarDecl`，非 `static`/`extern`），`v` 的类型是按值的向量类型（`is_vec`），**类型上没有任何限定符**（`const`、`volatile`、`restrict`、`_Atomic` 的拼写在 `qualType` 与 `desugaredQualType` 里都不出现），且不是向量元组（struct/union，如 NEON 的 `float32x4x2_t`）；语句是块的直接语句或不带花括号的 `if/else/while/do/for` 的体；整条语句写在主文件普通文本里 | 整条语句换成 `; /* R61 removed: <原语句文本> */`（空语句，控制流位置不变） | C11 6.5.16.1p2：简单赋值把右操作数的值存入左操作数指定的对象。两侧是同一个对象、同一类型，所存的值就是刚读到的值，对象不变；赋值运算符的两个操作数之间没有其他求值，没有副作用。向量类型的值就是其全部 lane，没有填充位，复制不丢信息。`volatile` 的读写是可观察的，`_Atomic` 的读写是原子操作，所以含这些限定符（及 `const`、`restrict`，保守起见）的一律不删。若 `v` 此时不确定（未初始化的自动变量），原语句读它本来是 UB，删除只是精化。元组是 struct，赋值语义涉及成员复制，不在本规则范围 | 限定了的向量变量、元组、标量（`n = n;`）、两个不同变量之间的赋值（那是 R32 的拷贝）、宏展开出来的语句、取地址的间接 `*p = *p;`：不动，也不报错（之后的规则按原样处理或拒绝） |
+
+- **与 R55 的关系：** R55 在非预处理路径上能删"恒等宏的自赋值"，对标量也适用；R61 在预处理路径上删同形的向量自赋值。两者独立，可同时开。
+- **证据：** w35 的 x86 预处理单元（`x86pre/{s8,u8}/pre.c`，带 `--alpha-rename-shadowed --brace-case-body`）：不加 `--drop-vector-self-assign` 时 `R32: self-assignment of the vector variable vacc`；加上之后各删 4 处 `vacc = vacc;`，工具 rc=0（s8 366 条、u8 367 条改写）。
+- **测试（`rule_tests_v122.py`）：** 正例 2（x86 X-C 非预处理：块语句、括号形式、`if/else`、`while`、`for`、`do` 的无花括号体，宿主 gcc 执行原程序与降级程序比较；预处理单元（关 X-C）里的 `vacc = vacc;`）、缺省关闭 1（仍被 R32 拒绝）、不动 4（volatile 向量（预处理，关 X-C）、NEON 向量元组、宏展开的自赋值、标量 `n = n;` 与不同向量间的拷贝）；变异 6 个（volatile 也删、元组也删、宏语句也删、标量也删、不处理无花括号体、缺省开启）全部被抓住。
+
+## v1.23.3：R62–R64 QCP 解析不了的 GNU 属性（opt-in，2026-11-17；来源 w35 T11）
+
+版本串 `rvv_ptr_lower 1.23.3`，基线是仓库 v1.23.2。`config.json`、`config-neon-xc.json` 不改；三个开关各自独立，缺省全部关闭，缺省输出与 v1.23.2 逐字节相同。动机：QCP 2.1.4 的前端解析不了预处理后的 x86 maxpool 单元里的三种 GNU 属性写法（w35 `scratch/inl_try.py`：去掉属性后同一文本可以解析，`static inline` 本身可以）。
+
+| 规则 | 适用条件 | 改写 | 语义依据 | 拒绝（`R62`/`R63`/`R64`） |
+|---|---|---|---|---|
+| R62（`--drop-always-inline`；预处理与非预处理都可） | 主文件里有函数体的函数，其**自身**声明里（不是从前一个原型继承的）带 `AlwaysInlineAttr`，文本是 `__attribute__((__always_inline__))` 或 `always_inline`（括号内外的空白任意）、且是该 `__attribute__((...))` 里唯一的属性 | 删去整个 `__attribute__((...))`（及其后的一个空白，避免双空格）；`inline`/`static` 关键字和其他属性不动 | `always_inline` 只要求编译器内联，C 抽象机的行为不依赖它：函数体、链接性、可调用性都不变；删除后编译器可以自行决定是否内联，可观察行为相同 | 属性与别的属性在同一个列表里；属性来自宏展开 |
+| R63（`--drop-fallthrough-attr`） | `AttributedStmt`，只带一个 `FallThroughAttr`，子语句是空语句，文本是 `__attribute__((fallthrough));`、`__attribute__((__fallthrough__));` 或 `[[fallthrough]];` | 整条换成空语句 `;`（保持它作为 `case` 之间的语句，也避免标号后没有语句） | 直通属性只是向编译器声明"这里是故意直通"，抑制 `-Wimplicit-fallthrough`；控制流本来就由语句顺序决定，空语句不改变它。`[[fallthrough]]` 在 C23 里也是"空语句加属性"，没有其他语义 | 属性语句的形状不是"唯一的 fallthrough 属性加空语句"；来自宏展开；拼写不在上面三种里 |
+| R64（`--local-aligned-sidefile`） | 函数体内的自动存储局部**数组**变量（非 `static`/`extern`）带自身的 `AlignedAttr`，实参是常量 2 的幂，文本是 `__attribute__((aligned(N)))`（或 `__aligned__`，位置在类型前或声明符后），且是该属性列表里唯一的属性 | 删去该属性，原处留注释 `/* R64: aligned(N) recorded in alignments.json */`；同时把 `{function, variable, type, alignment, line}` 按出现顺序写进输出目录的 `<stem>.alignments.json`（只要开了开关就写，没有记录时 `alignments` 为空表）；记录的名字是 R64 运行时的最终名字（R59 之后） | **不是纯粹的无损删除**：`aligned(N)` 是编译器对变量地址的保证（`&a % N == 0`），原程序可能依赖它（如要求 16 字节对齐的 `_mm_load_si128`）。删去后该保证不再体现在程序文本里，所以必须由消费者在 side file 的指引下把它变成显式的断言或合同前提（地址 `% N == 0`，来源是编译器兑现的属性）；工具不替消费者写这个断言，也不静默丢掉它。属性不影响数值语义以外的任何东西 | 非数组局部、`static`/`extern` 局部、`_Alignas`、与别的属性同列表、实参不是常量、来自宏展开。全局变量、形参上的对齐属性不处理（也不报错） |
+
+- **结构自检（三条都有）：** 改写后重新解析，全部顶层声明的 AST 签名必须与改写前一致，其中只忽略各自对应的属性节点（`AlwaysInlineAttr`/`FallThroughAttr`（含 `AttributedStmt` 外壳，按空语句比较）/`AlignedAttr`）；其他任何差异报 `INTERNAL`。
+- **继承的属性：** 先写在原型上的 `always_inline`，定义只是继承，R62 不动（原型不是定义，不处理）；原型上的属性仍留在文本里，若 QCP 也解析不了需要另外处理。
+- **w35 的真实输入：** x86 `pre.c`（s8），带 `--alpha-rename-shadowed --brace-case-body --drop-vector-self-assign` 再加三个新开关：R62 31 处、R63 15 处、R64 1 处（`xnn_load_tail_safe_s8` 的 `padded`，16，`pre.alignments.json`），输出里剩下的 4 处 `__attribute__` 都是 typedef 上的（`__vector_size__`、`__aligned__(1)`），不在本请求范围内。
+- **测试（`rule_tests_v122.py`）：** R62：正例 3（x86/NEON/HVX，四种写法含奇怪空白、位置在前、与别的属性并列，宿主 gcc 执行比较）、缺省关闭 1、继承不动 1、拒绝 2（共享列表、宏）；R63：正例 2（三种拼写，宿主 gcc 执行比较；x86/RVV）、缺省关闭 1、拒绝 1（宏）；R64：正例 1（三个局部数组、两个函数、前缀与后缀写法，全局不动，side file 内容逐项核对，宿主 gcc 执行比较）、缺省关闭且不写 side file 1、无记录时写空表 1、拒绝 5（非数组、static、`_Alignas`、共享列表、宏）；三者在预处理单元上联用 1。变异 12 个全部被抓住。
+
+## v1.23.4：R65 `(intptr_t) p + e` → `(uintptr_t) p + e`（opt-in，2026-11-17；来源 w37 T1）
+
+版本串 `rvv_ptr_lower 1.23.4`，基线是仓库 v1.23.3。`config.json`、`config-neon-xc.json` 不改；开关 `--unsigned-intptr-arith`（`cfg["enable_r65"]`）缺省关闭，缺省输出与 v1.23.3 逐字节相同。
+
+动机：x8-packw x86 源有 `weights = (const int8_t*)((intptr_t) weights + nc * kc);`。QCP 2.1.4 对指针到有符号 64 位整数（`long long`）的转换报 `Constant size is too large`（要构造常量 2^64，同 QCP-017 一族），但接受 `(uintptr_t) p`。`scripts/qcp_r65.py`：自包含单元（`intptr_t` 为 `long long`）上，原文 QCP rc=1 `The constant is: 0x010000000000000000`，工具输出 `Successfully finished symbolic execution`。
+
+| 规则 | 适用条件 | 改写 | 语义依据 | 拒绝（`R65`）/不动 |
+|---|---|---|---|---|
+| R65（`--unsigned-intptr-arith`；在 R64 之后、R41/R20 之前；预处理与非预处理都可） | 二元运算 `A + B` 或 `A - B` 的一个操作数是 `(intptr_t) P`：`P` 是指针，转换种类是 `PointerToIntegral`，类型拼写恰为 `intptr_t`；且通常算术转换把它**立即**再转换（`IntegralCast`）为一个无符号整数类型 U，U 与 `intptr_t` 的位宽相同（位宽按目标：x86_64/aarch64/riscv64 为 LP64，`long` 是 64 位；其余目标（hexagon）`long` 是 32 位）；`uintptr_t` 在程序里声明为同宽的无符号整数类型；转换写在主文件普通文本里 | 只把该处的 `(intptr_t)` 换成 `(uintptr_t)`；其余文本不动 | 指针转整数是实现定义的（C11 6.3.2.3p6），GCC 与 clang 都文档化为保持位模式（同宽、不改变位）。因此 `(intptr_t) P` 与 `(uintptr_t) P` 位模式相同（N 位）。把 N 位有符号值转换成同宽的无符号类型 U，是对 2^N 取模，位模式不变；`(uintptr_t) P` 本来就是 N 位无符号，转换成同宽的 U 是恒等。所以两个表达式在 U 里的值相同，和式、差式的值与类型都不变，只是转换来源的类型名变了。位宽相同是必需条件：U 更宽时，有符号值会符号扩展，`(uintptr_t)` 会零扩展，二者不同（夹具里 hexagon 配置下 `unsigned long long` 操作数不改写） | 和式是有符号的（另一操作数是 `int`、`ptrdiff_t`、`unsigned int`、`long long` 等）、被转换的不是指针、转换在比较等其他上下文：不动，不报错。拒绝：`uintptr_t` 未声明、或不是同宽的无符号类型；`(intptr_t)` 来自宏展开；转换文本不是 `(intptr_t)` |
+
+- **为什么不改成 `weights + nc * kc`（同元素类型的指针算术）：** 对 `int8_t` 元素大小确实是 1，但不是等价改写：指针算术在结果越出对象（含越过末尾一格以外）时是未定义行为，而整数算术不是；`size_t` 乘积再加到指针上，还要求与对象边界相关的前提，模型层面就是另一个程序。`(uintptr_t)` 路线保持整数算术不变，只换转换的类型名，是更窄的改写。
+- **结构自检：** 改写后重新解析，全部顶层声明的 AST 签名必须一致，其中 `(unsigned U)(intptr_t) P` 与 `(uintptr_t) P`（含外面可能的同宽整数转换）按同一个"指针转无符号"节点比较，类型比较用脱糖类型（和式的 typedef 外观 `size_t`/`unsigned long` 会随操作数变化）；其他差异报 `INTERNAL`。
+- **真实输入：** w37 `x8-packw-x8c8-gemm-goi-avx2.c`（`--isa x86`）：1 处（`weights = (const int8_t*)((uintptr_t) weights + nc * kc);`），原文已是 `(uintptr_t)` 的 `out = …` 两处不受影响。
+- **测试（`rule_tests_v122.py`）：** 正例 4（x86/NEON/RVV，`+`、`e + (intptr_t) p`、`-`、`unsigned long long` 与 `size_t` 操作数，宿主 gcc 执行比较；预处理单元里 `long long` typedef）、缺省关闭 1、hexagon（ILP32）宽操作数不改写 1、不动 1（int、`ptrdiff_t`、`unsigned int`、`long long`、整数的 `(intptr_t)`、比较）、拒绝 3（`uintptr_t` 未声明、位宽不同、宏）；变异 7 个全部被抓住。
+
+## v1.23.5：R66 `(ptrdiff_t|long long|int64_t) E` → `qcp_conv_u64_s64(E)`（opt-in，2026-11-17；来源 w35 T12）
+
+版本串 `rvv_ptr_lower 1.23.5`，基线是仓库 v1.23.4。`config.json`、`config-neon-xc.json` 不改；开关 `--u64-conv-provider`（`cfg["enable_r66"]`）缺省关闭，缺省输出与 v1.23.4 逐字节相同。
+
+动机：QCP-017。QCP 2.1.4 把 `size_t → ptrdiff_t` 这类 64 位无符号到 64 位有符号的转换翻成 `signed_last_nbits x 64`，要构造常量 2^64，报 `Constant size is too large`，整个单元无法符号执行（maxpool 的 `for (ptrdiff_t k = (ptrdiff_t) kernel_elements - 9; …)`）。库 v1.7.1 的 `common/common_contracts_v171.h` 提供无函数体的合同 `long long qcp_conv_u64_s64(unsigned long long x)`，本规则负责把转换换成对它的调用。**输出文本里不发声明**（合同来自库）；工具内部解析时通过一个只给 clang 用的预包含头声明它（不进入输出）。
+
+| 规则 | 适用条件 | 改写 | 语义依据 | 不动 / 拒绝 |
+|---|---|---|---|---|
+| R66（`--u64-conv-provider`；在 R65 之后、R41/R20 之前；预处理与非预处理都可） | 主文件文本里的**显式**转换 `(T) E`（AST：`CStyleCastExpr`，`IntegralCast`）：`T` 的拼写是 `ptrdiff_t`、`long long`（`long long int`）、`int64_t`、`long`（`long int`）、`ssize_t`、`intptr_t`、`intmax_t` 之一，脱糖后是有符号 `long`/`long long` 且在该目标上为 64 位；`E`（转换前、隐式转换之后的操作数类型）是 64 位无符号整数类型（`size_t`、`uint64_t`、`unsigned long`/`unsigned long long` 在该目标上为 64 位） | `(T)` 换成 `qcp_conv_u64_s64(`，在操作数末尾插入 `)`（括号外的优先级不变；嵌套的匹配转换不重叠） | C11 6.3.1.3p3：无符号值转换为不能表示它的有符号类型时，结果是实现定义的（或产生实现定义的信号）；GCC、clang 与项目的所有目标 ISA 都把结果定义为 E 对 2^64 取模再按二补码解释，这正是合同的 `conv_u64_s64`（库头注释同此，环境前提"二补码目标"，库用真实编译器在 x86-64 与 riscv64/aarch64/hexagon 的 QEMU 上做差分）。E < 2^63 时与原转换相等。位宽取决于目标：x86_64/aarch64/riscv64 的 `long` 是 64 位；hexagon 的 `long` 是 32 位，只有 `long long` 的目标才改写 | **不动（不报错）：** 其他位宽的目标或来源（`(long long) ui` 的 `unsigned int`、`(int) u`）、有符号来源、无符号目标、`(double) u`、其他拼写（自定义 typedef）、**隐式转换**（`ptrdiff_t m = n;`，QCP 对它同样报错，本规则不覆盖，需要时由源码或另一条规则处理）。**拒绝（`R66`）：** 匹配的转换来自宏展开；程序里已经出现 `qcp_conv_u64_s64` 这个名字 |
+
+- **结构自检：** 改写后重新解析（用只给 clang 的预包含头声明提供者），比较全部顶层声明的 AST 签名：`(T) E`（u64→s64）与 `qcp_conv_u64_s64(E)`（实参上的同宽整数转换不计）按同一个节点比较；同宽同符号性的 64 位整数转换（`long` ↔ `long long`）不可见，64 位 `long` 的目标上 `long`/`long long` 的类型拼写视为相同（因为提供者返回 `long long`，而原转换的结果类型是 `ptrdiff_t` = `long`；两者宽度、符号性相同，值域相同）；其他差异报 `INTERNAL`。
+- **重跑自己的输出：** 输出里有未声明的 `qcp_conv_u64_s64` 调用；输入文本含这个名字时，预包含头（只为解析）自动加上，所以对输出再跑一遍工具不会因为未声明而失败（夹具的幂等性检查依赖它）。
+- **证据（`scripts/qcp_r66.py`，`probe/r66/q/`）：** 自包含单元 `ptrdiff_t k = (ptrdiff_t) kernel_elements - 9;`（`size_t` 是 `unsigned long long`、`ptrdiff_t` 是 `long long`）：原文 QCP rc=1，`The constant is: 0x010000000000000000`；工具输出加一个替身合同（`Ensure emp`，只为检验翻译；真正的合同来自库）后 `Successfully finished symbolic execution`。w35 的 x86 预处理单元（`pre.c`，s8，带前面所有开关）：`for (ptrdiff_t k = qcp_conv_u64_s64(kernel_elements) - 9; …)`，输出里没有提供者的声明。
+- **测试（`rule_tests_v122.py`）：** 正例 3（x86/NEON/RVV：多种目标拼写、`size_t`/`uint64_t`/`unsigned long long`/表达式来源，2^63 与 2^64−1 附近的值，宿主 gcc 执行：提供者在宿主上用不带转换的二补码公式定义，比较原程序与改写程序；预处理单元里 `long long` typedef 的 maxpool 形状）、缺省关闭 1、hexagon（ILP32）只改写 `long long` 目标 1、拒绝 2（宏、程序已含提供者名）；变异 7 个全部被抓住。
+
+## v1.23.6：R66 也改写写在宏实参里的转换（opt-in，2026-11-19；来源 w37 T13）
+
+版本串 `rvv_ptr_lower 1.23.6`，基线是仓库 v1.23.5。`config.json`、`config-neon-xc.json` 不改；开关仍是 `--u64-conv-provider`（缺省关闭，缺省输出与 v1.23.5 逐字节相同）。
+
+问题：v1.23.5 的 R66 对"起止位置不是普通主文件文本"的转换一律拒绝，包括手写在宏调用**实参**里的转换（`USE((long long) n)`、`qcpo__mm256_set1_epi64x(r, (int64_t) kc)`）；这类转换的全部文字（类型和操作数）都写在主文件里，只是外面的调用是宏。
+
+| 规则 | 适用条件 | 改写 | 语义依据 | 拒绝（`R66`） |
+|---|---|---|---|---|
+| R66（扩展） | 在 v1.23.5 的 R66 条件之外：转换的起点和终点 token 要么都是普通主文件文本，要么都是**同一次宏调用的实参** token，且拼写位置在主文件里（clang 的 `spellingLoc` 在主文件、`expansionLoc.isMacroArgExpansion`，且两端的 `expansionLoc` 相同）；转换的类型名和操作数之间的文字（`(T)` 之后到终点）括号平衡 | 与 v1.23.5 相同：按**拼写位置**把 `(T)` 换成 `qcp_conv_u64_s64(`，在操作数末尾插入 `)`；宏定义和宏调用的其他部分不动 | 实参在替换到宏体之前先完全宏展开，替换进去的是已展开的实参 token；把实参里的 `(T) E` 写成 `qcp_conv_u64_s64(E)` 只改变实参这一段的 token，宏体怎么用这个实参都不变，值与 v1.23.5 的非宏情形一样（C11 6.3.1.3p3，二补码目标）。若宏体对该实参用了 `#`（字符串化）或 `##`，改写会改变字符串值或标识符，这由结构自检（字符串字面量的值在 AST 签名里）发现并以 `INTERNAL` 拒绝 | 转换的文字来自宏体（`#define SIGNED(x) ((long long) (x))`，或 `#define LL (long long)` 只提供类型）；转换跨宏边界（操作数在宏体里结束，如 `(long long) MAC2(n)` 的 `MAC2` 以体里的 token 结尾；或终点是另一次宏调用的实参 token，如 `(long long) IDM(n)`）；宏建立转换（`CASTOF(long long, n)` 的括号来自宏体）；宏对该实参字符串化（`INTERNAL`） |
+
+- **R29 的配合（顺带修复）：** 改写出的 `qcp_conv_u64_s64(E)` 在嵌套调用里（如 `_mm256_blend_epi32(v0, _mm256_set1_epi64x(qcp_conv_u64_s64(unaligned_load_u64(w1))), 0x0C)`）会被 R29 当作"不纯的被调函数"拒绝；R66 有记录时把 `qcp_conv_u64_s64` 加进 `pure_extra`（合同 `Require emp  Ensure __return == conv_u64_s64(x@pre) && emp` 是纯的）。v1.23.5 对这类嵌套语句会失败；w37 的 x86 源（`x8-packw-x8c8-gemm-goi-avx2.c`）现在 rc=0，32 处转换（64 条事件）。
+- **结构自检** 不变（`(T) E` 与 `qcp_conv_u64_s64(E)` 按同一节点比较，同宽 64 位整数转换不计）。
+- **测试（`rule_tests_v122.py`）：** 正例 3：宏实参里的转换（嵌套宏、多实参、`(int64_t) u * 2`、括号里的操作数，含 `unsigned` 来源保持不变，宿主 gcc 执行比较）、预处理单元里带宏的写法、R66 与 X-C 联用（提供者被识别为纯，宿主 gcc 执行带生成头的降级程序）；拒绝 5（宏体里的转换（原有）、对象式宏提供类型、操作数在宏体里结束、操作数在另一次宏调用里结束、宏建立转换）+ 字符串化 `INTERNAL` 1；变异 4 个新增（只处理普通文本（即回到 v1.23.5）、去掉两端上下文与括号平衡两道防线、不拒绝宏体 token、不把提供者登记为纯）全部被抓住。
+
+## v1.23.7：R17b 预处理单元里的 `_mm*` 被调函数身份（opt-in，2026-11-20；来源 w36 T14）
+
+版本串 `rvv_ptr_lower 1.23.7`，基线是仓库 v1.23.6。`config.json`、`config-neon-xc.json` 不改；开关 `--trust-intrinsic-vocabulary`（`cfg["enable_r17b"]`）缺省关闭，仅 `--isa x86 --preprocessed` 有效，缺省输出与 v1.23.6 逐字节相同（该开关只会把原来的 `STATIC` 拒绝变成接受）。
+
+动机：R17（以及共用同一检查的 R45）把函数内的 `static const` 数组改成自动数组，前提是没有被调函数会保留数组的地址（静态数组的地址在函数返回后仍有效，自动数组的不是）。检查靠"被调的 `_mm*` 是编译器内建或在系统头文件里声明的"来确认。预处理单元（`gcc -E -P`，shim 声明）里 `_mm256_loadu_si256` 的声明没有系统头文件位置，所以 `x64-transposec-4x4-reuse-multi-avx` 的 `static mask_table` 被拒绝（同一源文件非预处理时被接受）。
+
+| 规则 | 适用条件（全部满足） | 效果 | 语义依据 | 仍然拒绝（`STATIC`） |
+|---|---|---|---|---|
+| R17b（`--trust-intrinsic-vocabulary`；x86 预处理） | 数组作为实参传给 `_mm*` 被调函数，且：(a) 单元里该名字只有原型声明，整个单元里没有任何同名函数有函数体；(b) 该名字在 x86 profile 的**系统内在函数头文件**里被声明为函数（工具用 profile 的头文件解析一个空 stub 翻译单元得到这张表，每次运行解析一次），且匹配 ISA 的 `pure_regex`（只读，排除 store/stream/maskmov/prefetch 等）；(c) 系统头文件里的签名在接收数组的每个实参位置是指向 const 的指针，返回类型不是指针，不是可变参数；(d) 单元里的声明形参个数与头文件相同，且在这些位置也是指向 const 的指针 | R17/R45 的这一项检查通过；改写本身仍是 R17/R45 原有的（数组去掉 `static`，浮点数组按 R45 外提）；结果 JSON 里多一个 `r17b_vocabulary_accepted`（被调函数名、实参位置、头文件签名），每次接受都留痕 | 检查的目的只是保证被调函数不保留数组地址。满足 (a)–(d) 的名字就是系统头文件里的那个内在函数（单元里只有它的声明，函数体由合同库给出），内在函数无状态，只通过 const 指针读数组，不返回指针，所以不会保留地址；只靠名字不够（`_mm256_my_ext` 也匹配 `pure_regex`），所以以头文件里真实声明的名字为准，签名也取头文件的。数组在单元里仍然必须是 const | 单元里同名函数有函数体；名字头文件里没有；非 const 的形参（头文件或单元里）；形参个数与头文件不同；`pure_regex` 排除的名字（`_mm_stream_load_si128` 即便带 const 也拒绝）；不是 `_mm*` 的被调函数；其他 R17/R45 的拒绝条件不变 |
+
+- **非预处理路径不受影响**（那里被调函数的系统头文件位置本来就可确认）。
+- **证据：** w36 `x64/dev/avx/unit-avx.i`（`--isa x86 --preprocessed --do-while-normalise --entry xnn_x64_transposec_ukernel__4x4_reuse_multi_avx`）：不加开关 `STATIC: static mask_table passed to _mm256_loadu_si256, which is not a compiler builtin or a function declared in a system intrinsic header`；加开关 85 条改写（R17×1、R31×61、R38×12、R29×8、R58×3），`r17b_vocabulary_accepted` = `[_mm256_loadu_si256, 位置 0, "__m256i (const __m256i_u *)"]`。
+- **测试（`rule_tests_v122.py`）：** 正例 2（预处理、关 X-C 的临时配置：整张表传入、`&tbl[2]` 加转换）、缺省关闭 1、拒绝 7（同名有函数体、头文件里没有的名字、单元里非 const 形参、形参个数不同、store 内在函数收到表、`pure_regex` 排除的 `_mm_stream_load_si128`、非 `_mm*` 被调函数）；变异 7 个（信任有函数体的、不应用 `pure_regex`、信任头文件里没有的名字、单元里形参可非 const、不比较形参个数、不记录接受、缺省开启）全部被抓住。
+
+## v1.23.8：`--lp64-view`（opt-in，仅 `--isa hvx`，2026-11-22；来源 w35 T13/T15，用户已签 `[VEKTO-M-ilp32]`）
+
+版本串 `rvv_ptr_lower 1.23.8`，基线是仓库 v1.23.7。`config.json`、`config-neon-xc.json` 不改；开关 `--lp64-view`（`cfg["lp64_view"]`）缺省关闭，缺省输出与 v1.23.7 逐字节相同。
+
+问题：Hexagon 是 ILP32，`--isa hvx` 的解析目标是 hexagon，`size_t` 是 `unsigned int`（32 位），R66 的"64 位无符号来源"条件对 `(ptrdiff_t) kernel_elements` 不成立，不改写。但 HVX 单元交给 QCP 时经 `hvx_types.h` 把 `size_t` 写成 `unsigned long long`、`ptrdiff_t` 写成 `long long`（QCP 只有 64 位视图），QCP 对该转换同样报 QCP-017。用户 2026-11-22 签了 `[VEKTO-M-ilp32]`：HVX 单元在 QCP 的 LP64 视图下证明，而 Hexagon 本身是 ILP32。
+
+| 规则 | 适用条件 | 效果 | 语义依据与前提 | 不动 / 拒绝 |
+|---|---|---|---|---|
+| `--lp64-view`（只与 `--isa hvx` 一起接受；与 `--u64-conv-provider` 一起才有改写效果） | R66 的条件里，位宽改按 QCP 的 LP64 视图、按类型**写出来的名字**（typedef 名，不看 Hexagon 的脱糖）判断：转换目标拼写为 `ptrdiff_t`、`intptr_t`、`int64_t`、`long long` 之一，且操作数类型拼写为 `size_t`、`uintptr_t`、`uint64_t`、`unsigned long long` 之一；转换仍须是主文件文本里的显式 `IntegralCast`（宏实参里手写的也行，规则同 v1.23.6）；原有按目标位宽的条件仍然照常适用（`uint64_t`、`unsigned long long` 来源本来就是 64 位） | 改写为 `qcp_conv_u64_s64(E)`，合同与 RVV/x86 的 R66 相同（`conv_u64_s64`，库 v1.7.1）；结果 JSON 增加 `lp64_view`：`{enabled, condition: "VEKTO-M-ilp32", meaning, r66_rewrites_relying_on_it}`（有改写没改写都记录，开了开关就写），包可以据此证明自己依赖 `[VEKTO-M-ilp32]` | 在 QCP 的视图里（`hvx_types.h`）这些名字就是 64 位，转换就是 u64→s64，与 RVV/x86 的 R66 同一事实（C11 6.3.1.3p3，二补码）。**这与真实 Hexagon 不严格等价，前提由 `[VEKTO-M-ilp32]` 承担：** Hexagon 上 `(ptrdiff_t) E` 是 32 位无符号→有符号，改写后提供者按 64 位运算再赋给 32 位的 `ptrdiff_t` 变量时低 32 位相同（如 `k = (ptrdiff_t) n - 9`），但**不经赋值就继续参与的表达式**（如 `(ptrdiff_t) n / 2`）在 `n ≥ 2^31` 时 64 位与 32 位的结果可能不同。包的证明域（所有尺寸 < 2^62，且 32 位目标上本来不会超过 2^32）与 32 位回绕行为不在本规则的保证里 | `unsigned int`/`uint32_t` 来源、`(long)` 目标（`long` 在两种视图里宽度不同，拼写不在集合里）、失去 typedef 名的表达式（`n + 1u` 在 Hexagon 上类型是 `unsigned int`，名字不在集合里）：不动，不报错（QCP 以后会对它们报错，这是有意的：不替证明方猜宽度）。**拒绝（`LP64VIEW`）：** 与 `--isa x86/neon/rvv` 一起用 |
+
+- **结构自检：** 视图下重新解析后按 QCP 的读法比较：`(T) E`（按拼写 u64→s64）与 `qcp_conv_u64_s64(E)` 是同一节点，隐式整数转换不可见，所有整数类型的拼写统一为 `INT`（两种视图恰恰在整数位宽上不一致，类型名本身不能再作为比较依据）；节点种类、运算符、名字、字面量值、字符串值、被引用的声明仍逐项比较，其他差异报 `INTERNAL`。这比缺省模式的自检弱（缺省模式比较类型），因此只在该开关下使用。
+- **证据（w35 的 HVX 目标）：** `targets/{s8,u8}-maxpool-9p-minmax-hvx-u128.c`（`--isa hvx --alpha-rename-shadowed --u64-conv-provider --lp64-view`）：rc=0，s8 229 条、u8 229 条改写（比不加开关多 2 条），第二遍循环头 `for (ptrdiff_t k = qcp_conv_u64_s64(kernel_elements) - 9; k > 0; k -= 9)`，`lp64_view.r66_rewrites_relying_on_it` = 2；不加 `--lp64-view` 时（v1.23.7 行为）没有 `qcp_conv_u64_s64`。输出里没有提供者的声明。
+- **测试（`rule_tests_v122.py`）：** 正例 1（hvx：`size_t`→`ptrdiff_t`、`uintptr_t`→`intptr_t`、`uint64_t`→`int64_t`、`unsigned long long`→`long long` 改写；`unsigned int`/`uint32_t` 来源、`(long)` 目标保持；JSON 记录；**宿主（LP64 视图）执行原程序与改写程序比较**，多个量级的值）、不加开关 1（只有本来就是 64 位的转换被改写，没有 `lp64_view` 记录）、与 x86/neon/rvv 一起用被拒绝 3（`LP64VIEW`）、不带 `--u64-conv-provider` 只记录 1、失去 typedef 名的表达式不动 1；变异 6 个全部被抓住。
+
+## v1.23.9：R64b（`aligned(N) static const` 局部数组）与 R67（HVX 类型化指针的 `HVX_UVector` 访问）（opt-in，2026-11-22/23；来源 w36 T16/T17）
+
+版本串 `rvv_ptr_lower 1.23.9`，基线是仓库 v1.23.8。`config.json`、`config-neon-xc.json` 不改；缺省输出与 v1.23.8 逐字节相同。
+
+### R64b：`__attribute__((aligned(N))) static const T a[K] = {…};`（`--local-aligned-sidefile`）
+
+动机：x24 SSSE3 内核预处理后有 `__attribute__((__aligned__(16))) static const uint8_t posK[16] = {...};`（`_mm_load_si128` 需要 16 字节对齐）。R17 只认 `static` 开头的声明，属性在前就报 `could not locate the static keyword`；R64 只处理自动数组，拒绝 static。
+
+| 规则 | 适用条件 | 效果 | 语义依据 | 不动 / 拒绝 |
+|---|---|---|---|---|
+| R64b（并入 R64，仅在 `--local-aligned-sidefile` 下） | 函数体内的数组局部变量，`static`、类型以 `const` 开头、非 volatile、有初始化式（R17/R45 的前提），带自身的 `AlignedAttr`，实参是常量 2 的幂，文本是 `__attribute__((aligned(N)))`/`__aligned__`（属性在 `static` 之前或声明符之后）且是该属性列表里唯一的属性 | 与 R64 完全相同：删去属性（留注释），把 `{function, variable, type, alignment, line}` 按出现顺序记进 `<stem>.alignments.json`（格式不变）；随后 R17（整型等）或 R45（浮点）照常把它改成自动 `const` 数组（只读、地址不逃逸、字面量初始化式的条件由它们检查；不满足则整个输入被 `STATIC` 拒绝） | R17 已论证"static const 初始化式相同、只读，改成自动数组值不变"；对齐属性只影响地址，不影响数值语义，编译器对 static 和自动变量的 `aligned(N)` 都兑现，所以保证不变，只是不再出现在程序文本里，由消费者按 side file 把它变成显式前提（`[VEKTO-M-local-aligned]`）。属性从不静默丢弃：没有 side file 记录就不删 | 不加开关：行为与 v1.23.8 相同（属性在前的写法仍被 R17 以 `STATIC` 拒绝）。加开关后仍拒绝（`R64`）：非 const 的 static 数组、没有初始化式、与别的属性同列表、非数组、`_Alignas`、来自宏；地址逃逸由 R17 拒绝（`STATIC`） |
+
+- **证据：** w36 `scratch/x24flow_final/unit-ssse3.i`（`--isa x86 --preprocessed --trust-intrinsic-vocabulary --do-while-normalise --local-aligned-sidefile --entry xnn_x24_transposec_ukernel__4x4_ssse3`）：不加 `--local-aligned-sidefile` 仍 `STATIC: could not locate the static keyword`；加开关 rc=0，208 条改写（R64×6、R17×6、…），`unit-ssse3.alignments.json` 有 6 条（`pos0..pos5`，`const uint8_t[16]`，16），输出里没有 `static const` 和 `__aligned__`。
+- **测试：** 正例 1（属性在前和在后、一个二维数组、两个函数；side file 逐项核对；宿主 gcc 执行比较）、不加开关 1（仍 `STATIC`）、拒绝 5（非 const、无初始化式、共享列表、地址逃逸、标量）；变异 2 个新增（静态非 const 也接受、无初始化式也接受）全部被抓住。
+
+### R67：`*(HVX_UVector*)E`，E 是指向 16/64 位整数的指针（`--hvx-typed-uvector`，仅 `--isa hvx`）
+
+动机：XNNPACK 的 HVX 内核大量使用类型化指针；R37/R54 只接受字符类、`void` 与 `uint32_t`/`int`/`float`，其余以 `VECEXPR` 拒绝。w36 的冻结目标 `x64-transposec-16x16-reuse-switch-hvx.c`（`const uint64_t* input, uint64_t* output`）在第 44 行被拒。
+
+| 规则 | 适用条件 | 效果 | 语义依据（C 别名） | 不动 / 拒绝 |
+|---|---|---|---|---|
+| R67（`--hvx-typed-uvector`；与 `--isa hvx` 一起；其他 ISA 报 `R67` 拒绝） | `*((const HVX_UVector*) E)`（读）或 `*((HVX_UVector*) E) = V`（写，非 const，无副作用），`E` 是指向整数类型的普通对象指针，脱糖后是 `short`/`unsigned short`/`long`/`unsigned long`/`long long`/`unsigned long long`（即 `[u]int16_t`、`[u]int64_t`、Hexagon 上的 `long`）；32 位 `int`/`unsigned int` 仍按 R54 用类型化名字（开关也不改变）；字符类与 `void` 仍按 R37 | 与字符类情形同形，库操作用字节视图：`qcp_p_load_HVX_UVector_uint8_t(&v, (const uint8_t*) E)` / `qcp_p_store_HVX_UVector_uint8_t((uint8_t*) E, &v)`（偏移表达式写成 `(const uint8_t*)(sin + 64)`）；库里只需要 `uint8_t` 版合同；结果 JSON 增加 `hvx_typed_uvector: {enabled, view, sites}` | 见下"C 别名论证" | 指向结构体、`double`、向量、`void**`、函数的指针；写入 const 或 volatile 指针；`uint8_t` 在单元里未声明（`R67`）；不加开关：行为与 v1.23.8 相同 |
+
+**C 别名论证（精确表述）：**
+1. 一次 `HVX_UVector` 访问是对 `E` 起 128 字节的一次未对齐向量读/写（`vmemu`）；小端下它读到的字节就是被指对象的对象表示（C11 6.2.6.1）。`(const uint8_t*) E` 是对象指针到字符类指针的转换，对齐总是满足（C11 6.3.2.3p7），通过它读写对象的字节在 C11 6.5p7 里本来就是允许的（字符类型）。所以库的字节视图合同 `qcp_p_load/store_HVX_UVector_uint8_t`（128 字节、`uint8_t` 数组）所描述的字节与原访问逐字节相同，只要原访问本身是定义的。
+2. **原访问是否在 ISO C 里有定义，不能由标准保证：** `HVX_UVector` 是 GNU 向量类型（`long __attribute__((vector_size(128))) __attribute__((aligned(4)))`），不在 6.5p7 的列表里；对 `uint64_t` 对象经向量类型左值读写，按标准的别名规则并不被允许。固定的 `hexagon_types.h`（`ziglang/lib/include/hexagon_types.h` 第 1196 行起）里 **`HVX_UVector`（`HEXAGON_UVect1024`/`HEXAGON_UVect512`）没有 `may_alias` 属性**（只有 `HEXAGON_Vect64`、`Q6Vect64` 有）。
+3. **固定编译器的实际行为（证据 `scripts/alias_probe.py`，`probe/alias/`）：** zig clang 20.1.2、hexagon、`-O2 -fstrict-aliasing`：`uint64_t f(uint64_t* p, uint64_t* q, HVX_Vector v) { x = *p; *(HVX_UVector*)q = v; return x + *p; }` 的 LLVM IR 里向量 store 的 TBAA 标签是 `!{!7, !7, i64 0}`，其中 `!7 = "omnipotent char"`（可别名一切），第二次 `load i64, ptr %0` 没有被消掉；对照函数 `g`（`*q = 7`，`q` 是 `uint32_t*`，TBAA `int`）里第二次读被消掉了。也就是说固定编译器把向量类型的访问当作字符类访问，字节视图在该编译器下成立。这是编译器行为，不是 ISO 保证；换编译器（尤其 gcc 对向量类型的别名处理）时需要重新确认。
+4. **对齐：** `aligned(4)` 的 `HVX_UVector` 只要求 4 字节对齐，由调用者保证（`uint64_t*` 本身 8 字节，`uint16_t*` 只有 2 字节，原程序同样如此，R67 不改变也不证明它）。
+5. 请把这条登记为建模说明："`HVX_UVector` 访问按字节视图读写被指对象，依赖固定编译器把向量类型访问当作字符类访问（`omnipotent char`），HVX_UVector 无 `may_alias`"。
+
+- **证据：** w36 的冻结目标（`--isa hvx --lp64-view --hvx-typed-uvector`）：不加 `--hvx-typed-uvector` 仍 `VECEXPR … line 44`；加开关 rc=0，128 条改写，字节视图站点 48 处，库操作只有 `qcp_p_load_HVX_UVector_uint8_t` 和 `qcp_p_store_HVX_UVector_uint8_t`（`probe/r67/on/`）。QCP 前端：`scripts/qcp_r67.py`——含同样的构造（`(const uint8_t*) i0`、`i0 = (const uint64_t*) ((uintptr_t) i0 + input_stride)`、`(uint8_t*) o`、库形的调用，替身弱合同）的小单元，QCP 2.1.4 `Successfully finished symbolic execution`。**没有**把完整的 lowered HVX 单元交给 QCP（需要 HVX shim 和库合同），所以"指针转换被接受"只在这个小单元上验证；`i0` 上 `UCharArray` 资源能否对上要看实际合同和 Inv，本规则不涉及。
+- **测试：** 正例 1（`uint64_t`/`uint16_t`/`int16_t`/`long long`；offset 表达式；32 位保持类型化名字；JSON 记录与站点数 7）、不加开关 1（仍 `VECEXPR`）、拒绝 6（结构体、`double`、向量、`void**`、const 目标的 store、volatile 的 store）、其他 ISA 加开关被拒绝 3；变异 7 个新增（任意指向类型都接受、不发字节指针转换、store 用 const 转换、对所有 ISA 接受、不加开关也生效、不记录、offset 表达式多一层括号）全部被抓住。`uint8_t` 未声明的检查（`R67`）是防御性的：固定头文件已经带入 `uint8_t`，没有夹具能让它触发。
+
+## v1.23.10：R58 不再因宏展开出来的 `do { S } while (0)` 而整体拒绝（2026-11-23；来源 w36 T18）
+
+版本串 `rvv_ptr_lower 1.23.10`，基线是仓库 v1.23.9。`config.json`、`config-neon-xc.json` 不改；缺省（不加 `--do-while-normalise`）输出与 v1.23.9 逐字节相同。
+
+**真实原因（与 w36 的猜测不同）。** 被拒绝的不是第 40 行那个主文件里的 `do { … } while (block_width != 0);`（它的 `do`、花括号、`while (C);` 都是主文件的普通文本，`edge()`/`span()` 对它给出正确端点），而是同一函数里的另一个 `DoStmt`：第 160 行的 `XNN_UNREACHABLE;`，它在 `common.h` 里展开成 `do { __builtin_unreachable(); } while (0)`（clang 对它的范围端点是 `common.h:214` 的 spelling 位置，expansion 位置是主文件第 160 行）。R58 的 `visit` 对所有 `DoStmt` 一视同仁，对这个宏产物调 `low.span(...)`，R58 用的 `Lowerer` 不带 HVX 配置（`low.hvx` 为假，走"端点必须是普通主文件位置"的分支），于是以 `MACRO: do-while statement needing rewrite is inside a macro expansion or another file` 拒绝整个文件。所以问题不在端点计算，也与体内的 `XNN_FALLTHROUGH`/`XNN_UNPREDICTABLE`/`assert` 无关（这些展开不产生 `DoStmt`；`--isa x86 --preprocessed` 流程里宏已被展开成普通文本，所以不受影响）。
+
+| 规则 | 适用条件 | 效果 | 语义依据 | 不动 / 拒绝 |
+|---|---|---|---|---|
+| R58（修正） | `DoStmt`，其 `do` 起点或 `)` 终点来自宏展开（不是主文件的普通文本），且条件脱糖（去括号和隐式转换）后是整数字面量 `0` | 不改写，保持原样，也不产生 R58 事件；继续访问子节点（宏参数里写的普通 do-while 仍照常改写） | C11 6.8.5.2：`do S while (0)` 的循环体恰好执行一次，条件为假，没有回边；`continue` 也只是跳到条件求值然后退出。所以它不是 QCP 崩溃所针对的"循环"（崩溃发生在带回边的 do-while 的第二遍符号执行里，w36 的证据：整核里只改写第 40 行的循环、保留 `XNN_UNREACHABLE` 的 `do { … } while (0)` 后，QCP rc=0）。不改写就不引入任何语义变化 | 宏展开产生、条件不是字面量 `0` 的 do-while 仍以 `MACRO` 拒绝：函数式宏 `LOOP(c)`（`c` 为 `n > 0`）、`SPIN`（`while (1)`）、`ZED`（`while (1 - 1)`，不是字面量）、对象式宏 `LOOP`（条件 `n > 0`）。主文件普通文本里的 do-while 规则不变 |
+
+说明：
+- 主文件里 `do { S } while (0)` 若是普通文本或函数式宏包装，R39 先把它改成 `{ S }`（体内有 `break`/`continue` 则 R39 拒绝），所以到 R58 的 `while (0)` 宏产物只剩 R39 没有展开的情形（例如对象式宏 `XNN_UNREACHABLE`）；字面量 0 判断复用 R39 的 `_zero_literal`。
+- R58 的输出形式不变：`while (1) {` 加 `if (!(C)) break;  /* R58: moved from the do-while condition */`。
+- **与 w36 人工补丁的比较**（`scripts/r58_vs_patch.py`，输出 `probe/r58hvx/`）：对冻结目标 `x64-transposec-16x16-reuse-switch-hvx.c`（`--isa hvx --lp64-view --hvx-typed-uvector --do-while-normalise`）：rc=0，131 条改写（不加 R58 为 128，多 3 条 R58 编辑）；R58 相对不加 R58 的输出只引入两处改动（`do {` → `while (1) {`；`} while (block_width != 0);` → `if (!(block_width != 0)) break;  /* R58: moved from the do-while condition */` 加 `}`）。`01-do-while.patch` 应用到不加 R58 的输出上，结果与 w36 的 `patched.lowered.c` 完全相同（sha256 `32f9848b…c1056`）；工具输出与它**不是逐字节相同**：唯一差别是工具那一行带有尾注释 `/* R58: moved from the do-while condition */`（补丁的行末是 `break; `，没有注释），代码记号序列相同。
+

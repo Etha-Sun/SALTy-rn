@@ -1,0 +1,5 @@
+Require C03Msg47Publicrvv512.unit_goal.
+Require C03Msg47Publicrvv512.VC_public_rvv_gemm_partial_solve_wit_5.
+Definition checked : C03Msg47Publicrvv512.unit_goal.public_rvv_gemm_partial_solve_wit_5 := C03Msg47Publicrvv512.VC_public_rvv_gemm_partial_solve_wit_5.proof_of_public_rvv_gemm_partial_solve_wit_5.
+Set Printing All.
+Print Assumptions checked.

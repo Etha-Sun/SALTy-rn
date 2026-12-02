@@ -1,0 +1,5 @@
+Require C03Msg47Pair256.unit_goal.
+Require C03Msg47Pair256.VC_equivalent_gemm_entail_wit_3_2.
+Definition checked : C03Msg47Pair256.unit_goal.equivalent_gemm_entail_wit_3_2 := C03Msg47Pair256.VC_equivalent_gemm_entail_wit_3_2.proof_of_equivalent_gemm_entail_wit_3_2.
+Set Printing All.
+Print Assumptions checked.
