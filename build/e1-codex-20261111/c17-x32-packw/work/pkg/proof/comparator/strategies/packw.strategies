@@ -1,0 +1,129 @@
+#include "packw_def.h"
+
+/* Equal owned-address sets; functional state equality remains a Coq VC. */
+id : 1
+priority : core(1)
+left : pw_output(?W, ?S) at 0
+right : pw_output(W, ?T) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(S == T);
+
+id : 2
+priority : core(2)
+left : pw_data(?F) at 0
+       pw_window(F, ?p, ?n) at 1
+       pw_map_nodup(F) at 2
+right : UIntArray::full(p, n, ?L) at 3
+action : left_erase(0);
+         right_erase(3);
+         left_add(c17_input_rest(F,p,n));
+         right_add(L == c17_input_values(F,p,n));
+
+id : 3
+priority : post(1)
+left : c17_input_rest(?F, ?p, ?n) at 0
+       UIntArray::full(p, n, ?L) at 1
+       pw_window(F, p, n) at 2
+       pw_map_nodup(F) at 3
+check : infer(L == c17_input_values(F,p,n));
+action : left_erase(0);
+         left_erase(1);
+         left_add(pw_data(F));
+
+id : 4
+priority : core(2)
+left : pw_output(?W, ?S) at 0
+       c17_store_cap(W, ?p, ?active, ?threshold, ?m) at 1
+       NoDup{Z}(W) at 2
+right : UIntArray::undef_full(p, ?n) at 3
+check : infer(0 <= n);
+        infer(n <= m);
+        infer(threshold <= active);
+action : left_erase(0);
+         right_erase(3);
+         left_add(c17_output_rest(W,S,p,n));
+
+id : 5
+priority : post(1)
+left : c17_output_rest(?W, ?S, ?p, ?n) at 0
+       UIntArray::full(p, n, ?L) at 1
+       c17_store_cap(W, p, ?active, ?threshold, ?m) at 2
+       NoDup{Z}(W) at 3
+check : infer(0 <= n);
+        infer(n <= m);
+        infer(threshold <= active);
+action : left_erase(0);
+         left_erase(1);
+         left_add(pw_output(W,c17_output_write(S,p,n,L)));
+
+id : 6
+priority : core(2)
+left : pw_data(?F) at 0
+       pw_window(F, ?p, ?n) at 1
+       pw_map_nodup(F) at 2
+right : data_at(p, U32, ?v) at 3
+check : infer(0 < n);
+action : left_erase(0);
+         right_erase(3);
+         left_add(pw_data_rest(F,p));
+         right_add(v == pw_get(F,p));
+
+id : 7
+priority : post(1)
+left : pw_data_rest(?F, ?p) at 0
+       data_at(p, U32, ?v) at 1
+       pw_window(F, p, ?n) at 2
+       pw_map_nodup(F) at 3
+check : infer(0 < n);
+        infer(v == pw_get(F,p));
+action : left_erase(0);
+         left_erase(1);
+         left_add(pw_data(F));
+
+id : 8
+priority : core(2)
+left : pw_output(?W, ?S) at 0
+       c17_store_cap(W, ?p, ?active, ?threshold, ?m) at 1
+       NoDup{Z}(W) at 2
+right : undef_data_at(p, U32) at 3
+check : infer(0 < m);
+        infer(threshold <= active);
+action : left_erase(0);
+         right_erase(3);
+         left_add(pw_output_rest(W,S,p));
+
+id : 9
+priority : post(1)
+left : pw_output_rest(?W, ?S, ?p) at 0
+       data_at(p, U32, ?v) at 1
+       c17_store_cap(W, p, ?active, ?threshold, ?m) at 2
+       NoDup{Z}(W) at 3
+check : infer(0 < m);
+        infer(threshold <= active);
+action : left_erase(0);
+         left_erase(1);
+         left_add(pw_output(W,pw_output_put(S,p,v)));
+
+id : 10
+priority : core(0)
+left : UIntArray::full(?p, ?n, ?L) at 0
+right : UIntArray::undef_full(p, n) at 1
+action : left_erase(0);
+         right_erase(1);
+
+/* Exact-address matching avoids the builtin infer(p==q) Cartesian search. */
+id : 11
+priority : core(0)
+left : UIntArray::full(?p, ?n, ?L) at 0
+right : UIntArray::full(p, n, ?R) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(L == R);
+
+id : 12
+priority : core(0)
+left : UIntArray::undef_full(?p, ?n) at 0
+right : UIntArray::undef_full(p, n) at 1
+action : left_erase(0);
+         right_erase(1);

@@ -1,0 +1,5 @@
+unfold test_neon_entail_wit_10. left. intros.
+csimpl. xt_store_bounds BW BH OS block_width bh PO 0 1.
+entailer!;first [solve [assumption] | solve [reflexivity] | solve [xt_pointer_ring] | solve [lia] |
+ match goal with |- UIntArray.mixed_full _ _ _ |-- _ =>
+   xt_extract_store BW BH OS block_width bh PO o0 0 1;apply xt_uint_undef_to_bytes end].

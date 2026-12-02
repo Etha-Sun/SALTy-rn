@@ -1,0 +1,34 @@
+Proof.
+ unfold test_neon_entail_wit_20;left;intros;pre_process;subst.
+ all:try n_init_range.
+ all:try(unfold UndefStructPredfloat32x4_t, UndefStructPredfloat32x2_t, UndefStructPredint32x4_t, UndefStructPreduint32x4_t, UndefStructPredint32x2_t, UndefStructPreduint16x8_t, UndefStructPreduint32x2x2_t, UndefStructPreduint32x2_t, UndefStructPredint16x8_t, UndefStructPredint16x4_t, UndefStructPreduint16x4_t, UndefStructPredint8x16_t, UndefStructPreduint8x16_t, UndefStructPredint8x8_t, UndefStructPreduint8x8_t, UndefStructPreduint8x16x4_t).
+ all:csimpl.
+all: try match goal with |- ?P |-- _ =>
+ match P with context [rd_mem ?M] =>
+  prop_apply (rd_mem_range M);let HM:=fresh "Hbytes" in Intros_p HM;
+  prop_apply (NeonReuse.RvvFacts.rd_mem_addresses M);let HA:=fresh "Haddresses" in Intros_p HA
+ end end.
+
+ all:try c10_read_window.
+ all:repeat c10_full_to_undef.
+ all:rewrite ?Z.sub_diag,?Z.sub_0_r,?n_u64_repr,?n_partial_zero in *.
+ all:try rewrite n_partial_finished by lia.
+ all:entailer_with ltac:(assumption || lia).
+ all:try(c10_restore_any_window;try c10_read_window;entailer_with ltac:(assumption || lia)).
+ all:try ring.
+ all:rewrite ?Z.add_0_r in *.
+ all:try reflexivity.
+all: rewrite ?sizeof_uchar in *.
+all: try match goal with
+ HA:forall p,rd_present ?M p ->0<=p<=18446744073709551615,
+ HI:rd_inputs ?M ?base ?rows ?chs ?stride |- _ =>
+ pose proof (rd_input_offset_bounds M base rows chs stride (channels_pre-(channels-32)) HA HI ltac:(lia) ltac:(lia) ltac:(lia)) as Hnext
+ end.
+all: rewrite ?rd_u64_add_left in *.
+all: try match goal with |- rd_u64 ?x = ?y =>
+ replace x with y by ring;apply rd_u64_in_range;lia
+ end.
+all: try match goal with |- UIntArray.full ?p ?n ?A |-- UIntArray.full ?p ?n ?B =>
+ replace B with A by (f_equal;ring);reflexivity end.
+
+Qed.

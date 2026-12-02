@@ -1,0 +1,10 @@
+{
+ "status": "approved (E1): qs8-vadd original NEON A vs Bopt RVV NOT equivalent (main result; zero input, shift=30, ozp=4 reachable from XNNPACK init: A=4, Bopt=0); A == Bopt_fixed (output zero point added after narrowing, +3/-4) proved at VLEN 128/256/512",
+ "time": "2026-11-12",
+ "worker": "Codex gpt-6.1-sol (c08)",
+ "package": "build/e1-codex-20261111/c08-qs8-vadd/work/pkg",
+ "recheck": "build/e2e3-workers-20261106/rechecks/e1c08/run",
+ "result": "supervisor relocated clean-dir check.py --jobs 32 rc=0",
+ "fix_basis": "Bopt folded the output zero point into the pre-shift bias and narrowed without the reference order; XNNPACK scalar reference shifts, then adds the output zero point, then clamps (src/qs8-vadd/gen/*scalar*). Fix pre-approved in supervisor audit FIX-AUDIT-20261112.",
+ "notes": "intrinsics v1.6.x; fix minimal and pre-audited"
+}

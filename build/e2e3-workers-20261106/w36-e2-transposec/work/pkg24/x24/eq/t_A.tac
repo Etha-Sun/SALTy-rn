@@ -1,0 +1,1 @@
+first [ (left; intros; subst; entailer_with ltac:(lia); try assumption; fail) | (intros; subst; entailer_with ltac:(lia); try assumption; fail) | (right; intros; subst; entailer_with ltac:(lia); try assumption; fail) ]

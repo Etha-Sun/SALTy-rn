@@ -1,0 +1,8 @@
+From Coq Require Import ZArith Lia List.
+From SimpleC.SL Require Import Mem SeparationLogic.
+From Qlr Require Import Model MemoryFacts SemanticFacts ListFacts FastApply.
+From QlrSpec512 Require Import unit_goal.
+Import Snaive_C_Rules64. Local Open Scope Z_scope. Local Open Scope sac.
+Lemma proof_of_compare_outputs_safety_wit_2 : compare_outputs_safety_wit_2.
+Proof. unfold compare_outputs_safety_wit_2. intros. char_width. preprocess_light. entailer!. Qed.
+Print Assumptions proof_of_compare_outputs_safety_wit_2.

@@ -1,0 +1,5 @@
+[
+  {"after": "const uint8_t* restrict table)", "text": null},
+  {"before": "while (batch != 0);",
+   "text": "/*@ Inv exists k,\n        k == batch@pre - batch && 0 < k && k <= batch@pre && 0 <= batch &&\n        input == input@pre + k && output == output@pre + k && table == table@pre &&\n        Zlength(A) == batch@pre &&\n        UCharArray::full(input@pre, k, sublist(0, k, A)) *\n        UCharArray::full(input, batch, sublist(k, batch@pre, A)) *\n        UCharArray::full(output@pre, k, lut_list(TB, sublist(0, k, A))) *\n        UCharArray::undef_full(output, batch) *\n        UCharArray::full(table, 256, TB) */"}
+]

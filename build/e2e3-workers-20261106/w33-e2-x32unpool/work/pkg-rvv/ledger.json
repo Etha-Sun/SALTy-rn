@@ -1,0 +1,259 @@
+{
+  "package": "x32-unpool (E2-22, SSE2 -> RVV m8)",
+  "status": "EQUIVALENT under the conditions below (SSE2 source x32-unpool vs RVV LMUL-8 target, VLEN 128/256/512). Whole-kernel QCP proofs of both kernels (x86 44 VCs, RVV 36 VCs per VLEN + 2 strategy files) and of spec.c::equivalent (5 VCs per VLEN); proof/check.py rc=0 from an empty directory (see REPORT.md). Open points for the supervisor: intrinsic differential tests are those of the shared library gate (not re-run here); HVX package not started.",
+  "xnnpack": {
+    "path": "benchmark/XNNPACK",
+    "commit": "867d5a344790802ee067be62f572c2e2722bf6fb"
+  },
+  "registration": {
+    "x86_source": "src/configs/unpool-config.c:43-44 (XNN_ARCH_X86/X86_64, XNN_ENABLE_SSE2, xnn_arch_x86_sse2) -> xnn_x32_unpool_ukernel__sse2; scalar fallback line 48",
+    "rvv_hvx_fallback": "src/configs/unpool-config.c:52-53 (#else) -> xnn_x32_unpool_ukernel__scalar; no RISC-V / Hexagon branch",
+    "performance_baseline": "src/x32-unpool/x32-unpool-scalar.c (not measured this round)"
+  },
+  "sources": {
+    "A_x86_registered_sse2": {
+      "path": "impl/x32-unpool-sse2.c",
+      "sha256": "1a2146f26dd9a9fd89f9b6a6c1a3b5cb57e06aee5d60fbc34f3510759fb80b9e",
+      "xnnpack_file": "src/x32-unpool/x32-unpool-sse2.c"
+    },
+    "B_rvv_target": {
+      "path": "impl/x32-unpool-rvv.c",
+      "sha256": "fa95d6276d083b08db11f91c91404467cd90e757ef53c507a9f2d03190d9c31a"
+    },
+    "scalar_baseline": {
+      "path": "impl/x32-unpool-scalar.c",
+      "sha256": "471f75cc179a5eab8ca16fb271bccd2ec6099504deb4b6354b4cb118842eb0fa",
+      "xnnpack_file": "src/x32-unpool/x32-unpool-scalar.c"
+    }
+  },
+  "target_generation": {
+    "target": "impl/x32-unpool-rvv.c",
+    "sha256": "fa95d6276d083b08db11f91c91404467cd90e757ef53c507a9f2d03190d9c31a",
+    "attempts": 1,
+    "failures": [],
+    "frozen": true,
+    "design": "e32/m8; one vsetvlmax splat (vmv.v.x, vl = vlmax) of fill; per window a vsetvl strip-mining loop of vse32 (tail is covered by vl, no tail-agnostic dependence); the scatter loop is the source loop verbatim. Same constants, same two-phase order as the SSE2 source; no vector scatter (vsuxei32) is used.",
+    "differential_test": {
+      "harness": "difftest/harness.c (windows equal / overlapping / disjoint in one backing buffer, PROT_NONE guard pages after input, index, pointer table and on one side of Y, in-harness reference model, slack check)",
+      "runner": "difftest/build_run.sh (every compile command is written to <run-dir>/commands.txt)",
+      "final_run": "bash pkg-rvv/difftest/build_run.sh rvv runs-dt/pkg-final 20000 20261113 20261114 (work/logs/dt-pkg-final.log, rc=0)",
+      "result": "2 seeds x 20000 cases; x86 sse2 (native gcc -O2 -msse2), x86 scalar, riscv scalar (qemu vlen128), riscv rvv at vlen 128/256/512 x (tail/mask undisturbed, all-ones): all 18 output files byte-identical to the x86 sse2 output, 0 BAD flags (ref/in/tab/slack)",
+      "negative_control": "difftest/negctl.sh: 3 mutants (vl+1, offset glitch, fill+1) all detected (logs/negctl-pkg.log)",
+      "note": "difftest/build_run.sh still takes XNNPACK headers and the stub include from the repository paths; self-containment is part of proof/check.py (not written yet)"
+    },
+    "hvx": "separate package, blocked on REQUEST-INTRINSIC H1/H2 and REQUEST-TOOL T2; execution-level probe passed (PLAN.md section 3)"
+  },
+  "tool": {
+    "name": "rvv_ptr_lower 1.22.0",
+    "rvv_ptr_lower_sha256": "90b6d7eceb7287a1cc12413489b0106f5569cb4a0c8465ba80115fa6dd2af510",
+    "config_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+    "source": "repository version (tools/rvv_ptr_lower); to be vendored and pinned inside the package by check.py (not done yet)",
+    "x86_lowering": "`--isa x86 --do-while-normalise` (X-C out-parameter form + R58, opt-in, user 11-14) -> proof/lowered/x86 (OK, 23 rewrites; the flag must appear in check.py's command line)",
+    "rvv_lowering": "`--isa rvv` (R58 not used) -> proof/lowered/rvv (OK, 12 rewrites, 0 rejections)"
+  },
+  "manual_rewrites": [],
+  "manual_rewrites_note": "none; the QCP do-while crash of the SSE2 unit is handled by the rule tool rule R58 (flag recorded in check.py / lowering gate)",
+  "environment_premises": {
+    "rvv": {
+      "frm": "RNE (no floating point is used; recorded per common rule 7)",
+      "vsetvl": "RVV 1.0 three-section non-deterministic model",
+      "vlen": [
+        128,
+        256,
+        512
+      ]
+    },
+    "x86": {
+      "isa": "x86-64 little endian, SSE2",
+      "mxcsr": "round-to-nearest-even, DAZ off, FTZ off (no floating point is used)"
+    },
+    "hvx": "not part of this package"
+  },
+  "conditions": [
+    {
+      "id": "C-xu-1 (provisional name)",
+      "where": "spec.c Require",
+      "what": "kernel_elements >= 1",
+      "source_category": "XNNPACK runtime enforced",
+      "basis": "src/operators/unpooling-nhwc.c:50; test/unpool-microkernel-tester.h p()",
+      "excludes": "kernel_elements = 0: do-while runs once, --0 wraps"
+    },
+    {
+      "id": "C-xu-2 (provisional name)",
+      "where": "spec.c Require",
+      "what": "1 <= channels < 2^62",
+      "source_category": "XNNPACK runtime enforced",
+      "basis": "XNNPACK runtime enforced for channels >= 1 (src/operators/unpooling-nhwc.c; tester c()); the upper bound is C undefined behaviour: object sizes are bounded by PTRDIFF_MAX; the proof needs 4 * channels < 2^64 because the scatter loop keeps the byte offset in a size_t",
+      "excludes": "channels = 0 (do-while body runs once, count wraps) and channels >= 2^62 (offset wraps)"
+    },
+    {
+      "id": "C-xu-3 (provisional name)",
+      "where": "spec.c unpool_win_ok",
+      "what": "every window lies inside the backing buffer",
+      "source_category": "C undefined behaviour",
+      "basis": "object bounds; src/indirection.c:957; unpooling-nhwc.c:170",
+      "excludes": "out-of-object writes"
+    },
+    {
+      "id": "C-xu-4 (provisional name)",
+      "where": "spec.c unpool_idx_ok",
+      "what": "index[t] < kernel_elements",
+      "source_category": "C undefined behaviour + callers take the index from the max-pool argmax",
+      "basis": "kernel reads output[index[t]]; no assert; tester i_rng(0,p-1)",
+      "excludes": "read outside the pointer table"
+    },
+    {
+      "id": "M-xu-1 (provisional name)",
+      "where": "spec.c Require",
+      "what": "single backing buffer, window offsets arbitrary (equal or overlapping windows allowed); the whole buffer is observed",
+      "source_category": "our own choice (weaker premise than disjoint windows)",
+      "basis": "differential test and the order-independence of the fill phase; operator windows come from one output tensor",
+      "excludes": "-"
+    },
+    {
+      "id": "C-013",
+      "where": "spec.c Require",
+      "what": "both output buffers hold the same initial content",
+      "source_category": "our own choice (whole-buffer observation)",
+      "basis": "as in w08",
+      "excludes": "-"
+    },
+    {
+      "id": "C-018",
+      "where": "spec.c Require",
+      "what": "input, index, pointer tables and output buffers pairwise separate (no in-place); windows among themselves are NOT constrained",
+      "source_category": "our own choice",
+      "basis": "SUPERVISOR-NOTICE-c018",
+      "excludes": "output overlapping input/index/table"
+    }
+  ],
+  "nan": "not applicable (integer data movement); no C-017 / C-017b",
+  "intrinsic_contract_libraries": "intrinsics-v1.7.0 (SHA256SUMS sha256 bcf4224741e6dafa07de15404c9e0ff1435b29e5036a2ff66e0043d5b5a260c7); RVV m8 contracts used: __riscv_vsetvlmax_e32m8, __riscv_vsetvl_e32m8, qcp_p_vmv_v_x_u32m8, qcp_p_vse32_v_u32m8 (rvv_contracts_vlen{128,256,512}.h); x86 (flags VEKTO_X86_STORE_WORDS + byte flavour): qcpo__mm_set1_epi32, qcpo__mm_storeu_si128, qcpo__mm_storel_epi64 (word view), qcpo__mm_cvtsi128_si32, qcp_copy___m128i (REQUEST-INTRINSIC X1-X3 delivered in v1.7.0)",
+  "hand_written_coq": [
+    {
+      "path": "proof/coq/UnpoolSpec/*.v, proof/coq/VektoSpec/Observation.v, proof/coq/models/*/Model.v, proof/strategies/*_strategy_proof.v, proof/witness/NonEmpty.v",
+      "note": "sha256 of every file is in ledger.json::pins"
+    }
+  ],
+  "proof": {
+    "check_py": "proof/check.py",
+    "spec_c": "spec.c (QCP-parsed and proved for VLEN 128/256/512 as equivalence units)",
+    "observation": "spec/observation.v"
+  },
+  "pins": {
+    "spec.c": "8de73f64b13c4768e76123ea285ec7c3ef96dd7baea21a732cc6c7879fe8c915",
+    "spec/observation.v": "298db82c02976a4a313b6696acef963f489fd7ea748ba767caa56fb2c86a972c",
+    "tools/rvv_ptr_lower/config.json": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+    "tools/rvv_ptr_lower/rvv_ptr_lower.py": "90b6d7eceb7287a1cc12413489b0106f5569cb4a0c8465ba80115fa6dd2af510",
+    "tools/rvv_ptr_lower/stub-include/pthreadpool.h": "f117dc824d973c549a64a2156e5b1750d8a75c2e7120c6b7bb28aef8ee36d4c1",
+    "contracts/lib/SHA256SUMS": "bcf4224741e6dafa07de15404c9e0ff1435b29e5036a2ff66e0043d5b5a260c7",
+    "contracts/lib/rvv/RvvModel.v": "f2e5b8559e5dc0807491a9ef3ae67c72c49359ea1b7e4747f9744070a8529acf",
+    "contracts/lib/rvv/rvv_contracts_vlen128.h": "d338059084a11e7c10cef3ea9b2e13b67e8d2b803467b314c7664eef9db15007",
+    "contracts/lib/rvv/rvv_contracts_vlen256.h": "c5c23b96f0f0934b77eff610667f90a06ed27cd39617c409261fb81d0bcc7af2",
+    "contracts/lib/rvv/rvv_contracts_vlen512.h": "fb193dc8d9053881e05fc734fdf492ab4db1977a31a6ede7050b4cdab1f40da8",
+    "contracts/lib/x86/X86Base.v": "b65ada9fc0222d53aa5b80f7469a8af12ec1a64be055ef56118748ffb51f0887",
+    "contracts/lib/x86/X86Lib.v": "22aed85617eda526993c4efa495e6d6f4f707620bbdd813772e6c3bb1bdbf2ea",
+    "contracts/lib/x86/X86Range.v": "5685e7df55cf8f6796f6b5e619911a8bef77066ae6d9639140b2d61384d2ea44",
+    "contracts/lib/x86/x86_contracts.h": "40a6710258008ae611dd22f92227bc19e2f5c6f52e6040122dd7f67bf3123cf3",
+    "proof/bridge/bridge.c": "e3c5dcb90235dd1b9b72c0bd894ee2f095fcc28e6031189514cce739eaf90ad0",
+    "proof/coq/UnpoolSpec/UnTac.v": "7570cf6d751a3a8be9d64a6115ee2e4c7159c9463ff4b933502db2e0fc33b312",
+    "proof/coq/UnpoolSpec/UnpoolLemmas.v": "43a66544fdcb9e231dde3e4731e9fe3067ffa2422d19d3f7a9d1a234f5f7f294",
+    "proof/coq/UnpoolSpec/UnpoolSpec.v": "33d99a36c0612db05e5cd8e393fcaaaecf5628ce92c2bde0d748103add0d1040",
+    "proof/coq/UnpoolSpec/UnpoolX86Lemmas.v": "8288ae3f8a81d4d41b8474d56c1d3e48a1b8dc86e2f3b756583c88d20e6dd9ee",
+    "proof/coq/VektoSpec/Observation.v": "298db82c02976a4a313b6696acef963f489fd7ea748ba767caa56fb2c86a972c",
+    "proof/coq/models/UnRvvModel128/Model.v": "5b147c2d20bad1f4d762c88f35871ae26887a30ef5cdcbd3c95b7016b715ffb3",
+    "proof/coq/models/UnRvvModel256/Model.v": "00c92224b803451b29cb6260ac10181c1ae6a66b34d32258b731c1d4fb2c75c8",
+    "proof/coq/models/UnRvvModel512/Model.v": "44e368e49fd4628be7a0b0e6a73ec7d65dddd4fcfea65f34d7fd33ea4f5b1038",
+    "proof/coq/models/UnX86Model/Model.v": "ee19f5ed8c977a32543aeff49f9bcebd1853e58056bf026d24bfbf80db8d5035",
+    "proof/gen/equiv_proofs.py": "b9433be0c81e506d36fee3d17312d899bb03e3f6c3cafced89504979d129e8ab",
+    "proof/gen/equiv_unit.py": "3faf84c7fd7d7315cac64d77884b7937bcecdaf273a5c8ad713545d13635c39f",
+    "proof/gen/proofs_manual_rvv.py": "5f26b00dd63bbb3024b2343288f0a1e94003b8e4e4cf85c3200a468da7e6d5f2",
+    "proof/gen/proofs_manual_x86.py": "7f944b8f02e79dd57d47e47fbe47ebde9eefcafbdcb7e5db15a8136dab38102f",
+    "proof/gen/rvv_auto.py": "b106639b335d6baf9ec28b7ad816b1eaed396cbe0d61705cfb911f9af0f1f1ab",
+    "proof/gen/rvv_manual.py": "f6ecb070c89193cf7a7d72cd348bb38c3e72e75e9aad4b44735c5bd4e6ff78bf",
+    "proof/gen/rvv_unit.py": "4f225a5714891c776bbf7e55d9daa51decf844331a0897f60001c61c87125fad",
+    "proof/gen/x86_auto.py": "f3cdb7f528070100eee3e9fc4248753f4746af93a4f51791823e6d3ca7dab577",
+    "proof/gen/x86_manual.py": "d94cf0a23677212844a405ee30048f51bb82f3b8362541dafd727e728db849d3",
+    "proof/gen/x86_unit.py": "b853d511677b4af0c7cc5ddaacec2e62ae695fb5f9e8831c6d5bc42ce1fb871e",
+    "proof/lowered/rvv/qcp_rvv_ptr_ops.h": "654dd33686fd523f6033b1d710aff02f3a27c77c9d7aeed673acc7659ada75a7",
+    "proof/lowered/rvv/qcp_rvv_ptr_ops.proto.h": "1105f2d27b92e5fd4112600790b9ba46e06a6d4da108694c84e0e19577aeb2a6",
+    "proof/lowered/rvv/x32-unpool-rvv.lowered.c": "6b5e04ec8b2dfbbcbea8f97f2846898710e15c0facef5e3d959a9d0341866cb4",
+    "proof/lowered/rvv/x32-unpool-rvv.lowering.json": "96974f6fc62498abfcde09073213564374cbdabc274e3e0b9ce2ff6fddb1667d",
+    "proof/lowered/rvv/x32-unpool-rvv.normalized.c": "4b4e40e1e594c472a9fda723e6e3be64cf2dd65639c635884dde7ea78ce9beb3",
+    "proof/lowered/x86/qcp_x86_ptr_ops.h": "ec17d5e087fb044be6429350a6a87215eada5605deea5950dfd82e9697bc3cbc",
+    "proof/lowered/x86/qcp_x86_ptr_ops.proto.h": "8049458985bb2713d834d7fd84ab2b530896bf39af36cb9fd51ad0a2393075d3",
+    "proof/lowered/x86/x32-unpool-sse2.lowering.json": "022eb9c4c3c13ded34d4fae16e7a3a96786bed9a45ec186cd6ad96e3ce37630d",
+    "proof/lowered/x86/x32-unpool-sse2.normalization.json": "022eb9c4c3c13ded34d4fae16e7a3a96786bed9a45ec186cd6ad96e3ce37630d",
+    "proof/lowered/x86/x32-unpool-sse2.normalized.c": "02e1072b5d8a71dec1e066927560c273d192c2811f289a52fd59b205f66daf9f",
+    "proof/strategies/ptr_array.strategies": "2d7b6ee228f32466606c642ec7351b3350c71305d6406b2453111d7742b8aeaa",
+    "proof/strategies/ptr_array_strategy_proof.v": "231f78d8c583cb2c1a369f31c22c443ea754bf9092f8c4d069d32b9d10a03992",
+    "proof/strategies/uint_array.strategies": "1e29fb1027a9b46452ae9e2cab349faf6e498f74e2eafe79afea01860cb5d86f",
+    "proof/strategies/uint_array_def.h": "c51bfb2db2c41581bf8dba7be462c3961fc8706beae76082585c24f2820bd397",
+    "proof/strategies/uint_array_strategy_proof.v": "4c270563dfb0f3847aa65100dd8cd82e1fb4588ba415bfd8ff15f7d572637606",
+    "proof/lib/common.py": "2ff9865ae39c86ac3e3632da19f3c83eff84e40e7c53532554d95f567ca2f880",
+    "proof/lib/dtest.py": "5e8d02e46c24553f16eaa3343796ce31976300e1bd5c3a8fe856830bc9b8b479",
+    "proof/lib/gates_a.py": "7341b7eea0125ba851621b95dfbfb5121589f8a263a2a6484b40cbfa66b44957",
+    "proof/lib/gates_b.py": "999747c15ffed3691efc32622ab16eb5ca618cbf443c14a73600ae63a13cc708",
+    "proof/lib/scan_goal.py": "618456bdf0efd018482eaf4b691e9a98bad4f650d67285262b4da4c0fc7234d5",
+    "proof/lib/witness.py": "c39393e94110774c08674c8a1f0463d3c381d2731414ce5ecb9786629dc24fb2",
+    "proof/witness/NonEmpty.v": "ddf04e485fc1ffc7966be69be169ab1ae7b305a801bdf43e59da451fcb52fc09",
+    "proof/assumptions-allowlist.txt": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc",
+    "difftest/build_run.sh": "b0326595eb3c6e9ce337a0d7419f8633a61295c84ff77a17468dbfab0ce20084",
+    "difftest/harness.c": "47a1726c39a96c070785d277b7cad397533a502774df8fbf4572e82128728a81",
+    "difftest/mutants/rvv-m1.c": "9ffe5b03973b35877f81d1bb58b80afb1a4fbdd3f49aa8222af0bed0c4c78217",
+    "difftest/mutants/rvv-m2.c": "131b541f2a75b552f5b31ac1a9f66375a55ef187097b856bc11f0daeb5392780",
+    "difftest/mutants/rvv-m3.c": "b990a9b30d13d57113542c41026ebd036edfe2dd0e56f9ec9ebb932e21a15fdd",
+    "difftest/negctl.sh": "7d95545890a50617fe578b84acbe174fb6afd0c2e24e27f18b95de9d76b2d2f8",
+    "impl/x32-unpool-rvv.c": "fa95d6276d083b08db11f91c91404467cd90e757ef53c507a9f2d03190d9c31a",
+    "impl/x32-unpool-scalar.c": "471f75cc179a5eab8ca16fb271bccd2ec6099504deb4b6354b4cb118842eb0fa",
+    "impl/x32-unpool-sse2.c": "1a2146f26dd9a9fd89f9b6a6c1a3b5cb57e06aee5d60fbc34f3510759fb80b9e"
+  },
+  "library": {
+    "name": "intrinsics-v1.7.0 (shared, read-only; files used by this package copied byte for byte into contracts/lib)",
+    "sha256sums_sha256": "bcf4224741e6dafa07de15404c9e0ff1435b29e5036a2ff66e0043d5b5a260c7",
+    "files": [
+      "x86/x86_contracts.h",
+      "x86/X86Base.v",
+      "x86/X86Lib.v",
+      "x86/X86Range.v",
+      "rvv/RvvModel.v",
+      "rvv/rvv_contracts_vlen128.h",
+      "rvv/rvv_contracts_vlen256.h",
+      "rvv/rvv_contracts_vlen512.h"
+    ],
+    "x86_flavour": "gcc -E -P -CC -nostdinc -DVEKTO_X86_BYTES_CHAR -DVEKTO_X86_STORE_WORDS on x86/x86_contracts.h (words memory view of storeu/storel)",
+    "intrinsic_difftests": "carried by the library gate (intrinsics-v1.7.0/gate/run-gates.sh); not re-run by this package (open point for the supervisor)"
+  },
+  "difftest_expected": {
+    "seeds": [
+      20261113,
+      20261114
+    ],
+    "cases_per_seed": 20000,
+    "files_per_seed": 9,
+    "negctl_cases": 2000,
+    "md5": {
+      "20261113": "59205f056b53f528e387acfd63859dd4",
+      "20261114": "b9577f81394d136b607a8c9259c062e3"
+    },
+    "note": "md5 of the x86 SSE2 output file of each seed; all other outputs (x86 scalar, riscv scalar, rvv 3 VLEN x 2 agnostic policies) must be byte-identical to it"
+  },
+  "check_py": {
+    "command": "python3 proof/check.py --jobs 32 --run-dir <empty dir>",
+    "rule_tool_flags": {
+      "x86": "--isa x86 --do-while-normalise (R58, user-approved opt-in 11-14)",
+      "rvv": "--isa rvv"
+    }
+  },
+  "qcp_findings": [
+    {
+      "id": "QCP-int-cast-store",
+      "text": "A store through an int pointer into a cell asserted as unsigned (undef_data_at(p)) leaves p # UInt |-> v with the raw signed v (probe: 6-line unit; work/probe/qt2/t5.c). Hypotheses 0 <= v <= UINT_MAX are then false for negative v and proofs go vacuous. Handling: the SSE2 tail cell is asserted as undef_data_at((int*) o) (an Int cell, probe t6.c) and converted with store_int_cast and cvt_set1 (proof/coq/UnpoolSpec/UnpoolX86Lemmas.v), so the proof covers every fill value."
+    }
+  ],
+  "original_non_equivalence": "none inside the conditions: the SSE2 original, the scalar original and the RVV target agree on every difftest case (2 x 20000, guard pages, overlapping windows); outside the conditions the kernels have undefined behaviour (check.py gate difftest)",
+  "spec_design": {
+    "vlanes": "spec.c uses the Coq constant VLANES (defined by proof/coq/models/UnRvvModel<vlen>/Model.v: 32 / 64 / 128); the RVV callee contract in bridge.c uses the same token and the gate substitutes it for the comparison with each kernel unit",
+    "where_hints": "spec.c call statements carry `where` comments naming the ghost arguments (QCP cannot invert unpool_tab)"
+  }
+}

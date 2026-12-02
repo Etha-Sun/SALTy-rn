@@ -1,0 +1,35 @@
+right. intros.
+name_hyps Out.
+rewrite sizeof_float in *.
+unfold two62, two64 in *.
+pose proof (ib_geom_facts _ _ _ _ HGeom) as (Hn & Hinc & HP & Hbound & Hnt & Hmul).
+assert (Hsh : Z.shiftr channels_pre 2 = channels_pre ÷ 4) by (rewrite Z.shiftr_div_pow2 by lia; change (2 ^ 2) with 4; rewrite Z.quot_div_nonneg by lia; reflexivity).
+rewrite Hsh in *.
+replace (output_pixels_pre - output_pixels_pre) with 0 by lia.
+pose proof (HRows (4 * 0) ltac:(lia)) as (R0a & R0b & R0c).
+pose proof (HRows (4 * 0 + 1) ltac:(lia)) as (R1a & R1b & R1c).
+pose proof (HRows (4 * 0 + 2) ltac:(lia)) as (R2a & R2b & R2c).
+pose proof (HRows (4 * 0 + 3) ltac:(lia)) as (R3a & R3b & R3c).
+pose proof (ib_run_len T F W Out input_offset_pre fb (channels_pre ÷ 4) (output_increment_pre ÷ 4) output_pixels_pre 0 HGeom ltac:(lia) ltac:(lia)) as Hrl.
+assert (H0 : Z.quot (unsigned_last_nbits (unsigned_last_nbits (Znth 0 T 0) 64 + input_offset_pre) 64 - fb) 4 = ib_row T input_offset_pre fb (4 * 0) + 0) by (unfold ib_row; apply quot_row; [ lia | lia | unfold ib_addr; rewrite ?Z.mul_0_r, ?Z.add_0_l, ?Z.add_0_r; reflexivity ]).
+assert (H1 : Z.quot (unsigned_last_nbits (unsigned_last_nbits (Znth 1 T 0) 64 + input_offset_pre) 64 - fb) 4 = ib_row T input_offset_pre fb (4 * 0 + 1) + 0) by (unfold ib_row; apply quot_row; [ lia | lia | unfold ib_addr; rewrite ?Z.mul_0_r, ?Z.add_0_l, ?Z.add_0_r; reflexivity ]).
+assert (H2 : Z.quot (unsigned_last_nbits (unsigned_last_nbits (Znth 2 T 0) 64 + input_offset_pre) 64 - fb) 4 = ib_row T input_offset_pre fb (4 * 0 + 2) + 0) by (unfold ib_row; apply quot_row; [ lia | lia | unfold ib_addr; rewrite ?Z.mul_0_r, ?Z.add_0_l, ?Z.add_0_r; reflexivity ]).
+assert (H3 : Z.quot (unsigned_last_nbits (unsigned_last_nbits (Znth 3 T 0) 64 + input_offset_pre) 64 - fb) 4 = ib_row T input_offset_pre fb (4 * 0 + 3) + 0) by (unfold ib_row; apply quot_row; [ lia | lia | unfold ib_addr; rewrite ?Z.mul_0_r, ?Z.add_0_l, ?Z.add_0_r; reflexivity ]).
+assert (Hah : Znth 0 W __default_fp32 = Znth (2 * 0) W fz) by (apply Znth_indep; lia).
+assert (Hav : Znth 1 W __default_fp32 = Znth (2 * 0 + 1) W fz) by (apply Znth_indep; lia).
+pose proof (ib_step_eq T F W Out input_offset_pre fb (channels_pre ÷ 4) (output_increment_pre ÷ 4) 0 0 retval
+  (unsigned_last_nbits (unsigned_last_nbits (Znth 0 T 0) 64 + input_offset_pre) 64)
+  (unsigned_last_nbits (unsigned_last_nbits (Znth 1 T 0) 64 + input_offset_pre) 64)
+  (unsigned_last_nbits (unsigned_last_nbits (Znth 2 T 0) 64 + input_offset_pre) 64)
+  (unsigned_last_nbits (unsigned_last_nbits (Znth 3 T 0) 64 + input_offset_pre) 64)
+  (Znth 0 W __default_fp32) (Znth 1 W __default_fp32) T_2 T_3 T_4 T_5 T_6 T_7 T_8 T_9 T_10 T_11 T_12 T_13 T_14
+  ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Hrl H0 H1 H2 H3 Hah Hav) as E.
+rewrite (ib_state_00 T F W Out input_offset_pre fb (channels_pre ÷ 4) (output_increment_pre ÷ 4)) in E.
+entailer_with ltac:(lia).
+all: try solve [ f_equal; lia ].
+all: try solve [ unfold ib_addr; rewrite ?Z.mul_0_r, ?Z.add_0_l; lia ].
+all: try solve [ unfold fp32_is; reflexivity ].
+assert (Hpos : (output_pre - output_pre) ÷ 4 = 0 * (channels_pre ÷ 4 + output_increment_pre ÷ 4) + 0) by (rewrite Z.sub_diag; rewrite Z.quot_0_l by lia; lia).
+rewrite Hpos.
+replace (channels_pre ÷ 4 - (channels_pre ÷ 4 - retval)) with (0 + retval) by lia.
+exact E.

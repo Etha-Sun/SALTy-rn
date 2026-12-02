@@ -1,0 +1,18 @@
+{
+ "status": "approved (E2): s8-maxpool-9p x86 SSE source == new HVX target (hvx_length128b, __HVX_ARCH__ 66; one migration: s8-maxpool -> HVX)",
+ "time": "2026-11-22T12:05-08:00",
+ "worker": "Claude Sonnet 5.5 (w35)",
+ "package": "build/e2e3-workers-20261106/w35-e2-maxpool/work/pkg/maxpool-s8-hvx",
+ "recheck": "build/e2e3-workers-20261106/rechecks/w35s8hvx/run",
+ "result": "supervisor relocated pkg-only clean-dir check.py --jobs 32 rc=0, passed=True, partial=False, 290 gates, 0 failures (s0-s10 in one run, incl. s9 library gates). An earlier attempt was aborted 03:32 by machine memory exhaustion (another user); kept as w35s8hvx/run-aborted-oom-0332, no conclusion.",
+ "tool": "rvv_ptr_lower 1.23.8 (sha fad8f2d0...) with --isa hvx --alpha-rename-shadowed --u64-conv-provider --lp64-view; tool JSON records lp64_view (condition VEKTO-M-ilp32)",
+ "conditions": [
+  "VEKTO-C-018: pointer table, source buffer and the two output arrays are pairwise disjoint (in-place calls not covered)",
+  "X86-over-read: the x86 kernel reads whole 16-byte vectors: every source row is readable for channels + 15 bytes (mp_ctx w = 15)",
+  "VEKTO-M-local-aligned: the local array `padded` of xnn_load_tail_safe is declared aligned(16); the proof uses one explicit qcp_assume_aligned call per rule-tool alignment record",
+  "VEKTO-C-sizes: all sizes (output_pixels, channels, kernel_elements, strides, offsets, array lengths) are at most 2^62 and address sums stay below 2^62 (mp_ctx)",
+  "VEKTO-C-outputs: the two output arrays have the same length; initial contents are arbitrary; only the bytes written by the kernels (channel c of pixel p at p * output_increment + c) are observed",
+  "[VEKTO-M-ilp32] (user-signed 11-22): HVX target modelled as LP64 in QCP; Hexagon is ILP32. Not covered by the proof: (1) 32-bit wraparound behaviour; (2) the indirection pointer array and input_increment are modelled with 8-byte pointers (4 bytes on Hexagon). The only cast relying on --lp64-view is `k = (ptrdiff_t)kernel_elements - 9` (cast then subtract then assign); differs from ILP32 only if kernel_elements >= 2^31, covered by point (1)."
+ ],
+ "notes": "Unit text identical to the one proved before v1.23.8 (DEV ONLY substitution removed; tool output now equals it). Ledger cites VEKTO-M-ilp32 with both uncovered points."
+}

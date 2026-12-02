@@ -1,0 +1,43 @@
+--- a/qs8-vcvt.Bopt-rvv.c
++++ b/qs8-vcvt.Bopt-rvv.c
+@@ -14,10 +14,9 @@
+   assert(input != NULL);
+   assert(output != NULL);
+ 
+-  // Pre-compute the 7-bit left shift on the multiplier in the scalar domain.
++  // [VEKTO-V-candidate] BOPT-005: preserve NEON shift and saturation order.
+   const int8_t input_zero_point = (int8_t) params->scalar.input_zero_point;
+-  const int16_t multiplier = (int16_t) params->scalar.multiplier;
+-  const int16_t shifted_multiplier = (int16_t) (((int32_t) multiplier) << 7);
++  const int16_t negative_multiplier = (int16_t) (-params->scalar.multiplier);
+   const int8_t output_zero_point = (int8_t) params->scalar.output_zero_point;
+ 
+   const int8_t* input_end = input + batch;
+@@ -31,9 +30,11 @@
+     while (input < input_end) {
+       // VXS Sequencer: Compute current chunk
+       vint16m8_t vacc = __riscv_vwsub_vx_i16m8(vx, input_zero_point, vl);
+-      vacc = __riscv_vsmul_vx_i16m8(vacc, shifted_multiplier, __RISCV_VXRM_RNU, vl);
++      vacc = __riscv_vrsub_vx_i16m8(vacc, 0, vl);
++      vacc = __riscv_vsll_vx_i16m8(vacc, 7, vl);
++      vacc = __riscv_vsmul_vx_i16m8(vacc, negative_multiplier, __RISCV_VXRM_RNU, vl);
++      vacc = __riscv_vsadd_vx_i16m8(vacc, output_zero_point, vl);
+       vint8m4_t vy = __riscv_vnclip_wx_i8m4(vacc, 0, __RISCV_VXRM_RDN, vl);
+-      vy = __riscv_vsadd_vx_i8m4(vy, output_zero_point, vl);
+ 
+       // VSS Sequencer: Store current chunk
+       __riscv_vse8_v_i8m4(output, vy, vl);
+@@ -48,9 +49,11 @@
+ 
+     // Epilogue: Compute and store the final chunk
+     vint16m8_t vacc = __riscv_vwsub_vx_i16m8(vx, input_zero_point, vl);
+-    vacc = __riscv_vsmul_vx_i16m8(vacc, shifted_multiplier, __RISCV_VXRM_RNU, vl);
++    vacc = __riscv_vrsub_vx_i16m8(vacc, 0, vl);
++    vacc = __riscv_vsll_vx_i16m8(vacc, 7, vl);
++    vacc = __riscv_vsmul_vx_i16m8(vacc, negative_multiplier, __RISCV_VXRM_RNU, vl);
++    vacc = __riscv_vsadd_vx_i16m8(vacc, output_zero_point, vl);
+     vint8m4_t vy = __riscv_vnclip_wx_i8m4(vacc, 0, __RISCV_VXRM_RDN, vl);
+-    vy = __riscv_vsadd_vx_i8m4(vy, output_zero_point, vl);
+ 
+     // VSS Sequencer: Final store
+     __riscv_vse8_v_i8m4(output, vy, vl);

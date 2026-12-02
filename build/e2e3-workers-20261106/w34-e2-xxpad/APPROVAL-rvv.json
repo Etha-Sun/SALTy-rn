@@ -1,0 +1,19 @@
+{
+ "status": "approved (E2): xx-pad x86 SSE2 source == new RVV target, VLEN 128/256/512 (one migration: xx-pad -> RVV)",
+ "time": "2026-11-16",
+ "worker": "Claude Sonnet 5.5 (w34)",
+ "package": "build/e2e3-workers-20261106/w34-e2-xxpad/work/xx-pad-rvv",
+ "recheck": "build/e2e3-workers-20261106/rechecks/e2-w34r-v170/run",
+ "result": "supervisor relocated clean-dir check.py --jobs 32 rc=0 (10 gates)",
+ "library": "intrinsics v1.7.0",
+ "tool": "rvv_ptr_lower v1.22.0",
+ "conditions": [
+  "C-xp-1 rows>=1",
+  "C-xp-2 rows==1 or strides cover the windows (production call rows=1, stride=0 in domain)",
+  "C-xp-3 XNN_EXTRA_BYTES input over-read (C-032 family)",
+  "C-xp-4 input/output disjoint (our choice; user signature pending)",
+  "M-xp-1 int conversion of fill_pattern"
+ ],
+ "observation": "whole output buffer byte-equal including row gaps (C-013 equal initial content)",
+ "notes": "V-class structure differences of the RVV target recorded in ledger; partial correctness"
+}

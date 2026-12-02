@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "scope": "original_large_K_counterexample_only",
+  "source_sha256": {
+    "impl/f32-maxpool.A-neon.c": "c90b55eac3dd217b87d0a05a10b1335852a6922e41d8b622fb0eb06c13ad42f5",
+    "impl/f32-maxpool.Bopt-rvv.c": "e967c8904dfa8532069787c849181713a93e3a0f1c9ff62dd200d71ecd1392ca"
+  },
+  "input": {
+    "P": 1,
+    "K": 2147549184,
+    "C": 1,
+    "table_bytes": 17180393472,
+    "pattern": "all entries point to a padded row of 1.0 except the final entry points to a padded row of 100.0",
+    "lo": "ff800000",
+    "hi": "7f800000",
+    "input_output_disjoint": true
+  },
+  "stdout": {
+    "A": "{\"K\":2147549184,\"table_bytes\":17180393472,\"bits\":\"3f800000\",\"guard_ok\":true}\n",
+    "B-v128": "{\"K\":2147549184,\"table_bytes\":17180393472,\"bits\":\"42c80000\",\"guard_ok\":true}\n",
+    "B-v256": "{\"K\":2147549184,\"table_bytes\":17180393472,\"bits\":\"42c80000\",\"guard_ok\":true}\n",
+    "B-v512": "{\"K\":2147549184,\"table_bytes\":17180393472,\"bits\":\"42c80000\",\"guard_ok\":true}\n"
+  }
+}

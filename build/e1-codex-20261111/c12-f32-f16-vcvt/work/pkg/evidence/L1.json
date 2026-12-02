@@ -1,0 +1,250 @@
+{
+  "commit": "867d5a344790802ee067be62f572c2e2722bf6fb",
+  "files": {
+    "src/operators/unary-elementwise-nc.c": {
+      "sha256": "ac2c4a486eba9ed7dcb8d6e2ba74e54a09757df68d8fbbcfd60a229696aa0efa",
+      "excerpts": [
+        {
+          "start": 90,
+          "end": 103,
+          "lines": [
+            "90:     enum xnn_unary_operator op_type, enum xnn_datatype input_datatype,",
+            "91:     enum xnn_datatype output_datatype,",
+            "92:     const struct xnn_quantization_params* input_quantization,",
+            "93:     const struct xnn_quantization_params* output_quantization, uint32_t flags) {",
+            "94:   if (input_datatype != output_datatype) {",
+            "95:     if (op_type == xnn_unary_convert) {",
+            "96:       if (input_datatype == xnn_datatype_fp32 && output_datatype == xnn_datatype_fp16) {",
+            "97:         return xnn_init_f32_to_f16_cvt_config();",
+            "98:       } else if (input_datatype == xnn_datatype_fp32 && output_datatype == xnn_datatype_qint8) {",
+            "99:         return xnn_init_f32_to_qs8_cvt_config();",
+            "100:       } else if (input_datatype == xnn_datatype_fp32 && output_datatype == xnn_datatype_quint8) {",
+            "101:         return xnn_init_f32_to_qu8_cvt_config();",
+            "102:       } else if (input_datatype == xnn_datatype_fp32 && output_datatype == xnn_datatype_qpint8) {",
+            "103:         return xnn_init_f32_to_qp8_cvt_config();"
+          ]
+        },
+        {
+          "start": 244,
+          "end": 279,
+          "lines": [
+            "244:     xnn_operator_t op,",
+            "245:     enum xnn_unary_operator op_type,",
+            "246:     enum xnn_datatype input_datatype,",
+            "247:     enum xnn_datatype output_datatype,",
+            "248:     const union xnn_unary_params* params,",
+            "249:     const void* lut,",
+            "250:     const struct xnn_quantization_params* input_quantization,",
+            "251:     const struct xnn_quantization_params* output_quantization,",
+            "252:     uint32_t flags) {",
+            "253:   op->type = xnn_operator_type_unary_elementwise;",
+            "254:   op->flags = flags;",
+            "255:   op->unary_elementwise.log2_input_size = xnn_datatype_log2_size_bytes(input_datatype);",
+            "256:   op->unary_elementwise.log2_output_size = xnn_datatype_log2_size_bytes(output_datatype);",
+            "257:   op->unary_elementwise.op_type = op_type;",
+            "258: ",
+            "259:   if (lut) {",
+            "260:     assert(xnn_datatype_size_bytes(input_datatype) == 1);",
+            "261:     assert(xnn_datatype_size_bytes(output_datatype) == 1);",
+            "262:     // This op is a LUT.",
+            "263:     return init_lut_op(op, lut);",
+            "264:   }",
+            "265: ",
+            "266:   const struct xnn_unary_elementwise_config* config =",
+            "267:       get_config(op_type, input_datatype, output_datatype, input_quantization,",
+            "268:                  output_quantization, flags);",
+            "269:   if (config && config->ukernel) {",
+            "270:     // We have an elementwise config, use it.",
+            "271:     op->unary_elementwise_config = config;",
+            "272:     op->state = xnn_run_state_invalid;",
+            "273: ",
+            "274:     if (config->init != NULL) {",
+            "275:       config->init(&op->params.unary, params, input_quantization, output_quantization);",
+            "276:     }",
+            "277:     return xnn_status_success;",
+            "278:   }",
+            "279: "
+          ]
+        },
+        {
+          "start": 440,
+          "end": 453,
+          "lines": [
+            "440:     const xnn_vunary_ukernel_fn ukernel = op->unary_elementwise_config->ukernel;",
+            "441:     if (is_contiguous(op)) {",
+            "442:       op->context.univector_contiguous = (struct univector_contiguous_context) {",
+            "443:         .log2_xsize = op->unary_elementwise.log2_input_size,",
+            "444:         .log2_ysize = op->unary_elementwise.log2_output_size,",
+            "445:         .ukernel = ukernel,",
+            "446:       };",
+            "447:       memcpy(&op->context.univector_contiguous.params, &op->params.unary, sizeof(op->params.unary));",
+            "448: ",
+            "449:       const size_t range = (batch_size * channels) << op->unary_elementwise.log2_input_size;",
+            "450:       op->compute[0].type = xnn_parallelization_type_1d_tile_1d_dynamic;",
+            "451:       op->compute[0].task_1d_tile_1d_dynamic =",
+            "452:           (pthreadpool_task_1d_tile_1d_dynamic_t)",
+            "453:               xnn_compute_univector_contiguous;"
+          ]
+        }
+      ]
+    },
+    "src/operator-run.c": {
+      "sha256": "a6660f0fc110d2388ae60b24eafb35bef4dfc981e9eaf2b27907bd0563926efa",
+      "excerpts": [
+        {
+          "start": 1357,
+          "end": 1366,
+          "lines": [
+            "1357: void xnn_compute_univector_contiguous(",
+            "1358:     struct univector_contiguous_context* restrict context, size_t offset,",
+            "1359:     size_t size) {",
+            "1360:   const uint32_t log2_xsize = context->log2_xsize;",
+            "1361:   const uint32_t log2_ysize = context->log2_ysize;",
+            "1362:   const void* x = (const void*)((uintptr_t)context->x + offset);",
+            "1363:   void* y =",
+            "1364:       (void*)((uintptr_t)context->y + ((offset >> log2_xsize) << log2_ysize));",
+            "1365:   context->ukernel(size, x, y, &context->params);",
+            "1366: }"
+          ]
+        }
+      ]
+    },
+    "src/f32-f16-vcvt/f32-f16-vcvt.inc": {
+      "sha256": "c7219c84a0d90eb2ecf79ba74c13f16e7518238e06de5d0f72f02bcc68b303c7",
+      "excerpts": [
+        {
+          "start": 7,
+          "end": 16,
+          "lines": [
+            "7: ",
+            "8: #if XNN_ARCH_ARM || XNN_ARCH_ARM64",
+            "9: XNN_UKERNEL(xnn_arch_arm_neon, xnn_f32_f16_vcvt_ukernel__neon_u8, 8, false, float, xnn_float16, void, NULL)",
+            "10: XNN_UKERNEL(xnn_arch_arm_neon, xnn_f32_f16_vcvt_ukernel__neon_u16, 16, false, float, xnn_float16, void, NULL)",
+            "11: XNN_UKERNEL(xnn_arch_arm_neon, xnn_f32_f16_vcvt_ukernel__neon_u24, 24, false, float, xnn_float16, void, NULL)",
+            "12: XNN_UKERNEL(xnn_arch_arm_neon, xnn_f32_f16_vcvt_ukernel__neon_u32, 32, false, float, xnn_float16, void, NULL)",
+            "13: XNN_UKERNEL(xnn_arch_arm_neon_fp16, xnn_f32_f16_vcvt_ukernel__neonfp16_u8, 8, false, float, xnn_float16, void, NULL)",
+            "14: XNN_UKERNEL(xnn_arch_arm_neon_fp16, xnn_f32_f16_vcvt_ukernel__neonfp16_u16, 16, false, float, xnn_float16, void, NULL)",
+            "15: #endif  // XNN_ARCH_ARM || XNN_ARCH_ARM64",
+            "16: "
+          ]
+        }
+      ]
+    },
+    "src/configs/unary-elementwise-config.c": {
+      "sha256": "e5155d1234c24ffb885421d77598242b312003460ea081ee2b8d63e0585f3ecb",
+      "excerpts": [
+        {
+          "start": 2373,
+          "end": 2396,
+          "lines": [
+            "2373: static void init_f32_to_f16_cvt_config(void) {",
+            "2374:   #if XNN_ARCH_ARM",
+            "2375:     const struct xnn_hardware_config* hardware_config = xnn_init_hardware_config();",
+            "2376:     assert(hardware_config != NULL);",
+            "2377:     (void) hardware_config;  // May be unused.",
+            "2378:     if (hardware_config->arch_flags & xnn_arch_arm_neon) {",
+            "2379:       if (hardware_config->arch_flags & xnn_arch_arm_neon_fp16) {",
+            "2380:         f32_to_f16_cvt_config.ukernel = XNN_INIT_UNARY_UKERNEL(xnn_f32_f16_vcvt_ukernel__neonfp16_u16);",
+            "2381:         f32_to_f16_cvt_config.element_tile = 16;",
+            "2382:       } else {",
+            "2383:         f32_to_f16_cvt_config.ukernel = XNN_INIT_UNARY_UKERNEL(xnn_f32_f16_vcvt_ukernel__neon_u8);",
+            "2384:         f32_to_f16_cvt_config.element_tile = 8;",
+            "2385:       }",
+            "2386:     } else {",
+            "2387:       f32_to_f16_cvt_config.ukernel = XNN_INIT_UNARY_UKERNEL(xnn_f32_f16_vcvt_ukernel__scalar_fabsf_u2);",
+            "2388:       f32_to_f16_cvt_config.element_tile = 2;",
+            "2389:     }",
+            "2390:   #elif XNN_ARCH_ARM64",
+            "2391:     f32_to_f16_cvt_config.ukernel = XNN_INIT_UNARY_UKERNEL(xnn_f32_f16_vcvt_ukernel__neonfp16_u16);",
+            "2392:     f32_to_f16_cvt_config.element_tile = 16;",
+            "2393:   #elif XNN_ARCH_X86 || XNN_ARCH_X86_64",
+            "2394:     const struct xnn_hardware_config* hardware_config = xnn_init_hardware_config();",
+            "2395:     assert(hardware_config != NULL);",
+            "2396:     (void) hardware_config;  // May be unused."
+          ]
+        }
+      ]
+    },
+    "test/vunary-microkernel-tester.h": {
+      "sha256": "a07416b18c9940eb38d992189c525ba757d032aa4ec850ab0182338aaf126026",
+      "excerpts": [
+        {
+          "start": 115,
+          "end": 126,
+          "lines": [
+            "115:       // Call optimized micro-kernel.",
+            "116:       ukernel(batch_size() * sizeof(In), (const InKernel*)x.data(),",
+            "117:               (OutKernel*)y.data(), (UKernelParamsType*)&uparams);",
+            "118: ",
+            "119:       // Verify results.",
+            "120:       for (size_t i = 0; i < batch_size(); i++) {",
+            "121:         if (test_info.IsInSupportedRange(y_ref[i])) {",
+            "122:           if (std::isnan(static_cast<float>(y_ref[i]))) {",
+            "123:             ASSERT_TRUE(std::isnan(static_cast<float>(y[i])));",
+            "124:           } else {",
+            "125:             ASSERT_NEAR(y[i], y_ref[i],",
+            "126:                         test_info.Tolerance(y_ref[i], xnn_datatype_of<Out>()))"
+          ]
+        }
+      ]
+    },
+    "src/f32-f16-vcvt/gen/f32-f16-vcvt-scalar-bitcast-u1.c": {
+      "sha256": "17c1c5cca915f2c57f9bf6fc508dd34745f58836c1dbc57aa5452eefede380a4",
+      "excerpts": [
+        {
+          "start": 30,
+          "end": 76,
+          "lines": [
+            "30: ",
+            "31:   const uint32_t vnonsign_mask = UINT32_C(0x7FFFFFFF);",
+            "32:   const uint32_t vexp_bias = UINT32_C(0x07800000);",
+            "33:   const float vscale_to_inf = 0x1.0p+112f;",
+            "34:   const uint32_t vexpw_max = UINT32_C(0x7F800000);",
+            "35:   const float vscale_to_zero = 0x1.0p-110f;",
+            "36:   const uint32_t vbias_min = UINT32_C(0x40000000);",
+            "37:   const uint16_t vexph_mask = UINT16_C(0x7C00);",
+            "38:   const uint16_t vmanth_mask = UINT16_C(0x0FFF);",
+            "39:   const uint16_t vnanh = UINT16_C(0x7E00);",
+            "40: ",
+            "41:   const uint32_t* i = (const uint32_t*) input;",
+            "42:   uint16_t* o = (uint16_t*) output;",
+            "43:   do {",
+            "44:     const uint32_t vw = *i++;",
+            "45: ",
+            "46:     const uint32_t vnonsignw = vw & vnonsign_mask;",
+            "47: ",
+            "48:     float vf = uint32_as_float(vnonsignw);",
+            "49:     const uint32_t vsignw = vw ^ vnonsignw;",
+            "50:     uint32_t vbias = vnonsignw + vexp_bias;",
+            "51: ",
+            "52:     vf *= vscale_to_inf;",
+            "53:     vbias &= vexpw_max;",
+            "54: ",
+            "55:     vf *= vscale_to_zero;",
+            "56:     vbias = math_max_u32(vbias, vbias_min);",
+            "57: ",
+            "58:     vf += uint32_as_float(vbias);",
+            "59: ",
+            "60:     const uint32_t vbits = float_as_uint32(vf);",
+            "61: ",
+            "62:     const uint16_t vexph = (uint16_t) (vbits >> 13) & vexph_mask;",
+            "63:     const uint16_t vmanth = (uint16_t) vbits & vmanth_mask;",
+            "64:     const uint16_t vsignh = (uint16_t) (vsignw >> 16);",
+            "65: ",
+            "66:     uint16_t vh = vexph + vmanth;",
+            "67:     if XNN_UNPREDICTABLE(vnonsignw > vexpw_max) {",
+            "68:       vh = vnanh;",
+            "69:     }",
+            "70:     vh |= vsignh;",
+            "71: ",
+            "72:     *o++ = vh;",
+            "73: ",
+            "74:     batch -= sizeof(float);",
+            "75:   } while (batch != 0);",
+            "76: }"
+          ]
+        }
+      ]
+    }
+  }
+}

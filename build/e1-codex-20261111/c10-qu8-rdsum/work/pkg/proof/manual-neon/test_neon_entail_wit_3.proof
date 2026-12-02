@@ -1,0 +1,32 @@
+Proof.
+ unfold test_neon_entail_wit_3;left;intros;pre_process;subst.
+ all:try n_init_range.
+ all:try(unfold UndefStructPredfloat32x4_t, UndefStructPredfloat32x2_t, UndefStructPredint32x4_t, UndefStructPreduint32x4_t, UndefStructPredint32x2_t, UndefStructPreduint16x8_t, UndefStructPreduint32x2x2_t, UndefStructPreduint32x2_t, UndefStructPredint16x8_t, UndefStructPredint16x4_t, UndefStructPreduint16x4_t, UndefStructPredint8x16_t, UndefStructPreduint8x16_t, UndefStructPredint8x8_t, UndefStructPreduint8x8_t, UndefStructPreduint8x16x4_t).
+ all:csimpl.
+all: rewrite ?sizeof_uchar, ?sizeof_uint in *.
+all: rewrite ?n_zero32, ?n_zero16, ?NeonReuse.RvvFacts.rd_acc32_zero in *.
+all: repeat match goal with |- context [signed_last_nbits (n_min ?r 252) 32] =>
+ let HB := fresh "Hmin" in pose proof (NeonReuse.ControlFacts.rd_min252_bounds r ltac:(lia)) as HB;
+ change (0 <= n_min r 252 <= 252) in HB;
+ rewrite (signed_last_nbits_eq (n_min r 252) 32 ltac:(cbn; lia))
+end.
+all: rewrite ?NeonReuse.RvvFacts.rd_done_initial, ?NeonReuse.RvvFacts.rd_acc16_zero by lia.
+
+ all:try c10_read_window.
+ all:repeat c10_full_to_undef.
+ all:rewrite ?Z.sub_diag,?Z.sub_0_r,?n_u64_repr,?n_partial_zero in *.
+ all:try rewrite n_partial_finished by lia.
+ all:entailer_with ltac:(assumption || lia).
+ all:try(c10_restore_any_window;try c10_read_window;entailer_with ltac:(assumption || lia)).
+ all:try ring.
+all: rewrite ?sizeof_uchar, ?sizeof_uint, ?Z.mul_1_r, ?Z.add_0_r in *.
+all: rewrite ?n_zero32, ?n_zero16, ?NeonReuse.RvvFacts.rd_acc32_zero in *.
+all: try solve [entailer_with ltac:(assumption || lia)].
+all: try solve [unfold rd_inner_gate, rd_ptr_gate in *; intuition lia].
+all: try solve [eapply NeonReuse.NeonInitFacts.rd_progress_live; eauto; lia].
+all: try solve [unfold rd_progress; right; unfold rd_mod252; rewrite Z.sub_diag; reflexivity].
+all: rewrite ?NeonReuse.RvvFacts.rd_u64_add, ?NeonReuse.ProgressFacts.rd_u64_add_left.
+all: try solve [unfold rd_ptr_gate; right; f_equal; ring].
+all: try reflexivity.
+
+Qed.

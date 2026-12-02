@@ -1,0 +1,191 @@
+{
+ "tool": "rvv_ptr_lower 1.14.0",
+ "input": "u8-rminmax-rvv-u8v.c",
+ "input_sha256": "da51433d861da6e7a1907327998a69db1b177d76c895ac141eefc7871178b8d6",
+ "parse_profile": "xnn",
+ "functions": [
+  "xnn_u8_rminmax_ukernel__rvv_u8v"
+ ],
+ "rejections": [],
+ "rewrites": [
+  {
+   "function": "xnn_u8_rminmax_ukernel__rvv_u8v",
+   "rule": "R1",
+   "line": 34,
+   "original": "vuint8m8_t vmin = __riscv_vle8_v_u8m8(input, vlmax);",
+   "rewritten": "vuint8m8_t vmin;\n  qcp_p_vle8_v_u8m8(&vmin, input, vlmax);"
+  },
+  {
+   "function": "xnn_u8_rminmax_ukernel__rvv_u8v",
+   "rule": "R2",
+   "line": 35,
+   "original": "vuint8m8_t vmax = vmin;",
+   "rewritten": "vuint8m8_t vmax;\n  qcp_p_copy_vuint8m8_t(&vmax, &vmin);"
+  },
+  {
+   "function": "xnn_u8_rminmax_ukernel__rvv_u8v",
+   "rule": "R1",
+   "line": 39,
+   "original": "vuint8m8_t vinput = __riscv_vle8_v_u8m8(input, vl);",
+   "rewritten": "vuint8m8_t vinput;\n    qcp_p_vle8_v_u8m8(&vinput, input, vl);"
+  },
+  {
+   "function": "xnn_u8_rminmax_ukernel__rvv_u8v",
+   "rule": "R4",
+   "line": 40,
+   "original": "vmin = __riscv_vminu(vmin, vinput, vl);",
+   "rewritten": "vuint8m8_t qcpv_t1;\n    qcp_p_vminu(&qcpv_t1, &vmin, &vinput, vl);\n    qcp_p_copy_vuint8m8_t(&vmin, &qcpv_t1);"
+  },
+  {
+   "function": "xnn_u8_rminmax_ukernel__rvv_u8v",
+   "rule": "R4",
+   "line": 41,
+   "original": "vmax = __riscv_vmaxu(vmax, vinput, vl);",
+   "rewritten": "vuint8m8_t qcpv_t2;\n    qcp_p_vmaxu(&qcpv_t2, &vmax, &vinput, vl);\n    qcp_p_copy_vuint8m8_t(&vmax, &qcpv_t2);"
+  },
+  {
+   "function": "xnn_u8_rminmax_ukernel__rvv_u8v",
+   "rule": "R1",
+   "line": 44,
+   "original": "vuint8m1_t min = __riscv_vle8_v_u8m1(output, 1);",
+   "rewritten": "vuint8m1_t min;\n  qcp_p_vle8_v_u8m1(&min, output, 1);"
+  },
+  {
+   "function": "xnn_u8_rminmax_ukernel__rvv_u8v",
+   "rule": "R1",
+   "line": 45,
+   "original": "vuint8m1_t max = __riscv_vle8_v_u8m1(output + 1, 1);",
+   "rewritten": "vuint8m1_t max;\n  qcp_p_vle8_v_u8m1(&max, output + 1, 1);"
+  },
+  {
+   "function": "xnn_u8_rminmax_ukernel__rvv_u8v",
+   "rule": "R6/R8",
+   "line": 46,
+   "original": "output[0] = __riscv_vmv_x_s_u8m1_u8(__riscv_vredminu(vmin, min, vlmax));",
+   "rewritten": "vuint8m1_t qcpv_t3;\n  qcp_p_vredminu(&qcpv_t3, &vmin, &min, vlmax);\n  output[0] = qcp_p_vmv_x_s_u8m1_u8(&qcpv_t3);"
+  },
+  {
+   "function": "xnn_u8_rminmax_ukernel__rvv_u8v",
+   "rule": "R6/R8",
+   "line": 47,
+   "original": "output[1] = __riscv_vmv_x_s_u8m1_u8(__riscv_vredmaxu(vmax, max, vlmax));",
+   "rewritten": "vuint8m1_t qcpv_t4;\n  qcp_p_vredmaxu(&qcpv_t4, &vmax, &max, vlmax);\n  output[1] = qcp_p_vmv_x_s_u8m1_u8(&qcpv_t4);"
+  }
+ ],
+ "rule_counts": {
+  "R1": 4,
+  "R2": 1,
+  "R4": 2,
+  "R6/R8": 2
+ },
+ "ptr_ops": [
+  {
+   "intrinsic": "__riscv_vle8_v_u8m1",
+   "ptr_op": "qcp_p_vle8_v_u8m1",
+   "return_type": "vuint8m1_t",
+   "params": [
+    "const unsigned char *",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    false
+   ],
+   "out_param": "vuint8m1_t"
+  },
+  {
+   "intrinsic": "__riscv_vle8_v_u8m8",
+   "ptr_op": "qcp_p_vle8_v_u8m8",
+   "return_type": "vuint8m8_t",
+   "params": [
+    "const uint8_t *",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    false
+   ],
+   "out_param": "vuint8m8_t"
+  },
+  {
+   "intrinsic": "__riscv_vmaxu",
+   "ptr_op": "qcp_p_vmaxu",
+   "return_type": "vuint8m8_t",
+   "params": [
+    "vuint8m8_t",
+    "vuint8m8_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    true,
+    true,
+    false
+   ],
+   "out_param": "vuint8m8_t"
+  },
+  {
+   "intrinsic": "__riscv_vminu",
+   "ptr_op": "qcp_p_vminu",
+   "return_type": "vuint8m8_t",
+   "params": [
+    "vuint8m8_t",
+    "vuint8m8_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    true,
+    true,
+    false
+   ],
+   "out_param": "vuint8m8_t"
+  },
+  {
+   "intrinsic": "__riscv_vmv_x_s_u8m1_u8",
+   "ptr_op": "qcp_p_vmv_x_s_u8m1_u8",
+   "return_type": "unsigned char",
+   "params": [
+    "vuint8m1_t"
+   ],
+   "vector_params": [
+    true
+   ],
+   "out_param": null
+  },
+  {
+   "intrinsic": "__riscv_vredmaxu",
+   "ptr_op": "qcp_p_vredmaxu",
+   "return_type": "vuint8m1_t",
+   "params": [
+    "vuint8m8_t",
+    "vuint8m1_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    true,
+    true,
+    false
+   ],
+   "out_param": "vuint8m1_t"
+  },
+  {
+   "intrinsic": "__riscv_vredminu",
+   "ptr_op": "qcp_p_vredminu",
+   "return_type": "vuint8m1_t",
+   "params": [
+    "vuint8m8_t",
+    "vuint8m1_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    true,
+    true,
+    false
+   ],
+   "out_param": "vuint8m1_t"
+  }
+ ],
+ "copy_types": [
+  "vuint8m8_t"
+ ],
+ "output_sha256": "f6b8b31128915cfa8c1f52e8e00758bf9f882b25b8fd55da28969356727eb41f"
+}

@@ -1,0 +1,55 @@
+Proof.
+ unfold test_neon_entail_wit_30;left;intros;pre_process;subst.
+ all:try n_init_range.
+ all:try(unfold UndefStructPredfloat32x4_t, UndefStructPredfloat32x2_t, UndefStructPredint32x4_t, UndefStructPreduint32x4_t, UndefStructPredint32x2_t, UndefStructPreduint16x8_t, UndefStructPreduint32x2x2_t, UndefStructPreduint32x2_t, UndefStructPredint16x8_t, UndefStructPredint16x4_t, UndefStructPreduint16x4_t, UndefStructPredint8x16_t, UndefStructPreduint8x16_t, UndefStructPredint8x8_t, UndefStructPreduint8x8_t, UndefStructPreduint8x16x4_t).
+ all:csimpl.
+all: try match goal with |- ?P |-- _ =>
+ match P with context [rd_mem ?M] =>
+  prop_apply (rd_mem_range M);let HM:=fresh "Hbytes" in Intros_p HM;
+  prop_apply (NeonReuse.RvvFacts.rd_mem_addresses M);let HA:=fresh "Haddresses" in Intros_p HA
+ end end.
+
+ all:try c10_read_window.
+ all:repeat c10_full_to_undef.
+ all:rewrite ?Z.sub_diag,?Z.sub_0_r,?n_u64_repr,?n_partial_zero in *.
+ all:try rewrite n_partial_finished by lia.
+ all:entailer_with ltac:(assumption || lia).
+ all:try(c10_restore_any_window;try c10_read_window;entailer_with ltac:(assumption || lia)).
+ all:try ring.
+ all:rewrite ?Z.add_0_r in *.
+ all:try reflexivity.
+all: rewrite ?sizeof_uchar, ?Z.mul_1_r, ?Z.add_0_r in *.
+all: try (pose proof (n_original_remaining_signed rows_pre r ltac:(lia) ltac:(lia)) as Hremain;
+ assert (Erem:n_doz r 252=Z.max 0(r-252)) by (unfold n_doz;apply Z.max_comm);
+ rewrite Erem in *;rewrite (signed_last_nbits_eq (Z.max 0(r-252)) 32 ltac:(cbn;lia)) in *).
+all: rewrite ?n_list_a32, ?n_list_a16 in *.
+all: try replace (channels_pre-channels+12) with ((channels_pre-channels+8)+4) in * by ring.
+all: try replace (channels_pre-channels+20) with ((channels_pre-channels+16)+4) in * by ring.
+all: try replace (channels_pre-channels+28) with ((channels_pre-channels+24)+4) in * by ring.
+all: try reflexivity.
+all: try (symmetry;apply rd_ceil252_step;lia).
+all: try (apply rd_progress_step;try assumption;lia).
+all: try (pose proof(n_original_remaining_signed rows_pre r ltac:(lia) ltac:(lia));lia).
+all: try match goal with |- rd_ptr_gate _ ?p _ =>
+ let E:=fresh "Eouter" in
+ first [pose proof(rd_outer_pointer_step_flat r current_batch rows_pre (input_pre+(channels_pre-channels)) input_stride_pre 0 p ltac:(lia) ltac:(lia) ltac:(assumption) ltac:(rewrite ?Z.add_0_r;assumption)) as E
+ |pose proof(rd_outer_pointer_step_flat r current_batch rows_pre (input_pre+(channels_pre-channels)) input_stride_pre 1 p ltac:(lia) ltac:(lia) ltac:(assumption) ltac:(assumption)) as E
+ |pose proof(rd_outer_pointer_step_flat r current_batch rows_pre (input_pre+(channels_pre-channels)) input_stride_pre 2 p ltac:(lia) ltac:(lia) ltac:(assumption) ltac:(assumption)) as E
+ |pose proof(rd_outer_pointer_step_flat r current_batch rows_pre (input_pre+(channels_pre-channels)) input_stride_pre 3 p ltac:(lia) ltac:(lia) ltac:(assumption) ltac:(assumption)) as E
+ |pose proof(rd_outer_pointer_step_flat r current_batch rows_pre (input_pre+(channels_pre-channels)) input_stride_pre 4 p ltac:(lia) ltac:(lia) ltac:(assumption) ltac:(assumption)) as E
+ |pose proof(rd_outer_pointer_step_flat r current_batch rows_pre (input_pre+(channels_pre-channels)) input_stride_pre 5 p ltac:(lia) ltac:(lia) ltac:(assumption) ltac:(assumption)) as E
+ |pose proof(rd_outer_pointer_step_flat r current_batch rows_pre (input_pre+(channels_pre-channels)) input_stride_pre 6 p ltac:(lia) ltac:(lia) ltac:(assumption) ltac:(assumption)) as E];
+ rewrite ?Z.add_0_r in E;exact E
+end.
+all: repeat match goal with
+ HI:rd_inputs ?M ?base ?rows ?chs ?stride |- context[n_vaddw_u16 (n_a32 ?M ?base ?stride ?col (?rows-?r)) (n_vget_low_u16(n_a16 ?M ?base ?stride ?col (?rows-?r)(rd_done ?r ?cb)))] =>
+ rewrite (n_batch_low4 M base rows chs stride col r cb) by (try assumption;lia)
+end.
+all: repeat match goal with
+ HI:rd_inputs ?M ?base ?rows ?chs ?stride |- context[n_vaddw_u16 (n_a32 ?M ?base ?stride (?col+4) (?rows-?r)) (n_vget_high_u16(n_a16 ?M ?base ?stride ?col (?rows-?r)(rd_done ?r ?cb)))] =>
+ rewrite (n_batch_high4 M base rows chs stride col r cb) by (try assumption;lia)
+end.
+all: try (entailer_with ltac:(assumption || lia)).
+all: try (apply rd_progress_step;[lia|right;assumption]).
+
+Qed.

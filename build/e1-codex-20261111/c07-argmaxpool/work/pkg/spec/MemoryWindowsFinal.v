@@ -1,0 +1,14 @@
+Require ArgmaxPool.MemoryWindows.
+Print Assumptions ArgmaxPool.MemoryWindows.patch_cells_restore.
+Print Assumptions ArgmaxPool.MemoryWindows.float_window_take.
+Print Assumptions ArgmaxPool.MemoryWindows.float_window_merge.
+Print Assumptions ArgmaxPool.MemoryWindows.float_window_restore.
+Print Assumptions ArgmaxPool.MemoryWindows.float_window_overwrite.
+Print Assumptions ArgmaxPool.MemoryWindows.float_window_store.
+Print Assumptions ArgmaxPool.MemoryWindows.float_window_read.
+Print Assumptions ArgmaxPool.MemoryWindows.uint_window_take.
+Print Assumptions ArgmaxPool.MemoryWindows.uint_window_merge.
+Print Assumptions ArgmaxPool.MemoryWindows.uint_window_restore.
+Print Assumptions ArgmaxPool.MemoryWindows.uint_window_overwrite.
+Print Assumptions ArgmaxPool.MemoryWindows.uint_window_store.
+Print Assumptions ArgmaxPool.MemoryWindows.uint_window_read.

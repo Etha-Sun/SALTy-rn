@@ -1,0 +1,104 @@
+Require Import Coq.ZArith.ZArith.
+Require Import Coq.Bool.Bool.
+Require Import Coq.Strings.String.
+Require Import Coq.Lists.List.
+Require Import Coq.micromega.Psatz.
+From AUXLib Require Import int_auto Axioms Feq Idents ListLib VMap.
+Require Import SetsClass.SetsClass. Import SetsNotation.
+From SimpleC.SL Require Import Mem SeparationLogic.
+Require Import Logic.LogicGenerator.demo932.Interface.
+Local Open Scope Z_scope.
+Local Open Scope sets.
+Local Open Scope string_scope.
+Local Open Scope list.
+Import Snaive_C_Rules64.
+Require Import VcvtLanes.NeonLanes VcvtLanes.NeonModel VcvtLanes.NeonAuto VcvtLanes.VcHeap VcvtLanes.NeonHeap.
+Local Open Scope sac.
+From vcvt_neon_arrays Require Import vcvt_neon_arrays_strategy_goal.
+From vcvt_neon_arrays Require Import vcvt_neon_arrays_strategy_proof.
+Require Import VcvtNeon.kernel_goal.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_safety_wit_2 : xnn_qs8_f32_vcvt_ukernel__neon_u32_safety_wit_2.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_safety_wit_2; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_safety_wit_34 : xnn_qs8_f32_vcvt_ukernel__neon_u32_safety_wit_34.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_safety_wit_34; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_safety_wit_66 : xnn_qs8_f32_vcvt_ukernel__neon_u32_safety_wit_66.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_safety_wit_66; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_safety_wit_98 : xnn_qs8_f32_vcvt_ukernel__neon_u32_safety_wit_98.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_safety_wit_98; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_entail_wit_7_6 : xnn_qs8_f32_vcvt_ukernel__neon_u32_entail_wit_7_6.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_entail_wit_7_6; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_return_wit_3 : xnn_qs8_f32_vcvt_ukernel__neon_u32_return_wit_3.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_return_wit_3; ret_tac_n output_pre batch_pre zp sc X.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_18 : xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_18.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_18; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_50 : xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_50.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_50; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_82 : xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_82.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_82; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_105 : xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_105.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_105; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_127_pure : xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_127_pure.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_127_pure; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_146 : xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_146.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_146; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_178 : xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_178.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_178; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_210 : xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_210.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_210; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_242 : xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_242.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_242; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_270 : xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_270.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_270; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_294 : xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_294.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_294, xnn_qs8_f32_vcvt_ukernel__neon_u32_partial_solve_wit_294_aux; intros _; vc_auto.
+Qed.

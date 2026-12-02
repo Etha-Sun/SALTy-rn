@@ -1,0 +1,1844 @@
+{
+ "tool": "rvv_ptr_lower 1.14.0",
+ "isa": "x86",
+ "input": "qs8-vprelu-avx2-u16.c",
+ "input_sha256": "cf831bed1f15aada1370f5cab92afd2612ab1d59fbe1bfb128ee1337e05d8df8",
+ "parse_profile": "xnn",
+ "rewrites": [
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 71,
+   "original": "",
+   "rewritten": "const __m128i qcpv_h1 = _mm_loadu_si64((const __m128i*) input_a);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 71,
+   "original": "_mm_loadu_si64((const __m128i*) input_a)",
+   "rewritten": "qcpv_h1"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 72,
+   "original": "",
+   "rewritten": "const __m128i qcpv_h2 = _mm_loadu_si64((const __m128i*) input_b);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 72,
+   "original": "_mm_loadu_si64((const __m128i*) input_b)",
+   "rewritten": "qcpv_h2"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 74,
+   "original": "",
+   "rewritten": "const __m128i qcpv_h3 = _mm_loadu_si64((const __m128i*) (input_a + 8));\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 74,
+   "original": "_mm_loadu_si64((const __m128i*) (input_a + 8))",
+   "rewritten": "qcpv_h3"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 75,
+   "original": "",
+   "rewritten": "const __m128i qcpv_h4 = _mm_loadu_si64((const __m128i*) (input_b + 8));\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 75,
+   "original": "_mm_loadu_si64((const __m128i*) (input_b + 8))",
+   "rewritten": "qcpv_h4"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 81,
+   "original": "",
+   "rewritten": "const __m256i qcpv_h5 = _mm256_setzero_si256();\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 81,
+   "original": "_mm256_setzero_si256()",
+   "rewritten": "qcpv_h5"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 82,
+   "original": "",
+   "rewritten": "const __m256i qcpv_h6 = _mm256_mullo_epi32(va0_sub, vb0_sub);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 82,
+   "original": "_mm256_mullo_epi32(va0_sub, vb0_sub)",
+   "rewritten": "qcpv_h6"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 85,
+   "original": "",
+   "rewritten": "const __m256i qcpv_h7 = _mm256_setzero_si256();\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 85,
+   "original": "_mm256_setzero_si256()",
+   "rewritten": "qcpv_h7"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 86,
+   "original": "",
+   "rewritten": "const __m256i qcpv_h8 = _mm256_mullo_epi32(va1_sub, vb1_sub);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 86,
+   "original": "_mm256_mullo_epi32(va1_sub, vb1_sub)",
+   "rewritten": "qcpv_h8"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 88,
+   "original": "",
+   "rewritten": "const __m256 qcpv_h9 = _mm256_castsi256_ps(vcompare0);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 88,
+   "original": "_mm256_castsi256_ps(vcompare0)",
+   "rewritten": "qcpv_h9"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 89,
+   "original": "",
+   "rewritten": "const __m256 qcpv_h10 = _mm256_cvtepi32_ps(vacc0);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 89,
+   "original": "_mm256_cvtepi32_ps(vacc0)",
+   "rewritten": "qcpv_h10"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 90,
+   "original": "",
+   "rewritten": "const __m256 qcpv_h11 = _mm256_castsi256_ps(vcompare1);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 90,
+   "original": "_mm256_castsi256_ps(vcompare1)",
+   "rewritten": "qcpv_h11"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 91,
+   "original": "",
+   "rewritten": "const __m256 qcpv_h12 = _mm256_cvtepi32_ps(vacc1);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 91,
+   "original": "_mm256_cvtepi32_ps(vacc1)",
+   "rewritten": "qcpv_h12"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 93,
+   "original": "",
+   "rewritten": "const __m256 qcpv_h13 = _mm256_max_ps(vfpacc0, voutput_min_less_zero_point);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 93,
+   "original": "_mm256_max_ps(vfpacc0, voutput_min_less_zero_point)",
+   "rewritten": "qcpv_h13"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 95,
+   "original": "",
+   "rewritten": "const __m256i qcpv_h14 = _mm256_castps_si256(vfpacc_biased0);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 95,
+   "original": "_mm256_castps_si256(vfpacc_biased0)",
+   "rewritten": "qcpv_h14"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 96,
+   "original": "",
+   "rewritten": "const __m256 qcpv_h15 = _mm256_max_ps(vfpacc1, voutput_min_less_zero_point);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 96,
+   "original": "_mm256_max_ps(vfpacc1, voutput_min_less_zero_point)",
+   "rewritten": "qcpv_h15"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 98,
+   "original": "",
+   "rewritten": "const __m256i qcpv_h16 = _mm256_castps_si256(vfpacc_biased1);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 98,
+   "original": "_mm256_castps_si256(vfpacc_biased1)",
+   "rewritten": "qcpv_h16"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 117,
+   "original": "",
+   "rewritten": "const __m128i qcpv_h17 = _mm_loadu_si64((const __m128i*) input_a);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 117,
+   "original": "_mm_loadu_si64((const __m128i*) input_a)",
+   "rewritten": "qcpv_h17"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 118,
+   "original": "",
+   "rewritten": "const __m128i qcpv_h18 = _mm_loadu_si64((const __m128i*) input_b);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 118,
+   "original": "_mm_loadu_si64((const __m128i*) input_b)",
+   "rewritten": "qcpv_h18"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 121,
+   "original": "",
+   "rewritten": "const __m256i qcpv_h19 = _mm256_setzero_si256();\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 121,
+   "original": "_mm256_setzero_si256()",
+   "rewritten": "qcpv_h19"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 122,
+   "original": "",
+   "rewritten": "const __m256i qcpv_h20 = _mm256_mullo_epi32(va_sub, vb_sub);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 122,
+   "original": "_mm256_mullo_epi32(va_sub, vb_sub)",
+   "rewritten": "qcpv_h20"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 123,
+   "original": "",
+   "rewritten": "const __m256 qcpv_h21 = _mm256_castsi256_ps(vcompare);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 123,
+   "original": "_mm256_castsi256_ps(vcompare)",
+   "rewritten": "qcpv_h21"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 124,
+   "original": "",
+   "rewritten": "const __m256 qcpv_h22 = _mm256_cvtepi32_ps(vacc);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 124,
+   "original": "_mm256_cvtepi32_ps(vacc)",
+   "rewritten": "qcpv_h22"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 125,
+   "original": "",
+   "rewritten": "const __m256 qcpv_h23 = _mm256_max_ps(vfpacc, voutput_min_less_zero_point);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 125,
+   "original": "_mm256_max_ps(vfpacc, voutput_min_less_zero_point)",
+   "rewritten": "qcpv_h23"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 127,
+   "original": "",
+   "rewritten": "const __m256i qcpv_h24 = _mm256_castps_si256(vfpacc_biased);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 127,
+   "original": "_mm256_castps_si256(vfpacc_biased)",
+   "rewritten": "qcpv_h24"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 142,
+   "original": "",
+   "rewritten": "const __m128i qcpv_h25 = _mm_loadu_si128((const __m128i*) input_a);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 142,
+   "original": "_mm_loadu_si128((const __m128i*) input_a)",
+   "rewritten": "qcpv_h25"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 143,
+   "original": "",
+   "rewritten": "const __m128i qcpv_h26 = _mm_loadu_si128((const __m128i*) input_b);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 143,
+   "original": "_mm_loadu_si128((const __m128i*) input_b)",
+   "rewritten": "qcpv_h26"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 146,
+   "original": "",
+   "rewritten": "const __m256i qcpv_h27 = _mm256_setzero_si256();\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 146,
+   "original": "_mm256_setzero_si256()",
+   "rewritten": "qcpv_h27"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 147,
+   "original": "",
+   "rewritten": "const __m256i qcpv_h28 = _mm256_mullo_epi32(va_sub, vb_sub);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 147,
+   "original": "_mm256_mullo_epi32(va_sub, vb_sub)",
+   "rewritten": "qcpv_h28"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 148,
+   "original": "",
+   "rewritten": "const __m256 qcpv_h29 = _mm256_castsi256_ps(vcompare);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 148,
+   "original": "_mm256_castsi256_ps(vcompare)",
+   "rewritten": "qcpv_h29"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 149,
+   "original": "",
+   "rewritten": "const __m256 qcpv_h30 = _mm256_cvtepi32_ps(vacc);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 149,
+   "original": "_mm256_cvtepi32_ps(vacc)",
+   "rewritten": "qcpv_h30"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 150,
+   "original": "",
+   "rewritten": "const __m256 qcpv_h31 = _mm256_max_ps(vfpacc, voutput_min_less_zero_point);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 150,
+   "original": "_mm256_max_ps(vfpacc, voutput_min_less_zero_point)",
+   "rewritten": "qcpv_h31"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 152,
+   "original": "",
+   "rewritten": "const __m256i qcpv_h32 = _mm256_castps_si256(vfpacc_biased);\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R29",
+   "line": 152,
+   "original": "_mm256_castps_si256(vfpacc_biased)",
+   "rewritten": "qcpv_h32"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R21",
+   "line": 119,
+   "original": "vout_packed160",
+   "rewritten": "qcpv_dup1"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R21",
+   "line": 119,
+   "original": "",
+   "rewritten": "__m128i qcpv_dup1 = vout_packed160;\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R21",
+   "line": 123,
+   "original": "vout_packed161",
+   "rewritten": "qcpv_dup2"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R21",
+   "line": 123,
+   "original": "",
+   "rewritten": "__m128i qcpv_dup2 = vout_packed161;\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R21",
+   "line": 157,
+   "original": "vout_packed16",
+   "rewritten": "qcpv_dup3"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R21",
+   "line": 157,
+   "original": "",
+   "rewritten": "__m128i qcpv_dup3 = vout_packed16;\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R21",
+   "line": 188,
+   "original": "vout_packed16",
+   "rewritten": "qcpv_dup4"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R21",
+   "line": 188,
+   "original": "",
+   "rewritten": "__m128i qcpv_dup4 = vout_packed16;\n    "
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 61,
+   "original": "const __m256i vinput_zero_point = _mm256_set1_epi32(params->scalar.input_zero_point);",
+   "rewritten": "__m256i vinput_zero_point;\n  qcpo__mm256_set1_epi32(&vinput_zero_point, params->scalar.input_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 62,
+   "original": "const __m256i vslope_zero_point = _mm256_set1_epi32(params->scalar.slope_zero_point);",
+   "rewritten": "__m256i vslope_zero_point;\n  qcpo__mm256_set1_epi32(&vslope_zero_point, params->scalar.slope_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 63,
+   "original": "const __m256 vpositive_multiplier = _mm256_set1_ps(params->scalar.positive_multiplier);",
+   "rewritten": "__m256 vpositive_multiplier;\n  qcpo__mm256_set1_ps(&vpositive_multiplier, params->scalar.positive_multiplier);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 64,
+   "original": "const __m256 vnegative_multiplier = _mm256_set1_ps(params->scalar.negative_multiplier);",
+   "rewritten": "__m256 vnegative_multiplier;\n  qcpo__mm256_set1_ps(&vnegative_multiplier, params->scalar.negative_multiplier);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 65,
+   "original": "const __m256 voutput_min_less_zero_point = _mm256_set1_ps((int32_t) params->scalar.output_min - (int32_t) params->scalar.output_zero_point);",
+   "rewritten": "__m256 voutput_min_less_zero_point;\n  qcpo__mm256_set1_ps(&voutput_min_less_zero_point, (int32_t) params->scalar.output_min - (int32_t) params->scalar.output_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 66,
+   "original": "const __m256 voutput_max_less_zero_point = _mm256_set1_ps((int32_t) params->scalar.output_max - (int32_t) params->scalar.output_zero_point);",
+   "rewritten": "__m256 voutput_max_less_zero_point;\n  qcpo__mm256_set1_ps(&voutput_max_less_zero_point, (int32_t) params->scalar.output_max - (int32_t) params->scalar.output_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 67,
+   "original": "const __m256 vmagic_bias = _mm256_set1_ps(12582912.0f);",
+   "rewritten": "__m256 vmagic_bias;\n  qcpo__mm256_set1_ps(&vmagic_bias, 12582912.0f);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 68,
+   "original": "const __m256i vmagic_bias_less_output_zero_point = _mm256_set1_epi32(INT32_C(0x4B400000) - (int32_t)params->scalar.output_zero_point);",
+   "rewritten": "__m256i vmagic_bias_less_output_zero_point;\n  qcpo__mm256_set1_epi32(&vmagic_bias_less_output_zero_point, INT32_C(0x4B400000) - (int32_t)params->scalar.output_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 71,
+   "original": "const __m128i qcpv_h1 = _mm_loadu_si64((const __m128i*) input_a);",
+   "rewritten": "__m128i qcpv_h1;\n    qcpo__mm_loadu_si64(&qcpv_h1, (const __m128i*) input_a);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 72,
+   "original": "__m256i va0 = _mm256_cvtepi8_epi32(qcpv_h1);",
+   "rewritten": "__m256i va0;\n    qcpo__mm256_cvtepi8_epi32(&va0, &qcpv_h1);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 73,
+   "original": "const __m128i qcpv_h2 = _mm_loadu_si64((const __m128i*) input_b);",
+   "rewritten": "__m128i qcpv_h2;\n    qcpo__mm_loadu_si64(&qcpv_h2, (const __m128i*) input_b);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 74,
+   "original": "__m256i vb0 = _mm256_cvtepi8_epi32(qcpv_h2);",
+   "rewritten": "__m256i vb0;\n    qcpo__mm256_cvtepi8_epi32(&vb0, &qcpv_h2);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 76,
+   "original": "const __m128i qcpv_h3 = _mm_loadu_si64((const __m128i*) (input_a + 8));",
+   "rewritten": "__m128i qcpv_h3;\n    qcpo__mm_loadu_si64(&qcpv_h3, (const __m128i*) (input_a + 8));"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 77,
+   "original": "__m256i va1 = _mm256_cvtepi8_epi32(qcpv_h3);",
+   "rewritten": "__m256i va1;\n    qcpo__mm256_cvtepi8_epi32(&va1, &qcpv_h3);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 78,
+   "original": "const __m128i qcpv_h4 = _mm_loadu_si64((const __m128i*) (input_b + 8));",
+   "rewritten": "__m128i qcpv_h4;\n    qcpo__mm_loadu_si64(&qcpv_h4, (const __m128i*) (input_b + 8));"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 79,
+   "original": "__m256i vb1 = _mm256_cvtepi8_epi32(qcpv_h4);",
+   "rewritten": "__m256i vb1;\n    qcpo__mm256_cvtepi8_epi32(&vb1, &qcpv_h4);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 83,
+   "original": "__m256i va0_sub = _mm256_sub_epi32(va0, vinput_zero_point);",
+   "rewritten": "__m256i va0_sub;\n    qcpo__mm256_sub_epi32(&va0_sub, &va0, &vinput_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 84,
+   "original": "__m256i vb0_sub = _mm256_sub_epi32(vb0, vslope_zero_point);",
+   "rewritten": "__m256i vb0_sub;\n    qcpo__mm256_sub_epi32(&vb0_sub, &vb0, &vslope_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 85,
+   "original": "const __m256i qcpv_h5 = _mm256_setzero_si256();",
+   "rewritten": "__m256i qcpv_h5;\n    qcpo__mm256_setzero_si256(&qcpv_h5);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 86,
+   "original": "__m256i vcompare0 = _mm256_cmpgt_epi32(qcpv_h5, va0_sub);",
+   "rewritten": "__m256i vcompare0;\n    qcpo__mm256_cmpgt_epi32(&vcompare0, &qcpv_h5, &va0_sub);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 87,
+   "original": "const __m256i qcpv_h6 = _mm256_mullo_epi32(va0_sub, vb0_sub);",
+   "rewritten": "__m256i qcpv_h6;\n    qcpo__mm256_mullo_epi32(&qcpv_h6, &va0_sub, &vb0_sub);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 88,
+   "original": "__m256i vacc0 = _mm256_blendv_epi8(va0_sub, qcpv_h6, vcompare0);",
+   "rewritten": "__m256i vacc0;\n    qcpo__mm256_blendv_epi8(&vacc0, &va0_sub, &qcpv_h6, &vcompare0);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 89,
+   "original": "__m256i va1_sub = _mm256_sub_epi32(va1, vinput_zero_point);",
+   "rewritten": "__m256i va1_sub;\n    qcpo__mm256_sub_epi32(&va1_sub, &va1, &vinput_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 90,
+   "original": "__m256i vb1_sub = _mm256_sub_epi32(vb1, vslope_zero_point);",
+   "rewritten": "__m256i vb1_sub;\n    qcpo__mm256_sub_epi32(&vb1_sub, &vb1, &vslope_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 91,
+   "original": "const __m256i qcpv_h7 = _mm256_setzero_si256();",
+   "rewritten": "__m256i qcpv_h7;\n    qcpo__mm256_setzero_si256(&qcpv_h7);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 92,
+   "original": "__m256i vcompare1 = _mm256_cmpgt_epi32(qcpv_h7, va1_sub);",
+   "rewritten": "__m256i vcompare1;\n    qcpo__mm256_cmpgt_epi32(&vcompare1, &qcpv_h7, &va1_sub);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 93,
+   "original": "const __m256i qcpv_h8 = _mm256_mullo_epi32(va1_sub, vb1_sub);",
+   "rewritten": "__m256i qcpv_h8;\n    qcpo__mm256_mullo_epi32(&qcpv_h8, &va1_sub, &vb1_sub);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 94,
+   "original": "__m256i vacc1 = _mm256_blendv_epi8(va1_sub, qcpv_h8, vcompare1);",
+   "rewritten": "__m256i vacc1;\n    qcpo__mm256_blendv_epi8(&vacc1, &va1_sub, &qcpv_h8, &vcompare1);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 96,
+   "original": "const __m256 qcpv_h9 = _mm256_castsi256_ps(vcompare0);",
+   "rewritten": "__m256 qcpv_h9;\n    qcpo__mm256_castsi256_ps(&qcpv_h9, &vcompare0);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 97,
+   "original": "__m256 vscale0 = _mm256_blendv_ps(vpositive_multiplier, vnegative_multiplier, qcpv_h9);",
+   "rewritten": "__m256 vscale0;\n    qcpo__mm256_blendv_ps(&vscale0, &vpositive_multiplier, &vnegative_multiplier, &qcpv_h9);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 98,
+   "original": "const __m256 qcpv_h10 = _mm256_cvtepi32_ps(vacc0);",
+   "rewritten": "__m256 qcpv_h10;\n    qcpo__mm256_cvtepi32_ps(&qcpv_h10, &vacc0);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 99,
+   "original": "__m256 vfpacc0 = _mm256_mul_ps(qcpv_h10, vscale0);",
+   "rewritten": "__m256 vfpacc0;\n    qcpo__mm256_mul_ps(&vfpacc0, &qcpv_h10, &vscale0);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 100,
+   "original": "const __m256 qcpv_h11 = _mm256_castsi256_ps(vcompare1);",
+   "rewritten": "__m256 qcpv_h11;\n    qcpo__mm256_castsi256_ps(&qcpv_h11, &vcompare1);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 101,
+   "original": "__m256 vscale1 = _mm256_blendv_ps(vpositive_multiplier, vnegative_multiplier, qcpv_h11);",
+   "rewritten": "__m256 vscale1;\n    qcpo__mm256_blendv_ps(&vscale1, &vpositive_multiplier, &vnegative_multiplier, &qcpv_h11);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 102,
+   "original": "const __m256 qcpv_h12 = _mm256_cvtepi32_ps(vacc1);",
+   "rewritten": "__m256 qcpv_h12;\n    qcpo__mm256_cvtepi32_ps(&qcpv_h12, &vacc1);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 103,
+   "original": "__m256 vfpacc1 = _mm256_mul_ps(qcpv_h12, vscale1);",
+   "rewritten": "__m256 vfpacc1;\n    qcpo__mm256_mul_ps(&vfpacc1, &qcpv_h12, &vscale1);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 105,
+   "original": "const __m256 qcpv_h13 = _mm256_max_ps(vfpacc0, voutput_min_less_zero_point);",
+   "rewritten": "__m256 qcpv_h13;\n    qcpo__mm256_max_ps(&qcpv_h13, &vfpacc0, &voutput_min_less_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 106,
+   "original": "__m256 vfpacc_clamped0 = _mm256_min_ps(qcpv_h13, voutput_max_less_zero_point);",
+   "rewritten": "__m256 vfpacc_clamped0;\n    qcpo__mm256_min_ps(&vfpacc_clamped0, &qcpv_h13, &voutput_max_less_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 107,
+   "original": "__m256 vfpacc_biased0 = _mm256_add_ps(vfpacc_clamped0, vmagic_bias);",
+   "rewritten": "__m256 vfpacc_biased0;\n    qcpo__mm256_add_ps(&vfpacc_biased0, &vfpacc_clamped0, &vmagic_bias);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 108,
+   "original": "const __m256i qcpv_h14 = _mm256_castps_si256(vfpacc_biased0);",
+   "rewritten": "__m256i qcpv_h14;\n    qcpo__mm256_castps_si256(&qcpv_h14, &vfpacc_biased0);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 109,
+   "original": "__m256i vout0 = _mm256_sub_epi32(qcpv_h14, vmagic_bias_less_output_zero_point);",
+   "rewritten": "__m256i vout0;\n    qcpo__mm256_sub_epi32(&vout0, &qcpv_h14, &vmagic_bias_less_output_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 110,
+   "original": "const __m256 qcpv_h15 = _mm256_max_ps(vfpacc1, voutput_min_less_zero_point);",
+   "rewritten": "__m256 qcpv_h15;\n    qcpo__mm256_max_ps(&qcpv_h15, &vfpacc1, &voutput_min_less_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 111,
+   "original": "__m256 vfpacc_clamped1 = _mm256_min_ps(qcpv_h15, voutput_max_less_zero_point);",
+   "rewritten": "__m256 vfpacc_clamped1;\n    qcpo__mm256_min_ps(&vfpacc_clamped1, &qcpv_h15, &voutput_max_less_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 112,
+   "original": "__m256 vfpacc_biased1 = _mm256_add_ps(vfpacc_clamped1, vmagic_bias);",
+   "rewritten": "__m256 vfpacc_biased1;\n    qcpo__mm256_add_ps(&vfpacc_biased1, &vfpacc_clamped1, &vmagic_bias);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 113,
+   "original": "const __m256i qcpv_h16 = _mm256_castps_si256(vfpacc_biased1);",
+   "rewritten": "__m256i qcpv_h16;\n    qcpo__mm256_castps_si256(&qcpv_h16, &vfpacc_biased1);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 114,
+   "original": "__m256i vout1 = _mm256_sub_epi32(qcpv_h16, vmagic_bias_less_output_zero_point);",
+   "rewritten": "__m256i vout1;\n    qcpo__mm256_sub_epi32(&vout1, &qcpv_h16, &vmagic_bias_less_output_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 116,
+   "original": "const __m128i vout_low0 = _mm256_castsi256_si128(vout0);",
+   "rewritten": "__m128i vout_low0;\n    qcpo__mm256_castsi256_si128(&vout_low0, &vout0);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 117,
+   "original": "const __m128i vout_high0 = _mm256_extracti128_si256(vout0, 1);",
+   "rewritten": "__m128i vout_high0;\n    qcpo__mm256_extracti128_si256(&vout_high0, &vout0, 1);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 118,
+   "original": "const __m128i vout_packed160 = _mm_packs_epi32(vout_low0, vout_high0);",
+   "rewritten": "__m128i vout_packed160;\n    qcpo__mm_packs_epi32(&vout_packed160, &vout_low0, &vout_high0);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R32",
+   "line": 119,
+   "original": "__m128i qcpv_dup1 = vout_packed160;",
+   "rewritten": "__m128i qcpv_dup1;\n    qcp_copy___m128i(&qcpv_dup1, &vout_packed160);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 120,
+   "original": "__m128i vout_final0 = _mm_packs_epi16(vout_packed160, qcpv_dup1);",
+   "rewritten": "__m128i vout_final0;\n    qcpo__mm_packs_epi16(&vout_final0, &vout_packed160, &qcpv_dup1);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 121,
+   "original": "const __m128i vout_low1 = _mm256_castsi256_si128(vout1);",
+   "rewritten": "__m128i vout_low1;\n    qcpo__mm256_castsi256_si128(&vout_low1, &vout1);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 122,
+   "original": "const __m128i vout_high1 = _mm256_extracti128_si256(vout1, 1);",
+   "rewritten": "__m128i vout_high1;\n    qcpo__mm256_extracti128_si256(&vout_high1, &vout1, 1);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 123,
+   "original": "const __m128i vout_packed161 = _mm_packs_epi32(vout_low1, vout_high1);",
+   "rewritten": "__m128i vout_packed161;\n    qcpo__mm_packs_epi32(&vout_packed161, &vout_low1, &vout_high1);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R32",
+   "line": 124,
+   "original": "__m128i qcpv_dup2 = vout_packed161;",
+   "rewritten": "__m128i qcpv_dup2;\n    qcp_copy___m128i(&qcpv_dup2, &vout_packed161);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 125,
+   "original": "__m128i vout_final1 = _mm_packs_epi16(vout_packed161, qcpv_dup2);",
+   "rewritten": "__m128i vout_final1;\n    qcpo__mm_packs_epi16(&vout_final1, &vout_packed161, &qcpv_dup2);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 127,
+   "original": "_mm_storeu_si64",
+   "rewritten": "qcpo__mm_storeu_si64"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 127,
+   "original": "vout_final0",
+   "rewritten": "&vout_final0"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 129,
+   "original": "_mm_storeu_si64",
+   "rewritten": "qcpo__mm_storeu_si64"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 129,
+   "original": "vout_final1",
+   "rewritten": "&vout_final1"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 135,
+   "original": "const __m128i qcpv_h17 = _mm_loadu_si64((const __m128i*) input_a);",
+   "rewritten": "__m128i qcpv_h17;\n    qcpo__mm_loadu_si64(&qcpv_h17, (const __m128i*) input_a);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 136,
+   "original": "__m256i va = _mm256_cvtepi8_epi32(qcpv_h17);",
+   "rewritten": "__m256i va;\n    qcpo__mm256_cvtepi8_epi32(&va, &qcpv_h17);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 137,
+   "original": "const __m128i qcpv_h18 = _mm_loadu_si64((const __m128i*) input_b);",
+   "rewritten": "__m128i qcpv_h18;\n    qcpo__mm_loadu_si64(&qcpv_h18, (const __m128i*) input_b);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 138,
+   "original": "__m256i vb = _mm256_cvtepi8_epi32(qcpv_h18);",
+   "rewritten": "__m256i vb;\n    qcpo__mm256_cvtepi8_epi32(&vb, &qcpv_h18);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 139,
+   "original": "__m256i va_sub = _mm256_sub_epi32(va, vinput_zero_point);",
+   "rewritten": "__m256i va_sub;\n    qcpo__mm256_sub_epi32(&va_sub, &va, &vinput_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 140,
+   "original": "__m256i vb_sub = _mm256_sub_epi32(vb, vslope_zero_point);",
+   "rewritten": "__m256i vb_sub;\n    qcpo__mm256_sub_epi32(&vb_sub, &vb, &vslope_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 141,
+   "original": "const __m256i qcpv_h19 = _mm256_setzero_si256();",
+   "rewritten": "__m256i qcpv_h19;\n    qcpo__mm256_setzero_si256(&qcpv_h19);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 142,
+   "original": "__m256i vcompare = _mm256_cmpgt_epi32(qcpv_h19, va_sub);",
+   "rewritten": "__m256i vcompare;\n    qcpo__mm256_cmpgt_epi32(&vcompare, &qcpv_h19, &va_sub);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 143,
+   "original": "const __m256i qcpv_h20 = _mm256_mullo_epi32(va_sub, vb_sub);",
+   "rewritten": "__m256i qcpv_h20;\n    qcpo__mm256_mullo_epi32(&qcpv_h20, &va_sub, &vb_sub);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 144,
+   "original": "__m256i vacc = _mm256_blendv_epi8(va_sub, qcpv_h20, vcompare);",
+   "rewritten": "__m256i vacc;\n    qcpo__mm256_blendv_epi8(&vacc, &va_sub, &qcpv_h20, &vcompare);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 145,
+   "original": "const __m256 qcpv_h21 = _mm256_castsi256_ps(vcompare);",
+   "rewritten": "__m256 qcpv_h21;\n    qcpo__mm256_castsi256_ps(&qcpv_h21, &vcompare);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 146,
+   "original": "__m256 vscale = _mm256_blendv_ps(vpositive_multiplier, vnegative_multiplier, qcpv_h21);",
+   "rewritten": "__m256 vscale;\n    qcpo__mm256_blendv_ps(&vscale, &vpositive_multiplier, &vnegative_multiplier, &qcpv_h21);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 147,
+   "original": "const __m256 qcpv_h22 = _mm256_cvtepi32_ps(vacc);",
+   "rewritten": "__m256 qcpv_h22;\n    qcpo__mm256_cvtepi32_ps(&qcpv_h22, &vacc);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 148,
+   "original": "__m256 vfpacc = _mm256_mul_ps(qcpv_h22, vscale);",
+   "rewritten": "__m256 vfpacc;\n    qcpo__mm256_mul_ps(&vfpacc, &qcpv_h22, &vscale);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 149,
+   "original": "const __m256 qcpv_h23 = _mm256_max_ps(vfpacc, voutput_min_less_zero_point);",
+   "rewritten": "__m256 qcpv_h23;\n    qcpo__mm256_max_ps(&qcpv_h23, &vfpacc, &voutput_min_less_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 150,
+   "original": "__m256 vfpacc_clamped = _mm256_min_ps(qcpv_h23, voutput_max_less_zero_point);",
+   "rewritten": "__m256 vfpacc_clamped;\n    qcpo__mm256_min_ps(&vfpacc_clamped, &qcpv_h23, &voutput_max_less_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 151,
+   "original": "__m256 vfpacc_biased = _mm256_add_ps(vfpacc_clamped, vmagic_bias);",
+   "rewritten": "__m256 vfpacc_biased;\n    qcpo__mm256_add_ps(&vfpacc_biased, &vfpacc_clamped, &vmagic_bias);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 152,
+   "original": "const __m256i qcpv_h24 = _mm256_castps_si256(vfpacc_biased);",
+   "rewritten": "__m256i qcpv_h24;\n    qcpo__mm256_castps_si256(&qcpv_h24, &vfpacc_biased);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 153,
+   "original": "__m256i vout = _mm256_sub_epi32(qcpv_h24, vmagic_bias_less_output_zero_point);",
+   "rewritten": "__m256i vout;\n    qcpo__mm256_sub_epi32(&vout, &qcpv_h24, &vmagic_bias_less_output_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 156,
+   "original": "const __m128i vout_low = _mm256_castsi256_si128(vout);",
+   "rewritten": "__m128i vout_low;\n    qcpo__mm256_castsi256_si128(&vout_low, &vout);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 157,
+   "original": "const __m128i vout_high = _mm256_extracti128_si256(vout, 1);",
+   "rewritten": "__m128i vout_high;\n    qcpo__mm256_extracti128_si256(&vout_high, &vout, 1);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 158,
+   "original": "const __m128i vout_packed16 = _mm_packs_epi32(vout_low, vout_high);",
+   "rewritten": "__m128i vout_packed16;\n    qcpo__mm_packs_epi32(&vout_packed16, &vout_low, &vout_high);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R32",
+   "line": 159,
+   "original": "__m128i qcpv_dup3 = vout_packed16;",
+   "rewritten": "__m128i qcpv_dup3;\n    qcp_copy___m128i(&qcpv_dup3, &vout_packed16);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 160,
+   "original": "__m128i vout_final = _mm_packs_epi16(vout_packed16, qcpv_dup3);",
+   "rewritten": "__m128i vout_final;\n    qcpo__mm_packs_epi16(&vout_final, &vout_packed16, &qcpv_dup3);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 161,
+   "original": "_mm_storeu_si64",
+   "rewritten": "qcpo__mm_storeu_si64"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 161,
+   "original": "vout_final",
+   "rewritten": "&vout_final"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 169,
+   "original": "const __m128i qcpv_h25 = _mm_loadu_si128((const __m128i*) input_a);",
+   "rewritten": "__m128i qcpv_h25;\n    qcpo__mm_loadu_si128(&qcpv_h25, (const __m128i*) input_a);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 170,
+   "original": "const __m256i va = _mm256_cvtepi8_epi32(qcpv_h25);",
+   "rewritten": "__m256i va;\n    qcpo__mm256_cvtepi8_epi32(&va, &qcpv_h25);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 171,
+   "original": "const __m128i qcpv_h26 = _mm_loadu_si128((const __m128i*) input_b);",
+   "rewritten": "__m128i qcpv_h26;\n    qcpo__mm_loadu_si128(&qcpv_h26, (const __m128i*) input_b);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 172,
+   "original": "const __m256i vb = _mm256_cvtepi8_epi32(qcpv_h26);",
+   "rewritten": "__m256i vb;\n    qcpo__mm256_cvtepi8_epi32(&vb, &qcpv_h26);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 173,
+   "original": "const __m256i va_sub = _mm256_sub_epi32(va, vinput_zero_point);",
+   "rewritten": "__m256i va_sub;\n    qcpo__mm256_sub_epi32(&va_sub, &va, &vinput_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 174,
+   "original": "const __m256i vb_sub = _mm256_sub_epi32(vb, vslope_zero_point);",
+   "rewritten": "__m256i vb_sub;\n    qcpo__mm256_sub_epi32(&vb_sub, &vb, &vslope_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 175,
+   "original": "const __m256i qcpv_h27 = _mm256_setzero_si256();",
+   "rewritten": "__m256i qcpv_h27;\n    qcpo__mm256_setzero_si256(&qcpv_h27);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 176,
+   "original": "const __m256i vcompare = _mm256_cmpgt_epi32(qcpv_h27, va_sub);",
+   "rewritten": "__m256i vcompare;\n    qcpo__mm256_cmpgt_epi32(&vcompare, &qcpv_h27, &va_sub);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 177,
+   "original": "const __m256i qcpv_h28 = _mm256_mullo_epi32(va_sub, vb_sub);",
+   "rewritten": "__m256i qcpv_h28;\n    qcpo__mm256_mullo_epi32(&qcpv_h28, &va_sub, &vb_sub);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 178,
+   "original": "const __m256i vacc = _mm256_blendv_epi8(va_sub, qcpv_h28, vcompare);",
+   "rewritten": "__m256i vacc;\n    qcpo__mm256_blendv_epi8(&vacc, &va_sub, &qcpv_h28, &vcompare);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 179,
+   "original": "const __m256 qcpv_h29 = _mm256_castsi256_ps(vcompare);",
+   "rewritten": "__m256 qcpv_h29;\n    qcpo__mm256_castsi256_ps(&qcpv_h29, &vcompare);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 180,
+   "original": "const __m256 vscale = _mm256_blendv_ps(vpositive_multiplier, vnegative_multiplier, qcpv_h29);",
+   "rewritten": "__m256 vscale;\n    qcpo__mm256_blendv_ps(&vscale, &vpositive_multiplier, &vnegative_multiplier, &qcpv_h29);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 181,
+   "original": "const __m256 qcpv_h30 = _mm256_cvtepi32_ps(vacc);",
+   "rewritten": "__m256 qcpv_h30;\n    qcpo__mm256_cvtepi32_ps(&qcpv_h30, &vacc);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 182,
+   "original": "const __m256 vfpacc = _mm256_mul_ps(qcpv_h30, vscale);",
+   "rewritten": "__m256 vfpacc;\n    qcpo__mm256_mul_ps(&vfpacc, &qcpv_h30, &vscale);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 183,
+   "original": "const __m256 qcpv_h31 = _mm256_max_ps(vfpacc, voutput_min_less_zero_point);",
+   "rewritten": "__m256 qcpv_h31;\n    qcpo__mm256_max_ps(&qcpv_h31, &vfpacc, &voutput_min_less_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 184,
+   "original": "const __m256 vfpacc_clamped = _mm256_min_ps(qcpv_h31, voutput_max_less_zero_point);",
+   "rewritten": "__m256 vfpacc_clamped;\n    qcpo__mm256_min_ps(&vfpacc_clamped, &qcpv_h31, &voutput_max_less_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 185,
+   "original": "const __m256 vfpacc_biased = _mm256_add_ps(vfpacc_clamped, vmagic_bias);",
+   "rewritten": "__m256 vfpacc_biased;\n    qcpo__mm256_add_ps(&vfpacc_biased, &vfpacc_clamped, &vmagic_bias);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 186,
+   "original": "const __m256i qcpv_h32 = _mm256_castps_si256(vfpacc_biased);",
+   "rewritten": "__m256i qcpv_h32;\n    qcpo__mm256_castps_si256(&qcpv_h32, &vfpacc_biased);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 187,
+   "original": "const __m256i vout = _mm256_sub_epi32(qcpv_h32, vmagic_bias_less_output_zero_point);",
+   "rewritten": "__m256i vout;\n    qcpo__mm256_sub_epi32(&vout, &qcpv_h32, &vmagic_bias_less_output_zero_point);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 188,
+   "original": "const __m128i vout_low = _mm256_castsi256_si128(vout);",
+   "rewritten": "__m128i vout_low;\n    qcpo__mm256_castsi256_si128(&vout_low, &vout);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 189,
+   "original": "const __m128i vout_high = _mm256_extracti128_si256(vout, 1);",
+   "rewritten": "__m128i vout_high;\n    qcpo__mm256_extracti128_si256(&vout_high, &vout, 1);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 190,
+   "original": "const __m128i vout_packed16 = _mm_packs_epi32(vout_low, vout_high);",
+   "rewritten": "__m128i vout_packed16;\n    qcpo__mm_packs_epi32(&vout_packed16, &vout_low, &vout_high);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R32",
+   "line": 191,
+   "original": "__m128i qcpv_dup4 = vout_packed16;",
+   "rewritten": "__m128i qcpv_dup4;\n    qcp_copy___m128i(&qcpv_dup4, &vout_packed16);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 192,
+   "original": "__m128i vout_final = _mm_packs_epi16(vout_packed16, qcpv_dup4);",
+   "rewritten": "__m128i vout_final;\n    qcpo__mm_packs_epi16(&vout_final, &vout_packed16, &qcpv_dup4);"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 195,
+   "original": "_mm_storeu_si32",
+   "rewritten": "qcpo__mm_storeu_si32"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 195,
+   "original": "vout_final",
+   "rewritten": "&vout_final"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 196,
+   "original": "vout_final = _mm_srli_epi64(vout_final, 32);",
+   "rewritten": "{\n        __m128i qcpv_t1;\n        qcpo__mm_srli_epi64(&qcpv_t1, &vout_final, 32);\n        qcp_copy___m128i(&vout_final, &qcpv_t1);\n      }"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 201,
+   "original": "_mm_storeu_si16",
+   "rewritten": "qcpo__mm_storeu_si16"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 201,
+   "original": "vout_final",
+   "rewritten": "&vout_final"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 202,
+   "original": "vout_final = _mm_srli_epi32(vout_final, 16);",
+   "rewritten": "{\n        __m128i qcpv_t2;\n        qcpo__mm_srli_epi32(&qcpv_t2, &vout_final, 16);\n        qcp_copy___m128i(&vout_final, &qcpv_t2);\n      }"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 206,
+   "original": "_mm_extract_epi8",
+   "rewritten": "qcpo__mm_extract_epi8"
+  },
+  {
+   "function": "xnn_qs8_vprelu_ukernel__avx2_u16",
+   "rule": "R31",
+   "line": 206,
+   "original": "vout_final",
+   "rewritten": "&vout_final"
+  }
+ ],
+ "rejections": [],
+ "output_sha256": "0750f9638183d4eb8cc937b97d3feaf92ecc106ab3ae84ec479be7df9c370472",
+ "xc": {
+  "ops": [
+   {
+    "name": "qcpo__mm256_add_ps",
+    "original": "_mm256_add_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_blendv_epi8",
+    "original": "_mm256_blendv_epi8",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256i",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256i"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256i"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_blendv_ps",
+    "original": "_mm256_blendv_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_castps_si256",
+    "original": "_mm256_castps_si256",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256i",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_castsi256_ps",
+    "original": "_mm256_castsi256_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_castsi256_si128",
+    "original": "_mm256_castsi256_si128",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128i",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_cmpgt_epi32",
+    "original": "_mm256_cmpgt_epi32",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256i",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256i"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_cvtepi32_ps",
+    "original": "_mm256_cvtepi32_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_cvtepi8_epi32",
+    "original": "_mm256_cvtepi8_epi32",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256i",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 8
+   },
+   {
+    "name": "qcpo__mm256_extracti128_si256",
+    "original": "_mm256_extracti128_si256",
+    "macro": true,
+    "result": "vec",
+    "result_type": "__m128i",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256i"
+     },
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "function-like macro",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_max_ps",
+    "original": "_mm256_max_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_min_ps",
+    "original": "_mm256_min_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_mul_ps",
+    "original": "_mm256_mul_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_mullo_epi32",
+    "original": "_mm256_mullo_epi32",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256i",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256i"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_set1_epi32",
+    "original": "_mm256_set1_epi32",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256i",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "system header",
+    "sites": 3
+   },
+   {
+    "name": "qcpo__mm256_set1_ps",
+    "original": "_mm256_set1_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "float"
+     }
+    ],
+    "origin": "system header",
+    "sites": 5
+   },
+   {
+    "name": "qcpo__mm256_setzero_si256",
+    "original": "_mm256_setzero_si256",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256i",
+    "params": [],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_sub_epi32",
+    "original": "_mm256_sub_epi32",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256i",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256i"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 12
+   },
+   {
+    "name": "qcpo__mm_extract_epi8",
+    "original": "_mm_extract_epi8",
+    "macro": true,
+    "result": "scalar",
+    "result_type": "int",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128i"
+     },
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "function-like macro",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm_loadu_si128",
+    "original": "_mm_loadu_si128",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128i",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "const __m128i_u *"
+     }
+    ],
+    "origin": "system header",
+    "sites": 2
+   },
+   {
+    "name": "qcpo__mm_loadu_si64",
+    "original": "_mm_loadu_si64",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128i",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "const void *"
+     }
+    ],
+    "origin": "system header",
+    "sites": 6
+   },
+   {
+    "name": "qcpo__mm_packs_epi16",
+    "original": "_mm_packs_epi16",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128i",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128i"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm_packs_epi32",
+    "original": "_mm_packs_epi32",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128i",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128i"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm_srli_epi32",
+    "original": "_mm_srli_epi32",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128i",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128i"
+     },
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "system header",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm_srli_epi64",
+    "original": "_mm_srli_epi64",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128i",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128i"
+     },
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "system header",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm_storeu_si16",
+    "original": "_mm_storeu_si16",
+    "macro": false,
+    "result": "void",
+    "result_type": "void",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "void *"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm_storeu_si32",
+    "original": "_mm_storeu_si32",
+    "macro": false,
+    "result": "void",
+    "result_type": "void",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "void *"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm_storeu_si64",
+    "original": "_mm_storeu_si64",
+    "macro": false,
+    "result": "void",
+    "result_type": "void",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "void *"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 3
+   }
+  ],
+  "converted_functions": [],
+  "copies": [
+   "__m128i"
+  ]
+ }
+}

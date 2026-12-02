@@ -1,0 +1,47 @@
+--- impl/f32-argmaxpool.Bopt-rvv.c
++++ variants/f32-argmaxpool.Bopt_fixed.c
+@@ -61,7 +61,7 @@
+       vuint32m8_t vidx = __riscv_vmv_v_x_u32m8(0, vl);
+ 
+       uint32_t current_idx = 1;
+-      int k = (int) pooling_elements - 1;
++      size_t k = pooling_elements - 1;
+ 
+       if (k > 0) {
+         // Prime the scalar address for the first element in the loop.
+@@ -80,7 +80,7 @@
+           // Arithmetic Strategy: Swap vfmax and vmerge.
+           // Distance between vmfgt (mask producer) and vmerge (mask consumer) is increased.
+           vbool4_t vm0 = __riscv_vmfgt_vv_f32m8_b4(vi0, vmax, vl);
+-          vmax = __riscv_vfmax_vv_f32m8(vmax, vi0, vl); // Shorten loop-carried dependency on vmax
++          vmax = __riscv_vmerge_vvm_f32m8(vmax, vi0, vm0, vl); // Shorten loop-carried dependency on vmax
+           vidx = __riscv_vmerge_vxm_u32m8(vidx, current_idx, vm0, vl); // Hide mask generation latency
+ 
+           // --- Second Element of Unroll ---
+@@ -92,7 +92,7 @@
+           i_next = (const float*) ((uintptr_t) i_next_ptr + total_byte_offset);
+ 
+           vbool4_t vm1 = __riscv_vmfgt_vv_f32m8_b4(vi1, vmax, vl);
+-          vmax = __riscv_vfmax_vv_f32m8(vmax, vi1, vl);
++          vmax = __riscv_vmerge_vvm_f32m8(vmax, vi1, vm1, vl);
+           vidx = __riscv_vmerge_vxm_u32m8(vidx, current_idx + 1, vm1, vl);
+ 
+           current_idx += 2;
+@@ -107,7 +107,7 @@
+           i_next_ptr = *id++;
+           i_next = (const float*) ((uintptr_t) i_next_ptr + total_byte_offset);
+ 
+-          vmax = __riscv_vfmax_vv_f32m8(vmax, vi, vl);
++          vmax = __riscv_vmerge_vvm_f32m8(vmax, vi, vm, vl);
+           vidx = __riscv_vmerge_vxm_u32m8(vidx, current_idx, vm, vl);
+ 
+           current_idx += 1;
+@@ -116,7 +116,7 @@
+         // Final Iteration (Peeled): Processes the last spatial element.
+         vfloat32m8_t vi = __riscv_vle32_v_f32m8(i_next, vl);
+         vbool4_t vm = __riscv_vmfgt_vv_f32m8_b4(vi, vmax, vl);
+-        vmax = __riscv_vfmax_vv_f32m8(vmax, vi, vl);
++        vmax = __riscv_vmerge_vvm_f32m8(vmax, vi, vm, vl);
+         vidx = __riscv_vmerge_vxm_u32m8(vidx, current_idx, vm, vl);
+       }
+ 

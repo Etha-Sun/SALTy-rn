@@ -1,0 +1,103 @@
+void qcp_copy_float32x4_t(float32x4_t *qcp_dst, const float32x4_t *qcp_src)
+/*@ With (V : list Z)
+    Require UIntArray::undef_full(qcp_dst->s, 4) * UIntArray::full(qcp_src->s, 4, V)
+    Ensure UIntArray::full(qcp_src@pre->s, 4, V) * UIntArray::full(qcp_dst@pre->s, 4, V) */;
+void qcp_copy_int16x8_t(int16x8_t *qcp_dst, const int16x8_t *qcp_src)
+/*@ With (V : list Z)
+    Require IntArray::undef_full(qcp_dst->s, 8) * IntArray::full(qcp_src->s, 8, V)
+    Ensure IntArray::full(qcp_src@pre->s, 8, V) * IntArray::full(qcp_dst@pre->s, 8, V) */;
+void qcp_copy_int8x8_t(int8x8_t *qcp_dst, const int8x8_t *qcp_src)
+/*@ With (V : list Z)
+    Require IntArray::undef_full(qcp_dst->s, 8) * IntArray::full(qcp_src->s, 8, V)
+    Ensure IntArray::full(qcp_src@pre->s, 8, V) * IntArray::full(qcp_dst@pre->s, 8, V) */;
+void qcpo_vdupq_n_f32(float32x4_t *qcp_r, float qcp_a0)
+/*@ Require UIntArray::undef_full(qcp_r->s, 4)
+    Ensure UIntArray::full(qcp_r@pre->s, 4, neon_dup_list(bits32(qcp_a0@pre), 4)) */;
+void qcpo_vdupq_n_s16(int16x8_t *qcp_r, int16_t qcp_a0)
+/*@ Require IntArray::undef_full(qcp_r->s, 8)
+    Ensure IntArray::full(qcp_r@pre->s, 8, neon_dup_list(qcp_a0@pre, 8)) */;
+void qcpo_vld1q_f32(float32x4_t *qcp_r, const float *qcp_a0)
+/*@ With (L : list fp32)
+    Require FloatArray::full(qcp_a0, 4, L) * UIntArray::undef_full(qcp_r->s, 4)
+    Ensure FloatArray::full(qcp_a0@pre, 4, L) * UIntArray::full(qcp_r@pre->s, 4, neon_vld1q_f32_list(L)) */;
+void qcpo_vmulq_f32(float32x4_t *qcp_r, const float32x4_t *qcp_a0, const float32x4_t *qcp_a1)
+/*@ With (X : list Z) (Y : list Z)
+    Require UIntArray::undef_full(qcp_r->s, 4) * UIntArray::full(qcp_a0->s, 4, X) * UIntArray::full(qcp_a1->s, 4, Y)
+    Ensure UIntArray::full(qcp_a0@pre->s, 4, X) * UIntArray::full(qcp_a1@pre->s, 4, Y) *
+           UIntArray::full(qcp_r@pre->s, 4, neon_vmulq_f32_list(X, Y)) */;
+void qcpo_vcvtnq_s32_f32(int32x4_t *qcp_r, const float32x4_t *qcp_a0)
+/*@ With (X : list Z)
+    Require IntArray::undef_full(qcp_r->s, 4) * UIntArray::full(qcp_a0->s, 4, X)
+    Ensure UIntArray::full(qcp_a0@pre->s, 4, X) * IntArray::full(qcp_r@pre->s, 4, neon_vcvtnq_s32_f32_list(X)) */;
+void qcpo_vqmovn_s32(int16x4_t *qcp_r, const int32x4_t *qcp_a0)
+/*@ With (X : list Z)
+    Require IntArray::undef_full(qcp_r->s, 4) * IntArray::full(qcp_a0->s, 4, X)
+    Ensure IntArray::full(qcp_a0@pre->s, 4, X) * IntArray::full(qcp_r@pre->s, 4, neon_vqmovn_s32_list(X)) */;
+void qcpo_vcombine_s16(int16x8_t *qcp_r, const int16x4_t *qcp_a0, const int16x4_t *qcp_a1)
+/*@ With (X : list Z) (Y : list Z)
+    Require IntArray::undef_full(qcp_r->s, 8) * IntArray::full(qcp_a0->s, 4, X) * IntArray::full(qcp_a1->s, 4, Y)
+    Ensure IntArray::full(qcp_a0@pre->s, 4, X) * IntArray::full(qcp_a1@pre->s, 4, Y) *
+           IntArray::full(qcp_r@pre->s, 8, neon_vcombine_s16_list(X, Y)) */;
+void qcpo_vqaddq_s16(int16x8_t *qcp_r, const int16x8_t *qcp_a0, const int16x8_t *qcp_a1)
+/*@ With (X : list Z) (Y : list Z)
+    Require IntArray::undef_full(qcp_r->s, 8) * IntArray::full(qcp_a0->s, 8, X) * IntArray::full(qcp_a1->s, 8, Y)
+    Ensure IntArray::full(qcp_a0@pre->s, 8, X) * IntArray::full(qcp_a1@pre->s, 8, Y) *
+           IntArray::full(qcp_r@pre->s, 8, neon_vqaddq_s16_list(X, Y)) */;
+void qcpo_vqmovn_s16(int8x8_t *qcp_r, const int16x8_t *qcp_a0)
+/*@ With (X : list Z)
+    Require IntArray::undef_full(qcp_r->s, 8) * IntArray::full(qcp_a0->s, 8, X)
+    Ensure IntArray::full(qcp_a0@pre->s, 8, X) * IntArray::full(qcp_r@pre->s, 8, neon_vqmovn_s16_list(X)) */;
+void qcpo_vcombine_s8(int8x16_t *qcp_r, const int8x8_t *qcp_a0, const int8x8_t *qcp_a1)
+/*@ With (X : list Z) (Y : list Z)
+    Require IntArray::undef_full(qcp_r->s, 16) * IntArray::full(qcp_a0->s, 8, X) * IntArray::full(qcp_a1->s, 8, Y)
+    Ensure IntArray::full(qcp_a0@pre->s, 8, X) * IntArray::full(qcp_a1@pre->s, 8, Y) *
+           IntArray::full(qcp_r@pre->s, 16, neon_vcombine_s8_list(X, Y)) */;
+void qcpo_vext_s8(int8x8_t *qcp_r, const int8x8_t *qcp_a0, const int8x8_t *qcp_a1, int qcp_a2)
+/*@ With (X : list Z) (Y : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= 7 &&
+            IntArray::undef_full(qcp_r->s, 8) * IntArray::full(qcp_a0->s, 8, X) * IntArray::full(qcp_a1->s, 8, Y)
+    Ensure IntArray::full(qcp_a0@pre->s, 8, X) * IntArray::full(qcp_a1@pre->s, 8, Y) *
+           IntArray::full(qcp_r@pre->s, 8, neon_vext_s8_list(qcp_a2@pre, X, Y)) */;
+void qcpo_vreinterpret_u32_s8(uint32x2_t *qcp_r, const int8x8_t *qcp_a0)
+/*@ With (X : list Z)
+    Require UIntArray::undef_full(qcp_r->s, 2) * IntArray::full(qcp_a0->s, 8, X)
+    Ensure IntArray::full(qcp_a0@pre->s, 8, X) * UIntArray::full(qcp_r@pre->s, 2, neon_vreinterpret_u32_s8_list(X)) */;
+void qcpo_vreinterpret_u16_s8(uint16x4_t *qcp_r, const int8x8_t *qcp_a0)
+/*@ With (X : list Z)
+    Require IntArray::undef_full(qcp_r->s, 4) * IntArray::full(qcp_a0->s, 8, X)
+    Ensure IntArray::full(qcp_a0@pre->s, 8, X) * IntArray::full(qcp_r@pre->s, 4, neon_vreinterpret_u16_s8_list(X)) */;
+void qcpo_vst1q_s8(int8_t *qcp_a0, const int8x16_t *qcp_a1)
+/*@ With (m : Z) (V : list Z)
+    Require 16 <= m && lanes_in(-128, 127, V) &&
+            CharArray::undef_full(qcp_a0, m) * IntArray::full(qcp_a1->s, 16, V)
+    Ensure CharArray::full(qcp_a0@pre, 16, V) *
+           CharArray::undef_full(qcp_a0@pre + 16 * sizeof(char), m - 16) *
+           IntArray::full(qcp_a1@pre->s, 16, V) */;
+void qcpo_vst1_s8(int8_t *qcp_a0, const int8x8_t *qcp_a1)
+/*@ With (m : Z) (V : list Z)
+    Require 8 <= m && lanes_in(-128, 127, V) &&
+            CharArray::undef_full(qcp_a0, m) * IntArray::full(qcp_a1->s, 8, V)
+    Ensure CharArray::full(qcp_a0@pre, 8, V) *
+           CharArray::undef_full(qcp_a0@pre + 8 * sizeof(char), m - 8) *
+           IntArray::full(qcp_a1@pre->s, 8, V) */;
+void qcpo_vst1_lane_s8(int8_t *qcp_a0, const int8x8_t *qcp_a1, int qcp_a2)
+/*@ With (m : Z) (V : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= 7 && 1 <= m && lanes_in(-128, 127, V) &&
+            CharArray::undef_full(qcp_a0, m) * IntArray::full(qcp_a1->s, 8, V)
+    Ensure CharArray::full(qcp_a0@pre, 1, neon_vst1_lane_s8_list(V, qcp_a2@pre)) *
+           CharArray::undef_full(qcp_a0@pre + 1 * sizeof(char), m - 1) *
+           IntArray::full(qcp_a1@pre->s, 8, V) */;
+void qcpo_vst1_lane_u16(void *qcp_a0, const uint16x4_t *qcp_a1, int qcp_a2)
+/*@ With (m : Z) (V : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= 3 && 2 <= m &&
+            CharArray::undef_full(qcp_a0, m) * IntArray::full(qcp_a1->s, 4, V)
+    Ensure CharArray::full(qcp_a0@pre, 2, neon_vst1_lane_u16_list(V, qcp_a2@pre)) *
+           CharArray::undef_full(((int8_t*)qcp_a0@pre) + 2, m - 2) *
+           IntArray::full(qcp_a1@pre->s, 4, V) */;
+void qcpo_vst1_lane_u32(void *qcp_a0, const uint32x2_t *qcp_a1, int qcp_a2)
+/*@ With (m : Z) (V : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= 1 && 4 <= m &&
+            CharArray::undef_full(qcp_a0, m) * UIntArray::full(qcp_a1->s, 2, V)
+    Ensure CharArray::full(qcp_a0@pre, 4, neon_vst1_lane_u32_list(V, qcp_a2@pre)) *
+           CharArray::undef_full(((int8_t*)qcp_a0@pre) + 4, m - 4) *
+           UIntArray::full(qcp_a1@pre->s, 2, V) */;

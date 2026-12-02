@@ -1,0 +1,11 @@
+--- a/impl/f32-maxpool.A-neon.c
++++ b/variants/f32-maxpool.A_fixed-neon.c
+@@ -109,7 +109,7 @@
+     }
+ 
+     // Passes 1 - n: Max more inputs to the output.
+-    for (int k = (int) kernel_elements - 9; k > 0; k -= 9) {
++    for (size_t k = kernel_elements > 9 ? kernel_elements - 9 : 0; k > 0; k = k > 9 ? k - 9 : 0) {
+       const float* i0 = *i++;
+       const float* i1 = 1 < k ? *i++ : i0;
+       const float* i2 = 2 < k ? *i++ : i0;

@@ -1,0 +1,58 @@
+/*@ Import Coq Require Import SigLanes.LaneBase */
+/*@ Import Coq Require Import SigLanes.AvxLists */
+/*@ Import Coq Require Import SigLanes.SigmoidLanes */
+/*@ Import Coq Require Import SigLanes.SigmSpec */
+/*@ Import Coq Require Import VsigAvx.Model */
+/*@ Extern Coq (FloatArray::full : Z -> Z -> list fp32 -> Assertion)
+               (FloatArray::undef_full: Z -> Z -> Assertion)
+               (UIntArray::full : Z -> Z -> list Z -> Assertion)
+               (UIntArray::undef_full: Z -> Z -> Assertion)
+               (IntArray::full : Z -> Z -> list Z -> Assertion)
+               (Znth: {A} -> Z -> list A -> A -> A)
+               (avx_loadu256_list : list fp32 -> list Z)
+               (avx_loadu_i256_list : list Z -> Z -> list Z)
+               (avx_maskload_list : list Z -> list fp32 -> list Z)
+               (avx_prefix_mask_list : Z -> list Z)
+               (avx_mask_table : list Z)
+               (avx_storeu256_list : list Z -> list fp32)
+               (avx_storeu128_list : list Z -> list fp32)
+               (avx_storel_pi_list : list Z -> list fp32)
+               (avx_store_ss_list : list Z -> list fp32)
+               (avx_set1_list : fp32 -> list Z)
+               (avx_add_list : list Z -> list Z -> list Z)
+               (avx_sub_list : list Z -> list Z -> list Z)
+               (avx_mul_list : list Z -> list Z -> list Z)
+               (avx_div_list : list Z -> list Z -> list Z)
+               (avx_or_list : list Z -> list Z -> list Z)
+               (avx_andnot_list : list Z -> list Z -> list Z)
+               (avx_cmp_lt_os_list : list Z -> list Z -> list Z)
+               (avx_blendv_list : list Z -> list Z -> list Z -> list Z)
+               (avx_cast256_128_list : list Z -> list Z)
+               (avx_extractf128_hi_list : list Z -> list Z)
+               (avx_cast128_256_lo_list : list Z -> list Z)
+               (avx_insertf128_hi_list : list Z -> list Z -> list Z)
+               (avx_castps_si128_list : list Z -> list Z)
+               (avx_castsi128_ps_list : list Z -> list Z)
+               (avx_slli128_list : list Z -> Z -> list Z)
+               (avx_movehl_list : list Z -> list Z -> list Z)
+               (sigm_avx : list fp32 -> list fp32)
+               (c_cutoff : fp32) (c_magic : fp32) (c_log2e : fp32) (c_ln2_hi : fp32) (c_ln2_lo : fp32)
+               (c_c5 : fp32) (c_c4 : fp32) (c_c3 : fp32) (c_c2 : fp32) (c_c1 : fp32) (c_one : fp32) (c_zero : fp32)
+               (c_sign : fp32) */
+/*@ include strategies "vsig_avx_array.strategies" */
+typedef unsigned long long size_t;
+typedef unsigned long long uintptr_t;
+typedef unsigned int uint32_t;
+typedef int int32_t;
+typedef struct __m256 { unsigned int s[8]; } __m256;
+typedef struct __m256i { unsigned int s[8]; } __m256i;
+typedef struct __m128 { unsigned int s[4]; } __m128;
+typedef struct __m128i { unsigned int s[4]; } __m128i;
+typedef float __m64;
+struct xnn_f32_default_params { char unused; };
+#define NULL 0
+#define restrict
+#define XNN_UNLIKELY(x) (x)
+#define XNN_FORCE_REALIZATION(x)
+#define _CMP_LT_OS 0x01
+#define assert(c) qcp_assert(c)

@@ -1,0 +1,268 @@
+{
+ "package": "f32-qs8-vcvt NEONv8 u32 <-> RVV u2v",
+ "schema": "vekto-package-v2",
+ "status": "NOT EQUIVALENT as stated (two exact counterexamples: NaN product; zero point outside [-32640,32640]). Proved (check.py rc=0): RVV whole-kernel at VLEN 128/256/512 (QCP), NEON whole-kernel (QCP, X-C unit), the spec.c comparator (QCP) and the final theorem under C-1/C-017, lane/list differential-test evidence.",
+ "kernel": "XNNPACK f32-qs8-vcvt (benchmark/XNNPACK @ 867d5a34)",
+ "sources": {
+  "neon": {
+   "path": "impl/src/f32-qs8-vcvt/gen/f32-qs8-vcvt-neonv8-u32.c",
+   "sha256": "ca1daf960651707814c368612078268332470431f8dc77142f45d1dfeabfb8d7",
+   "xnnpack_original": "/srv/home/yuechunsun/tools/lean/benchmark/XNNPACK/src/f32-qs8-vcvt/gen/f32-qs8-vcvt-neonv8-u32.c",
+   "origin": "A: AArch64 NEON, xnn_f32_qs8_vcvt_ukernel__neonv8_u32 (XNN_OOB_READS), verbatim"
+  },
+  "rvv": {
+   "path": "impl/src/f32-qs8-vcvt/gen/f32-qs8-vcvt-rvv-u2v.c",
+   "sha256": "ff5c00014aad91c3b2ba6cbfaa6f0d4f8ddbd2beab9c2e281aa177ff7e095583",
+   "xnnpack_original": "/srv/home/yuechunsun/tools/lean/benchmark/XNNPACK/src/f32-qs8-vcvt/gen/f32-qs8-vcvt-rvv-u2v.c",
+   "origin": "B: RISC-V RVV 1.0, xnn_f32_qs8_vcvt_ukernel__rvv_u2v (e32m2, vsetvl loop), verbatim"
+  }
+ },
+ "environment_premises": {
+  "NEON": "AArch64; FPCR.RMode = RN (round to nearest even), FZ = 0 (flush-to-zero off), FPCR.DN not relied on (NaN products are excluded by C-2); vcvtnq is FCVTNS (RNE regardless of FPCR rounding mode)",
+  "RVV": "RVV 1.0; frm = RNE; vsetvl is the non-deterministic three-segment model (proof/bridge/lanes/Vsetvl.v vsetvl_rel); tail lanes are arbitrary; VLEN 128, 256 and 512 each checked",
+  "x86": "not used",
+  "HVX": "not used"
+ },
+ "conditions": [
+  {
+   "id": "C-1",
+   "text": "params->scalar.output_zero_point in [-128, 127]",
+   "marker": "[VEKTO-C-候选]",
+   "where": "spec.c Require (-128 <= zp && zp <= 127)",
+   "basis": "XNNPACK src/tensor.c:50-66 check_zero_point (called at tensor.c:332/375/540) rejects qint8 zero points outside [-128,127]; microparams-init.c:1143-1144 stores 1/output_scale and the checked zero point as int16. The proof only needs [-32640,32640].",
+   "original_non_equivalence": "kept: cex2_wide_zp (zp 32641, x = -65536.0, scale 1.0: NEON -127, RVV -128); Cex.v not_equivalent_wide_zp_nonnan"
+  },
+  {
+   "id": "C-017",
+   "text": "no_nan_prod(scale, input[0..batch/4)): no element times the scale is NaN (for the finite non-zero scale XNNPACK builds: no NaN input)",
+   "marker": "[VEKTO-C-017]",
+   "where": "spec.c Require (no_nan_prod)",
+   "basis": "XNNPACK passes float data through without validating values; the two kernels disagree on NaN (NEON FCVTNS: NaN->0, +zp saturated; RVV vfmax/vfmin return the non-NaN operand, giving the lower bound -128). A NaN input has no defined quantisation; user decision P-NaN (2026-11-09): same-operator NaN divergence is one bug class (XNN-005 family); original A\\!=B is the main result; no simple fix exists (RVV vfmax/vfmin ignore a NaN operand in either operand order, min-before-max gives the upper bound; NEON has no float clamp; evidence dev/nan_swap/t.c, logs/nan-swap.log), so condition C-017 is used.",
+   "original_non_equivalence": "kept: cex1_nan (scale 1.0, zp 0, x = qNaN: NEON 0, RVV -128); Cex.v not_equivalent_int8_zp"
+  }
+ ],
+ "observation": "spec/observation.v: outputs_related x y := x = y (exact element-wise equality of the batch/4 int8 outputs; no float comparison is involved)",
+ "tools": {
+  "qcp": "2.1.4",
+  "coq": "8.20.1",
+  "env_exec": "/srv/home/yuechunsun/tools/lean/.local/qcp/env-exec.sh",
+  "coq_flags": "/srv/home/yuechunsun/tools/lean/.local/qcp/runtime/coq-flags.json",
+  "zig": "/srv/home/yuechunsun/tools/lean/research/sol-pipeline-comparison-20261030/tools/ziglang/zig",
+  "qemu_aarch64": "/srv/home/yuechunsun/tools/lean/research/sol-pipeline-comparison-20261030/tools/qemu-aarch64-static",
+  "qemu_riscv64": "/srv/home/yuechunsun/tools/lean/research/sol-pipeline-comparison-20261030/tools/qemu-riscv64-static",
+  "qemu_aarch64_11": "/srv/home/yuechunsun/tools/lean/research/sol-pipeline-comparison-20261030/tools/qemu-11.1.3-dl/x/usr/bin/qemu-aarch64",
+  "qemu_riscv64_11": "/srv/home/yuechunsun/tools/lean/research/sol-pipeline-comparison-20261030/tools/qemu-11.1.3-dl/x/usr/bin/qemu-riscv64",
+  "rule_tool_dir": "tools/rvv_ptr_lower",
+  "rule_tool": {
+   "version": "rvv_ptr_lower 1.14.0",
+   "rvv_ptr_lower.py_sha256": "6c77a19e228a2aa81c48b4f7a8b389049a0a22391b25d9390ef63ff90e5fedd3",
+   "config.json_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+   "config-neon-xc.json_sha256": "df022550459d936238843b8c981519476e0b7921cd89a7f2abfcff6cf224fab7",
+   "origin": "in-package copy of the repository tool tools/rvv_ptr_lower/ (v1.14.0 working tree; sha256 of rvv_ptr_lower.py = 6c77a19e..dd3, the value the supervisor published). Pinned by sha256: check.py refuses a different tool file."
+  },
+  "xnnpack": "/srv/home/yuechunsun/tools/lean/benchmark/XNNPACK",
+  "scan_goal": "proof/lib/scan_goal.py (copy of w18-qcp-byvalue-audit/work/tools/scan_goal.py; B1 scan)",
+  "stub_include_pthreadpool_h": "tools/rvv_ptr_lower/stub-include/pthreadpool.h",
+  "stub_include_pthreadpool_h_sha256": "f117dc824d973c549a64a2156e5b1750d8a75c2e7120c6b7bb28aef8ee36d4c1"
+ },
+ "lowering": {
+  "rvv": {
+   "tool": "rvv_ptr_lower 1.14.0",
+   "input_sha256": "ff5c00014aad91c3b2ba6cbfaa6f0d4f8ddbd2beab9c2e281aa177ff7e095583",
+   "lowered_sha256": "f3dcba8282b964647e936f04fe2825bf632725762bd60fa0113c0683c7b3eadd",
+   "rewrites": 7,
+   "strategy_goal_sha256": "f5280e1ec695d2e6215367af8e996ccfb33d5df3c8da195b2bb2b210e76e9982",
+   "kernel_goal_sha256": {
+    "128": "39104ecc6fc76e723779e27a9d6e5c010f3a84850de8142284925a16c3b1ed2c",
+    "256": "0c31ac15e3368d678c42837d8e4b0a7e254411348ec7a5e11a2effdc7053daff",
+    "512": "0bdc97fd6ce0cb78d04f3e0f6fd9985dddbf94b30d04e0a6acc8e6ca09fd6c2d"
+   },
+   "ptr_ops_h_sha256": "b08f2a57cbd94e2e53899107a45f645eb387ef94c5de20d24f3c76d8aa3c7231",
+   "ptr_ops_proto_h_sha256": "72111fa795db602b9667cbf9bc5dd656590f43fb3c155e0f6735ae687bc4ed29",
+   "note": "stored outputs regenerated with the pinned 1.14.0 tool; lowered.c is byte-identical to the 1.11.0 output the proofs were first run on (only the version string in the headers/json changed), so no re-proof was needed (supervisor 11-09)"
+  },
+  "neon": {
+   "tool": "rvv_ptr_lower 1.14.0",
+   "command": "gcc -E -P -CC -nostdinc -I contracts/neon/include -I impl contracts/neon/unit.c -o unit.i; rvv_ptr_lower.py --isa neon --preprocessed --config config-neon-xc.json --entry xnn_f32_qs8_vcvt_ukernel__neonv8_u32 --out-dir <dir> unit.i",
+   "config_neon_xc_sha256": "df022550459d936238843b8c981519476e0b7921cd89a7f2abfcff6cf224fab7",
+   "unit_i_sha256": "04684e7f3942107895914f6175d4cd4857e8a961ff8820c7bc8792fbd95ac2e8",
+   "normalized_sha256": "626d944feaa9a16076947ed55c5afbafea944851d9498cda95cc6f057a136acf",
+   "ptr_ops_h_sha256": "76a7942d532f132d28c4ee5599fcc9f264763642021078f1e1d15b539a4060d3",
+   "ptr_ops_proto_h_sha256": "d199ed579709087c4c5dcf5dbf880310e4c4f7fc0b791f338f2fc0ecb8cbe79e",
+   "rewrites": 138,
+   "strategy_goal_sha256": "a2d32f62b331f7ef9dbc96141efae0d3230679e4f6ee601f59c70cdd7aaf935a",
+   "kernel_goal_sha256": "9d0838c0774bfa21cf11868ab83b81e7bee58f2ca927561df3b473f3f84e5eb0",
+   "note": "shim-preprocessed unit + X-C (out-parameter / pointer-parameter) form, tool avoids QCP B1"
+  }
+ },
+ "spec_unit": {
+  "flat_goal_sha256": "e4e4ca09d50f00b0b9fdbaf655cd25a1fd25a5900ff26f428d081a61324fd185"
+ },
+ "premises_for_review": {
+  "E-addr": "0 <= input && input + 4*((batch>>2)+4) <= 2*INT64_MAX+2 (address-range premise of the NEON XNN_OOB_READS contract; QCP scales by sizeof(float) again, so it is stronger than needed)",
+  "batch>=0": "0 <= batch in the NEON contract (size_t as a non-negative integer)",
+  "out-distinct": "the two output buffers of the spec are disjoint allocations (separating conjunction)"
+ },
+ "intrinsic_contracts": {
+  "table": "contracts/intrinsics.json",
+  "libraries": {
+   "rvv": {
+    "qcp_contract_files": {
+     "contracts/rvv/decls.h.in": "4de9026f18fc30263191c2c52135c8999391f267d9e757ad5a40b02fb1cde23b",
+     "contracts/rvv/frontend.h.in": "0737dd68137ece36b6127b431662f5ed4c2324098f8ec62f0353331aaf317177"
+    },
+    "coq_files": {
+     "proof/bridge/lanes/RvvLanes.v": "eacccaf058fc3112b4f3a4c0b43b775f2d7530147b184efb2b2db1f91b8b62db",
+     "proof/bridge/lanes/RvvLists.v": "01fc5ae4701c005546b329537fdbf5bd421cfce17a19cd80b92aeeebe1a3e975",
+     "proof/bridge/lanes/Vsetvl.v": "a50abd9bde66d24eab997dd4eead7af43de8a2f95cb88583923c8feb0fe7cca2"
+    }
+   },
+   "neon": {
+    "qcp_contract_files": {
+     "contracts/neon/decls.h.in": "79e24686433b0388187dbfb25d4a68fb896fc610e5e9b4babde3e753d37b7bf1",
+     "contracts/neon/frontend.h.in": "d7e06b6a034de3cc447cd23420b6e7fddcb8e85ece5d80039f8aea3985383537"
+    },
+    "shim_headers": {
+     "contracts/neon/include/arm_neon.h": "722d74774b0dab681525d830a45fed4603469940f98a842a89919c994ecfc626",
+     "contracts/neon/include/src/xnnpack/common.h": "cf61979388f0aaec927da20f14620e78014ff1d6666142e085c8ae1cb7250c8b",
+     "contracts/neon/include/src/xnnpack/intrinsics-polyfill.h": "45b327e5aa1ae00c5dd2e6b390b554dd97db2b577c93ffef9981f4393aa6db70",
+     "contracts/neon/include/src/xnnpack/microparams.h": "3313a92a3f9bc490a6e78a7a772786aa26c0ead63069677febef627fff86e5c9",
+     "contracts/neon/include/src/xnnpack/vcvt.h": "c259ba3ce800ad6aa98ecfd6b711149781864b1c69bc1a0ea05caf46d164f4fe"
+    },
+    "coq_files": {
+     "proof/bridge/lanes/NeonLanes.v": "a72e8d302a28e53c75afec07410e6a7b981f2d4aefdbf1e18cb35b6586b72d16",
+     "proof/bridge/lanes/NeonLists.v": "bb8e01e853ea9bbf40356aaefed34766d378a5410ad6d7c9b302cc0e12f9eb64"
+    }
+   }
+  },
+  "faithfulness_evidence": "differential tests, not proofs. Lane ops: difftest/lane_ops.c on real instructions (qemu-riscv64 7.2/11.1.3 at VLEN 128/256/512, qemu-aarch64 7.2/11.1.3), checked in Coq by vm_compute (DiffLaneData.v/DiffLaneCheck.v, ok_<op>); list-level memory/vsetvl ops: difftest/rvv_mem.c (DiffRvvMemData.v/DiffRvvMemCheck.v, lok_<case>).",
+  "neon_contract_form": "X-C: vector values are structs with an array field s; each intrinsic is a qcpo_/qcp_ out-parameter contract in contracts/neon/decls.h.in; lane ops name a Coq function of NeonLanes.v, data-movement ops a list function of NeonLists.v; both difftested on qemu-aarch64 (difftest/neon_lists.c, lane_ops.c)",
+  "trivial_forwarders": "none (neither kernel calls an xnn_* wrapper)"
+ },
+ "witness": {
+  "file": "proof/bridge/lanes/Witness.v",
+  "generator": "difftest/witness_gen.py",
+  "statement": "45 floats, scale 1/0.0235, zp -77: satisfies the precondition of equivalent (zp in [-128,127], no NaN product); NEON and RVV models both compute WOUT in Coq; the real kernels print WOUT on all 11 qemu configs (check.py G5)"
+ },
+ "exhaustive_differential": {
+  "evidence": "difftest/r1/exh_inctr.summary.json, exh_offctr.summary.json (logs/exh_*.log); not re-run by check.py (about 2^32 x 25 x 4 lane evaluations)",
+  "result": "all 2^32 float bit patterns, 13 XNNPACK-reachable (scale, zp) pairs: every disagreement between NEON and RVV is a NaN product; 0 non-NaN disagreements. 12 off-contract pairs: zp 128/-129/300 and scale 0/-0/Inf/NaN/-1 also NaN-only; zp 32767 and -32768 give ~9.2e8 non-NaN disagreements (matches neon_eq_rvv_wide)"
+ },
+ "pinned_files": {
+  "proof/bridge/lanes/ArrayFacts.v": "3c742f37f99bfa675cfb3725b538cd7a13f67d1ee9058278c1d31f0c22b9f43c",
+  "proof/bridge/lanes/Chain.v": "ccc400ae86a723f6135e91e676c323ad8414de2a79b72224cbc7da98ab35fd4e",
+  "proof/bridge/lanes/CvtCond.v": "9c4fe30bc06559d0d99d06bff5dd41bc37523a667ebec6ca72d16c075f5dff5e",
+  "proof/bridge/lanes/CvtOps.v": "11d1423fd5590791b8a73138936c5ac84ba43c1d6d26de0c4d703ee163136822",
+  "proof/bridge/lanes/DiffLaneCheck.v": "36ee5c287f55c03d7321e686e5b189d35c686ed2fff53792bf996bc37fd77f18",
+  "proof/bridge/lanes/DiffLaneData.v": "8e6b88462317046aa1f23734c645d413c9a78c0e9a7b0498a78075d93a166797",
+  "proof/bridge/lanes/DiffNeonListsCheck.v": "c438b56b52ed9640fcffc61a3d5b9334a83de48a6ece8f7f6d1cfaf9637267a4",
+  "proof/bridge/lanes/DiffNeonListsData.v": "247d0abe5cdb6dea1c08c59c198943766e4aca0388dd246c51650e5545dbb38e",
+  "proof/bridge/lanes/DiffRvvMemCheck.v": "ade84b141ecd01ec13ec9cfa571743f730aecd775cd3ca21f69837f6d098b5f4",
+  "proof/bridge/lanes/DiffRvvMemData.v": "c27ded63b291219b46d68e97085552fab8e0b9a1f4f7f8cf1aed2e91f2586d8f",
+  "proof/bridge/lanes/FpCompute.v": "4805aab2b565edc64ca905e7011a19a10fd21e17c99b9be6ca11dca145f7e9a1",
+  "proof/bridge/lanes/LaneBase.v": "c49b94d877234e5eb756f014fd4301142149c578b1e22b38710b0b160a67c23f",
+  "proof/bridge/lanes/NeonArrays.v": "c04cc8c1b962b72d8e88a8ebb440e12dd0c8558c13043d5d10f49b0b0b6d40db",
+  "proof/bridge/lanes/NeonBridge.v": "20be14179dd20394d07e4f799bc8d6ee309dd3a3f113d15f0ca7a8e157f48826",
+  "proof/bridge/lanes/NeonChain.v": "687e76f27addca62875099c2a016075a12d91ac08b38e211c89e07fdcf5b7e6a",
+  "proof/bridge/lanes/NeonLanes.v": "a72e8d302a28e53c75afec07410e6a7b981f2d4aefdbf1e18cb35b6586b72d16",
+  "proof/bridge/lanes/NeonLists.v": "bb8e01e853ea9bbf40356aaefed34766d378a5410ad6d7c9b302cc0e12f9eb64",
+  "proof/bridge/lanes/NeonTail.v": "905b75a7e12d32042dde1025b70129fbf90aefbddd3983ac4492e758b6e58d10",
+  "proof/bridge/lanes/RvvLanes.v": "eacccaf058fc3112b4f3a4c0b43b775f2d7530147b184efb2b2db1f91b8b62db",
+  "proof/bridge/lanes/RvvLists.v": "01fc5ae4701c005546b329537fdbf5bd421cfce17a19cd80b92aeeebe1a3e975",
+  "proof/bridge/lanes/RvvSpec.v": "5f5a4f9c9941c2a54efab36f30a887fef5a25133a6168842eab936df719d7ece",
+  "proof/bridge/lanes/Vsetvl.v": "a50abd9bde66d24eab997dd4eead7af43de8a2f95cb88583923c8feb0fe7cca2",
+  "proof/bridge/lanes/Witness.v": "1485605bd5b4cfe42a5fdb88dbb39ff1512589efd0e3d6dfe9cd94e8e65173d3",
+  "proof/bridge/lanes/difftest-lane-summary.json": "e9a0948ad339b0329879881195b8f6dcfa9119c6fffee8ed4d411605dc6823b1",
+  "proof/bridge/lanes/difftest-neon-lists-summary.json": "2838536cd08af900435ad9dbec5070118ff43901f58822d727eeddb2d62d88d0",
+  "proof/bridge/lanes/difftest-rvv-mem-summary.json": "c297f3ba6a6308b3b4b9e7d9e09f7256cee82b1d57e5a4556d96e8bf636e28ee",
+  "contracts/intrinsics.json": "57ee6294d9759fba75d246e9828239aea88ba7eb370ca903cb777dc8184455ac",
+  "contracts/rvv/decls.h.in": "4de9026f18fc30263191c2c52135c8999391f267d9e757ad5a40b02fb1cde23b",
+  "contracts/rvv/frontend.h.in": "0737dd68137ece36b6127b431662f5ed4c2324098f8ec62f0353331aaf317177",
+  "proof/c/CvtRvv/cvt_array.strategies": "08c3156ea5c8c664708f90da8e76b14f95813b923143868d0dbff1e3aa3eb008",
+  "proof/c/CvtRvv/cvt_array_def.h": "8008acc39a9fb0b2cb771b9776418a651af1240c8ced3629446ff0d05f21bf0b",
+  "contracts/neon/decls.h.in": "79e24686433b0388187dbfb25d4a68fb896fc610e5e9b4babde3e753d37b7bf1",
+  "contracts/neon/frontend.h.in": "d7e06b6a034de3cc447cd23420b6e7fddcb8e85ece5d80039f8aea3985383537",
+  "contracts/neon/unit.c": "ca23fc711416f74a7c7b0a2dac12f2e695d22d450bdc462c0976458d2a9e9e33",
+  "contracts/neon/include/arm_neon.h": "722d74774b0dab681525d830a45fed4603469940f98a842a89919c994ecfc626",
+  "contracts/neon/include/assert.h": "58bd2398648d437f3facf5d6d6a53bc6d232424e61dd75536aec74236136807c",
+  "contracts/neon/include/stddef.h": "4e0b21d2cb6099f2899c59d0bd46c0ceaf3c667eb769e5f5476bc2a2bcdb936e",
+  "contracts/neon/include/stdint.h": "9daacdd61a9aabbd15769503044189a29cf7557ca8edc336dd8fd4bd4b162801",
+  "contracts/neon/include/src/xnnpack/common.h": "cf61979388f0aaec927da20f14620e78014ff1d6666142e085c8ae1cb7250c8b",
+  "contracts/neon/include/src/xnnpack/intrinsics-polyfill.h": "45b327e5aa1ae00c5dd2e6b390b554dd97db2b577c93ffef9981f4393aa6db70",
+  "contracts/neon/include/src/xnnpack/microparams.h": "3313a92a3f9bc490a6e78a7a772786aa26c0ead63069677febef627fff86e5c9",
+  "contracts/neon/include/src/xnnpack/vcvt.h": "c259ba3ce800ad6aa98ecfd6b711149781864b1c69bc1a0ea05caf46d164f4fe",
+  "proof/c/CvtNeon/cvt_neon.strategies": "3310f9dbcc6c3529e99a015c230ff4385b722701cedb04263862ea471ee6743f",
+  "proof/c/CvtNeon/cvt_neon_def.h": "f9a088945687fb43a05630bdd9609a21c16432ab13a5e043f84510efd7d22dea",
+  "proof/coq/CvtNeon/Model.v": "52b396528bb635cf061458dd7a3de2e486551447ccee4410b364a3776ed79399",
+  "proof/coq/CvtNeon/cvt_neon_strategy_final.v": "1ca7e174c034c205b2bb98015551f6b81fbfbe294f043a3bc803fcc17d59497e",
+  "proof/coq/CvtNeon/cvt_neon_strategy_proof.v": "0272f528799853ef2180058f579cc8fd9cb9bed48b1b6bc9fc4739bcd3d05c91",
+  "proof/coq/CvtBridge/spec_proof.v": "9028a2ab95a8d01a4e3c9be2a7af8b7875ced243d632e9b01953118d07344f8e",
+  "proof/lib/neon_manual/entail_wit_1.txt": "8f38196b83b6412ed276b550e11a08db1c821149eb45170b038a24603f73d6d2",
+  "proof/lib/neon_manual/entail_wit_2.txt": "e9c0f8890869589124b265a08c5d7dce7a0bf8f3be738d7dec827a309a0388d8",
+  "proof/lib/neon_manual/entail_wit_4.txt": "15254371ac4bc3e481a7e89a6dc57d7e2909629c95c06bc599b8b26d66fd599f",
+  "proof/lib/neon_manual/entail_wit_5.txt": "057214037747c6ce3cd767edf2e52d16b142b82c9252c07503884fdb24ffb014",
+  "proof/lib/neon_manual/return_wit_8.txt": "3b8da75ce1fe6fd87604a96d8151062cf5f8638e2cc149df2d9599326d8e4847",
+  "difftest/neon/neon_lists.out": "85d1b6769991488a8375c1613ee9fdb44f74af0f090ad042c0dbf685516dd821",
+  "proof/coq/CvtRvv/Model.v.in": "4acf556def2b8c765457a70146169be871bd1c1495dad26e27f00589eb84a056",
+  "proof/coq/CvtRvv/cvt_array_strategy_final.v": "c82006eb54e22160b31c4ad41b93f9e8879c1bbe2e65cce5637a1c0be41230df",
+  "proof/coq/CvtRvv/cvt_array_strategy_proof.v": "ef37ba5af766b433ff0a4bf76299f76f5ebec8f32f0da6d4c4001ac30898627c",
+  "proof/lib/gen_bridge_unit.py": "d0f6d7567548b92280c09a103c04b744a9b3746f98dcc5407f16144682359368",
+  "proof/lib/gen_neon_unit.py": "a334dee57cc12ae2ea2a5f7015612262204664793d51dc41ab1fb0f60243aa87",
+  "proof/lib/gen_rw.py": "6a1474044354320df9b2c3c9eee177d733e50ed69b1cd04d3bdc2903fc769e12",
+  "proof/lib/gen_spec_final.py": "7092e7a70e5161bf3cee17c9b7acdcf1b314ae125607ef4d116f9234b0843af8",
+  "proof/lib/gen_units.py": "95a9b902aa9079d0666b8169a58551064f231271b0d2be72df26937d25cfe8e6",
+  "proof/lib/genbody.py": "98841682cbb0739e595e76fc1adf9ea95ba35cf0a936148539ae5ddfadeba6c8",
+  "proof/lib/genneon.py": "0c465c328eabd3f9afd284e4150c0dc18974c7d4a6f50443105c3a5bc9229d5e",
+  "proof/lib/neon_header.v": "98537404c3ceb345852b8732470492b38e336e0a46453b2109341fcc28bccb4f",
+  "proof/lib/neon_pre.v": "40356afdf810bef6849eef3e3d85cb2eb29945a0ce5ce13fbcd795a605730225",
+  "proof/lib/scan_goal.py": "618456bdf0efd018482eaf4b691e9a98bad4f650d67285262b4da4c0fc7234d5",
+  "difftest/cases.py": "e137d4ba162e30f6535c7467e15c461a66e57d14dab7dc68920411b230fc800e",
+  "difftest/dt.c": "6ee03693488d767ddcdef910ec8e78a00c3630eec00a1a06c8a1ee561e44c599",
+  "difftest/gen_lane_coq.py": "188bdb734209b3fc2d63c0ad3b11ea23de666736a6a982dc5282be39da178e5d",
+  "difftest/gen_neon_lists_coq.py": "e76bb5a594efe5e80ae306afc80582ac4d92581483aa519936dd604e87ba2335",
+  "difftest/gen_rvv_mem_coq.py": "ceec8c8cf0177833a72081f44dedadae3d83d787a50a6d6dfaddd26ff6a605d1",
+  "difftest/inspect1.py": "138a9e10c4fb54399e5864d397429e3e69336e9f4448d24c84e0cc40478691f5",
+  "difftest/kernel_run.py": "5b4e8cdbe87e8dbc63089c0fa76df7ff95d991fafadc3c63ac2f153ee0283a42",
+  "difftest/lane_ops.c": "2bed164c1c7eaff72483c139c7a919d799b6d7b3a88a37018f5f59a54e927c29",
+  "difftest/lane_run.py": "568fb4b8688dad560b3c87972b67ef757a5b0a6de99f1821bef25db362793faa",
+  "difftest/lane_run_lib.py": "d2fa3f271c41e2aa1a3b1d042ac3afc6d4fd11246ad1e64dcd57456d21f735f5",
+  "difftest/neon_lists.c": "f208a6ab6cc1f428ec08a2684aa80970bd953a8824169319f429c10eaac3faaa",
+  "difftest/neon_lists_run.py": "5306c6ca7fa5e5f3c26e01005174441a2edbee1a8ad6a4b4dcda423dba34d287",
+  "difftest/run_exh.py": "42e162fecc891b3620c96d56995bbb33a94983ee3472b7e0413a10c0f3a2c778",
+  "difftest/rvv_mem.c": "d0f96a56c4c1c695a1a295b23348e81607514b0abef5a760a0c3e393ae005a70",
+  "difftest/rvv_mem_run.py": "2822d8b4b5b7086d6954198a5ce7629523294a43f2aea6a9dbd026105b72e3be",
+  "difftest/witness_gen.py": "58c5fe693f6b9c6b07326d521280606904b0301108b5ac272f758c053118f2df",
+  "cex/Cex.v": "d346bab5e4b97ae57ca5494af6249586ad9ee6e0c7177f043115328559c1bde7",
+  "spec/observation.v": "dfdee61f40929fca97cb7c0261f225d768bdfe2d62eaf57d398082fb737871e6",
+  "spec.c": "ee4442d93d905a5c502961238b77b62259fd63190c42d7d878cb0d54e88d2e69",
+  "proof/bridge/bridge.c": "ec83ae497c65eadc57ee8f408f0f9b192f7f17ee12ce31bd170ce8748d447bd7",
+  "proof/bridge/compare.c": "5039d73ac03acc38013bae3d5b1d7b3526fadc3505a2db693287b26bd1800181",
+  "proof/bridge/SpecWitness.v": "f1b8e0bf507d47921ca0e307f6f844fe3bf4b94c8f523f4be1e9cba2034debc6",
+  "proof/assumptions-allowlist.txt": "ed3f91a9813eb43fb5804b52d07bdbaba49935a6fc77d02d15e7c8c79221ad50",
+  "proof/lowered/rvv/f32-qs8-vcvt-rvv-u2v.lowered.c": "f3dcba8282b964647e936f04fe2825bf632725762bd60fa0113c0683c7b3eadd",
+  "proof/lowered/rvv/f32-qs8-vcvt-rvv-u2v.lowering.json": "00e3243e348c76fd455194bbd385a7ab9379db8c0a64d68b0bc7695e9da55164",
+  "proof/lowered/rvv/qcp_rvv_ptr_ops.h": "b08f2a57cbd94e2e53899107a45f645eb387ef94c5de20d24f3c76d8aa3c7231",
+  "proof/lowered/rvv/qcp_rvv_ptr_ops.proto.h": "72111fa795db602b9667cbf9bc5dd656590f43fb3c155e0f6735ae687bc4ed29",
+  "proof/lowered/neon-xc/qcp_neon_ptr_ops.h": "76a7942d532f132d28c4ee5599fcc9f264763642021078f1e1d15b539a4060d3",
+  "proof/lowered/neon-xc/qcp_neon_ptr_ops.proto.h": "d199ed579709087c4c5dcf5dbf880310e4c4f7fc0b791f338f2fc0ecb8cbe79e",
+  "proof/lowered/neon-xc/unit.i": "04684e7f3942107895914f6175d4cd4857e8a961ff8820c7bc8792fbd95ac2e8",
+  "proof/lowered/neon-xc/unit.lowering.json": "60e5b8ec51c9fde25ace66bb0af68b717110e0fe6f7093bf11ec179182c71583",
+  "proof/lowered/neon-xc/unit.normalization.json": "60e5b8ec51c9fde25ace66bb0af68b717110e0fe6f7093bf11ec179182c71583",
+  "proof/lowered/neon-xc/unit.normalized.c": "626d944feaa9a16076947ed55c5afbafea944851d9498cda95cc6f057a136acf",
+  "difftest/lane/neon.out": "49b3c17c7ef1409d32a139190645d27952271fcead49dc2a168e8b743be6715a",
+  "difftest/lane/neonq11.out": "49b3c17c7ef1409d32a139190645d27952271fcead49dc2a168e8b743be6715a",
+  "difftest/lane/rvv128.out": "154cddc01b14a8bbf7c7f60bd8d65623652828503ecda783eb6c0007bb65da08",
+  "difftest/lane/rvv128q11.out": "154cddc01b14a8bbf7c7f60bd8d65623652828503ecda783eb6c0007bb65da08",
+  "difftest/lane/rvv256.out": "154cddc01b14a8bbf7c7f60bd8d65623652828503ecda783eb6c0007bb65da08",
+  "difftest/lane/rvv256q11.out": "154cddc01b14a8bbf7c7f60bd8d65623652828503ecda783eb6c0007bb65da08",
+  "difftest/lane/rvv512.out": "154cddc01b14a8bbf7c7f60bd8d65623652828503ecda783eb6c0007bb65da08",
+  "difftest/lane/rvv512q11.out": "154cddc01b14a8bbf7c7f60bd8d65623652828503ecda783eb6c0007bb65da08",
+  "difftest/mem/rvv_mem128.out": "7ea7d79f0b692844f913e3075fccc41b8f13b4f308e139431d96cec12ac56745",
+  "difftest/mem/rvv_mem128q11.out": "7ea7d79f0b692844f913e3075fccc41b8f13b4f308e139431d96cec12ac56745",
+  "difftest/mem/rvv_mem256.out": "2923b10b0ba905d8c9e44a36b4c6d22e5c18f350a80e0d5f039fafa0db2601fb",
+  "difftest/mem/rvv_mem256q11.out": "2923b10b0ba905d8c9e44a36b4c6d22e5c18f350a80e0d5f039fafa0db2601fb",
+  "difftest/mem/rvv_mem512.out": "dbd8587ef6e7b5e05e5f307448fcaae1aef585d26252f5d65a836269a9559309",
+  "difftest/mem/rvv_mem512q11.out": "dbd8587ef6e7b5e05e5f307448fcaae1aef585d26252f5d65a836269a9559309",
+  "proof/lib/contract_eq.py": "475407f8fe7e596c702e30438bf4397ac9d723beebe86bc6c31d26002780a743"
+ }
+}

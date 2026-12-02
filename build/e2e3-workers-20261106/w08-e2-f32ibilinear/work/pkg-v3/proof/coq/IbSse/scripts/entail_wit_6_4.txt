@@ -1,0 +1,7 @@
+right. intros.
+name_hyps Out.
+rewrite ?sizeof_float in *.
+exfalso.
+assert (Hcs : c_2 = 4 \/ c_2 = 8 \/ c_2 = 12) by (qr_facts; lia).
+destruct Hcs as [Hc | [Hc | Hc]]; rewrite Hc in *;
+  repeat match goal with H : Z.land ?a ?b = 0 |- _ => vm_compute in H; first [ discriminate H | clear H ] end.

@@ -1,0 +1,15 @@
+{
+ "status": "approved (E2): x8-packw-x8c8-gemm-goi x86 AVX2 source == new RVV target, VLEN 128/256/512 (one migration: x8-packw -> RVV)",
+ "time": "2026-11-20T09:45-08:00",
+ "worker": "Claude Sonnet 5.5 (w37)",
+ "package": "build/e2e3-workers-20261106/w37-e2-x8packw/work/pkg",
+ "recheck": "build/e2e3-workers-20261106/rechecks/e2-w37r-v172/run",
+ "result": "supervisor relocated pkg-only clean-dir check.py --jobs 32 rc=0, passed=true, 11/11 gates (identity, tool pin and lowering, Coq libraries compiled, QCP symbolic execution of all 7 units, call closure, kernel contract equality, B1 scan 2072 VCs 0 duplicate-address LHS, intrinsic difftest, kernel diff 4356 cases bad=0, non-emptiness witness, all obligations proved + Print Assumptions within STANDARD allowlist); rvv x3 226 VCs each, x86 747 VCs, spec x3 5 VCs each",
+ "library": "intrinsics v1.7.2",
+ "tool": "rvv_ptr_lower v1.23.7 pinned in proof/tool",
+ "conditions": [
+  "[VEKTO-C-xpw-align] packed_weights % 4 == 0 && extra_bytes % 4 == 0, x86 source contract only (user-signed 11-20; restricts to inputs on which the C source is defined, XNNPACK does not enforce it; RVV target does not require it)",
+  "QCP strategy 22 (full ⊢ undef_full for qcp_copy___m256i targets), soundness proof compiled in the gate"
+ ],
+ "notes": "partial correctness; RVV target is newly written for this migration, so no original-pair inequivalence applies; HVX package still in progress"
+}

@@ -1,0 +1,261 @@
+{
+ "package": "x8-packw-gemm-goi (x8c8, nr=8, kr=8, sr=1): x86 AVX2 source == Hexagon HVX target (128-byte vectors)",
+ "format": "v2 (impl/, spec.c, spec/observation.v, proof/{coq,lowered,...}, ledger.json); the only final entry is proof/check.py",
+ "xnnpack": {
+  "repo": "benchmark/XNNPACK",
+  "commit_prefix": "867d5a34",
+  "x86_source": "src/x8-packw/gen/x8-packw-x8c8-gemm-goi-avx2.c"
+ },
+ "sources": {
+  "avx2": {
+   "path": "impl/x8-packw-x8c8-gemm-goi-avx2.c",
+   "sha256": "9d1bd7a84e6362510c7a2c23c204b5677d2d5d4d88947254b9333502b67e5dc3",
+   "note": "byte-identical to the pinned XNNPACK file (checked by proof/check.py)"
+  }
+ },
+ "frozen_target": {
+  "path": "impl/x8-packw-x8c8-gemm-goi-hvx.c",
+  "sha256": "ce500ca951811b62dffb66434d4aca4d59ffbfdd206981f202a6d1699cea05b4",
+  "copy": "target-gen/targets/x8-packw-x8c8-gemm-goi-hvx.c (identical); generator target-gen/targets/gen_hvx.py",
+  "note": "newly written HVX target (no XNNPACK HVX kernel of this layout exists); v2 (bias header of both NC blocks through the shared helpers copy_bias / zero_bias), see target_generation"
+ },
+ "library": {
+  "name": "intrinsics-v1.7.2",
+  "origin": "build/e2e3-workers-20261106/intrinsics-v1.7.2 (copied verbatim to contracts/unified; the HVX files are identical in v1.7.3)",
+  "SHA256SUMS_sha256": "7160ae45ffbe72c078db414d3b4ec270341a1e2221cec042391159487f6251f8",
+  "contract_files": [
+   "contracts/unified/hvx/hvx_contracts.h",
+   "contracts/unified/hvx/hvx_types.h",
+   "contracts/unified/x86/x86_contracts.h",
+   "contracts/unified/x86/x86_named_contracts.h",
+   "contracts/unified/common/common_contracts.h",
+   "contracts/unified/common/common_contracts_v170.h",
+   "contracts/unified/common/common_contracts_v171.h",
+   "contracts/unified/hvx/coq/HvxModel.v",
+   "contracts/unified/hvx/coq/HvxMem.v",
+   "contracts/unified/hvx/coq/HvxExt.v",
+   "contracts/unified/x86/X86Lib.v"
+  ]
+ },
+ "tool": {
+  "version": "rvv_ptr_lower 1.23.7",
+  "rvv_ptr_lower_sha256": "25a97efb2786b9cd8ceec8e3986cafa1881cb666f8a216732a20f3c80b00e355",
+  "config_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+  "flags": {
+   "hvx": "--isa hvx --do-while-normalise --unsigned-intptr-arith",
+   "x86": "--isa x86 --do-while-normalise --unsigned-intptr-arith --u64-conv-provider"
+  },
+  "rules_opt_in": [
+   "R58 (--do-while-normalise)",
+   "R65 (--unsigned-intptr-arith)",
+   "R66 (--u64-conv-provider, x86 only)"
+  ],
+  "repository_copy": "tools/rvv_ptr_lower/rvv_ptr_lower.py (repository, same sha256)",
+  "commands": [
+   "python3 proof/vendor/rvv_ptr_lower/rvv_ptr_lower.py impl/x8-packw-x8c8-gemm-goi-avx2.c --isa x86 --do-while-normalise --unsigned-intptr-arith --u64-conv-provider --out-dir <run>/lowered/x86 --config proof/vendor/rvv_ptr_lower/config.json",
+   "python3 proof/vendor/rvv_ptr_lower/rvv_ptr_lower.py impl/x8-packw-x8c8-gemm-goi-hvx.c --isa hvx --do-while-normalise --unsigned-intptr-arith --out-dir <run>/lowered/hvx --config proof/vendor/rvv_ptr_lower/config.json"
+  ]
+ },
+ "allowlist": {
+  "path": "proof/assumptions-allowlist.txt",
+  "sha256": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc",
+  "note": "supervisor STANDARD allowlist (build/e2e3-workers-20261106/assumptions-allowlist.STANDARD.txt); addr_of_arrow_field_inv is not in it"
+ },
+ "intrinsics_used": {
+  "hvx": [
+   "qcp_p_Q6_V_hi_W",
+   "qcp_p_Q6_V_lo_W",
+   "qcp_p_Q6_V_vsplat_R",
+   "qcp_p_Q6_V_vstu_variable",
+   "qcp_p_Q6_W_vshuff_VVR",
+   "qcp_p_load_HVX_UVector_int8_t",
+   "qcp_p_store_HVX_UVector_int8_t",
+   "unaligned_load_u64",
+   "unaligned_store_u32"
+  ],
+  "x86": [
+   "qcp_conv_u64_s64",
+   "qcp_copy___m256i",
+   "qcpo__mm256_blend_epi32",
+   "qcpo__mm256_loadu_si256",
+   "qcpo__mm256_permute2f128_si256",
+   "qcpo__mm256_set1_epi64x",
+   "qcpo__mm256_setzero_si256",
+   "qcpo__mm256_storeu_si256",
+   "qcpo__mm256_unpackhi_epi64",
+   "qcpo__mm256_unpacklo_epi64",
+   "unaligned_load_u64"
+  ]
+ },
+ "original_non_equivalence": "N/A: the target is newly written (no XNNPACK HVX kernel of this layout exists), so there is no original kernel pair whose inequivalence could be reproduced; proof/check.py runs the x86 source natively and the HVX target under qemu-hexagon (v67 with qemu 7.2, v73 with qemu 11.1.3) on 4356 cases (harness argument 2328, seed 17) and requires byte-identical outputs (and the scalar qs8 reference on valid rows).",
+ "environment_premises": {
+  "x86": "x86-64 little endian, AVX2; integer kernel (MXCSR / DAZ / FTZ irrelevant)",
+  "hvx": "Hexagon little endian, HVX 128-byte vectors (__HVX_LENGTH__ == 128); built and run with __HVX_ARCH__ 68 (hexagonv67+hvxv68, qemu 7.2 -cpu v67) and 73 (hexagonv73+hvxv73, qemu 11.1.3 -cpu v73); integer kernel (no rounding mode or denormal state); Q6_V_vstu_variable is the XNNPACK polyfill of intrinsics-polyfill.h (the library gate executes its original body)"
+ },
+ "conditions": {
+  "C-013": "candidate: both packed buffers start with the same contents O0 (observation set-up); the layout leaves bytes unwritten (extra_bytes gaps, bias header words n..7 of an NC remainder block with bias)",
+  "C-018": "candidate: weights, bias and the two packed buffers are pairwise disjoint (separating conjunction); modelling limitation",
+  "C-024": "candidate (approved 11-17): ob + NT + extra_bytes < 2^64 and wb + g*nc*kc <= 2^64, bb + 4*g*nc <= 2^64 (C11 6.5.6p8, pointer arithmetic must not wrap; the source computes out + extra_bytes after the last block)",
+  "xpw-align": {
+   "marker": "[VEKTO-C-xpw-align]",
+   "status": "signed by the user 2026-11-20 (CONDITIONS.zh-CN.md)",
+   "statement": "packed_weights % 4 == 0 && extra_bytes % 4 == 0 (x86 source only; the HVX target does not need it)",
+   "class": "C-semantics restriction, not enforced by XNNPACK: the source stores ((uint32_t*) out)[nb] through an int8_t* (C11 6.3.2.3p7: misaligned uint32_t store is undefined behaviour)",
+   "evidence": "notes/align-evidence.md",
+   "where": "spec.c (Require of equivalent) and the contract of the x86 kernel"
+  },
+  "asserts": "the asserts of the source (g, nc, kc != 0; nr == 8, kr == 8, sr == 1; weights, packed_weights, params != NULL) are conjuncts of Require",
+  "ranges": "readable / writable ranges are exactly the touched bytes (the source has no XNN_OOB_READS): contract Require, not a relaxation",
+  "type_facts": "pointers and size_t values are non-negative integers (also inside bnd_ok)"
+ },
+ "qcp_strategies": [
+  {
+   "tag": "VEKTO-M strategy",
+   "id": 22,
+   "rule": "UIntArray::full(?p, ?n, ?l) |-- UIntArray::undef_full(?p, ?n)  (forget the contents of a register variable that is assigned again; target of qcp_copy___m256i)",
+   "files": {
+    "xt_x86.strategies": {
+     "path": "dev/x86/strat/xt_x86.strategies",
+     "sha256": "70f27ca2f6ec824313c335a430e37b3742e7182603026cf2c19a7cb1a0828ede"
+    },
+    "xt_def.h": {
+     "path": "dev/x86/strat/xt_def.h",
+     "sha256": "e63cf0339a1fca4fa84bcaef6238b9721da93d57807d472d1856e7e48223f255"
+    },
+    "xt_x86_strategy_proof.v": {
+     "path": "dev/x86/strat/xt_x86_strategy_proof.v",
+     "sha256": "fd49c7d558f1a1f6e4404fdc02d8548253b13c3f22b4c3ae7d3338d22719936b"
+    }
+   },
+   "soundness_proof": "xt_x86_strategy_proof.v (xt_x86_strategy1_correctness, via UIntArray.full_to_undef_full); check.py must run QCP StrategyCheck and compile the generated goal file and the proof",
+   "origin": "copied verbatim from W36 (build/e2e3-workers-20261106/w36-e2-transposec/work/dev/x16sse2/strat/); approved for E3 w26 (id 22); accepted by the supervisor for W37 on 11-19",
+   "used_in": "x86 unit (qcp_copy___m256i on live __m256i variables)"
+  }
+ ],
+ "qcp_strategies_files": {
+  "xt_x86.strategies": "70f27ca2f6ec824313c335a430e37b3742e7182603026cf2c19a7cb1a0828ede",
+  "xt_def.h": "e63cf0339a1fca4fa84bcaef6238b9721da93d57807d472d1856e7e48223f255",
+  "xt_x86_strategy_proof.v": "fd49c7d558f1a1f6e4404fdc02d8548253b13c3f22b4c3ae7d3338d22719936b"
+ },
+ "annotation_only_changes": "the QCP units add comments (Assert/Inv, With/Require/Ensure, Extern, where) to the tool output: proof/lib/gen_unit_hvx_k.py, gen_unit_hvx.py and gen_unit_x86.py; no C token of the lowered programs is changed",
+ "target_generation": [
+  {
+   "attempt": 1,
+   "sha256": "3206d1132e2f6c03fc929a6d98957806461375966bdd2ff01cdb3c584857cd0d",
+   "result": "difftest identical (4356 cases, qemu 7.2 v67 and 11.1.3 v73); superseded",
+   "reason_superseded": "bias header of the main block written as 4 broadcast 64-bit slots with 8 scalar loads b[k]: separate proof family without a counterpart in the other units"
+  },
+  {
+   "attempt": 2,
+   "sha256": "ce500ca951811b62dffb66434d4aca4d59ffbfdd206981f202a6d1699cea05b4",
+   "result": "difftest identical (4356 cases, v67 qemu 7.2 and v73 qemu 11.1.3)",
+   "change": "bias header of both NC blocks through xnn_x8c8_copy_bias__hvx (loop of unaligned_store_u32) and xnn_x8c8_zero_bias__hvx (vsplat 0 + vstu 32 bytes); K helper unchanged"
+  }
+ ],
+ "registration": "source not registered by any config (test/bench only): src/x8-packw/x8-packw.inc:24, test/x8-packw.cc:31-37, bench/x8-packw.cc:15-22. Counted separately: RVV and HVX are 2 migrations under this label.",
+ "closest_real_fallback": "xnn_x8_packw_gemm_goi_ukernel_x4__scalar_u2 (src/configs/gemm-config.c:2135-2140, kr=1, a DIFFERENT layout). Same-layout scalar reference: xnn_qs8_packw_gemm_goi_ukernel_x8c8__scalar (qs8-packw, izp=0), used by the difftest.",
+ "structure_differences_V": [
+  {
+   "id": "V-w37-1",
+   "side": "hvx",
+   "text": "shared K-loop helper (the x86 source duplicates the K loop for the NC main block and the NC remainder block); `w0 = w7 + kc` instead of `w0 = w7`",
+   "approved": "supervisor 11-13 (RVV), 11-15 (HVX plan)"
+  },
+  {
+   "id": "V-w37-3",
+   "side": "hvx",
+   "text": "8x8 tier and remainder tier of the K helper: 64-bit broadcast (vsplat x2 + vshuff Rt=4 + lo) + 8-byte partial vector store (vstu) instead of set1_epi64x + blend + full store; remainder block bias header scalar (unaligned_store_u32) like the source",
+   "approved": "supervisor 11-15"
+  },
+  {
+   "id": "V-w37-4",
+   "side": "hvx",
+   "text": "the bias header of the NC main block is copied word by word through the shared helper copy_bias (as the remainder block) instead of 4 broadcast 64-bit slots with 8 scalar loads; NULL bias through the helper zero_bias",
+   "approved": "PROPOSED by the worker 11-20 (supersedes the bias-header part of V-w37-3); needs supervisor approval"
+  }
+ ],
+ "evidence": {
+  "difftest": "target-gen/run_diff.sh: harness argument 2328, seed 17, 4356 cases per run; x86 source (native) = qs8 scalar (valid rows) = HVX (qemu-hexagon 7.2 v67, 11.1.3 v73); the harness checks guard pages and the write footprint",
+  "coq_reference": "proof/coq/PackwRef.v pack_ref checked against 150 real outputs of the original x86 kernel"
+ },
+ "known_limits": [
+  "the equivalence is restricted to the inputs on which the C source is defined: out must be 4-byte aligned and extra_bytes a multiple of 4 ([VEKTO-C-xpw-align]); XNNPACK does not enforce this",
+  "the kernel is not registered by any config of the pinned XNNPACK (test and benchmark only); see registration",
+  "the HVX contracts are faithful by differential testing under qemu-hexagon (no HVX hardware); QEMU 7.2 implements v67 only, 11.1.3 v68..v73 without the qf32 / IEEE sf instructions (not used here)"
+ ],
+ "package_sha256": {
+  "README.md": "331bdded35811c2bb9abb173458797185cc0126610134cede3bdcbf994e53a73",
+  "impl/x8-packw-x8c8-gemm-goi-avx2.c": "9d1bd7a84e6362510c7a2c23c204b5677d2d5d4d88947254b9333502b67e5dc3",
+  "impl/x8-packw-x8c8-gemm-goi-hvx.c": "ce500ca951811b62dffb66434d4aca4d59ffbfdd206981f202a6d1699cea05b4",
+  "notes/align-evidence.md": "58878e1c7a444a3fbfea60f16484fc5f585c07118af483e3a220817f446ad11a",
+  "proof/assumptions-allowlist.txt": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc",
+  "proof/check.py": "6a3ce5dd8701129e2ee1a893cc1eb9a8c64e1e9d8c58e4ec7d2f403d67a2a180",
+  "proof/coq/PackwBlock.v": "d5ffdc3ab51248b5cd530bbcbd0805c0ce145cea8ed3057467b99eb3fd6ae914",
+  "proof/coq/PackwHvxB.v": "f4ac7e59a76fa939dea62d57459de1251acf87c3305d68a8037e282c0aa578ea",
+  "proof/coq/PackwHvxBias.v": "9a745d7cfd7c415ac94e76f65a625c0e3dd7f2b5b83e680acee9ff02b29a8014",
+  "proof/coq/PackwHvxK.v": "2288715d69fc0f60be073cf73f485155b14736151b53d53d0ea18914f690a78a",
+  "proof/coq/PackwHvxK10.v": "4209d85724c42fb69d1e6690ff5ddd45aeb61ae6ea46a7894d9809881ca922a3",
+  "proof/coq/PackwHvxK11.v": "73d9488a6b8fddd17d4958379f43010ff3b0c068d724eefe760974f72b27d71a",
+  "proof/coq/PackwHvxK2.v": "6c7bc224d799399c2d9887bb979da08d5ae09a6a99b2e817310c67a4e86a9fc2",
+  "proof/coq/PackwHvxK3.v": "dadb3e9e98287f2e42b5d1ea8c4fd8d495d7758c2b2cca9a74e21bde6efd9945",
+  "proof/coq/PackwHvxK4.v": "822edd710a15576ec433b44fac241f42553a60facea3b872dfd59532b1f5e1ee",
+  "proof/coq/PackwHvxK5.v": "d4291d1b96d7b5e7ca95aa734a93745cb6730b7e2ec611fa76cb7e26f1758496",
+  "proof/coq/PackwHvxK6.v": "2559f3941454309f6a99376f3f18b427435e1e07edc67f7007bd43be938d35b6",
+  "proof/coq/PackwHvxK7.v": "571a739ccc62c43d399f99f5d2605ab7d92e9a7f0989e95ae483216f5bb385f4",
+  "proof/coq/PackwHvxK8.v": "2ab79dc1ce2b7681dfb12c3f44d085bf1be9f722bd1d9af6f5597acb89381eab",
+  "proof/coq/PackwHvxK9.v": "879cbc4231755cad93234da2e19172a5371853bacc9539320e6e8a465331e7a3",
+  "proof/coq/PackwHvxNet.v": "c551559e97f21bd56e2b12a6504f9a07113c341392420f9571cc81c0b183aba8",
+  "proof/coq/PackwHvxT.v": "77fb40a876d784d47b3e3c7292a71786734cdfa8d5c6a0b6a5279c33822949e1",
+  "proof/coq/PackwK.v": "837281c6498ae18be067a3b745cf4c2c7914ab0f21ef632a43eb7fd4fc68d3fb",
+  "proof/coq/PackwKern.v": "a24c6083c39809026ce028aaf89adb22f020e1a7ae7f6cb3a202f4c53e1a4f37",
+  "proof/coq/PackwLemmas.v": "68ab8a00319e0712e459d10b5507a64fc2d0ae44d227b70d55b15081dbd1e72f",
+  "proof/coq/PackwRef.v": "d4f2c1d04d67865165f138675d1705faf6857f1f23d96e79d9b5b7f95850854c",
+  "proof/coq/PackwTac.v": "32096c5a62ab4949f24cb7e74da4738ad61e9c2e73aa2c3de4731daaade0c6c2",
+  "proof/coq/PackwTile.v": "ecf1c5b0cd7268c42530560cbf317b19202222e3f95797ce4bb1d2acd78a9451",
+  "proof/coq/PackwX86.v": "1d6a015215aa3c7e450667848d0b9536d50dfd3fcd04ee02a1d953afe92a36b5",
+  "proof/coq/PackwX86K.v": "d3fba2a5335a06adf220f0d14c3b2a2bcc8c5ed2902e175c6cafa8ac86a6b23a",
+  "proof/coq/PackwX86L.v": "10a5855fac22abe61a452fe5fd1dddcf1d2b4475b196658421c49bc071993bcf",
+  "proof/coq/PackwX86Net.v": "221551de3c6113d74536afc5c3ef799f0cb0f7733dee92b87db66b6f670371cd",
+  "proof/coq/PackwX86S.v": "3f3842710a2e6617000909d6813d4d7c51fb1428cc93e6fbe284bba099d64619",
+  "proof/coq/PackwX86T.v": "63ff8e8bd1883eeff4e6c12e2750ca5b8ec0fa80a1cbe39de8fc0c7767b14a19",
+  "proof/coq/PackwX86U.v": "89a7633b4131eca4b9bb04535adb86e7753cd88029e75f7b08699b4a7f2ddf32",
+  "proof/lib/gates.py": "10e25c9052f5ca9572a2e53a415b5eb1ed0f64f12faf2c51740503c1e812ef35",
+  "proof/lib/gen_regs_x86.py": "53a20542a26e449dbffee03c2328e092b607f08923a825a4b32e9e7ccca47362",
+  "proof/lib/gen_spec.py": "6e5027e83cf9ed2b7620ce6e129e92b775afc3dd06a47d8a35e1f1db7eb30d2c",
+  "proof/lib/gen_unit_hvx.py": "0868fa6d0b6b36a0a281f08c5612fe97878609d1524a5da6f483311d8dc90e28",
+  "proof/lib/gen_unit_hvx_k.py": "51f9e4243dfdda7bd3c9bcac9073b5996f59d9d1600ed0abb979931c6a8a2ede",
+  "proof/lib/gen_unit_x86.py": "cd4a4a603e426f28b2aa71ac7e8ae60e6bfd631082b00dca8421acc7fa926359",
+  "proof/lib/intr_difftest.py": "dc0eadc7a39dbbc185623dd159f670bdf2183e08b8bec06a17489e4c21b5181b",
+  "proof/lib/scan_goal.py": "618456bdf0efd018482eaf4b691e9a98bad4f650d67285262b4da4c0fc7234d5",
+  "proof/lib/vcprove.py": "68672a5da37c1019381865d1f1b10f78a1d61252fcdcc0f1e093e70844d3d98d",
+  "proof/lib/witness_gate.py": "72e74459ea028ce519a01fa9d76c1aa0c735aeed8c6bfe7f60ad00e3733a5561",
+  "proof/lowered/hvx/qcp_hvx_ptr_ops.h": "06a8b21e952cfceb9ed04d199755847ef6e15779aaaf11fa522e5a76b9cfe920",
+  "proof/lowered/hvx/qcp_hvx_ptr_ops.proto.h": "4130e1751bf7c8f1b23e10d4c00d2201272c77c2ad75dad36ddc36192273cc74",
+  "proof/lowered/hvx/x8-packw-x8c8-gemm-goi-hvx.lowered.c": "9a2561af59bc13c594587e536317989b6af07932afee93162e40a7a62a127d0a",
+  "proof/lowered/hvx/x8-packw-x8c8-gemm-goi-hvx.lowering.json": "8902d58ccd51719792a3f01f2f597afafa4bf1b3110623f98c18494173b50c77",
+  "proof/lowered/hvx/x8-packw-x8c8-gemm-goi-hvx.normalized.c": "d1b29d6721957e576062a3fde7f8224d37a721e1d052ebdae8e1ba5f21e08681",
+  "proof/lowered/x86/qcp_x86_ptr_ops.h": "a526b0e5c4292d0d9452aa83bbc5a25d7d8c0d1c395aab79adca270cfda5e27a",
+  "proof/lowered/x86/qcp_x86_ptr_ops.proto.h": "c6089c286bfbc32a57a664247522c9a35275d9febdedd04b61b438192ffa5e7a",
+  "proof/lowered/x86/x8-packw-x8c8-gemm-goi-avx2.lowering.json": "982a94dda544dc94c367a360f0355ac1d78313d36a147689ca05430a302b7715",
+  "proof/lowered/x86/x8-packw-x8c8-gemm-goi-avx2.normalization.json": "982a94dda544dc94c367a360f0355ac1d78313d36a147689ca05430a302b7715",
+  "proof/lowered/x86/x8-packw-x8c8-gemm-goi-avx2.normalized.c": "24a00f1553cff69ffbeadc644ab001c9c2f9bbf13ebe39c71ad9f640fb5ff177",
+  "proof/strat/xt_def.h": "e63cf0339a1fca4fa84bcaef6238b9721da93d57807d472d1856e7e48223f255",
+  "proof/strat/xt_x86.strategies": "70f27ca2f6ec824313c335a430e37b3742e7182603026cf2c19a7cb1a0828ede",
+  "proof/strat/xt_x86_strategy_proof.v": "fd49c7d558f1a1f6e4404fdc02d8548253b13c3f22b4c3ae7d3338d22719936b",
+  "proof/tactics/vc_hand_hvx.py": "8dec64f4459521b224c6d7ff8bcaf7d9431d66fc423b3a8060288f0814c9ead9",
+  "proof/tactics/vc_hand_hvx_kern.py": "5aced60253f0ace5fcb361dda4c6175a9be2751c83adca755d7a59e2d7528346",
+  "proof/tactics/vc_hand_spec.py": "5f2c5a1a41f0cac5909589bfc8fb41db1cf29885cc20d7229754a00d6d1b9589",
+  "proof/tactics/vc_hand_x86.py": "342871134331fc5d1905f6358e7f0b58e6fbede872b48ac2750f5a703acb2aad",
+  "proof/vendor/rvv_ptr_lower/config.json": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+  "proof/vendor/rvv_ptr_lower/rvv_ptr_lower.py": "25a97efb2786b9cd8ceec8e3986cafa1881cb666f8a216732a20f3c80b00e355",
+  "proof/vendor/rvv_ptr_lower/stub-include/pthreadpool.h": "f117dc824d973c549a64a2156e5b1750d8a75c2e7120c6b7bb28aef8ee36d4c1",
+  "proof/witness/NonEmpty.v": "797521c44f0204ac905a5a2bdc4c938343d5cc64102653d985e1fc47161a9b5c",
+  "spec/observation.v": "4d550b77707841b3347b06b344519fea4aa024af9d6bb742a9777f0a9031fd69",
+  "spec.c": "1e0b3516fcb1a7d32f132aa994e46cce484580377a666ad922b3f2657ee4ab94",
+  "target-gen/harness.c": "21d3ac2fcb7e4be038d408bc57db4d4dc53738e39083d668de8285bede695598",
+  "target-gen/run_diff.sh": "5342225d11138b3958355c0783b5799a20ceb5f6b3589b65e8093ca2101993b7",
+  "target-gen/stub-include/pthreadpool.h": "f117dc824d973c549a64a2156e5b1750d8a75c2e7120c6b7bb28aef8ee36d4c1",
+  "target-gen/targets/gen_hvx.py": "165d19e51c542f4fbd5efd36c66080085401fee976bc419d72f7c76ff6fd0c7f",
+  "target-gen/targets/x8-packw-x8c8-gemm-goi-hvx.c": "ce500ca951811b62dffb66434d4aca4d59ffbfdd206981f202a6d1699cea05b4"
+ }
+}

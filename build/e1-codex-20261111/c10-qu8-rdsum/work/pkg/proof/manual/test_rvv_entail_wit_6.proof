@@ -1,0 +1,55 @@
+Proof.
+ unfold test_rvv_entail_wit_6;left.
+ intros output_pre zero_pre input_stride_pre input_pre channels_pre rows_pre vf Init M0 bk_2 T32_3 T16_2 channels_2 input_2 output_2 input_increment_2 vl_2 r_2 batch_rows_2 i0_2 i1_2 i2_2 i3_2 i4_2 i5_2 i6_2 i7_2 T_2 T_3 T_4 T_5 T_6 T_7 T_8 T_9 T_10 T_11 T_12 T_13 T_14 T_15 T_16 T_17.
+ intros;pre_process;subst.
+ assert(Hbatch:8<=batch_rows_2) by (first [apply b_positive_multiple8;[lia|assumption]|apply b_positive_multiple8_mod;[lia|assumption]]).
+ prop_apply(rd_mem_range M0);pre_process. prop_apply(b_mem_valid M0);pre_process.
+ c10_live_gates;subst.
+ rewrite ?sizeof_uchar,?Z.mul_1_r,?Z.add_0_r,?Z.sub_diag in *.
+ rewrite (unsigned_last_nbits_eq (batch_rows_2-8) 64) by (cbn;lia).
+ replace (bk_2-(batch_rows_2-8)) with (bk_2-batch_rows_2+8) by ring.
+ match goal with |- context [UShortArray.full _ _ (app (rv_vadd_vv_u16_list ?vl ?a ?b) T_17)] =>
+ assert (HE:rv_vadd_vv_u16_list vl a b=b_reg16 M0 input_pre input_stride_pre (channels_pre-channels_2) (rows_pre-r_2-bk_2) (bk_2-batch_rows_2+8) vl) end.
+ { apply b_list_ext.
+   - unfold rv_vadd_vv_u16_list;rewrite Zlength_vmap2,b_reg16_length by lia;reflexivity.
+   - intros j HJ;unfold rv_vadd_vv_u16_list in HJ;rewrite Zlength_vmap2 in HJ by lia.
+     b_lane_normalize.
+     pose proof(b_inner_lane M0 input_pre rows_pre channels_pre input_stride_pre
+       (channels_pre-channels_2) (rows_pre-r_2-bk_2) (bk_2-batch_rows_2) j
+       ltac:(assumption) ltac:(assumption) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) as HX.
+     cbn zeta in HX.
+     replace (rows_pre-r_2-bk_2+(bk_2-batch_rows_2)) with(rows_pre-r_2-batch_rows_2) in HX by ring.
+     rewrite ?Z.add_0_r in HX. exact HX. }
+ rewrite HE.
+ assert(Hrem:Z.rem(batch_rows_2-8)8=0) by(apply b_rem_sub8;assumption).
+ rexists T_17.
+ rexists T32_3.
+ rexists bk_2.
+ rexists T32_3.
+ rexists T32_3.
+ rexists bk_2.
+ rexists (input_pre+(channels_pre-channels_2)+(rows_pre-(r_2+bk_2)+7)*input_stride_pre).
+ rexists (input_pre+(channels_pre-channels_2)+(rows_pre-(r_2+bk_2)+6)*input_stride_pre).
+ rexists (input_pre+(channels_pre-channels_2)+(rows_pre-(r_2+bk_2)+5)*input_stride_pre).
+ rexists (input_pre+(channels_pre-channels_2)+(rows_pre-(r_2+bk_2)+4)*input_stride_pre).
+ rexists (input_pre+(channels_pre-channels_2)+(rows_pre-(r_2+bk_2)+3)*input_stride_pre).
+ rexists (input_pre+(channels_pre-channels_2)+(rows_pre-(r_2+bk_2)+2)*input_stride_pre).
+ rexists (input_pre+(channels_pre-channels_2)+(rows_pre-(r_2+bk_2)+1)*input_stride_pre).
+ rexists (input_pre+(channels_pre-channels_2)+(rows_pre-(r_2+bk_2)+0)*input_stride_pre).
+ rexists (r_2+bk_2).
+ rexists (vsl_app vf channels_2).
+ rexists (b_u64(8*input_stride_pre)).
+ rexists (output_pre+(channels_pre-channels_2)*sizeof(UINT)).
+ rexists (input_pre+(channels_pre-channels_2)).
+ rexists channels_2.
+ replace (bk_2-(batch_rows_2-8)) with(bk_2-batch_rows_2+8) by ring.
+ csimpl;entailer_with ltac:(assumption || lia).
+ all:try (unfold b_gate;right;ring).
+ all:try (match goal with |- b_gate _ ?k _ _ =>
+   pose proof(b_gate_advance8 M0 input_pre rows_pre channels_pre input_stride_pre
+    (channels_pre-channels_2) (rows_pre-r_2-batch_rows_2) (r_2+batch_rows_2) k
+    ltac:(assumption) ltac:(assumption) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) as HG;
+   replace (r_2+batch_rows_2-8) with(r_2+(batch_rows_2-8)) in HG by ring;
+   replace (rows_pre-r_2-batch_rows_2+8+k) with(rows_pre-r_2-(batch_rows_2-8)+k) in HG by ring;
+   rewrite ?Z.add_0_r in HG;exact HG end).
+Qed.

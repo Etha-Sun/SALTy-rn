@@ -1,0 +1,9 @@
+(* Struct-level predicate of the vector register type used by the RVV contract library:
+   vfloat32m4_t is modelled as an array of @L@ 32-bit lane cells (VLEN @V@, LMUL 4, e32). *)
+From Coq Require Import ZArith String List.
+From SimpleC.SL Require Export Mem SeparationLogic.
+Import Snaive_C_Rules64.
+Local Open Scope string_scope.
+Local Open Scope sac.
+Definition UndefStructPredvfloat32m4_t (p : Z) : Assertion :=
+  UIntArray.undef_full &(p # "vfloat32m4_t" ->ₛ "s") @L@.

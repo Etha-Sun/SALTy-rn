@@ -1,0 +1,38 @@
+right. intros.
+name_hyps Out. name_out output_2.
+rewrite ?sizeof_float in *.
+unfold two62, two64 in *.
+pose proof (ib_geom_facts _ _ _ _ HGeom) as (Hn & Hinc & HP & Hbound & Hnt & Hmul).
+assert (Hc : c_2 = 8).
+{ assert (Hcs : c_2 = 4 \/ c_2 = 8 \/ c_2 = 12) by (qr_facts; lia).
+  destruct Hcs as [Hc | [Hc | Hc]]; rewrite Hc in PreH48, PreH49;
+  first [ exact Hc | (exfalso; vm_compute in PreH48, PreH49; first [ apply PreH48; reflexivity | apply PreH49; reflexivity | discriminate PreH48 | discriminate PreH49 ]) ]. }
+subst c_2.
+assert (Hnc : channels_pre = 4 * (channels_pre ÷ 4)) by (qr_facts; lia).
+assert (Hic : output_increment_pre = 4 * (output_increment_pre ÷ 4)) by (qr_facts; lia).
+assert (HDe : (channels_pre - 8) ÷ 4 = channels_pre ÷ 4 - 2) by (qr_facts; lia).
+rewrite HDe in *.
+assert (Hk0 : 0 <= (output_pixels_pre - output_pixels_2)) by lia.
+assert (Hk1 : (output_pixels_pre - output_pixels_2) < output_pixels_pre) by lia.
+assert (Hq4 : forall a b, a = b * 4 -> a ÷ 4 = b) by (intros a b Hab; subst a; apply Z.quot_mul; lia).
+pose proof (HRows (4 * (output_pixels_pre - output_pixels_2)) ltac:(lia)) as (R0a & R0b & R0c).
+pose proof (HRows (4 * (output_pixels_pre - output_pixels_2) + 1) ltac:(lia)) as (R1a & R1b & R1c).
+pose proof (HRows (4 * (output_pixels_pre - output_pixels_2) + 2) ltac:(lia)) as (R2a & R2b & R2c).
+pose proof (HRows (4 * (output_pixels_pre - output_pixels_2) + 3) ltac:(lia)) as (R3a & R3b & R3c).
+pose proof (ib_run_len T F W Out input_offset_pre fb (channels_pre ÷ 4) (output_increment_pre ÷ 4) output_pixels_pre (output_pixels_pre - output_pixels_2) HGeom Hk0 Hk1) as Hrl.
+assert (Hah : Znth (2 * (output_pixels_pre - output_pixels_2)) W __default_fp32 = Znth (2 * (output_pixels_pre - output_pixels_2)) W fz) by (apply Znth_indep; lia).
+assert (Hav : Znth (2 * (output_pixels_pre - output_pixels_2) + 1) W __default_fp32 = Znth (2 * (output_pixels_pre - output_pixels_2) + 1) W fz) by (apply Znth_indep; lia).
+assert (Hprod : (output_pixels_pre - (output_pixels_2 - 1)) * ((channels_pre ÷ 4) + (output_increment_pre ÷ 4)) = (output_pixels_pre - output_pixels_2) * ((channels_pre ÷ 4) + (output_increment_pre ÷ 4)) + ((channels_pre ÷ 4) + (output_increment_pre ÷ 4))) by ring.
+assert (Hptr : output_2 = output_pre + ((output_pixels_pre - output_pixels_2) * ((channels_pre ÷ 4) + (output_increment_pre ÷ 4)) + ((channels_pre ÷ 4) - 2)) * 4) by (rewrite HOut; reflexivity).
+assert (Hpos1 : ((output_2 - output_pre) ÷ 4) = (output_pixels_pre - output_pixels_2) * ((channels_pre ÷ 4) + (output_increment_pre ÷ 4)) + ((channels_pre ÷ 4) - 2)) by (apply Hq4; lia).
+assert (HH1_0 : ((i0_2 - fb) ÷ 4) = ib_row T input_offset_pre fb (4 * (output_pixels_pre - output_pixels_2)) + ((channels_pre ÷ 4) - 2)) by (apply quot_row; lia).
+assert (HH1_1 : ((i1_2 - fb) ÷ 4) = ib_row T input_offset_pre fb (4 * (output_pixels_pre - output_pixels_2) + 1) + ((channels_pre ÷ 4) - 2)) by (apply quot_row; lia).
+assert (HH1_2 : ((i2_2 - fb) ÷ 4) = ib_row T input_offset_pre fb (4 * (output_pixels_pre - output_pixels_2) + 2) + ((channels_pre ÷ 4) - 2)) by (apply quot_row; lia).
+assert (HH1_3 : ((i3_2 - fb) ÷ 4) = ib_row T input_offset_pre fb (4 * (output_pixels_pre - output_pixels_2) + 3) + ((channels_pre ÷ 4) - 2)) by (apply quot_row; lia).
+pose proof (sse_step T F W Out input_offset_pre fb (channels_pre ÷ 4) (output_increment_pre ÷ 4) (output_pixels_pre - output_pixels_2) ((channels_pre ÷ 4) - 2) 2 ((output_2 - output_pre) ÷ 4) ((i0_2 - fb) ÷ 4) ((i1_2 - fb) ÷ 4) ((i2_2 - fb) ÷ 4) ((i3_2 - fb) ÷ 4) (Znth (2 * (output_pixels_pre - output_pixels_2)) W __default_fp32) (Znth (2 * (output_pixels_pre - output_pixels_2) + 1) W __default_fp32) (sse_storel_vals (sse_ibvec F ((i0_2 - fb) ÷ 4) ((i1_2 - fb) ÷ 4) ((i2_2 - fb) ÷ 4) ((i3_2 - fb) ÷ 4) (Znth (2 * (output_pixels_pre - output_pixels_2)) W __default_fp32) (Znth (2 * (output_pixels_pre - output_pixels_2) + 1) W __default_fp32)))
+  ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Hrl Hpos1 HH1_0 HH1_1 HH1_2 HH1_3 Hah Hav (sse_storel_ibvec _ _ _ _ _ _ _)) as E1.
+replace (output_pixels_pre - (output_pixels_2 - 1)) with ((output_pixels_pre - output_pixels_2) + 1) by lia.
+rewrite ib_run_succ by lia.
+entailer_with ltac:(lia).
+1: (replace ((channels_pre ÷ 4) - 2 + 2) with (channels_pre ÷ 4) in E1 by lia; exact E1).
+1: (rewrite wrap_add_l; unfold wrap64; f_equal; lia).

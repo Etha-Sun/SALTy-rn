@@ -1,0 +1,5 @@
+Require Import C03IgemmNew.unit_goal.
+Require C03SafetyRepairTwo.VC_test_neon_safety_wit_96.
+Definition proof_of_test_neon_safety_wit_96 : C03IgemmNew.unit_goal.test_neon_safety_wit_96 := C03SafetyRepairTwo.VC_test_neon_safety_wit_96.proof_of_test_neon_safety_wit_96.
+Set Printing All.
+Print Assumptions proof_of_test_neon_safety_wit_96.

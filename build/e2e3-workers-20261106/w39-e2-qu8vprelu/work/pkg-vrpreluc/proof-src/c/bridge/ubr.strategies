@@ -1,0 +1,63 @@
+#include "ubr_defs.h"
+//max rule id:18
+
+id : 4
+priority : core(1)
+left : UCharArray::full(?p, ?n, ?l1) at 0
+right : UCharArray::full(p, n, ?l2) at 1
+action : right_erase(1);
+         left_erase(0);
+         right_add(l1 == l2);
+
+id : 6
+priority : core(1)
+left : UCharArray::full(?p, ?n, ?l1) at 0
+check: absense(0 <= n);
+action : left_add(0 <= n);
+
+id : 7
+priority : core(1)
+right : UCharArray::full(?p, ?n, ?l) at 0
+check : infer(n == 0);
+action : right_add(l == nil{Z});
+         right_erase(0);
+
+id : 13
+priority : core(2)
+left : UCharArray::full(?p, ?n1, ?l1) at 0
+       UCharArray::full(?q, ?n2, ?l2) at 1
+right : UCharArray::full(p, ?n, ?l) at 2
+check : infer(0 <= n1);
+        infer(0 <= n2);
+        infer(n1 + n2 <= n);
+        infer(q == p + n1);
+action : left_erase(0);
+         left_erase(1);
+         left_add(UCharArray::full(p, n1 + n2, app{Z}(l1, l2)));
+
+id : 14
+priority : core(1)
+left : UCharArray::full(?p, ?n1, ?l1) at 0
+right : UCharArray::full(p, ?n2, ?l2) at 1
+check : infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);
+         right_add(l1 == l2);
+
+id : 15
+priority : core(2)
+left : UCharArray::full(?p, ?n, ?l) at 0
+right : UCharArray::full(?q, ?m, ?l2) at 1
+check : infer(0 <= m);
+        infer(p <= q);
+        infer(q + m <= p + n);
+action : left_erase(0);
+         left_add(UCharArray::full(p, q - p, sublist{Z}(0, q - p, l)));
+         left_add(UCharArray::full(q, m, sublist{Z}(q - p, (q - p) + m, l)));
+         left_add(UCharArray::full(q + m, (p + n) - (q + m), sublist{Z}((q - p) + m, n, l)));
+
+id : 18
+priority : core(1)
+left : UCharArray::full(?p, ?n, ?l) at 0
+check : absense(uint8_list(l));
+action : left_add(uint8_list(l));

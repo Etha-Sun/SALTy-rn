@@ -1,0 +1,19 @@
+{
+ "status": "approved (E2): f32-vmulcaddc-minmax x86 SSE source == new RVV target (scheme A, per-tile vl=4, LMUL=1, vfmul+vfadd, no FMA), VLEN 128/256/512 (one migration: vmulcaddc -> RVV)",
+ "time": "2026-11-15",
+ "worker": "Claude Sonnet 5.5 (w38)",
+ "package": "build/e2e3-workers-20261106/w38-e2-vmulcaddc/work/pkg",
+ "recheck": "build/e2e3-workers-20261106/rechecks/e2-w38-v170/run",
+ "result": "supervisor relocated clean-dir check.py --jobs 32 rc=0 (13 gates)",
+ "library": "intrinsics v1.7.0",
+ "tool": "rvv_ptr_lower v1.22.0",
+ "conditions": [
+  "C-035 min/max not NaN (XNNPACK runtime check, convolution-nhwc.c:922-942)",
+  "C-014 restrict non-overlap",
+  "C-032 family input window (XNN_EXTRA_BYTES)",
+  "C-013 equal initial output",
+  "row/channel/stride asserts"
+ ],
+ "observation": "per cell: equal or both NaN",
+ "notes": "partial correctness; no performance measured"
+}

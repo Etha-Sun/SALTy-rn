@@ -1,0 +1,59 @@
+#include "frontend.h"
+#include "decls.h"
+#include "inv.h"
+
+void xnn_f32_rmax_ukernel__rvv_u8v(
+    size_t batch,
+    const float* input,
+    float* output,
+    const struct xnn_f32_default_params* restrict params)
+/*@ With (X : list fp32) (Init : fp32) (vf : Z -> Z)
+    Require 0 < batch && batch % 4 == 0 && input != 0 && output != 0 &&
+            vsl_ok(@N@, vf) && no_nan(Init) && no_nan_list(X, (batch >> 2)) && Zlength(X) == (batch >> 2) &&
+            FloatArray::full(input, (batch >> 2), X) * store(output, float, Init)
+    Ensure FloatArray::full(input@pre, (batch@pre >> 2), X) *
+           store(output@pre, float, rmax_values(Init, (batch@pre >> 2), X)) */
+{
+  assert(batch != 0);
+  assert(batch % sizeof(float) == 0);
+  assert(input != NULL);
+  assert(output != NULL);
+
+  size_t N = batch >> 2;
+  size_t avl;
+  size_t vl = __riscv_vsetvl_e32m8(N) /*@ where vf = vf */;
+
+  vfloat32m8_t t0;
+  qcp_p_vle32_v_f32m8(&t0, input, vl);
+  input += vl;
+
+  /*@ Inv exists V,
+        0 < N && N == (batch@pre >> 2) && Zlength(V) == @N@ && Zlength(X) == N &&
+        batch == batch@pre && output == output@pre && 0 <= avl && avl < N && 1 <= vl && vl <= @N@ &&
+        input == input@pre + (N - avl) * sizeof(float) &&
+        vl_room(@N@, avl, vsl_app(vf, N)) && vsl_ok(@N@, vf) &&
+        mx_inv(sublist(0, N - avl, bitsl(X)), vsl_app(vf, N), V) &&
+        no_nan(Init) && no_nan_list(X, N) &&
+        FloatArray::full(input@pre, N - avl, sublist(0, N - avl, X)) *
+        FloatArray::full(input, avl, sublist(N - avl, N, X)) *
+        store(output@pre, float, Init) *
+        UIntArray::full(t0.s, @N@, V) */
+  for (avl = N - vl; avl != 0; ) {
+    {
+    vl = __riscv_vsetvl_e32m8(avl) /*@ where vf = vf */;
+    vfloat32m8_t vec;
+    qcp_p_vle32_v_f32m8(&vec, input, vl);
+    vfloat32m8_t qcpv_t1;
+    qcp_p_vfmax_vv_f32m8_tu(&qcpv_t1, &t0, &t0, &vec, vl);
+    qcp_p_copy_vfloat32m8_t(&t0, &qcpv_t1);
+    }
+    avl -= vl;
+    input += vl;
+  }
+
+  vfloat32m1_t fmax;
+  qcp_p_vle32_v_f32m1(&fmax, output + 0, 1);
+  vfloat32m1_t qcpv_t2;
+  qcp_p_vfredmax_vs_f32m8_f32m1(&qcpv_t2, &t0, &fmax, N) /*@ where vf = vf */;
+  output[0] = qcp_p_vfmv_f_s_f32m1_f32(&qcpv_t2);
+}

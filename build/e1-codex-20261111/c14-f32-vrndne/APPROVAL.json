@@ -1,0 +1,10 @@
+{
+ "status": "approved (E1): f32-vrndne original NEON A == original Bopt RVV (no fix) for all binary32 inputs at VLEN 128/256/512, under observation 'numerically equal or both NaN' (NaN payload bits not compared; see P-NaN-bits)",
+ "time": "2026-11-12",
+ "worker": "Codex gpt-6.1-sol (c14)",
+ "package": "build/e1-codex-20261111/c14-f32-vrndne/work/pkg",
+ "recheck": "build/e2e3-workers-20261106/rechecks/e1c14b/run",
+ "result": "supervisor relocated (pkg only) clean-dir check.py --jobs 32 rc=0, partial=false, whole_kernel_verified; spec VCs 21/21 per VLEN; 1004 s",
+ "conditions": "C-018; fixed FP environment (RNE); no value-domain restriction",
+ "notes": "NaN bits differ (e.g. input 7f800001: A=7fc00001 quiet, Bopt=7f800001); 2717 such lanes per RVV regression config; not a counterexample under the chosen observation; would be inequivalent under bitwise observation"
+}

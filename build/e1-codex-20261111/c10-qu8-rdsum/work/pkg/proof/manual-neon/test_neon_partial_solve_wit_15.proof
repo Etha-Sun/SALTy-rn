@@ -1,0 +1,32 @@
+Proof.
+ unfold test_neon_partial_solve_wit_15;intro Hpure;clear Hpure;unfold test_neon_partial_solve_wit_15_aux;intros.
+ all:try(unfold UndefStructPredfloat32x4_t, UndefStructPredfloat32x2_t, UndefStructPredint32x4_t, UndefStructPreduint32x4_t, UndefStructPredint32x2_t, UndefStructPreduint16x8_t, UndefStructPreduint32x2x2_t, UndefStructPreduint32x2_t, UndefStructPredint16x8_t, UndefStructPredint16x4_t, UndefStructPreduint16x4_t, UndefStructPredint8x16_t, UndefStructPreduint8x16_t, UndefStructPredint8x8_t, UndefStructPreduint8x8_t, UndefStructPreduint8x16x4_t).
+Ltac c10_opaque_shared_rec l :=
+ lazymatch l with
+ | nil => idtac
+ | cons (norm_asrt ?v) ?tail =>
+   lazymatch goal with |- ?P |-- ?Q =>
+    first [lazymatch Q with context[v] =>
+      let cell := fresh "frame" in let H := fresh "Eframe" in
+      remember v as cell eqn:H; clear H
+     end | idtac]
+   end;
+   c10_opaque_shared_rec tail
+ end.
+Ltac c10_opaque_shared :=
+ match goal with |- ?P |-- ?Q =>
+ let leaves := All_listasrts P in c10_opaque_shared_rec leaves end.
+all: try c10_opaque_shared.
+all: try solve [sepcon_assoc_change; fast_cancel].
+
+ all:csimpl.
+ all:try c10_read_window.
+ all:repeat c10_full_to_undef.
+ all:rewrite ?Z.sub_diag,?Z.sub_0_r,?n_u64_repr,?n_partial_zero in *.
+ all:try rewrite n_partial_finished by lia.
+ all:entailer_with ltac:(assumption || lia).
+ all:try(c10_restore_any_window;try c10_read_window;entailer_with ltac:(assumption || lia)).
+ all:try ring.
+all: idtac "REMAINING".
+
+Qed.

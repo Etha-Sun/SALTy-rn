@@ -1,0 +1,136 @@
+{
+  "xnnpack_commit": "867d5a344790802ee067be62f572c2e2722bf6fb",
+  "scope": "source inspection, not a whole-XNNPACK executable/API run",
+  "files": {
+    "benchmark/XNNPACK/src/subgraph/max-pooling-2d.c": {
+      "sha256": "d8bc4e226ab99650b7a20e4364fa4f2177d6b16fbaca41aaa70f1442db603287",
+      "excerpts": [
+        {
+          "first_line": 59,
+          "last_line": 74,
+          "text": "59:     case xnn_datatype_fp32:\n60:       status = xnn_create_max_pooling2d_nhwc_f32(\n61:         node->params.pooling_2d.padding_top,\n62:         node->params.pooling_2d.padding_right,\n63:         node->params.pooling_2d.padding_bottom,\n64:         node->params.pooling_2d.padding_left,\n65:         node->params.pooling_2d.pooling_height,\n66:         node->params.pooling_2d.pooling_width,\n67:         node->params.pooling_2d.stride_height,\n68:         node->params.pooling_2d.stride_width,\n69:         node->params.pooling_2d.dilation_height,\n70:         node->params.pooling_2d.dilation_width,\n71:         node->activation.output_min,\n72:         node->activation.output_max,\n73:         node->flags,\n74:         &opdata->operator_objects[0]);"
+        },
+        {
+          "first_line": 238,
+          "last_line": 256,
+          "text": "238:   const struct xnn_runtime_value* input_value = values + input_id;\n239:   const void* input_data = input_value->data;\n240:   assert(input_data != NULL);\n241: \n242:   const struct xnn_runtime_value* output_value = values + output_id;\n243:   void* output_data = output_value->data;\n244:   assert(output_data != NULL);\n245: \n246:   switch (opdata->operator_objects[0]->type) {\n247:     case xnn_operator_type_max_pooling_nhwc_f16:\n248:       return xnn_setup_max_pooling2d_nhwc_f16(\n249:         opdata->operator_objects[0],\n250:         input_data,\n251:         output_data);\n252:     case xnn_operator_type_max_pooling_nhwc_f32:\n253:       return xnn_setup_max_pooling2d_nhwc_f32(\n254:         opdata->operator_objects[0],\n255:         input_data,\n256:         output_data);"
+        }
+      ]
+    },
+    "benchmark/XNNPACK/src/operators/max-pooling-nhwc.c": {
+      "sha256": "af1b1c0c560bb66325854c81c9959e43583692a09397c00146fae0c2640e1783",
+      "excerpts": [
+        {
+          "first_line": 69,
+          "last_line": 75,
+          "text": "69:   const uint32_t pooling_size = pooling_height * pooling_width;\n70:   if (pooling_size == 0) {\n71:     xnn_log_error(\"failed to create %s operator with %\" PRIu32 \"x%\" PRIu32\n72:                   \" pooling size: pooling size dimensions must be non-zero\",\n73:                   xnn_operator_type_to_string(operator_type), pooling_width,\n74:                   pooling_height);\n75:     goto error;"
+        },
+        {
+          "first_line": 252,
+          "last_line": 291,
+          "text": "252:   if (isnan(output_min)) {\n253:     xnn_log_error(\n254:       \"failed to create %s with NaN output lower bound: lower bound must be non-NaN\",\n255:       xnn_operator_type_to_string(xnn_operator_type_max_pooling_nhwc_f32));\n256:     return xnn_status_invalid_parameter;\n257:   }\n258: \n259:   if (isnan(output_max)) {\n260:     xnn_log_error(\n261:       \"failed to create %s with NaN output upper bound: upper bound must be non-NaN\",\n262:       xnn_operator_type_to_string(xnn_operator_type_max_pooling_nhwc_f32));\n263:     return xnn_status_invalid_parameter;\n264:   }\n265: \n266:   if (output_min > output_max) {\n267:     xnn_log_error(\n268:       \"failed to create %s operator with [%.7g, %.7g] output range: lower bound must be less than or equal to upper bound\",\n269:       xnn_operator_type_to_string(xnn_operator_type_max_pooling_nhwc_f32), output_min, output_max);\n270:     return xnn_status_invalid_parameter;\n271:   }\n272: \n273:   const struct xnn_maxpool_config* maxpool_config = xnn_init_f32_maxpool_config();\n274:   if (maxpool_config == NULL) {\n275:     xnn_log_error(\n276:       \"failed to create %s operator: unsupported hardware configuration\",\n277:       xnn_operator_type_to_string(xnn_operator_type_max_pooling_nhwc_f32));\n278:     return xnn_status_unsupported_hardware;\n279:   }\n280:   struct xnn_f32_minmax_params params;\n281:   maxpool_config->init.f32(&params, output_min, output_max);\n282:   return create_max_pooling2d_nhwc(\n283:     input_padding_top, input_padding_right, input_padding_bottom, input_padding_left,\n284:     pooling_height, pooling_width,\n285:     stride_height, stride_width,\n286:     dilation_height, dilation_width,\n287:     flags,\n288:     &params, sizeof(params),\n289:     maxpool_config,\n290:     xnn_operator_type_max_pooling_nhwc_f32,\n291:     max_pooling_op_out);"
+        },
+        {
+          "first_line": 392,
+          "last_line": 428,
+          "text": "392:   if (input_width == 0 || input_height == 0) {\n393:     xnn_log_error(\n394:         \"failed to reshape %s operator with %zux%zu input: input dimensions \"\n395:         \"must be non-zero\",\n396:         xnn_operator_type_to_string_v2(max_pooling_op), input_width,\n397:         input_height);\n398:     return xnn_status_invalid_parameter;\n399:   }\n400: \n401:   if (channels == 0) {\n402:     xnn_log_error(\n403:       \"failed to reshape %s operator with %zu channels: number of channels must be non-zero\",\n404:       xnn_operator_type_to_string(expected_operator_type), channels);\n405:     return xnn_status_invalid_parameter;\n406:   }\n407: \n408:   if (input_pixel_stride < channels) {\n409:     xnn_log_error(\n410:         \"failed to reshape %s operator with input pixel stride of %zu: stride \"\n411:         \"must be at least as large as the number of channels (%zu)\",\n412:         xnn_operator_type_to_string(expected_operator_type), input_pixel_stride,\n413:         channels);\n414:     return xnn_status_invalid_parameter;\n415:   }\n416: \n417:   if (output_pixel_stride < channels) {\n418:     xnn_log_error(\n419:         \"failed to reshape %s operator with output pixel stride of %zu: stride \"\n420:         \"must be at least as large as the number of channels (%zu)\",\n421:         xnn_operator_type_to_string(expected_operator_type),\n422:         output_pixel_stride, channels);\n423:     return xnn_status_invalid_parameter;\n424:   }\n425: \n426:   max_pooling_op->channels = channels;\n427:   max_pooling_op->input_pixel_stride = input_pixel_stride;\n428:   max_pooling_op->output_pixel_stride = output_pixel_stride;"
+        },
+        {
+          "first_line": 474,
+          "last_line": 543,
+          "text": "474:   const size_t pooling_height = max_pooling_op->convolution_op->kernel_height;\n475:   const size_t pooling_width = max_pooling_op->convolution_op->kernel_width;\n476:   const size_t pooling_size = pooling_height * pooling_width;\n477:   const size_t output_height = max_pooling_op->convolution_op->output_height;\n478:   const size_t output_width = max_pooling_op->convolution_op->output_width;\n479: \n480:   const size_t step_width =\n481:     max_pooling_op->convolution_op->dilation_width > 1 ? pooling_width : min(max_pooling_op->convolution_op->stride_width, pooling_width);\n482:   const size_t step_height = pooling_size + (output_width - 1) * step_width * pooling_height;\n483: \n484:   if (input_height != max_pooling_op->convolution_op->last_input_height ||\n485:       input_width != max_pooling_op->convolution_op->last_input_width ||\n486:       channels != max_pooling_op->convolution_op->last_input_channels)\n487:   {\n488:     const size_t indirection_buffer_size = sizeof(void*) * ((pooling_size - 1) + output_height * step_height);\n489:     const void** indirection_buffer =\n490:       (const void**) xnn_reallocate_memory(max_pooling_op->convolution_op->indirection_buffer, indirection_buffer_size);\n491:     if (indirection_buffer == NULL) {\n492:       xnn_log_error(\n493:           \"failed to allocate %zu bytes for %s operator indirection buffer\",\n494:           indirection_buffer_size,\n495:           xnn_operator_type_to_string_v2(max_pooling_op));\n496:       return xnn_status_out_of_memory;\n497:     }\n498:     max_pooling_op->convolution_op->indirection_buffer = indirection_buffer;\n499:     xnn_log_debug(\"allocated %zu bytes for indirection buffer in %s operator\",\n500:                   indirection_buffer_size,\n501:                   xnn_operator_type_to_string_v2(max_pooling_op));\n502: \n503:     // Set a dummy input first, the actual input offset is calculated in setup when we have the input pointer.\n504:     max_pooling_op->convolution_op->input = NULL;\n505: \n506:     xnn_indirection_init_maxpool2d(\n507:       max_pooling_op->convolution_op->indirection_buffer, max_pooling_op->convolution_op->input,\n508:       max_pooling_op->input_pixel_stride << log2_input_element_size,\n509:       max_pooling_op->convolution_op->input_height, max_pooling_op->convolution_op->input_width,\n510:       max_pooling_op->convolution_op->output_height, max_pooling_op->convolution_op->output_width,\n511:       max_pooling_op->convolution_op->kernel_height, max_pooling_op->convolution_op->kernel_width,\n512:       max_pooling_op->convolution_op->stride_height, max_pooling_op->convolution_op->stride_width,\n513:       max_pooling_op->convolution_op->dilation_height, max_pooling_op->convolution_op->dilation_width,\n514:       max_pooling_op->convolution_op->padding_top, max_pooling_op->convolution_op->padding_left,\n515:       step_height, step_width);\n516: \n517:     max_pooling_op->convolution_op->last_input = max_pooling_op->convolution_op->input;\n518:     max_pooling_op->convolution_op->last_input_channels = channels;\n519:     max_pooling_op->convolution_op->last_input_height = input_height;\n520:     max_pooling_op->convolution_op->last_input_width = input_width;\n521:   }\n522: \n523:   const size_t indirect_input_height_stride = step_height * sizeof(void*);\n524:   const size_t output_width_stride = max_pooling_op->output_pixel_stride << log2_output_element_size;\n525:   const size_t output_height_stride = output_width * output_width_stride;\n526: \n527:   max_pooling_op->context.max_pooling = (struct max_pooling_context) {\n528:     .indirect_input = max_pooling_op->convolution_op->indirection_buffer,\n529:     .indirect_input_height_stride = indirect_input_height_stride,\n530:     .input_batch_stride = (input_height * input_width * max_pooling_op->input_pixel_stride) << log2_input_element_size,\n531:     .output_batch_stride = output_height * output_height_stride,\n532:     .output_height_stride = output_height_stride,\n533:     .output_width = output_width,\n534:     .pooling_size = pooling_size,\n535:     .channels = channels,\n536:     .input_increment = (pooling_height * step_width) * sizeof(void*),\n537:     .output_increment = output_width_stride,\n538:     .ukernel = maxpool->ukernel,\n539:   };\n540:   memcpy(&max_pooling_op->context.max_pooling.params, params, params_size);\n541: \n542:   max_pooling_op->compute[0].type = xnn_parallelization_type_2d;\n543:   max_pooling_op->compute[0].task_2d = (pthreadpool_task_2d_t) xnn_compute_max_pooling;"
+        },
+        {
+          "first_line": 647,
+          "last_line": 682,
+          "text": "647: static enum xnn_status setup_max_pooling2d_nhwc(\n648:   xnn_operator_t max_pooling_op,\n649:   enum xnn_operator_type expected_operator_type,\n650:   const void* input,\n651:   void* output)\n652: {\n653:   if (max_pooling_op->type != expected_operator_type) {\n654:     xnn_log_error(\n655:         \"failed to setup operator: operator type mismatch (expected %s, got \"\n656:         \"%s)\",\n657:         xnn_operator_type_to_string(expected_operator_type),\n658:         xnn_operator_type_to_string_v2(max_pooling_op));\n659:     return xnn_status_invalid_parameter;\n660:   }\n661: \n662:   switch (max_pooling_op->state) {\n663:     case xnn_run_state_skip:\n664:       return xnn_status_success;\n665:     case xnn_run_state_invalid:\n666:       xnn_log_error(\n667:           \"failed to setup %s operator: operator has not been reshaped yet\",\n668:           xnn_operator_type_to_string_v2(max_pooling_op));\n669:       return xnn_status_invalid_state;\n670:     case xnn_run_state_needs_setup:\n671:       // Operator has been reshaped, but not setup, continue with setup.\n672:     case xnn_run_state_ready:\n673:       // Operator has been reshaped, and we are setting up with different pointers.\n674:       break;\n675:   }\n676: \n677:   max_pooling_op->context.max_pooling.input_offset = (size_t) ((uintptr_t) input - (uintptr_t) max_pooling_op->convolution_op->last_input);\n678:   max_pooling_op->context.max_pooling.output = output;\n679: \n680:   max_pooling_op->state = xnn_run_state_ready;\n681: \n682:   return xnn_status_success;"
+        }
+      ]
+    },
+    "benchmark/XNNPACK/src/configs/maxpool-config.c": {
+      "sha256": "65c97e2b028f70531642f94b4033085b83d99a324af5fd28047908f4c006bb59",
+      "excerpts": [
+        {
+          "first_line": 71,
+          "last_line": 85,
+          "text": "71: static void init_f32_maxpool_config(void) {\n72:   #if XNN_ARCH_ARM\n73:     const struct xnn_hardware_config* hardware_config = xnn_init_hardware_config();\n74:     assert(hardware_config != NULL);\n75:     (void) hardware_config;  // May be unused.\n76:     if (hardware_config->arch_flags & xnn_arch_arm_neon) {\n77:       f32_maxpool_config.ukernel = XNN_INIT_MAXPOOL_UKERNEL(xnn_f32_maxpool_minmax_ukernel_9p__neon_u4);\n78:       f32_maxpool_config.init.f32 = xnn_init_f32_minmax_scalar_params;\n79:     } else {\n80:       f32_maxpool_config.ukernel = XNN_INIT_MAXPOOL_UKERNEL(xnn_f32_maxpool_minmax_ukernel_9p__scalar_u1);\n81:       f32_maxpool_config.init.f32 = xnn_init_f32_minmax_scalar_params;\n82:     }\n83:   #elif XNN_ARCH_ARM64\n84:     f32_maxpool_config.ukernel = XNN_INIT_MAXPOOL_UKERNEL(xnn_f32_maxpool_minmax_ukernel_9p__neon_u4);\n85:     f32_maxpool_config.init.f32 = xnn_init_f32_minmax_scalar_params;"
+        }
+      ]
+    },
+    "benchmark/XNNPACK/src/microparams-init.c": {
+      "sha256": "93f954cc8ae1a6a88da26de891e41237b671f67bbce8dfb410f881881d16b5a0",
+      "excerpts": [
+        {
+          "first_line": 590,
+          "last_line": 598,
+          "text": "590: size_t xnn_init_f32_minmax_scalar_params(\n591:   struct xnn_f32_minmax_params* params,\n592:   float output_min,\n593:   float output_max)\n594: {\n595:   params->scalar.min = output_min;\n596:   params->scalar.max = output_max;\n597:   return sizeof(params->scalar);\n598: }"
+        }
+      ]
+    },
+    "benchmark/XNNPACK/src/xnnpack/microparams.h": {
+      "sha256": "f1f068e3fb31b43e38962540ea04cf4fcffd89e88722a4843f3ee53de75e0059",
+      "excerpts": [
+        {
+          "first_line": 97,
+          "last_line": 102,
+          "text": "97: struct xnn_f32_minmax_params {\n98:   struct {\n99:     float min;\n100:     float max;\n101:   } scalar;\n102: };"
+        }
+      ]
+    },
+    "benchmark/XNNPACK/src/indirection.c": {
+      "sha256": "56095835b25098488d2ca4a7f924e4fbe70a42d0feb78882d3fbbce543d08ce2",
+      "excerpts": [
+        {
+          "first_line": 413,
+          "last_line": 428,
+          "text": "413:     const size_t input_x_max = input_width - 1;\n414:     const size_t input_y_max = input_height - 1;\n415:     for (size_t output_y = 0; output_y < output_height; output_y++) {\n416:       for (size_t pooling_y = 0; pooling_y < kernel_height; pooling_y++) {\n417:         const size_t input_y = min(doz(output_y * stride_height + pooling_y * dilation_height, input_padding_top), input_y_max);\n418:         for (size_t output_x = 0; output_x < output_width; output_x++) {\n419:           for (size_t pooling_x = 0; pooling_x < kernel_width; pooling_x++) {\n420:             const size_t input_x = min(doz(output_x * stride_width + pooling_x * dilation_width, input_padding_left), input_x_max);\n421:             const size_t index = output_y * step_height + output_x * step_width * kernel_height + pooling_x * kernel_height + pooling_y;\n422:             indirection_buffer[index] = (const void*) ((uintptr_t) input + (input_y * input_width + input_x) * input_pixel_stride);\n423:           }\n424:         }\n425:       }\n426:     }\n427:   }\n428: }"
+        }
+      ]
+    },
+    "benchmark/XNNPACK/src/operator-run.c": {
+      "sha256": "a6660f0fc110d2388ae60b24eafb35bef4dfc981e9eaf2b27907bd0563926efa",
+      "excerpts": [
+        {
+          "first_line": 1008,
+          "last_line": 1023,
+          "text": "1008: void xnn_compute_max_pooling(struct max_pooling_context* restrict context,\n1009:                              size_t batch_index, size_t output_y) {\n1010:   const void** indirect_input =\n1011:       (const void**)((uintptr_t)context->indirect_input +\n1012:                      output_y * context->indirect_input_height_stride);\n1013:   const size_t input_offset =\n1014:       context->input_offset + batch_index * context->input_batch_stride;\n1015:   void* output = (void*)((uintptr_t)context->output +\n1016:                          batch_index * context->output_batch_stride +\n1017:                          output_y * context->output_height_stride);\n1018: \n1019:   context->ukernel(context->output_width, context->pooling_size,\n1020:                    context->channels, indirect_input, input_offset,\n1021:                    /*input_pixel_stride=*/0, output, context->input_increment,\n1022:                    context->output_increment, &context->params);\n1023: }"
+        }
+      ]
+    },
+    "benchmark/XNNPACK/include/xnnpack.h": {
+      "sha256": "e68392fb37a4755fe0bac32cedff9cd89e6227c09797a16fb9a3e80c9065941d",
+      "excerpts": [
+        {
+          "first_line": 24,
+          "last_line": 32,
+          "text": "24: /// The number of bytes XNNPACK may read beyond array bounds.\n25: /// The caller must allocate at least this many extra bytes after the tensor data passed to XNNPACK.\n26: ///\n27: /// Note: XNNPACK reads, but never writes beyond array bounds.\n28: #if XNN_ARCH_HEXAGON\n29: #define XNN_EXTRA_BYTES 128\n30: #else\n31: #define XNN_EXTRA_BYTES 16\n32: #endif  // XNN_ARCH_HEXAGON"
+        },
+        {
+          "first_line": 4606,
+          "last_line": 4637,
+          "text": "4606: enum xnn_status xnn_create_max_pooling2d_nhwc_f32(\n4607:   uint32_t input_padding_top,\n4608:   uint32_t input_padding_right,\n4609:   uint32_t input_padding_bottom,\n4610:   uint32_t input_padding_left,\n4611:   uint32_t pooling_height,\n4612:   uint32_t pooling_width,\n4613:   uint32_t stride_height,\n4614:   uint32_t stride_width,\n4615:   uint32_t dilation_height,\n4616:   uint32_t dilation_width,\n4617:   float output_min,\n4618:   float output_max,\n4619:   uint32_t flags,\n4620:   xnn_operator_t* max_pooling_op_out);\n4621: \n4622: enum xnn_status xnn_reshape_max_pooling2d_nhwc_f32(\n4623:   xnn_operator_t max_pooling_op,\n4624:   size_t batch_size,\n4625:   size_t input_height,\n4626:   size_t input_width,\n4627:   size_t channels,\n4628:   size_t input_pixel_stride,\n4629:   size_t output_pixel_stride,\n4630:   size_t* output_height_out,\n4631:   size_t* output_width_out,\n4632:   pthreadpool_t threadpool);\n4633: \n4634: enum xnn_status xnn_setup_max_pooling2d_nhwc_f32(\n4635:   xnn_operator_t max_pooling_op,\n4636:   const float* input,\n4637:   float* output);"
+        }
+      ]
+    },
+    "benchmark/XNNPACK/src/runtime.c": {
+      "sha256": "08fae94415f1b7a76b7c9cee2658477bb2f6d71e345ac3328e06aecf0c1fc9ce",
+      "excerpts": [
+        {
+          "first_line": 364,
+          "last_line": 403,
+          "text": "364: // Output can reuse input memory if both are allocated in the workspace.\n365: // If input has more than 1 consumer, we can't track all the consumers and update the first_consumer, so bail out.\n366: // Output memory fits in input memory. One of the inputs to a binary node could be implicitly broadcasted.\n367: static bool input_memory_can_be_reused(const xnn_runtime_t runtime, size_t input_id, size_t output_id)\n368: {\n369:   if (input_id == XNN_INVALID_VALUE_ID || output_id == XNN_INVALID_VALUE_ID) {\n370:     return false;\n371:   }\n372:   const struct xnn_runtime_value* input = &runtime->values[input_id];\n373:   const struct xnn_runtime_value* output = &runtime->values[output_id];\n374:   const bool output_memory_fits = xnn_runtime_tensor_get_size(input) == xnn_runtime_tensor_get_size(output);\n375:   //assert(input->num_consumers != 0);\n376:   return input->allocation_type == xnn_allocation_type_workspace &&\n377:       output->allocation_type == xnn_allocation_type_workspace &&\n378:       (input->flags & XNN_VALUE_FLAG_ONE_CONSUMER) && output_memory_fits;\n379: }\n380: \n381: // An in-place operation reuses the input tensor's memory for its output. Examples are element-wise unary operations\n382: // like activation functions. Usually, an output tensor is allocated space. For an in-place operation, we want the\n383: // output tensor to share the input tensor's memory. We do this by calling xnn_mark_tensor_as_reuse, which:\n384: // - sets the tensor_size of output tensor's usage record to 0\n385: // - mark this usage record as reusing another tensor's memory\n386: // - remember the id of the tensor which we will reuse the alloc_offset to set onto the output tensor\n387: static void optimize_tensor_allocation_for_in_place_operations(\n388:   struct xnn_value_allocation_tracker* tracker,\n389:   const xnn_runtime_t runtime)\n390: {\n391:   for (uint32_t n = 0; n < runtime->num_ops; n++) {\n392:     const struct xnn_operator_data* node = &runtime->opdata[n];\n393:     switch (node->type) {\n394:       case xnn_node_type_unary_elementwise:\n395:       case xnn_node_type_binary_elementwise:\n396:       case xnn_node_type_copy:\n397:       case xnn_node_type_softmax:\n398:       case xnn_node_type_static_reshape:\n399:         // Valid operation types that can be optimized.\n400:         break;\n401:       default:\n402:         continue;\n403:     }"
+        }
+      ]
+    },
+    "benchmark/XNNPACK/src/xnnpack/microfnptr.h": {
+      "sha256": "83582e336cfef8be8cebe7a3c484ccbd9a591bc7703229e4e104b4a40c108b4f",
+      "excerpts": [
+        {
+          "first_line": 490,
+          "last_line": 494,
+          "text": "490: typedef void (*xnn_f32_maxpool_ukernel_fn)(\n491:     size_t output_pixels, size_t kernel_elements, size_t channels,\n492:     const float** input, size_t input_offset, size_t input_pixel_stride,\n493:     float* output, size_t input_increment, size_t output_increment,\n494:     const struct xnn_f32_minmax_params* params);"
+        }
+      ]
+    }
+  }
+}

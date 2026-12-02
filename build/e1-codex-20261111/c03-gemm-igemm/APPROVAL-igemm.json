@@ -1,0 +1,12 @@
+{
+ "status": "approved (E1): f32-igemm original NEON A vs original Bopt RVV NOT equivalent (main result, NaN-bit counterexample); under C-017b and C-018 ORIGINAL A == ORIGINAL Bopt at VLEN 128/256/512 (R58 do-while normalisation, user-approved)",
+ "time": "2026-11-19T19:20-08:00",
+ "worker": "Codex (c03, thread 01a1e648-712d-7b43-bfa2-b92236a80e55)",
+ "package": "build/e2e3-workers-20261106/rechecks/e1c03-igemm/pkg (copy of the c03 IGEMM package; ledger sha256 6c9c9a24...)",
+ "recheck": "build/e2e3-workers-20261106/rechecks/e1c03-igemm/run",
+ "result": "supervisor relocated clean-dir proof/check_igemm.py --jobs 32 --execute rc=0, passed=true, formal_complete=true, partial=false, 6410 s; 17/17 components true (lowering, r58-lowering, A unit, B units 128/256/512, models, A replay 1765/1765, A audit, B legacy, B R58, public native, public replay, original, helpers, product runtime, copy)",
+ "attempts": "attempt 1 (11-17, load ~6870) and attempt 2 (11-17, alongside the w36 recheck) failed only on the hard-coded 600 s per-file Coq limit (5 and 31 modules); preserved as run-attempt1-load6870 and run-attempt2-transport-timeouts. Attempt 3 (11-19, after host reboot, run alone) passed with the package unchanged",
+ "conditions": ["C-017b (no NaN anywhere, for the equivalence statement)", "C-018"],
+ "tool": "R58 --do-while-normalise (user-approved option B)",
+ "notes": "scope IGEMM only; c03 GEMM remains open (64 GiB QCP limit, user decision pending). The 600 s per-file limit makes this package sensitive to host load"
+}

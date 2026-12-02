@@ -1,0 +1,879 @@
+{
+ "tool": "rvv_ptr_lower 1.23.7",
+ "isa": "x86",
+ "input": "unit-avx.i",
+ "input_sha256": "c5a25cc60d5ed41947f3302202009c881da1f2ac25d2a940c02738ef848688a2",
+ "parse_profile": "preprocessed",
+ "rewrites": [
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R17",
+   "line": 57,
+   "original": "static ",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R58",
+   "line": 68,
+   "original": "do ",
+   "rewritten": "while (1) "
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R58",
+   "line": 150,
+   "original": "",
+   "rewritten": "    if (!(block_width != 0)) break;  /* R58: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R58",
+   "line": 150,
+   "original": " while (block_width != 0);",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R29",
+   "line": 88,
+   "original": "",
+   "rewritten": "const __m128d qcpv_h1 = _mm256_castpd256_pd128(v1_2);\n      "
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R29",
+   "line": 88,
+   "original": "_mm256_castpd256_pd128(v1_2)",
+   "rewritten": "qcpv_h1"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R29",
+   "line": 90,
+   "original": "",
+   "rewritten": "const __m128d qcpv_h2 = _mm256_castpd256_pd128(v1_3);\n      "
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R29",
+   "line": 90,
+   "original": "_mm256_castpd256_pd128(v1_3)",
+   "rewritten": "qcpv_h2"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R29",
+   "line": 118,
+   "original": "",
+   "rewritten": "const __m128d qcpv_h3 = _mm256_castpd256_pd128(v1_2);\n      "
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R29",
+   "line": 118,
+   "original": "_mm256_castpd256_pd128(v1_2)",
+   "rewritten": "qcpv_h3"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R29",
+   "line": 120,
+   "original": "",
+   "rewritten": "const __m128d qcpv_h4 = _mm256_castpd256_pd128(v1_3);\n      "
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R29",
+   "line": 120,
+   "original": "_mm256_castpd256_pd128(v1_3)",
+   "rewritten": "qcpv_h4"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 73,
+   "original": "__m256i vmask = _mm256_loadu_si256((const __m256i*) ((uintptr_t) &mask_table[rem ^ 3]));",
+   "rewritten": "__m256i vmask;\n    qcpo__mm256_loadu_si256(&vmask, (const __m256i*) ((uintptr_t) &mask_table[rem ^ 3]));"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 76,
+   "original": "const __m256d v2_0 = _mm256_maskload_pd(i0, vmask);",
+   "rewritten": "__m256d v2_0;\n      qcpo__mm256_maskload_pd(&v2_0, i0, &vmask);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 78,
+   "original": "const __m256d v2_1 = _mm256_maskload_pd(i0, vmask);",
+   "rewritten": "__m256d v2_1;\n      qcpo__mm256_maskload_pd(&v2_1, i0, &vmask);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 80,
+   "original": "const __m256d v2_2 = _mm256_maskload_pd(i0, vmask);",
+   "rewritten": "__m256d v2_2;\n      qcpo__mm256_maskload_pd(&v2_2, i0, &vmask);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 82,
+   "original": "const __m256d v2_3 = _mm256_maskload_pd(i0, vmask);",
+   "rewritten": "__m256d v2_3;\n      qcpo__mm256_maskload_pd(&v2_3, i0, &vmask);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 84,
+   "original": "const __m256d v1_0 = _mm256_unpacklo_pd(v2_0, v2_1);",
+   "rewritten": "__m256d v1_0;\n      qcpo__mm256_unpacklo_pd(&v1_0, &v2_0, &v2_1);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 85,
+   "original": "const __m256d v1_1 = _mm256_unpackhi_pd(v2_0, v2_1);",
+   "rewritten": "__m256d v1_1;\n      qcpo__mm256_unpackhi_pd(&v1_1, &v2_0, &v2_1);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 86,
+   "original": "const __m256d v1_2 = _mm256_unpacklo_pd(v2_2, v2_3);",
+   "rewritten": "__m256d v1_2;\n      qcpo__mm256_unpacklo_pd(&v1_2, &v2_2, &v2_3);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 87,
+   "original": "const __m256d v1_3 = _mm256_unpackhi_pd(v2_2, v2_3);",
+   "rewritten": "__m256d v1_3;\n      qcpo__mm256_unpackhi_pd(&v1_3, &v2_2, &v2_3);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 88,
+   "original": "const __m128d qcpv_h1 = _mm256_castpd256_pd128(v1_2);",
+   "rewritten": "__m128d qcpv_h1;\n      qcpo__mm256_castpd256_pd128(&qcpv_h1, &v1_2);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 89,
+   "original": "const __m256d v0_0 = _mm256_insertf128_pd(v1_0, qcpv_h1, 1);",
+   "rewritten": "__m256d v0_0;\n      qcpo__mm256_insertf128_pd(&v0_0, &v1_0, &qcpv_h1, 1);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 90,
+   "original": "const __m256d v0_2 = _mm256_permute2f128_pd(v1_0, v1_2, 0x31);",
+   "rewritten": "__m256d v0_2;\n      qcpo__mm256_permute2f128_pd(&v0_2, &v1_0, &v1_2, 0x31);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 91,
+   "original": "const __m128d qcpv_h2 = _mm256_castpd256_pd128(v1_3);",
+   "rewritten": "__m128d qcpv_h2;\n      qcpo__mm256_castpd256_pd128(&qcpv_h2, &v1_3);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 92,
+   "original": "const __m256d v0_1 = _mm256_insertf128_pd(v1_1, qcpv_h2, 1);",
+   "rewritten": "__m256d v0_1;\n      qcpo__mm256_insertf128_pd(&v0_1, &v1_1, &qcpv_h2, 1);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 93,
+   "original": "const __m256d v0_3 = _mm256_permute2f128_pd(v1_1, v1_3, 0x31);",
+   "rewritten": "__m256d v0_3;\n      qcpo__mm256_permute2f128_pd(&v0_3, &v1_1, &v1_3, 0x31);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 94,
+   "original": "_mm256_storeu_pd",
+   "rewritten": "qcpo__mm256_storeu_pd"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 94,
+   "original": "v0_3",
+   "rewritten": "&v0_3"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 96,
+   "original": "_mm256_storeu_pd",
+   "rewritten": "qcpo__mm256_storeu_pd"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 96,
+   "original": "v0_2",
+   "rewritten": "&v0_2"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 98,
+   "original": "_mm256_storeu_pd",
+   "rewritten": "qcpo__mm256_storeu_pd"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 98,
+   "original": "v0_1",
+   "rewritten": "&v0_1"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 100,
+   "original": "_mm256_storeu_pd",
+   "rewritten": "qcpo__mm256_storeu_pd"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 100,
+   "original": "v0_0",
+   "rewritten": "&v0_0"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 104,
+   "original": "const __m256d v2_0 = _mm256_maskload_pd(i0, vmask);",
+   "rewritten": "__m256d v2_0;\n      qcpo__mm256_maskload_pd(&v2_0, i0, &vmask);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 109,
+   "original": "const __m256d v2_1 = _mm256_maskload_pd(i1, vmask);",
+   "rewritten": "__m256d v2_1;\n      qcpo__mm256_maskload_pd(&v2_1, i1, &vmask);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 114,
+   "original": "const __m256d v2_2 = _mm256_maskload_pd(i2, vmask);",
+   "rewritten": "__m256d v2_2;\n      qcpo__mm256_maskload_pd(&v2_2, i2, &vmask);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 115,
+   "original": "const __m256d v2_3 = _mm256_undefined_pd();",
+   "rewritten": "__m256d v2_3;\n      qcpo__mm256_undefined_pd(&v2_3);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 116,
+   "original": "const __m256d v1_0 = _mm256_unpacklo_pd(v2_0, v2_1);",
+   "rewritten": "__m256d v1_0;\n      qcpo__mm256_unpacklo_pd(&v1_0, &v2_0, &v2_1);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 117,
+   "original": "const __m256d v1_1 = _mm256_unpackhi_pd(v2_0, v2_1);",
+   "rewritten": "__m256d v1_1;\n      qcpo__mm256_unpackhi_pd(&v1_1, &v2_0, &v2_1);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 118,
+   "original": "const __m256d v1_2 = _mm256_unpacklo_pd(v2_2, v2_3);",
+   "rewritten": "__m256d v1_2;\n      qcpo__mm256_unpacklo_pd(&v1_2, &v2_2, &v2_3);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 119,
+   "original": "const __m256d v1_3 = _mm256_unpackhi_pd(v2_2, v2_3);",
+   "rewritten": "__m256d v1_3;\n      qcpo__mm256_unpackhi_pd(&v1_3, &v2_2, &v2_3);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 120,
+   "original": "const __m128d qcpv_h3 = _mm256_castpd256_pd128(v1_2);",
+   "rewritten": "__m128d qcpv_h3;\n      qcpo__mm256_castpd256_pd128(&qcpv_h3, &v1_2);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 121,
+   "original": "__m256d v0_0 = _mm256_insertf128_pd(v1_0, qcpv_h3, 1);",
+   "rewritten": "__m256d v0_0;\n      qcpo__mm256_insertf128_pd(&v0_0, &v1_0, &qcpv_h3, 1);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 122,
+   "original": "__m256d v0_2 = _mm256_permute2f128_pd(v1_0, v1_2, 0x31);",
+   "rewritten": "__m256d v0_2;\n      qcpo__mm256_permute2f128_pd(&v0_2, &v1_0, &v1_2, 0x31);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 123,
+   "original": "const __m128d qcpv_h4 = _mm256_castpd256_pd128(v1_3);",
+   "rewritten": "__m128d qcpv_h4;\n      qcpo__mm256_castpd256_pd128(&qcpv_h4, &v1_3);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 124,
+   "original": "__m256d v0_1 = _mm256_insertf128_pd(v1_1, qcpv_h4, 1);",
+   "rewritten": "__m256d v0_1;\n      qcpo__mm256_insertf128_pd(&v0_1, &v1_1, &qcpv_h4, 1);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 125,
+   "original": "__m256d v0_3 = _mm256_permute2f128_pd(v1_1, v1_3, 0x31);",
+   "rewritten": "__m256d v0_3;\n      qcpo__mm256_permute2f128_pd(&v0_3, &v1_1, &v1_3, 0x31);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 126,
+   "original": "__m128d v0_0_lo = _mm256_castpd256_pd128(v0_0);",
+   "rewritten": "__m128d v0_0_lo;\n      qcpo__mm256_castpd256_pd128(&v0_0_lo, &v0_0);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 127,
+   "original": "__m128d v0_1_lo = _mm256_castpd256_pd128(v0_1);",
+   "rewritten": "__m128d v0_1_lo;\n      qcpo__mm256_castpd256_pd128(&v0_1_lo, &v0_1);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 128,
+   "original": "__m128d v0_2_lo = _mm256_castpd256_pd128(v0_2);",
+   "rewritten": "__m128d v0_2_lo;\n      qcpo__mm256_castpd256_pd128(&v0_2_lo, &v0_2);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 129,
+   "original": "__m128d v0_3_lo = _mm256_castpd256_pd128(v0_3);",
+   "rewritten": "__m128d v0_3_lo;\n      qcpo__mm256_castpd256_pd128(&v0_3_lo, &v0_3);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 131,
+   "original": "_mm_storeu_pd",
+   "rewritten": "qcpo__mm_storeu_pd"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 131,
+   "original": "v0_3_lo",
+   "rewritten": "&v0_3_lo"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 132,
+   "original": "v0_3_lo = _mm256_extractf128_pd(v0_3, 1);",
+   "rewritten": "qcpo__mm256_extractf128_pd(&v0_3_lo, &v0_3, 1);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 134,
+   "original": "_mm_storeu_pd",
+   "rewritten": "qcpo__mm_storeu_pd"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 134,
+   "original": "v0_2_lo",
+   "rewritten": "&v0_2_lo"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 135,
+   "original": "v0_2_lo = _mm256_extractf128_pd(v0_2, 1);",
+   "rewritten": "qcpo__mm256_extractf128_pd(&v0_2_lo, &v0_2, 1);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 137,
+   "original": "_mm_storeu_pd",
+   "rewritten": "qcpo__mm_storeu_pd"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 137,
+   "original": "v0_1_lo",
+   "rewritten": "&v0_1_lo"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 138,
+   "original": "v0_1_lo = _mm256_extractf128_pd(v0_1, 1);",
+   "rewritten": "qcpo__mm256_extractf128_pd(&v0_1_lo, &v0_1, 1);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 140,
+   "original": "_mm_storeu_pd",
+   "rewritten": "qcpo__mm_storeu_pd"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 140,
+   "original": "v0_0_lo",
+   "rewritten": "&v0_0_lo"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 141,
+   "original": "v0_0_lo = _mm256_extractf128_pd(v0_0, 1);",
+   "rewritten": "qcpo__mm256_extractf128_pd(&v0_0_lo, &v0_0, 1);"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 145,
+   "original": "_mm_storel_pd",
+   "rewritten": "qcpo__mm_storel_pd"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 145,
+   "original": "v0_3_lo",
+   "rewritten": "&v0_3_lo"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 146,
+   "original": "_mm_storel_pd",
+   "rewritten": "qcpo__mm_storel_pd"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 146,
+   "original": "v0_2_lo",
+   "rewritten": "&v0_2_lo"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 147,
+   "original": "_mm_storel_pd",
+   "rewritten": "qcpo__mm_storel_pd"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 147,
+   "original": "v0_1_lo",
+   "rewritten": "&v0_1_lo"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 148,
+   "original": "_mm_storel_pd",
+   "rewritten": "qcpo__mm_storel_pd"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R31",
+   "line": 148,
+   "original": "v0_0_lo",
+   "rewritten": "&v0_0_lo"
+  },
+  {
+   "function": "_mm256_castpd256_pd128",
+   "rule": "R38",
+   "line": 31,
+   "original": "__m128d _mm256_castpd256_pd128(__m256d a0);",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_extractf128_pd",
+   "rule": "R38",
+   "line": 35,
+   "original": "__m128d _mm256_extractf128_pd(__m256d a0, int imm);",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_insertf128_pd",
+   "rule": "R38",
+   "line": 30,
+   "original": "__m256d _mm256_insertf128_pd(__m256d a0, __m128d a1, int imm);",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_loadu_si256",
+   "rule": "R38",
+   "line": 26,
+   "original": "__m256i _mm256_loadu_si256(const __m256i_u* a0);",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_maskload_pd",
+   "rule": "R38",
+   "line": 27,
+   "original": "__m256d _mm256_maskload_pd(const double* a0, __m256i a1);",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_permute2f128_pd",
+   "rule": "R38",
+   "line": 32,
+   "original": "__m256d _mm256_permute2f128_pd(__m256d a0, __m256d a1, int imm);",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_storeu_pd",
+   "rule": "R38",
+   "line": 33,
+   "original": "void _mm256_storeu_pd(double* a0, __m256d a1);",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_undefined_pd",
+   "rule": "R38",
+   "line": 37,
+   "original": "__m256d _mm256_undefined_pd(void);",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_unpackhi_pd",
+   "rule": "R38",
+   "line": 29,
+   "original": "__m256d _mm256_unpackhi_pd(__m256d a0, __m256d a1);",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_unpacklo_pd",
+   "rule": "R38",
+   "line": 28,
+   "original": "__m256d _mm256_unpacklo_pd(__m256d a0, __m256d a1);",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_storel_pd",
+   "rule": "R38",
+   "line": 36,
+   "original": "void _mm_storel_pd(double* a0, __m128d a1);",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_storeu_pd",
+   "rule": "R38",
+   "line": 34,
+   "original": "void _mm_storeu_pd(double* a0, __m128d a1);",
+   "rewritten": ""
+  }
+ ],
+ "rejections": [],
+ "output_sha256": "60c719de69172fdd299be12c24a526d8722516be85731965bff464e927210439",
+ "r20_retained": [
+  {
+   "function": "doz",
+   "rule": "R20",
+   "reason": "referenced by FunctionDecl xnn_x64_transposec_ukernel__4x4_reuse_multi_avx"
+  },
+  {
+   "function": "min",
+   "rule": "R20",
+   "reason": "referenced by FunctionDecl xnn_x64_transposec_ukernel__4x4_reuse_multi_avx"
+  },
+  {
+   "function": "round_down_po2",
+   "rule": "R20",
+   "reason": "referenced by FunctionDecl xnn_x64_transposec_ukernel__4x4_reuse_multi_avx"
+  }
+ ],
+ "r17b_vocabulary_accepted": [
+  {
+   "callee": "_mm256_loadu_si256",
+   "argument_positions": [
+    0
+   ],
+   "header_signature": "__m256i (const __m256i_u *)"
+  }
+ ],
+ "r25_retained": [
+  {
+   "function": "doz",
+   "rule": "R25",
+   "reason": "called from xnn_x64_transposec_ukernel__4x4_reuse_multi_avx"
+  },
+  {
+   "function": "min",
+   "rule": "R25",
+   "reason": "called from xnn_x64_transposec_ukernel__4x4_reuse_multi_avx"
+  },
+  {
+   "function": "round_down_po2",
+   "rule": "R25",
+   "reason": "called from xnn_x64_transposec_ukernel__4x4_reuse_multi_avx"
+  },
+  {
+   "function": "xnn_x64_transposec_ukernel__4x4_reuse_multi_avx",
+   "rule": "R25",
+   "reason": "entry"
+  }
+ ],
+ "xc": {
+  "ops": [
+   {
+    "name": "qcpo__mm256_castpd256_pd128",
+    "original": "_mm256_castpd256_pd128",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128d",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256d"
+     }
+    ],
+    "origin": "declared only",
+    "sites": 8
+   },
+   {
+    "name": "qcpo__mm256_extractf128_pd",
+    "original": "_mm256_extractf128_pd",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128d",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256d"
+     },
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "declared only",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_insertf128_pd",
+    "original": "_mm256_insertf128_pd",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256d",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256d"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128d"
+     },
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "declared only",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_loadu_si256",
+    "original": "_mm256_loadu_si256",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256i",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "const __m256i_u *"
+     }
+    ],
+    "origin": "declared only",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm256_maskload_pd",
+    "original": "_mm256_maskload_pd",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256d",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "const double *"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256i"
+     }
+    ],
+    "origin": "declared only",
+    "sites": 7
+   },
+   {
+    "name": "qcpo__mm256_permute2f128_pd",
+    "original": "_mm256_permute2f128_pd",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256d",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256d"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256d"
+     },
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "declared only",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_storeu_pd",
+    "original": "_mm256_storeu_pd",
+    "macro": false,
+    "result": "void",
+    "result_type": "void",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "double *"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256d"
+     }
+    ],
+    "origin": "declared only",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_undefined_pd",
+    "original": "_mm256_undefined_pd",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256d",
+    "params": [],
+    "origin": "declared only",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm256_unpackhi_pd",
+    "original": "_mm256_unpackhi_pd",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256d",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256d"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256d"
+     }
+    ],
+    "origin": "declared only",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm256_unpacklo_pd",
+    "original": "_mm256_unpacklo_pd",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256d",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256d"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256d"
+     }
+    ],
+    "origin": "declared only",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm_storel_pd",
+    "original": "_mm_storel_pd",
+    "macro": false,
+    "result": "void",
+    "result_type": "void",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "double *"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128d"
+     }
+    ],
+    "origin": "declared only",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm_storeu_pd",
+    "original": "_mm_storeu_pd",
+    "macro": false,
+    "result": "void",
+    "result_type": "void",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "double *"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128d"
+     }
+    ],
+    "origin": "declared only",
+    "sites": 4
+   }
+  ],
+  "converted_functions": [],
+  "copies": []
+ }
+}

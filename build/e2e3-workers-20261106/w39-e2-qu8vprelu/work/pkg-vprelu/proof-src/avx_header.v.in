@@ -1,0 +1,65 @@
+Require Import Coq.ZArith.ZArith.
+Require Import Coq.Bool.Bool.
+Require Import Coq.Strings.String.
+Require Import Coq.Lists.List.
+Require Import Coq.micromega.Psatz.
+From AUXLib Require Import int_auto Axioms Feq Idents ListLib VMap.
+Require Import SetsClass.SetsClass. Import SetsNotation.
+From SimpleC.SL Require Import Mem SeparationLogic FloatLib.
+Require Import Logic.LogicGenerator.demo932.Interface.
+Require Import X86Lib.X86Base.
+Require Import X86Lib.X86Lib.
+From PreluSpec Require Import PreluSpec UCharFacts VcFacts MagicConst X86Chunk X86Prelu X86PreluC X86Tail.
+From PreluAvx Require Import Model mod1_strategy_goal mod1_strategy_proof avx_strategy_goal avx_strategy_proof flat_goal.
+Local Open Scope Z_scope.
+Local Open Scope sets.
+Local Open Scope string_scope.
+Local Open Scope list.
+Import Snaive_C_Rules64.
+Local Open Scope sac.
+
+Ltac ukern_close :=
+  repeat first [ rewrite sizeof_uchar in * | rewrite Z.mul_1_r in * ];
+  first [ assumption | lia | apply Z.rem_1_r
+        | (apply UIntArray.full_to_undef_full)
+        | (apply UShortArray.full_to_undef_full)
+        | (apply UCharArray.full_to_undef_full)
+        | (match goal with
+           | |- UCharArray.undef_full ?x ?m |-- UCharArray.undef_full ?x ?n ** _ =>
+               let H := fresh "Hs" in
+               pose proof (UCharArray.undef_full_split_to_undef_full x n m ltac:(lia)) as H;
+               unfold StoreUCharAsElement.sizeA in H; rewrite sizeof_uchar, Z.mul_1_r in H; exact H
+           end) ].
+
+
+Lemma avx_undef1 : forall p n, n = 1 -> UCharArray.undef_full p n |-- p # UChar |->_.
+Proof.
+  intros p n ->. unfold UCharArray.undef_full, store_undef_array. simpl.
+  replace (p + 0) with p by lia. entailer!.
+Qed.
+
+Ltac avx_close :=
+  repeat first [ rewrite sizeof_uchar in * | rewrite Z.mul_1_r in * ];
+  first
+  [ match goal with
+    | H : ?x = ?c |- UCharArray.undef_full _ ?x |-- _ => rewrite H; solve [ entailer! ]
+    end
+  | match goal with
+    | |- UCharArray.undef_full ?p ?n |-- ?p # UChar |->_ => apply avx_undef1; lia
+    end
+  | match goal with
+    | |- UCharArray.undef_full ?p ?n |-- UCharArray.undef_full ?q ?m =>
+        let H := fresh "Hp" in assert (H : p = q) by lia; rewrite H;
+        let Hn := fresh "Hn" in assert (Hn : n = m) by lia; try rewrite Hn; solve [ entailer! ]
+    end
+  | match goal with
+    | |- _ ** UCharArray.undef_full _ ?n |-- _ =>
+        let H := fresh "Hz" in assert (H : n = 0) by lia; rewrite H, UCharArray.undef_full_empty; entailer!
+    end ].
+
+Ltac avx_close_branch k Hc := Exists k; entailer!; try (rewrite Hc; reflexivity); try (apply Z.rem_1_r).
+Ltac avx_pick k Hc := first [ solve [ Right; avx_close_branch k Hc ] | solve [ avx_close_branch k Hc ] | (Left; avx_pick k Hc) ].
+
+Module Checked_flat : flat_goal.VC_Correct.
+Include CheckedAvx.
+Include CheckedMod1.

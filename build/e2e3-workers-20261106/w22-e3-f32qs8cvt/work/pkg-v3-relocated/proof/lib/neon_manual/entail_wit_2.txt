@@ -1,0 +1,26 @@
+right; intros; entailer!.
+1: subst input output.
+1: repeat join1.
+all: lazymatch goal with |- _ |-- _ => idtac | _ => solve_side end.
+1: repeat rewrite sublist_nest by kst.
+1: repeat (rewrite cvt8_exp by zlen).
+1: repeat rewrite sublist_cat by kst.
+1: repeat rewrite cvt_comb8 by zlen.
+1: repeat rewrite sublist_cat by kst.
+1: replace (0 + k_2) with k_2 by lia.
+1: replace (4 + 4 + 4 + 4 + k_2) with (k_2 + 16) by lia.
+1: replace (0 + 4 + 4 + 4 + 4 + k_2) with (k_2 + 16) by lia.
+1: replace (4 + 4 + 4 + 4 + 4 + 4 + 4 + 4 + k_2) with (k_2 + 32) by lia.
+1: sep_apply (out_merge output_pre k_2 16 (output_pre + k_2 * sizeof(CHAR))).
+1: rewrite (cvt_split zp sc A k_2 16) by kst.
+1: sep_apply (out_merge output_pre (k_2 + 16) 16 (output_pre + k_2 * sizeof(CHAR) + 16 * sizeof(CHAR))).
+1: replace (k_2 + 16 + 16) with (k_2 + 32) by lia.
+1: rewrite (cvt_split2 zp sc A (k_2 + 16) (k_2 + 32)) by kst.
+1: sep_apply (input_advance input_pre k_2 32 (Z.shiftr batch 2 + 4) (Z.shiftr batch_pre 2 + 4) A).
+1: replace (Z.shiftr (batch - 32 * sizeof ( FLOAT )) 2) with (Z.shiftr batch 2 - 32) by kst.
+1: replace (Z.shiftr batch_pre 2 - (Z.shiftr batch 2 - 32)) with (k_2 + 32) by kst.
+1: replace (Z.shiftr batch 2 - 32 + 4) with (Z.shiftr batch 2 + 4 - 32) by kst.
+1: replace (4 + 4 + 4 + 4 + 4 + 4 + 4 + 4) with 32 by reflexivity.
+1: replace (Z.shiftr batch 2 - 16 - 16) with (Z.shiftr batch 2 - 32) by lia.
+1: entailer!.
+all: first [ reflexivity | kst ].

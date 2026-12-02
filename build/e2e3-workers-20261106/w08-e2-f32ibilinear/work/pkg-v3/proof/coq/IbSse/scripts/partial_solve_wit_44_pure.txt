@@ -1,0 +1,18 @@
+right. intros.
+rewrite ?sizeof_float in *.
+unfold two62, two64 in *.
+try (change (2 * 4) with 8 in *); try (change (1 * 4) with 4 in *).
+name_hyps Out.
+pose proof (ib_geom_facts _ _ _ _ HGeom) as (Hn & Hinc & HP & Hbound & Hnt & Hmul).
+match goal with H : output = output_pre + (?K * (?nn + ?ii) + (channels_pre - ?c) ÷ 4) * 4 |- _ =>
+  assert (Hm0 : 0 <= K * (nn + ii)) by (apply Z.mul_nonneg_nonneg; lia);
+  assert (Hm : K * (nn + ii) <= (output_pixels_pre - 1) * (nn + ii)) by (apply Z.mul_le_mono_nonneg_r; lia);
+  assert (Hnc : channels_pre = 4 * (channels_pre ÷ 4)) by (qr_facts; lia);
+  assert (Hc4 : c = 4 * (c ÷ 4)) by (qr_facts; lia);
+  assert (Hq : (channels_pre - c) ÷ 4 = channels_pre ÷ 4 - c ÷ 4) by (qr_facts; lia);
+  assert (Ho : output + 4 * 4 - output_pre = 4 * (K * (nn + ii) + (channels_pre ÷ 4 - c ÷ 4) + 4)) by (rewrite <- Hq; lia);
+  try (match goal with Hh : Z.land c 8 <> 0 |- _ => pose proof (proj1 (land_tail c ltac:(lia) ltac:(lia) ltac:(first [assumption | (qr_facts; lia)])) Hh) as Hcge8 end);
+  try (match goal with H4 : Z.land c 4 <> 0, H8 : Z.land c 8 <> 0 |- _ => pose proof (proj1 (proj2 (land_tail c ltac:(lia) ltac:(lia) ltac:(first [assumption | (qr_facts; lia)]))) H4 H8) as Hc12 end);
+  entailer_with ltac:(lia)
+end.
+all: first [ (rewrite Ho, Z.mul_comm; apply Z.rem_mul; lia) | (rewrite Ho, Z.mul_comm, Z.quot_mul by lia; lia) ].

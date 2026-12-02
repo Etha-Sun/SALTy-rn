@@ -1,0 +1,66 @@
+{
+ "tool": "rvv_ptr_lower 1.23.9",
+ "input": "x24-transposec-vl-rvv.c",
+ "input_sha256": "02117694397179b3b70ef08bfa4288e9047593dfba0f60049d59a529ea0cb3ce",
+ "parse_profile": "self",
+ "functions": [
+  "xnn_x24_transposec_ukernel__vlx1_rvv"
+ ],
+ "rejections": [],
+ "rewrites": [
+  {
+   "function": "xnn_x24_transposec_ukernel__vlx1_rvv",
+   "rule": "R1",
+   "line": 35,
+   "original": "vuint8m1x3_t tuple = __riscv_vlsseg3e8_v_u8m1x3(i0, input_stride, vl);",
+   "rewritten": "vuint8m1x3_t tuple;\n      qcp_p_vlsseg3e8_v_u8m1x3(&tuple, i0, input_stride, vl);"
+  },
+  {
+   "function": "xnn_x24_transposec_ukernel__vlx1_rvv",
+   "rule": "R6/R8",
+   "line": 36,
+   "original": "__riscv_vsseg3e8_v_u8m1x3(o0, tuple, vl);",
+   "rewritten": "qcp_p_vsseg3e8_v_u8m1x3(o0, &tuple, vl);"
+  }
+ ],
+ "rule_counts": {
+  "R1": 1,
+  "R6/R8": 1
+ },
+ "ptr_ops": [
+  {
+   "intrinsic": "__riscv_vlsseg3e8_v_u8m1x3",
+   "ptr_op": "qcp_p_vlsseg3e8_v_u8m1x3",
+   "return_type": "vuint8m1x3_t",
+   "params": [
+    "const uint8_t *",
+    "long",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    false,
+    false
+   ],
+   "out_param": "vuint8m1x3_t"
+  },
+  {
+   "intrinsic": "__riscv_vsseg3e8_v_u8m1x3",
+   "ptr_op": "qcp_p_vsseg3e8_v_u8m1x3",
+   "return_type": "void",
+   "params": [
+    "uint8_t *",
+    "vuint8m1x3_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    true,
+    false
+   ],
+   "out_param": null
+  }
+ ],
+ "copy_types": [],
+ "output_sha256": "0b5b319ae1ab30321fe9ebdbdc2bdbbd1eb31c03bfdc97439e9b9cce890a2c04"
+}

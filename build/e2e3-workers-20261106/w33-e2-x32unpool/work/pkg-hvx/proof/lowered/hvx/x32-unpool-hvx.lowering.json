@@ -1,0 +1,211 @@
+{
+ "tool": "rvv_ptr_lower 1.22.0",
+ "input": "x32-unpool-hvx.c",
+ "input_sha256": "b472921cfa696857431741d32a6c85ff5d21886d7774fe5a095f422bf2f0b622",
+ "parse_profile": "xnn",
+ "functions": [
+  "xnn_x32_unpool_ukernel__hvx"
+ ],
+ "rejections": [],
+ "isa": "hvx",
+ "rewrites": [
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R23",
+   "line": 30,
+   "original": "os++",
+   "rewritten": "os"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R23",
+   "line": 30,
+   "original": "",
+   "rewritten": " os += 1;"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R23",
+   "line": 44,
+   "original": "index++",
+   "rewritten": "index"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R23",
+   "line": 44,
+   "original": "",
+   "rewritten": " index += 1;"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R23",
+   "line": 45,
+   "original": "input++",
+   "rewritten": "input"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R23",
+   "line": 45,
+   "original": "",
+   "rewritten": " input += 1;"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R15",
+   "line": 39,
+   "original": "--kernel_elements",
+   "rewritten": "kernel_elements"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R15",
+   "line": 39,
+   "original": "",
+   "rewritten": "    kernel_elements -= 1;  /* R15: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R15",
+   "line": 47,
+   "original": "--channels",
+   "rewritten": "channels"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R15",
+   "line": 47,
+   "original": "",
+   "rewritten": "    channels -= 1;  /* R15: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R58",
+   "line": 29,
+   "original": "do ",
+   "rewritten": "while (1) "
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R58",
+   "line": 40,
+   "original": "",
+   "rewritten": "    if (!(kernel_elements != 0)) break;  /* R58: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R58",
+   "line": 40,
+   "original": " while (kernel_elements != 0);",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R58",
+   "line": 44,
+   "original": "do ",
+   "rewritten": "while (1) "
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R58",
+   "line": 49,
+   "original": "",
+   "rewritten": "    if (!(channels != 0)) break;  /* R58: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R58",
+   "line": 49,
+   "original": " while (channels != 0);",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R1",
+   "line": 27,
+   "original": "const HVX_Vector vfill = Q6_V_vsplat_R((int) fill);",
+   "rewritten": "HVX_Vector vfill;\n  qcp_p_Q6_V_vsplat_R(&vfill, (int) fill);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R37",
+   "line": 33,
+   "original": "*((HVX_UVector*) o) = vfill;",
+   "rewritten": "qcp_p_store_HVX_UVector_uint32_t(o, &vfill);"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__hvx",
+   "rule": "R6/R8",
+   "line": 37,
+   "original": "Q6_V_vstu_variable(o, c * sizeof(uint32_t), vfill);",
+   "rewritten": "qcp_p_Q6_V_vstu_variable(o, c * sizeof(uint32_t), &vfill);"
+  }
+ ],
+ "rule_counts": {
+  "R23": 6,
+  "R15": 4,
+  "R58": 6,
+  "R1": 1,
+  "R37": 1,
+  "R6/R8": 1
+ },
+ "ptr_ops": [
+  {
+   "kind": "builtin",
+   "intrinsic": "__builtin_HEXAGON_V6_lvsplatw_128B",
+   "callee": "__builtin_HEXAGON_V6_lvsplatw_128B",
+   "macro": "Q6_V_vsplat_R",
+   "ptr_op": "qcp_p_Q6_V_vsplat_R",
+   "return_type": "HVX_Vector",
+   "params": [
+    "int"
+   ],
+   "vector_params": [
+    false
+   ],
+   "out_param": "HVX_Vector"
+  },
+  {
+   "kind": "wrapper",
+   "intrinsic": "Q6_V_vstu_variable",
+   "callee": "Q6_V_vstu_variable",
+   "macro": null,
+   "ptr_op": "qcp_p_Q6_V_vstu_variable",
+   "return_type": "void",
+   "params": [
+    "void *",
+    "unsigned int",
+    "HVX_Vector"
+   ],
+   "vector_params": [
+    false,
+    false,
+    true
+   ],
+   "out_param": null
+  },
+  {
+   "kind": "store",
+   "intrinsic": null,
+   "callee": null,
+   "macro": null,
+   "ptr_op": "qcp_p_store_HVX_UVector_uint32_t",
+   "return_type": "void",
+   "params": [
+    "unsigned int *",
+    "HVX_Vector"
+   ],
+   "vector_params": [
+    false,
+    true
+   ],
+   "out_param": null,
+   "load_type": "HVX_UVector"
+  }
+ ],
+ "copy_types": [],
+ "output_sha256": "c14ef6a8b7a0722e38baf72c198884573afe6c795de90029c692ed57990885a3"
+}

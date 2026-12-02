@@ -1,0 +1,11 @@
+unfold xnn_x32_transposec_ukernel__8xv2_rvv_entail_wit_54. left. intros.
+try unfold UndefStructPredvuint32m2_t,UndefStructPredvuint32m2x2_t,
+ UndefStructPredvuint32m2x3_t,UndefStructPredvuint32m2x4_t in *.
+csimpl. xt_rvv_prepare. xt_rvv_guard BW BH IS.
+subst input_stride_u32 output_stride_u32 i_row o_col.
+try subst i_ptr. try subst o_ptr.
+repeat rewrite ?Z.add_0_l,?Z.add_0_r,?Z.mul_0_l,?Z.mul_0_r in *.
+xt_rvv_bits BW BH IS OS PI PO. xt_rvv_offsets.
+pose proof(xt_rload_span BW BH IS bh vl bw 4 ltac:(lia) ltac:(lia) ltac:(lia)
+ ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) as (A&B&C&D).
+entailer!;first[assumption|lia|ring].

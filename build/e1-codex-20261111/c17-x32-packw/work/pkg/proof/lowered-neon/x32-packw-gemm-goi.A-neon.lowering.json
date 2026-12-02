@@ -1,0 +1,392 @@
+{
+ "tool": "rvv_ptr_lower 1.21.0",
+ "isa": "neon",
+ "input": "x32-packw-gemm-goi.A-neon.c",
+ "input_sha256": "3804caddb205c82d2b27a8f882a1774380c55802e974c43f7bf845870d6db143",
+ "parse_profile": "xnn",
+ "rewrites": [
+  {
+   "function": "test_neon",
+   "rule": "R52",
+   "line": 29,
+   "original": "v00.val[0] = vdup_n_u32(0);",
+   "rewritten": "{ uint32x2_t qcpv_t1 = vdup_n_u32(0); qcpo_tuple_set_uint32x2x2_t(&v00, &qcpv_t1, 0) /*@ where(partial) */; }"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R52",
+   "line": 30,
+   "original": "v00.val[1] = vdup_n_u32(0);",
+   "rewritten": "{ uint32x2_t qcpv_t2 = vdup_n_u32(0); qcpo_tuple_set_uint32x2x2_t(&v00, &qcpv_t2, 1) /*@ where(partial) */; }"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R52",
+   "line": 53,
+   "original": "vst1_u32(packed_weights + 0, v00.val[0]);",
+   "rewritten": "uint32x2_t qcpv_t3; qcpo_tuple_get_uint32x2x2_t(&qcpv_t3, &v00, 0); vst1_u32(packed_weights + 0, qcpv_t3);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R52",
+   "line": 54,
+   "original": "vst1_u32(packed_weights + 2, v00.val[1]);",
+   "rewritten": "uint32x2_t qcpv_t4; qcpo_tuple_get_uint32x2x2_t(&qcpv_t4, &v00, 1); vst1_u32(packed_weights + 2, qcpv_t4);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R52",
+   "line": 60,
+   "original": "v00.val[0] = vld1_lane_u32(w0, v00.val[0], 0);",
+   "rewritten": "{ uint32x2_t qcpv_t5; qcpo_tuple_get_uint32x2x2_t(&qcpv_t5, &v00, 0); uint32x2_t qcpv_t6 = vld1_lane_u32(w0, qcpv_t5, 0); qcpo_tuple_set_uint32x2x2_t(&v00, &qcpv_t6, 0) /*@ where(partial) */; }"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R52",
+   "line": 61,
+   "original": "v00.val[0] = vld1_lane_u32(w1, v00.val[0], 1);",
+   "rewritten": "{ uint32x2_t qcpv_t7; qcpo_tuple_get_uint32x2x2_t(&qcpv_t7, &v00, 0); uint32x2_t qcpv_t8 = vld1_lane_u32(w1, qcpv_t7, 1); qcpo_tuple_set_uint32x2x2_t(&v00, &qcpv_t8, 0) /*@ where(partial) */; }"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R52",
+   "line": 62,
+   "original": "vst1_u32(packed_weights + 0, v00.val[0]);",
+   "rewritten": "uint32x2_t qcpv_t9; qcpo_tuple_get_uint32x2x2_t(&qcpv_t9, &v00, 0); vst1_u32(packed_weights + 0, qcpv_t9);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R52",
+   "line": 5,
+   "original": "",
+   "rewritten": "void qcpo_tuple_get_uint32x2x2_t(uint32x2_t *dst, const uint32x2x2_t *src, int component);\nvoid qcpo_tuple_set_uint32x2x2_t(uint32x2x2_t *dst, const uint32x2_t *src, int component);\n"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R23",
+   "line": 74,
+   "original": "bias++",
+   "rewritten": "bias"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R23",
+   "line": 74,
+   "original": "",
+   "rewritten": " bias += 1;"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R23",
+   "line": 82,
+   "original": "w0++",
+   "rewritten": "w0"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R23",
+   "line": 82,
+   "original": "",
+   "rewritten": " w0 += 1;"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R15",
+   "line": 88,
+   "original": "--g",
+   "rewritten": "g"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R15",
+   "line": 88,
+   "original": "",
+   "rewritten": "    g -= 1;  /* R15: moved from the do-while condition */\n"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R15",
+   "line": 84,
+   "original": "--k",
+   "rewritten": "k != 0"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R15",
+   "line": 84,
+   "original": "",
+   "rewritten": "        k -= 1;  /* R15: moved from the do-while condition */\n"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 31,
+   "original": "uint32x2_t qcpv_t1 = vdup_n_u32(0);",
+   "rewritten": "uint32x2_t qcpv_t1;\n  qcpo_vdup_n_u32(&qcpv_t1, 0);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 32,
+   "original": "uint32x2_t qcpv_t2 = vdup_n_u32(0);",
+   "rewritten": "uint32x2_t qcpv_t2;\n  qcpo_vdup_n_u32(&qcpv_t2, 0);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 41,
+   "original": "uint32x2_t vb0 = vld1_u32(bias);",
+   "rewritten": "uint32x2_t vb0;\n        qcpo_vld1_u32(&vb0, bias);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 42,
+   "original": "vst1_u32",
+   "rewritten": "qcpo_vst1_u32"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 42,
+   "original": "vb0",
+   "rewritten": "&vb0"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 44,
+   "original": "const uint32x2_t vzero = vmov_n_u32(0);",
+   "rewritten": "uint32x2_t vzero;\n        qcpo_vmov_n_u32(&vzero, 0);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 45,
+   "original": "vst1_u32",
+   "rewritten": "qcpo_vst1_u32"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 45,
+   "original": "vzero",
+   "rewritten": "&vzero"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 53,
+   "original": "v00 = vld2_lane_u32(w0, v00, 0);",
+   "rewritten": "{\n          uint32x2x2_t qcpv_t10;\n          qcpo_vld2_lane_u32(&qcpv_t10, w0, &v00, 0);\n          qcp_copy_uint32x2x2_t(&v00, &qcpv_t10);\n        }"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 54,
+   "original": "v00 = vld2_lane_u32(w1, v00, 1);",
+   "rewritten": "{\n          uint32x2x2_t qcpv_t11;\n          qcpo_vld2_lane_u32(&qcpv_t11, w1, &v00, 1);\n          qcp_copy_uint32x2x2_t(&v00, &qcpv_t11);\n        }"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 55,
+   "original": "vst1_u32",
+   "rewritten": "qcpo_vst1_u32"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 55,
+   "original": "qcpv_t3",
+   "rewritten": "&qcpv_t3"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 56,
+   "original": "vst1_u32",
+   "rewritten": "qcpo_vst1_u32"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 56,
+   "original": "qcpv_t4",
+   "rewritten": "&qcpv_t4"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 64,
+   "original": "vst1_u32",
+   "rewritten": "qcpo_vst1_u32"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 64,
+   "original": "qcpv_t9",
+   "rewritten": "&qcpv_t9"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 62,
+   "original": "uint32x2_t qcpv_t6 = vld1_lane_u32(w0, qcpv_t5, 0);",
+   "rewritten": "uint32x2_t qcpv_t6;\n        qcpo_vld1_lane_u32(&qcpv_t6, w0, &qcpv_t5, 0);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 63,
+   "original": "uint32x2_t qcpv_t8 = vld1_lane_u32(w1, qcpv_t7, 1);",
+   "rewritten": "uint32x2_t qcpv_t8;\n        qcpo_vld1_lane_u32(&qcpv_t8, w1, &qcpv_t7, 1);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 76,
+   "original": "const uint32x2_t vzero = vmov_n_u32(0);",
+   "rewritten": "uint32x2_t vzero;\n        qcpo_vmov_n_u32(&vzero, 0);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 77,
+   "original": "vst1_u32",
+   "rewritten": "qcpo_vst1_u32"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 77,
+   "original": "vzero",
+   "rewritten": "&vzero"
+  }
+ ],
+ "rejections": [],
+ "output_sha256": "776b1c7761f2b1a7cb022da15958dd1c0bd5025f7290f0baa67fb3f3e598cf23",
+ "xc": {
+  "ops": [
+   {
+    "name": "qcpo_vdup_n_u32",
+    "original": "vdup_n_u32",
+    "macro": false,
+    "result": "vec",
+    "result_type": "uint32x2_t",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "uint32_t"
+     }
+    ],
+    "origin": "system header",
+    "sites": 2
+   },
+   {
+    "name": "qcpo_vld1_lane_u32",
+    "original": "vld1_lane_u32",
+    "macro": true,
+    "result": "vec",
+    "result_type": "uint32x2_t",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "int"
+     },
+     {
+      "role": "vec-in",
+      "type": "uint32x2_t"
+     },
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "function-like macro",
+    "sites": 2
+   },
+   {
+    "name": "qcpo_vld1_u32",
+    "original": "vld1_u32",
+    "macro": true,
+    "result": "vec",
+    "result_type": "uint32x2_t",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "function-like macro",
+    "sites": 1
+   },
+   {
+    "name": "qcpo_vld2_lane_u32",
+    "original": "vld2_lane_u32",
+    "macro": true,
+    "result": "vec",
+    "result_type": "uint32x2x2_t",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "int"
+     },
+     {
+      "role": "vec-in",
+      "type": "uint32x2x2_t"
+     },
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "function-like macro",
+    "sites": 2
+   },
+   {
+    "name": "qcpo_vmov_n_u32",
+    "original": "vmov_n_u32",
+    "macro": false,
+    "result": "vec",
+    "result_type": "uint32x2_t",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "uint32_t"
+     }
+    ],
+    "origin": "system header",
+    "sites": 2
+   },
+   {
+    "name": "qcpo_vst1_u32",
+    "original": "vst1_u32",
+    "macro": true,
+    "result": "void",
+    "result_type": "void",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "int"
+     },
+     {
+      "role": "vec-in",
+      "type": "uint32x2_t"
+     }
+    ],
+    "origin": "function-like macro",
+    "sites": 6
+   }
+  ],
+  "converted_functions": [],
+  "copies": [
+   "uint32x2x2_t"
+  ],
+  "tuple_providers": [
+   "get",
+   "set"
+  ]
+ }
+}

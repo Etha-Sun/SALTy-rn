@@ -1,0 +1,22 @@
+/*@ Inv exists k,
+    k == batch@pre - batch && 0 <= batch && 0 <= k && batch@pre <= 9223372036854775807 &&
+    Zlength(A) == batch@pre + 16 && Zlength(B) == batch@pre + 16 && Zlength(W) == batch@pre &&
+    input_a == input_a@pre + k && input_b == input_b@pre + k && output == output@pre + k && params == params@pre &&
+    CharArray::full(input_a@pre, batch@pre + 16, A) * CharArray::full(input_b@pre, batch@pre + 16, B) *
+    CharArray::full(output@pre, batch@pre, app(prelu_list(zpa, zpb, zpo, pm, nm, mn, mx, sublist(0, k, A), sublist(0, k, B)), sublist(k, batch@pre, W))) *
+    store(&(params->scalar.input_zero_point), int, zpa) *
+    store(&(params->scalar.slope_zero_point), int, zpb) *
+    store(&(params->scalar.output_zero_point), int, zpo) *
+    store(&(params->scalar.positive_multiplier), float, pm) *
+    store(&(params->scalar.rprelu_positive_multiplier), float, rpm) *
+    store(&(params->scalar.negative_multiplier), float, nm) *
+    store(&(params->scalar.output_min), int, mn) *
+    store(&(params->scalar.output_max), int, mx) *
+    UIntArray::full(vinput_zero_point.s, 8, x86_set1_epi32_list(zpa)) *
+    UIntArray::full(vslope_zero_point.s, 8, x86_set1_epi32_list(zpb)) *
+    UIntArray::full(vpositive_multiplier.s, 8, x86_set1_ps_list(pm)) *
+    UIntArray::full(vnegative_multiplier.s, 8, x86_set1_ps_list(nm)) *
+    UIntArray::full(voutput_min_less_zero_point.s, 8, x86_set1_ps_list(Z_to_fp32(mn - zpo))) *
+    UIntArray::full(voutput_max_less_zero_point.s, 8, x86_set1_ps_list(Z_to_fp32(mx - zpo))) *
+    UIntArray::full(vmagic_bias.s, 8, x86_set1_ps_list(12582912.0f)) *
+    UIntArray::full(vmagic_bias_less_output_zero_point.s, 8, x86_set1_epi32_list(1262485504 - zpo)) */

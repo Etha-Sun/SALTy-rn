@@ -1,0 +1,81 @@
+{
+ "tool": "rvv_ptr_lower 1.6.0",
+ "isa": "x86",
+ "input": "f32-ibilinear-sse-u8.c",
+ "input_sha256": "624a412b4a757bebd7733df613cba9ccfc22179f3a3a5c6268bd7634e903ae37",
+ "parse_profile": "xnn",
+ "rewrites": [
+  {
+   "function": "xnn_f32_ibilinear_ukernel__sse_u8",
+   "rule": "R15",
+   "line": 133,
+   "original": "--output_pixels",
+   "rewritten": "output_pixels"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__sse_u8",
+   "rule": "R15",
+   "line": 133,
+   "original": "",
+   "rewritten": "    output_pixels -= 1;  /* R15: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__sse_u8",
+   "rule": "R21",
+   "line": 42,
+   "original": "valphahv",
+   "rewritten": "qcpv_dup1"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__sse_u8",
+   "rule": "R21",
+   "line": 42,
+   "original": "",
+   "rewritten": "__m128 qcpv_dup1 = valphahv;\n    "
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__sse_u8",
+   "rule": "R21",
+   "line": 43,
+   "original": "valphahv",
+   "rewritten": "qcpv_dup2"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__sse_u8",
+   "rule": "R21",
+   "line": 43,
+   "original": "",
+   "rewritten": "__m128 qcpv_dup2 = valphahv;\n    "
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__sse_u8",
+   "rule": "R21",
+   "line": 44,
+   "original": "valphahv",
+   "rewritten": "qcpv_dup3"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__sse_u8",
+   "rule": "R21",
+   "line": 44,
+   "original": "",
+   "rewritten": "__m128 qcpv_dup3 = valphahv;\n    "
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__sse_u8",
+   "rule": "R21",
+   "line": 123,
+   "original": "vo0123",
+   "rewritten": "qcpv_dup4"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__sse_u8",
+   "rule": "R21",
+   "line": 123,
+   "original": "",
+   "rewritten": "__m128 qcpv_dup4 = vo0123;\n        "
+  }
+ ],
+ "rejections": [],
+ "output_sha256": "58ca5a04305e34b5215420fc3bb37d908761e4837e7b062a02e243c4dd7ba9b1"
+}

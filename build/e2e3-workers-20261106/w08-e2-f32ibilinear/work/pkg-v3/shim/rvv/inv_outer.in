@@ -1,0 +1,11 @@
+  /*@ Inv 0 <= output_pixels && output_pixels < output_pixels@pre &&
+        input == input@pre + 4 * (output_pixels@pre - output_pixels) &&
+        weights == weights@pre + 2 * (output_pixels@pre - output_pixels) &&
+        (size_t)output == wrap64((size_t)output@pre + 4 * ((output_pixels@pre - output_pixels) * (channels@pre / 4 + output_increment@pre / 4))) &&
+        PtrArray::full(input@pre, 4 * (output_pixels@pre - output_pixels), sublist(0, 4 * (output_pixels@pre - output_pixels), T)) *
+        PtrArray::full(input, 4 * output_pixels, sublist(4 * (output_pixels@pre - output_pixels), 4 * output_pixels@pre, T)) *
+        FloatArray::full(weights@pre, 2 * (output_pixels@pre - output_pixels), sublist(0, 2 * (output_pixels@pre - output_pixels), W)) *
+        FloatArray::full(weights, 2 * output_pixels, sublist(2 * (output_pixels@pre - output_pixels), 2 * output_pixels@pre, W)) *
+        InFloatArray::full(fb, Zlength(F), F) *
+        OutFloatArray::full(output@pre, Zlength(Out),
+           ib_run(T, F, W, Out, input_offset@pre, fb, channels@pre / 4, output_increment@pre / 4, output_pixels@pre - output_pixels)) */

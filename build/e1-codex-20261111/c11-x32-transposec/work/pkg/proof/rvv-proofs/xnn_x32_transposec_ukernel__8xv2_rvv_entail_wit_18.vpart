@@ -1,0 +1,8 @@
+unfold xnn_x32_transposec_ukernel__8xv2_rvv_entail_wit_18. left. intros.
+csimpl. xt_rvv_prepare.
+subst input_stride_u32 output_stride_u32 i_row o_col i_ptr o_ptr.
+repeat rewrite ?Z.add_0_l,?Z.add_0_r,?Z.mul_0_l,?Z.mul_0_r in *.
+xt_rvv_bits BW BH IS OS PI PO. xt_rvv_offsets.
+Exists T2_2 T1_2.
+xt_rvv_extract BW BH OS PO vl.
+entailer!;first[lia|ring].

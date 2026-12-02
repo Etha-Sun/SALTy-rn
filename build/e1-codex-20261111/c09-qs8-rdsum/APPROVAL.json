@@ -1,0 +1,15 @@
+{
+ "status": "approved (E1): qs8-rdsum original NEON A == original RVV Bopt, VLEN 128/256/512, no kernel change (one signed QCP-compat patch: channels self-assignment)",
+ "time": "2026-11-14",
+ "worker": "Codex gpt-6.1-sol (c09)",
+ "package": "build/e1-codex-20261111/c09-qs8-rdsum/work/pkg",
+ "library": "intrinsics v1.6.7 (libm repin only)",
+ "tool": "rvv_ptr_lower v1.21.0",
+ "local_gate": "build/e1-codex-20261111/c09-qs8-rdsum/work/scratch/check-v167-full-supervisor-01 rc=0 (supervisor)",
+ "recheck": "build/e2e3-workers-20261106/rechecks/e1c09-v167/run rc=0 (pkg only, relocated)",
+ "conditions": [
+  "C-005 (0<rows<=2^24; masks XNN-002 32-bit rows counter in A)",
+  "C-018"
+ ],
+ "notes": "output elementwise u32 mod 2^32 equality; partial correctness under QCP flat-address C model and published intrinsic specs; termination and compiler-to-ISA not proved"
+}

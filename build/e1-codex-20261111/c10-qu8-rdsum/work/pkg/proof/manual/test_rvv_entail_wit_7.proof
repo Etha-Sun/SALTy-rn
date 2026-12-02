@@ -1,0 +1,18 @@
+Proof.
+ unfold test_rvv_entail_wit_7;left.
+ intros output_pre zero_pre input_stride_pre input_pre channels_pre rows_pre vf Init M0 T32_2 channels_3 input_3 output_3 input_increment_3 vl_2 r_2 i0_2 i1_2 i2_2 i3_2 i4_2 i5_2 i6_2 i7_2 batch_rows T_2 T16 T32_3 i7 i6 i5 i4 i3 i2 i1 i0 batch_rows_2 bk r vl input_increment_2 output_2 input_2 channels_2 T_3.
+ intros;pre_process;subst.
+ assert(batch_rows_2=0) by lia;subst batch_rows_2.
+ rewrite ?Z.sub_0_r,?sizeof_uchar,?Z.mul_1_r,?Z.add_0_r in *.
+ prop_apply(rd_mem_range M0);pre_process.
+ rewrite b_promote_vector with(rows:=rows_pre)(channels:=channels_pre) by (try assumption;lia).
+ replace (rows_pre-r-bk+bk) with(rows_pre-r) by ring.
+ rexists T_3.
+ rexists T_3.
+ rexists (vsl_app vf channels_2).
+ rexists (b_u64(8*input_stride_pre)).
+ rexists (output_pre+(channels_pre-channels_2)*sizeof(UINT)).
+ rexists (input_pre+(channels_pre-channels_2)).
+ rexists channels_2.
+ csimpl;entailer_with ltac:(assumption || lia).
+Qed.

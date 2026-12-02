@@ -1,0 +1,397 @@
+{
+  "package": "f32-ibilinear (E2, SSE u8 -> RVV u4v)",
+  "status": "Complete package: SSE u8 kernel unit (x86 X-C out-parameter form), RVV u4v kernel unit at VLEN 128/256/512, bridge, witness, intrinsic difftests (RVV under QEMU, SSE under native gcc). The authoritative result is proof/check.py in a fresh run directory.",
+  "xnnpack": {
+    "path": "benchmark/XNNPACK",
+    "commit": "867d5a344790802ee067be62f572c2e2722bf6fb"
+  },
+  "sources": {
+    "A_x86_registered_sse_u8": {
+      "path": "impl/f32-ibilinear-sse-u8.c",
+      "sha256": "624a412b4a757bebd7733df613cba9ccfc22179f3a3a5c6268bd7634e903ae37",
+      "origin": "src/f32-ibilinear/gen/f32-ibilinear-sse-u8.c",
+      "registration": "src/configs/ibilinear-config.c:85 (XNN_ARCH_X86/X86_64, XNN_ENABLE_SSE and arch_flags & xnn_arch_x86_sse); fallback scalar_u2 at line 89. There is no AVX f32-ibilinear kernel registered, so the source is SSE (128-bit), not AVX as EXPERIMENT-DESIGN says."
+    },
+    "B_rvv_u4v_target": {
+      "path": "impl/f32-ibilinear-rvv-u4v.c",
+      "sha256": "2b856d3244b07411c79797cf768f5708f08b15013233d12762fb6c31901a16dc",
+      "origin": "generated target (see target_generation); not an XNNPACK file"
+    },
+    "scalar_baseline": {
+      "path": "impl/f32-ibilinear-scalar-u2.c",
+      "sha256": "264964d787e0bffe155083b9f4f1e476353affe0bd6aa9025861937f678eda31",
+      "origin": "src/f32-ibilinear/gen/f32-ibilinear-scalar-u2.c",
+      "registration": "ibilinear-config.c:96 (#else branch: RISC-V RVV and Hexagon HVX fall here); also the future performance baseline"
+    }
+  },
+  "trees": {},
+  "target_generation": {
+    "target": "impl/f32-ibilinear-rvv-u4v.c",
+    "sha256": "2b856d3244b07411c79797cf768f5708f08b15013233d12762fb6c31901a16dc",
+    "attempts": 1,
+    "failures": [],
+    "frozen": true,
+    "design": "e32/m4, vsetvl strip-mining over channels/4, no FMA (vfsub/vfmul.vf/vfadd, same operation order as the SSE source: t = tl + (tr-tl)*ah; b = bl + (br-bl)*ah; o = t + (b-t)*av)",
+    "differential_test": {
+      "harness": "difftest/harness.c, difftest/run.sh",
+      "final_run": "bash difftest/run.sh impl/f32-ibilinear-rvv-u4v.c logs/dt-final 1000 1 2 3 4 5 6 7 8 9 10 11 12",
+      "rc": 0,
+      "log": "logs/dt-final.log",
+      "cases": "12 seeds x 1000 cases; channels 1..1000 incl. every tail residue, 1..5 pixels, aliased/overlapping rows, input_offset 0..4 floats, output_increment 0..3 floats, value classes: uniform, random bits (inf/NaN), special mix, denormal, huge",
+      "compared": "x86 sse_u8 (native) vs x86/riscv scalar_u2 vs rv target at VLEN 128/256/512 with rvv_ta_all_1s/rvv_ma_all_1s both false and true (QEMU 7.2); hash over outputs + guard cells + gap cells; every non-NaN lane bit-exact, NaN canonicalised",
+      "result": "96 comparison rows (8 files x 12 seeds), 0 mismatches",
+      "negative_controls": {
+        "fma_variant": {
+          "sha256": "6d37701a19dfcc40de1d8862125a641a1e0ce740e2c18699254e6c38befa4f3f",
+          "log": "logs/dt-negfma.log",
+          "detected": true
+        },
+        "swapped_alpha_variant": {
+          "sha256": "84d6cfc0179aef6af70eef687fda223f2f122f1bbff9028d057f62c367c4f9a0",
+          "log": "logs/dt-negswap.log",
+          "detected": true
+        }
+      }
+    },
+    "hvx": "not attempted (best effort; no executable differential object for HVX float in QEMU; would need the qf32 modelling premise)"
+  },
+  "tool": {
+    "name": "rvv_ptr_lower 1.14.0",
+    "vendored_at": "tools-vendor/root/tools/rvv_ptr_lower",
+    "rvv_ptr_lower_sha256": "6c77a19e228a2aa81c48b4f7a8b389049a0a22391b25d9390ef63ff90e5fedd3",
+    "config_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+    "rvv_lowering": "see proof/lowered/rvv/f32-ibilinear-rvv-u4v.lowering.json",
+    "x86_lowering": "`--isa x86` (X-C out-parameter form: qcpo_* operations and qcp_copy___m128); see proof/lowered/x86/f32-ibilinear-sse-u8.lowering.json"
+  },
+  "environment_premises": {
+    "rvv": {
+      "frm": "RNE",
+      "vsetvl": "RVV 1.0 three-section non-deterministic model, tail elements arbitrary",
+      "vlen": [
+        128,
+        256,
+        512
+      ],
+      "sew_lmul": "e32m4"
+    },
+    "x86": {
+      "mxcsr": "round-to-nearest-even, DAZ off, FTZ off",
+      "isa": "SSE (x86-64 baseline)"
+    },
+    "hvx": "not used"
+  },
+  "conditions": [
+    {
+      "id": "C-008",
+      "where": "spec.c ib_rows_ok",
+      "what": "every row window of every pixel, plus 12 bytes of slack, lies in one read-only array F",
+      "why": "SSE u8 over-reads up to 3 floats past the last partial vector (XNN_OOB_READS); XNNPACK documents this as allowed",
+      "status": "confirmed by the user (MSG-02/03, design compromise)"
+    },
+    {
+      "id": "C-013",
+      "where": "spec.c Require (was candidate C-009 of this package)",
+      "what": "out_sse and out_rvv start with the same content Out",
+      "why": "both kernels leave the gap cells between pixels (output_increment) untouched, so whole arrays are comparable only under a common initial content",
+      "status": "adopted as global C-013 (MSG-03)"
+    },
+    {
+      "id": "C-014",
+      "where": "spec.c Require (separating conjunction; was candidate C-010 of this package)",
+      "what": "input/T, weights/W, F, out_sse, out_rvv pairwise separate",
+      "why": "input, weights, output are restrict-qualified in both kernels; overlap is UB",
+      "status": "adopted as global C-014 (MSG-03)"
+    }
+  ],
+  "intrinsic_contract_libraries": {
+    "rvv": {
+      "files": [
+        {
+          "path": "shim/rvv/decls.h.in",
+          "sha256": "3e3869fa54501f7522c96a86c096417c7d550dded2eeda9a4b56d43f1753146b"
+        },
+        {
+          "path": "shim/rvv/frontend.h.in",
+          "sha256": "27522f2a2b5834c64dc751d3d891bb6f54796ec40184479dd1f7c774157c6d88"
+        },
+        {
+          "path": "shim/rvv/RvvLanes.v",
+          "sha256": "5a1831aebd9c74f158f012c34e51e888ec60a5b4d3babdd1af02c01f517dd829"
+        },
+        {
+          "path": "shim/rvv/Model.v.in",
+          "sha256": "b28cfb35a59fa4c470118d6aebbeb1e7ab0e958688fc3a31e5ea8bf1b169f5ca"
+        },
+        {
+          "path": "shim/rvv/inv_inner.in",
+          "sha256": "b7e837840d935d99eb646c6872bb48ffd7c54bd75b81d4a1d29e6066e78c7491"
+        },
+        {
+          "path": "shim/rvv/inv_outer.in",
+          "sha256": "adcb7d722848e00f4aa7593aa60c29ba43e025d66f4bee225c3bad07127419be"
+        }
+      ],
+      "difftest": [
+        {
+          "path": "proof/difftest/rvv_dt.c",
+          "sha256": "3f22daeebf00d787c2b6a32b63c8935df0fe9fbda1b3a56e2318c732bab1cecb"
+        },
+        {
+          "path": "proof/lib/rvv_difftest.py",
+          "sha256": "84bd4b0e105c177743514abf1cc4e2c11e3e11687652ab19ae14d11df82d6708"
+        }
+      ],
+      "intrinsics": [
+        "__riscv_vsetvl_e32m4",
+        "qcp_assert",
+        "qcp_p_vfadd_vv_f32m4",
+        "qcp_p_vfmul_vf_f32m4",
+        "qcp_p_vfsub_vv_f32m4",
+        "qcp_p_vle32_v_f32m4",
+        "qcp_p_vse32_v_f32m4"
+      ],
+      "notes": "qcp_assert is the front-end form of assert(); vsetvl is the RVV 1.0 non-deterministic relation vsetvl_rel; all other contracts return/write lane = named Coq function of the input lanes (RvvLanes.v); tail lanes are arbitrary."
+    },
+    "x86": {
+      "files": [
+        {
+          "path": "shim/x86/decls.h",
+          "sha256": "f04613766633a2b513aac09828827b4af9bcd29351c69017b706fb428d8caeeb"
+        },
+        {
+          "path": "shim/x86/frontend.h",
+          "sha256": "8f51166423bd03c7dc34764e8ad23913809a895c4bf4ed1b91a241bba6182219"
+        },
+        {
+          "path": "shim/x86/SseLanes.v",
+          "sha256": "d73a221d1cd8e7f0bc7bd71d6b6fc2ce4e2ea30f07772ff1217200db0a071626"
+        },
+        {
+          "path": "shim/x86/Model.v",
+          "sha256": "4851ba6450e158179ab6ceb55ed405bbaf97fefe67b1c1b17ae91c25971daead"
+        },
+        {
+          "path": "shim/x86/inv_inner.in",
+          "sha256": "cc81e900f059106c4ffea062819d905ada8841fdc318ab69285744fb9502a31a"
+        },
+        {
+          "path": "shim/x86/inv_outer.in",
+          "sha256": "adcb7d722848e00f4aa7593aa60c29ba43e025d66f4bee225c3bad07127419be"
+        },
+        {
+          "path": "shim/x86/assert_tail.in",
+          "sha256": "0a3e504386892ac128e4d933074e85818aee4b57be1d1b1abe1a1f4bf433c0ec"
+        }
+      ],
+      "difftest": [
+        {
+          "path": "proof/difftest/sse_dt.c",
+          "sha256": "48d775982150f9080a6dee352128871449f6f0fcd5c3ebf97fc00574801fafb7"
+        },
+        {
+          "path": "proof/lib/sse_difftest.py",
+          "sha256": "b33e6fbf18f35a5644b7fcc2dbeb658e72812be37519e4438126a05883565f88"
+        }
+      ],
+      "intrinsics": [
+        "qcp_assert",
+        "qcp_copy___m128",
+        "qcpo__mm_add_ps",
+        "qcpo__mm_loadl_pi",
+        "qcpo__mm_loadu_ps",
+        "qcpo__mm_movehl_ps",
+        "qcpo__mm_movelh_ps",
+        "qcpo__mm_mul_ps",
+        "qcpo__mm_store_ss",
+        "qcpo__mm_storel_pi",
+        "qcpo__mm_storeu_ps",
+        "qcpo__mm_sub_ps",
+        "qcpo__mm_undefined_ps",
+        "qcpo__mm_unpacklo_ps"
+      ],
+      "notes": "X-C out-parameter form generated by the rule tool: result vectors are __m128 {unsigned int s[4]} objects, contracts use UIntArray::full(v->s, 4, lanes) with lanes = named Coq function (SseLanes.v) of the input lanes; the tool wrappers are qcpo_<intrinsic>(out, args) and qcp_copy___m128; qcp_assert is the front-end form of assert(). Environment: MXCSR RNE, DAZ/FTZ off. storel_pi writes exactly the low two lanes; storeu/store_ss are ib_write of the stored lanes (rest of the array unchanged)."
+    }
+  },
+  "hand_written_coq": [
+    {
+      "path": "proof/bridge/IbSpec/IbSpec.v",
+      "sha256": "3706fc306ce1b984f7d2eca6b84b60b6f59d80d243d37935dc1ca7d40525cd45"
+    },
+    {
+      "path": "proof/bridge/Refl.v",
+      "sha256": "a881519986711b204b51b66c9831d4c603d1ac17b1f3665df7772efd2b41abb7"
+    },
+    {
+      "path": "spec/observation.v",
+      "sha256": "eb7d08ecfaf30bf4f049ba2da08824655f4cc412c10ac21b77b1f091306ec8c3"
+    },
+    {
+      "path": "shim/rvv/RvvLanes.v",
+      "sha256": "5a1831aebd9c74f158f012c34e51e888ec60a5b4d3babdd1af02c01f517dd829"
+    },
+    {
+      "path": "shim/rvv/Model.v.in",
+      "sha256": "b28cfb35a59fa4c470118d6aebbeb1e7ab0e958688fc3a31e5ea8bf1b169f5ca"
+    },
+    {
+      "path": "proof/coq/IbRvv/Lanes.v",
+      "sha256": "55ea54e656009883e4963c6f986c2a3d39675086689e6c4521cd097b0cb8770c"
+    },
+    {
+      "path": "proof/coq/IbRvv/header.v.in",
+      "sha256": "a0280ce4cbb1d163043b101a469191826bba353a36fe6c5eb8ad659a8f2db9b0"
+    },
+    {
+      "path": "proof/coq/IbRvv/tac.v.in",
+      "sha256": "b7afa2789bb8697ae53b6ec0d747bdb3be1b2d2bd53e2346e5eec8b63f4dd829"
+    },
+    {
+      "path": "proof/bridge/IbBridge/bridge_checked.v",
+      "sha256": "25fdf5e004b9c4db38c534d08432658d84ea293f0f951c630d7a7e2b7a542626"
+    },
+    {
+      "path": "proof/coq/IbStrat/float_array_strategy_proof.v",
+      "sha256": "ab46f360832d5a6b6a9b9eb13be6a06a4479e07633bc9f185a6eadc22bf9e75d"
+    },
+    {
+      "path": "proof/coq/IbStrat/ptr_array_strategy_proof.v",
+      "sha256": "b3ae21d05adac564972d0bb1b75d294236baae68a748f543f003bc2c4be48545"
+    },
+    {
+      "path": "proof/coq/IbStrat/uint_full_undef_strategy_proof.v",
+      "sha256": "c7dfc1120681b0dab33e38974eec5c0eb080079ccc10ffe5d52d97fef966b738"
+    },
+    {
+      "path": "shim/x86/SseLanes.v",
+      "sha256": "d73a221d1cd8e7f0bc7bd71d6b6fc2ce4e2ea30f07772ff1217200db0a071626"
+    },
+    {
+      "path": "shim/x86/Model.v",
+      "sha256": "4851ba6450e158179ab6ceb55ed405bbaf97fefe67b1c1b17ae91c25971daead"
+    },
+    {
+      "path": "proof/coq/IbSse/Lanes.v",
+      "sha256": "0bb9bea6e93d6a37941bf1aaed13a29eea9a1a4cc9e64eb043817ba1a2bc98e1"
+    },
+    {
+      "path": "proof/coq/IbSse/header.v.in",
+      "sha256": "88d310c23ecfea58726b62d9efdbbc06495b0aea4f068a3710487d010112dbfc"
+    },
+    {
+      "path": "proof/coq/IbSse/tac.v.in",
+      "sha256": "a06d9395c98c888108d28a21c57ec865f20d8fd20f589978251479fabeb6a4b7"
+    },
+    {
+      "path": "proof/coq/IbRvv/chunks/c0.body.v",
+      "sha256": "7df5716a9326bf437a9ef48379e2a235a8c852bde3c9fe89bbc0f36883cefee9"
+    },
+    {
+      "path": "proof/coq/IbRvv/chunks/c1.body.v",
+      "sha256": "066d381119b4345719d68dc24f557fdbe12f7556e9bca28087f7168000588095"
+    },
+    {
+      "path": "proof/coq/IbRvv/chunks/c2.body.v",
+      "sha256": "d460e5529b89889d3c5fe08f98e38c62250e9e1eaea93184e26462e419b64f1c"
+    },
+    {
+      "path": "proof/coq/IbRvv/chunks/c3.body.v",
+      "sha256": "315863b826a416b6f9ed1b6fa96730fe03936a30f4178cc68ee2427ee9aeab4d"
+    },
+    {
+      "path": "proof/coq/IbRvv/chunks/c4.body.v",
+      "sha256": "1470f1b4f97fa7ceb37cd0d99c437d34ffa44c1c188c33f07fd526ee797309e9"
+    },
+    {
+      "path": "proof/coq/IbRvv/chunks/c5.body.v",
+      "sha256": "15f34aa4ae389f78a1ef7f99ec7165cdd6edb1ebea48260db3392198169e3dea"
+    },
+    {
+      "path": "proof/coq/IbRvv/chunks/c6.body.v",
+      "sha256": "455f40019d884d04c59b3303606126c34ffd81625bd9f94acae6d180702f19fd"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c0.body.v",
+      "sha256": "ea7ef61240fc9fc49c553662c011e5d9ef0d226c9a85c23d9fca87f36bc31e4b"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c1.body.v",
+      "sha256": "e32ef0e224f14737f100ee05e4560e65e2742a6e4b6e8a23b37499749f26ebff"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c2.body.v",
+      "sha256": "8dc03256874f2837d84d0b58b70f5ecfef95588ff7d0185a869baf4348ca260f"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c3.body.v",
+      "sha256": "8a995cd2c607afe447e2e0268aad804a5233d2776bafc163545c088ce9d43565"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c4.body.v",
+      "sha256": "612dcb6bfd37e9108040da2416bc15be0b9e0e4c25e0329198c6db8559fb903e"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c5.body.v",
+      "sha256": "899cf6329bb836494ed15365dcdfa9e57d05ffb7b44398beb348f1e7b66e4338"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c6.body.v",
+      "sha256": "5ae96857515dd427bbdbc0bcac202b01ad9722b337f7e4c111119c70c7149a44"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c7.body.v",
+      "sha256": "d8d51a21553c405a05122fca98da7ef94279e5f5707da0c2f8f7af4f317b1934"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c8.body.v",
+      "sha256": "d5c70b852d8ac38d4f90f86d3af98c7643c9a30e79e103a57bc82b0c97b1be85"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c9.body.v",
+      "sha256": "248e2af37e844ec9067ae7ce4ca7972d36ab09781aab41cd84cf46b5715c5596"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c10.body.v",
+      "sha256": "38912e624640a7ac089d1b6b2e92a3bd6f3ffd2095a3a9392716bbc4acb7eb43"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c11.body.v",
+      "sha256": "5a7eb9668a0126ce2f20de4903ffefbd90f59e3ad214ca95e06f37a8695b636e"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c12.body.v",
+      "sha256": "ef7133cf100dde2cfa8191ca3f292b09dc474a1263ec6ef994eb4dd967f2fb8f"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c13.body.v",
+      "sha256": "72f59f46316de36bb5d569bf8d9b75c30915a1958cfbb5470b48926d76147420"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c14.body.v",
+      "sha256": "79a3ae63921265c4170eba2cb5cbd2d462444eaeddf8229ffdafd46b03074d85"
+    },
+    {
+      "path": "proof/coq/IbSse/chunks/c15.body.v",
+      "sha256": "1912823762b3780d4375dd3f4421733e46b569e21f68392642cc9af56cb75d32"
+    },
+    {
+      "path": "proof/witness/NonEmpty.v",
+      "sha256": "bccca0fd34d7d732e91f6a0455353f11b5367245e49c94bc12d398c58d7dcbe4"
+    }
+  ],
+  "proof": {
+    "check_py": "proof/check.py",
+    "spec_c": "spec.c",
+    "observation": "spec/observation.v"
+  },
+  "v3_changes": {
+    "date": "2026-11-09",
+    "audit": "research/project-plan-20261102/AUDIT-20261109.zh-CN.md",
+    "changes": [
+      "proof/check.py: --update-lowered removed (lowered files are only compared, never overwritten)",
+      "status.json records the full command line (command_line)",
+      "contract equality gate (proof/lib/contract_eq.py) on the QCP inputs, with mutation self-test; symlinks removed (RVV_PTR_LOWER_REPO)",
+      "proof/lib/rvv_difftest.py: a qemu run killed by a signal (qemu-riscv64 7.2 sporadic SIGSEGV) is repeated, at most 3 attempts, and recorded in the summary",
+      "rule tool v1.10.0 -> v1.14.0 (vendored, sha256 pinned); lowered output differs from v1.10.0 only in the version string"
+    ]
+  }
+}

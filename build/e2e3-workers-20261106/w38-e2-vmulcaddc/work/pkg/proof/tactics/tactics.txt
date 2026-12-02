@@ -1,0 +1,687 @@
+@@ default
+  vpre; vdedup; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128); VSOLVE.
+@@ doz_.*
+  pre_process; try unfold UndefStructPredvfloat32m1_t, UndefStructPred__m128; cbn [sizeof_front_end_type sizeof_front_end_type_of_ptr_size] in *; csimpl; entailer!; try lia.
+@@ K_entail_wit_2
+  vpre; vdedup.
+  Exists Lm.
+  VSOLVE.
+@@ K_entail_wit_3_1
+  vpre; vdedup; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  (try clear dependent Lm_2).
+  (try clear dependent o0_2).
+  (try clear dependent rows_2).
+  (try clear dependent i1).
+  (try clear dependent o1).
+  (try clear dependent i0_2).
+  (try clear dependent input_increment_2).
+  (try clear dependent output_increment_2).
+  pose proof (vdivs_two ((o0 - output_pre) ÷ sizeof ( FLOAT )) osf ltac:(lia) ltac:(VPREM) ltac:(assumption)) as Hv.
+  pose proof (vdivs_exact ((o0 - output_pre) ÷ sizeof ( FLOAT )) (2 * osf) ltac:(lia) ltac:(VPREM) ltac:(assumption)) as Hx.
+  set (Q := vdivs ((o0 - output_pre) ÷ sizeof ( FLOAT )) (2 * osf)) in *.
+  pose proof (vm_alias_cases rows) as Hc; destruct Hc as [[Hc1 Hc2]|[Hc1 Hc2]]; [ | lia ].
+  Exists Lm_3; Exists (vm_alias rows); Exists 0; Exists Q.
+  rewrite Hc2.
+  rewrite Hv in *.
+  vpd; vpdh.
+  all: VSOLVE3.
+@@ K_entail_wit_3_2
+  vpre; vdedup; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  (try clear dependent Lm_2).
+  (try clear dependent o0_2).
+  (try clear dependent rows_2).
+  (try clear dependent i1).
+  (try clear dependent o1).
+  (try clear dependent i0_2).
+  (try clear dependent input_increment_2).
+  (try clear dependent output_increment_2).
+  pose proof (vdivs_two ((o0 - output_pre) ÷ sizeof ( FLOAT )) osf ltac:(lia) ltac:(VPREM) ltac:(assumption)) as Hv.
+  pose proof (vdivs_exact ((o0 - output_pre) ÷ sizeof ( FLOAT )) (2 * osf) ltac:(lia) ltac:(VPREM) ltac:(assumption)) as Hx.
+  set (Q := vdivs ((o0 - output_pre) ÷ sizeof ( FLOAT )) (2 * osf)) in *.
+  pose proof (vm_alias_cases rows) as Hc; destruct Hc as [[Hc1 Hc2]|[Hc1 Hc2]]; [ lia | ].
+  Exists Lm_3; Exists (vm_alias rows); Exists 0; Exists Q.
+  rewrite Hc2.
+  rewrite Hv in *.
+  vpd; vpdh.
+  all: VSOLVE3.
+@@ K_entail_wit_4
+  vpre; vdedup.
+  Exists Lm; Exists a; Exists jd; Exists p.
+  VSOLVE.
+@@ K_entail_wit_5
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Ex0 : (i0 - input_pre) ÷ 4 = 2 * p_3 * isf + jd_3) by VPREM.
+  assert (Ex1 : (i1 - input_pre) ÷ 4 = (2 * p_3 + (1 - a_3)) * isf + jd_3) by VPREM.
+  assert (Ew : (w - weights_pre) ÷ 4 = 2 * jd_3) by VPREM.
+  assert (Eb : (w + 4 * sizeof ( FLOAT ) - weights_pre) ÷ 4 = 2 * jd_3 + 4) by VPREM.
+  rewrite Ex0, Ex1, Ew, Eb.
+  rewrite (vm_vec_comp X W lo hi isf (2 * p_3) jd_3 retval (2 * p_3 * isf + jd_3) ((rows_pre - 1) * isf + 4 * nt) (2 * jd_3) (8 * nt) (2 * jd_3 + 4) _ _ _ _ _ _ ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)).
+  rewrite (vm_vec_comp X W lo hi isf (2 * p_3 + (1 - a_3)) jd_3 retval ((2 * p_3 + (1 - a_3)) * isf + jd_3) ((rows_pre - 1) * isf + 4 * nt) (2 * jd_3) (8 * nt) (2 * jd_3 + 4) _ _ _ _ _ _ ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)).
+  Exists T_12; Exists T_11; Exists a_3; Exists jd_3; Exists p_3.
+  assert (Hs : Lm_2 = vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_3 jd_3 jd_3) by (unfold vm_st in *; assumption).
+  subst Lm_2. subst o0.
+  sep_apply (window_split output_pre ((rows_pre - 1) * osf + cf) (2 * p_3 * osf + jd_3) retval (vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_3 jd_3 jd_3) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)).
+  unfold msub.
+  VSOLVE3.
+@@ K_entail_wit_6
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  subst vl.
+  assert (E1 : o1 = output_pre + (2 * p_2 * osf + jd_2 + (1 - a_2) * osf) * sizeof ( FLOAT )) by (vz; lia).
+  Exists T1_2; Exists a_2; Exists jd_2; Exists p_2.
+  pose proof (step_s0 X W lo hi cf isf osf rows_pre p_2 jd_2 4 a_2 T0 output_pre o0 o1
+    ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Hao ltac:(assumption) E1) as S.
+  sep_apply S.
+  VSOLVE.
+@@ K_entail_wit_7
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  subst vl.
+  Exists (vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_2 (jd_2 + 4) (jd_2 + 4)); Exists a_2; Exists jd_2; Exists p_2.
+  pose proof (step_s1 X W lo hi cf isf osf rows_pre p_2 jd_2 4 a_2 T1 output_pre o1
+    ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Ha1 Hao ltac:(assumption)) as S.
+  sep_apply S.
+  VSOLVE.
+@@ K_entail_wit_8
+  vpre; vdedup.
+  Exists Lm_3; Exists a_3; Exists (jd_3 + 4); Exists p_3; Exists (vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_3 0 0);
+  Exists output_increment_2; Exists input_increment_2;
+  Exists (output_pre + (2 * p_3 * osf + (1 - a_3) * osf) * sizeof ( FLOAT )); Exists (input_pre + (2 * p_3 * isf + (1 - a_3) * isf) * sizeof ( FLOAT ));
+  Exists (output_pre + (2 * p_3 * osf) * sizeof ( FLOAT )); Exists (input_pre + (2 * p_3 * isf) * sizeof ( FLOAT ));
+  Exists weights_pre; Exists a_3; Exists channels_pre; Exists 0; Exists rows_2; Exists p_3.
+  VSOLVE.
+@@ K_entail_wit_9
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Ex0 : (i0 - input_pre) ÷ 4 = 2 * p_3 * isf + jd_3) by VPREM.
+  assert (Ex1 : (i1 - input_pre) ÷ 4 = (2 * p_3 + (1 - a_3)) * isf + jd_3) by VPREM.
+  assert (Ew : (w - weights_pre) ÷ 4 = 2 * jd_3) by VPREM.
+  assert (Eb : (w + 4 * sizeof ( FLOAT ) - weights_pre) ÷ 4 = 2 * jd_3 + 4) by VPREM.
+  rewrite Ex0, Ex1, Ew, Eb.
+  rewrite (vm_vec_comp X W lo hi isf (2 * p_3) jd_3 retval (2 * p_3 * isf + jd_3) ((rows_pre - 1) * isf + 4 * nt) (2 * jd_3) (8 * nt) (2 * jd_3 + 4) _ _ _ _ _ _ ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)).
+  rewrite (vm_vec_comp X W lo hi isf (2 * p_3 + (1 - a_3)) jd_3 retval ((2 * p_3 + (1 - a_3)) * isf + jd_3) ((rows_pre - 1) * isf + 4 * nt) (2 * jd_3) (8 * nt) (2 * jd_3 + 4) _ _ _ _ _ _ ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)).
+  Exists T_12; Exists T_11; Exists a_3; Exists jd_3; Exists p_3.
+  assert (Hs : Lm_2 = vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_3 jd_3 jd_3) by (unfold vm_st in *; assumption).
+  subst Lm_2. subst o0.
+  sep_apply (window_split output_pre ((rows_pre - 1) * osf + cf) (2 * p_3 * osf + jd_3) retval (vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_3 jd_3 jd_3) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)).
+  unfold msub.
+  assert (Ui0 : unsigned_last_nbits i0 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0c : unsigned_last_nbits (i0 + c) 64 = i0 + c) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits i1 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1c : unsigned_last_nbits (i1 + c) 64 = i1 + c) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Ui0, Ui0c, Ui1, Ui1c.
+  VSOLVE3.
+@@ K_entail_wit_10
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (E1 : o1 = output_pre + (2 * p_2 * osf + jd_2 + (1 - a_2) * osf) * sizeof ( FLOAT )) by (vz; lia).
+  Exists T1_2; Exists a_2; Exists jd_2; Exists p_2.
+  pose proof (step_s0 X W lo hi cf isf osf rows_pre p_2 jd_2 vl a_2 T0 output_pre o0 o1
+    ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Hao ltac:(assumption) E1) as S.
+  sep_apply S.
+  assert (Uo0 : unsigned_last_nbits o0 64 = o0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo0c : unsigned_last_nbits (o0 + c) 64 = o0 + c) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Uo0, Uo0c.
+  VSOLVE1.
+@@ K_entail_wit_11_1
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Hpd : vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p (jd + vl) (jd + vl) = vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0)
+    by (unfold vm_mem2; replace (jd + vl) with cf by lia; apply g_mem_pair_done; lia).
+  pose proof (step_s1 X W lo hi cf isf osf rows_pre p jd vl a T1 output_pre o1
+    ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Ha1 Hao ltac:(assumption)) as S.
+  rewrite Hpd in S.
+  Exists (vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0).
+  sep_apply S.
+  assert (Uo0 : unsigned_last_nbits (o0) 64 = o0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo0i : unsigned_last_nbits (o0 + output_increment) 64 = o0 + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits (i1) 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1i : unsigned_last_nbits (i1 + input_increment) 64 = i1 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1 : unsigned_last_nbits (o1) 64 = o1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1c : unsigned_last_nbits (o1 + c) 64 = o1 + c) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1ci : unsigned_last_nbits (o1 + c + output_increment) 64 = o1 + c + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0 : unsigned_last_nbits (i0) 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0i : unsigned_last_nbits (i0 + input_increment) 64 = i0 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Uo0, Uo0i, Ui1, Ui1i, Uo1, Uo1c, Uo1ci, Ui0, Ui0i.
+  assert (Ex : (o0 + output_increment - output_pre) ÷ sizeof ( FLOAT ) = (p + 1) * (2 * osf)) by VPREM.
+  rewrite Ex.
+  rewrite (vdivs_eq _ (2 * osf) (p + 1) ltac:(lia)); [ | lia ].
+  rewrite (vdivs_eq _ osf (2 * p + 2) ltac:(lia)); [ | lia ].
+  VSOLVE3.
+@@ K_entail_wit_11_2
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Hpd : vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p (jd + vl) (jd + vl) = vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0)
+    by (unfold vm_mem2; replace (jd + vl) with cf by lia; apply g_mem_pair_done; lia).
+  pose proof (step_s1 X W lo hi cf isf osf rows_pre p jd vl a T1 output_pre o1
+    ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Ha1 Hao ltac:(assumption)) as S.
+  rewrite Hpd in S.
+  Exists (vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0).
+  sep_apply S.
+  assert (Uo0 : unsigned_last_nbits (o0) 64 = o0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo0i : unsigned_last_nbits (o0 + output_increment) 64 = o0 + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits (i1) 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1i : unsigned_last_nbits (i1 + input_increment) 64 = i1 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1 : unsigned_last_nbits (o1) 64 = o1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1c : unsigned_last_nbits (o1 + c) 64 = o1 + c) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1ci : unsigned_last_nbits (o1 + c + output_increment) 64 = o1 + c + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0 : unsigned_last_nbits (i0) 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0i : unsigned_last_nbits (i0 + input_increment) 64 = i0 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Uo0, Uo0i, Ui1, Ui1i, Uo1, Uo1c, Uo1ci, Ui0, Ui0i.
+  assert (Ex : (o0 + output_increment - output_pre) ÷ sizeof ( FLOAT ) = (p + 1) * (2 * osf)) by VPREM.
+  rewrite Ex.
+  rewrite (vdivs_eq _ (2 * osf) (p + 1) ltac:(lia)); [ | lia ].
+  rewrite (vdivs_eq _ osf (2 * p + 2) ltac:(lia)); [ | lia ].
+  VSOLVE3.
+@@ K_entail_wit_11_3
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Hs : Lm_3 = vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_2 jd_2 jd_2) by (unfold vm_st in *; assumption).
+  assert (Hjd : jd_2 = cf) by VPREM.
+  assert (Hpd : vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_2 jd_2 jd_2 = vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) (p_2 + 1) 0 0)
+    by (rewrite Hjd; unfold vm_mem2; apply g_mem_pair_done; lia).
+  Exists (vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) (p_2 + 1) 0 0).
+  rewrite Hs. rewrite Hpd.
+  assert (Uo0 : unsigned_last_nbits (o0) 64 = o0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo0i : unsigned_last_nbits (o0 + output_increment) 64 = o0 + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits (i1) 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1i : unsigned_last_nbits (i1 + input_increment) 64 = i1 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1 : unsigned_last_nbits (o1) 64 = o1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1i : unsigned_last_nbits (o1 + output_increment) 64 = o1 + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0 : unsigned_last_nbits (i0) 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0i : unsigned_last_nbits (i0 + input_increment) 64 = i0 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Uo0, Uo0i, Ui1, Ui1i, Uo1, Uo1i, Ui0, Ui0i.
+  assert (Ex : (o0 + output_increment - output_pre) ÷ sizeof ( FLOAT ) = (p_2 + 1) * (2 * osf)) by VPREM.
+  rewrite Ex.
+  rewrite (vdivs_eq _ (2 * osf) (p_2 + 1) ltac:(lia)); [ | lia ].
+  rewrite (vdivs_eq _ osf (2 * p_2 + 2) ltac:(lia)); [ | lia ].
+  VSOLVE3.
+@@ K_entail_wit_11_4
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Hs : Lm_3 = vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_2 jd_2 jd_2) by (unfold vm_st in *; assumption).
+  assert (Hjd : jd_2 = cf) by VPREM.
+  assert (Hpd : vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_2 jd_2 jd_2 = vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) (p_2 + 1) 0 0)
+    by (rewrite Hjd; unfold vm_mem2; apply g_mem_pair_done; lia).
+  Exists (vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) (p_2 + 1) 0 0).
+  rewrite Hs. rewrite Hpd.
+  assert (Uo0 : unsigned_last_nbits (o0) 64 = o0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo0i : unsigned_last_nbits (o0 + output_increment) 64 = o0 + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits (i1) 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1i : unsigned_last_nbits (i1 + input_increment) 64 = i1 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1 : unsigned_last_nbits (o1) 64 = o1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1i : unsigned_last_nbits (o1 + output_increment) 64 = o1 + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0 : unsigned_last_nbits (i0) 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0i : unsigned_last_nbits (i0 + input_increment) 64 = i0 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Uo0, Uo0i, Ui1, Ui1i, Uo1, Uo1i, Ui0, Ui0i.
+  assert (Ex : (o0 + output_increment - output_pre) ÷ sizeof ( FLOAT ) = (p_2 + 1) * (2 * osf)) by VPREM.
+  rewrite Ex.
+  rewrite (vdivs_eq _ (2 * osf) (p_2 + 1) ltac:(lia)); [ | lia ].
+  rewrite (vdivs_eq _ osf (2 * p_2 + 2) ltac:(lia)); [ | lia ].
+  VSOLVE3.
+@@ X_entail_wit_2
+  vpre; vdedup.
+  Exists Lm.
+  VSOLVE3X.
+@@ X_entail_wit_3_1
+  vpre; vdedup; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  (try clear dependent Lm_2).
+  (try clear dependent o0_2).
+  (try clear dependent rows_2).
+  (try clear dependent i1).
+  (try clear dependent o1).
+  (try clear dependent i0_2).
+  (try clear dependent input_increment_2).
+  (try clear dependent output_increment_2).
+  pose proof (vdivs_two ((o0 - output_pre) ÷ sizeof ( FLOAT )) osf ltac:(lia) ltac:(VPREM) ltac:(assumption)) as Hv.
+  pose proof (vdivs_exact ((o0 - output_pre) ÷ sizeof ( FLOAT )) (2 * osf) ltac:(lia) ltac:(VPREM) ltac:(assumption)) as Hx.
+  set (Q := vdivs ((o0 - output_pre) ÷ sizeof ( FLOAT )) (2 * osf)) in *.
+  pose proof (vm_alias_cases rows) as Hc; destruct Hc as [[Hc1 Hc2]|[Hc1 Hc2]]; [ | lia ].
+  Exists Lm_3; Exists (vm_alias rows); Exists 0; Exists Q.
+  rewrite Hc2.
+  rewrite Hv in *.
+  vpd; vpdh.
+  all: VSOLVE3X.
+@@ X_entail_wit_3_2
+  vpre; vdedup; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  (try clear dependent Lm_2).
+  (try clear dependent o0_2).
+  (try clear dependent rows_2).
+  (try clear dependent i1).
+  (try clear dependent o1).
+  (try clear dependent i0_2).
+  (try clear dependent input_increment_2).
+  (try clear dependent output_increment_2).
+  pose proof (vdivs_two ((o0 - output_pre) ÷ sizeof ( FLOAT )) osf ltac:(lia) ltac:(VPREM) ltac:(assumption)) as Hv.
+  pose proof (vdivs_exact ((o0 - output_pre) ÷ sizeof ( FLOAT )) (2 * osf) ltac:(lia) ltac:(VPREM) ltac:(assumption)) as Hx.
+  set (Q := vdivs ((o0 - output_pre) ÷ sizeof ( FLOAT )) (2 * osf)) in *.
+  pose proof (vm_alias_cases rows) as Hc; destruct Hc as [[Hc1 Hc2]|[Hc1 Hc2]]; [ lia | ].
+  Exists Lm_3; Exists (vm_alias rows); Exists 0; Exists Q.
+  rewrite Hc2.
+  rewrite Hv in *.
+  vpd; vpdh.
+  all: VSOLVE3X.
+@@ X_entail_wit_11_1
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Hm : 1 <= cf - jd_2 <= 3) by VPREM.
+  assert (HL4 : Z.land c (1 * 4) <> 0) by assumption.
+  assert (Hge2 : 2 <= cf - jd_2) by lia.
+  pose proof (land4_pos c (cf - jd_2) ltac:(lia) Hm HL4) as Hodd.
+  assert (H3 : cf - jd_2 = 3) by lia.
+  unfold vx_mem2.
+  pose proof (step_g1 (vx_val X W lo hi isf) cf osf rows_pre p_2 jd_2 2 a_2 (x86_store_ps (vx_vec X W lo hi isf (2 * p_2 + (1 - a_2)) jd_2) 2) output_pre o1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Ha1 Hao ltac:(apply x86_store_len; lia) ltac:(intros u Hu; apply x86_store_vx; lia) ltac:(vz; lia)) as S.
+  set (V0w := (x86_mm_movehl_ps (vx_vec X W lo hi isf (2 * p_2) jd_2) (vx_vec X W lo hi isf (2 * p_2) jd_2))) in *.
+  set (V1w := (x86_mm_movehl_ps (vx_vec X W lo hi isf (2 * p_2 + (1 - a_2)) jd_2) (vx_vec X W lo hi isf (2 * p_2 + (1 - a_2)) jd_2))) in *.
+  Exists V0w; Exists V1w; Exists a_2; Exists jd_2; Exists p_2.
+  unfold V0w, V1w in *.
+  sep_apply S.
+  sep_apply (window_split output_pre ((rows_pre - 1) * osf + cf) (2 * p_2 * osf + (jd_2 + 2)) 1 (g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) p_2 (jd_2 + 2) (jd_2 + 2)) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)).
+  replace (jd_2 + 2) with (cf - 1) by lia.
+  replace (2 * p_2 * osf + cf - 1) with (2 * p_2 * osf + (cf - 1)) by lia.
+  replace (cf - 1 - jd_2) with 2 by lia.
+  assert (E2 : o0 + 2 * sizeof ( FLOAT ) = output_pre + (2 * p_2 * osf + (cf - 1)) * sizeof ( FLOAT )) by (vz; lia).
+  rewrite E2.
+  unfold msub.
+  VSOLVE3X.
+@@ X_entail_wit_11_2
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  Left.
+  assert (Hm : 1 <= cf - jd_3 <= 3) by VPREM.
+  assert (HL : Z.land c (2 * 4) = 0) by assumption.
+  pose proof (land8_neg c (cf - jd_3) ltac:(lia) Hm HL) as Hone.
+  assert (Nlo : X86Base.isnan32 (bits_of_fp32 lo) = false) by (rewrite isnan_x86_rv by (apply bits32_range); assumption).
+  assert (Ex0 : (i0 - input_pre) ÷ sizeof ( FLOAT ) = 2 * p_3 * isf + jd_3) by VPREM.
+  assert (Ex1 : (i1 - input_pre) ÷ sizeof ( FLOAT ) = (2 * p_3 + (1 - a_3)) * isf + jd_3) by VPREM.
+  assert (Ew : (w - weights_pre) ÷ sizeof ( FLOAT ) = 2 * jd_3) by VPREM.
+  rewrite Ex0, Ex1, Ew in *.
+  pose proof (vx_vec_comp X W lo hi isf (2 * p_3) jd_3 (2 * p_3 * isf + jd_3) (2 * jd_3) (2 * jd_3 + 4) R R_3 ltac:(assumption) ltac:(assumption) Nlo ltac:(VPREM) ltac:(VPREM) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)) as E0.
+  pose proof (vx_vec_comp X W lo hi isf (2 * p_3 + (1 - a_3)) jd_3 ((2 * p_3 + (1 - a_3)) * isf + jd_3) (2 * jd_3) (2 * jd_3 + 4) R_2 R_4 ltac:(assumption) ltac:(assumption) Nlo ltac:(VPREM) ltac:(VPREM) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)) as E1.
+  rewrite E0, E1.
+  set (V0w := vx_vec X W lo hi isf (2 * p_3) jd_3) in *.
+  set (V1w := vx_vec X W lo hi isf (2 * p_3 + (1 - a_3)) jd_3) in *.
+  Exists V0w; Exists V1w; Exists a_3; Exists jd_3; Exists p_3.
+  unfold V0w, V1w in *.
+  replace (2 * p_3 * osf + cf - 1) with (2 * p_3 * osf + jd_3) by lia.
+  replace (cf - 1 - jd_3) with 0 by lia.
+  replace (cf - 1) with jd_3 by lia.
+  assert (Hs : Lm_2 = vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_3 jd_3 jd_3) by (unfold vx_st in *; assumption).
+  subst Lm_2. subst o0.
+  sep_apply (window_split output_pre ((rows_pre - 1) * osf + cf) (2 * p_3 * osf + jd_3) 1 (vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_3 jd_3 jd_3) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)).
+  unfold msub.
+  assert (Ui0 : unsigned_last_nbits i0 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0c : unsigned_last_nbits (i0 + c) 64 = i0 + c) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits i1 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1c : unsigned_last_nbits (i1 + c) 64 = i1 + c) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Ui0, Ui0c, Ui1, Ui1c.
+  VSOLVE3X.
+@@ X_entail_wit_12_1
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (HV : Znth 0 V0 0 = Znth (cf - 1 - jd_2) (vx_vec X W lo hi isf (2 * p_2) jd_2) 0) by assumption.
+  unfold vx_mem2.
+  assert (E1 : o1 = output_pre + (2 * p_2 * osf + (cf - 1) + (1 - a_2) * osf) * sizeof ( FLOAT )) by (vz; lia).
+  assert (E0 : o0 = output_pre + (2 * p_2 * osf + (cf - 1)) * sizeof ( FLOAT )) by (vz; lia).
+  pose proof (step_g0 (vx_val X W lo hi isf) cf osf rows_pre p_2 (cf - 1) 1 a_2 (x86_store_ps V0 1) output_pre o0 o1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Hao ltac:(apply x86_store_len; lia) ltac:(intros u Hu; assert (Hu0 : u = 0) by lia; subst u; replace (cf - 1 + 0) with (jd_2 + (cf - 1 - jd_2)) by lia; apply store1_ghost; [lia | assumption]) E0 E1) as S.
+  replace (cf - 1 + 1) with cf in S by lia.
+  Exists V1_2; Exists a_2; Exists jd_2; Exists p_2.
+  replace (2 * p_2 * osf + cf - 1) with (2 * p_2 * osf + (cf - 1)) by lia.
+  sep_apply S.
+  unfold msub.
+  VSOLVE3X.
+@@ X_entail_wit_12_2
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (HV : Znth 0 V0 0 = Znth (cf - 1 - jd_2) (vx_vec X W lo hi isf (2 * p_2) jd_2) 0) by assumption.
+  unfold vx_mem2.
+  assert (E1 : o1 = output_pre + (2 * p_2 * osf + (cf - 1) + (1 - a_2) * osf) * sizeof ( FLOAT )) by (vz; lia).
+  assert (E0 : o0 = output_pre + (2 * p_2 * osf + (cf - 1)) * sizeof ( FLOAT )) by (vz; lia).
+  pose proof (step_g0 (vx_val X W lo hi isf) cf osf rows_pre p_2 (cf - 1) 1 a_2 (x86_store_ps V0 1) output_pre o0 o1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Hao ltac:(apply x86_store_len; lia) ltac:(intros u Hu; assert (Hu0 : u = 0) by lia; subst u; replace (cf - 1 + 0) with (jd_2 + (cf - 1 - jd_2)) by lia; apply store1_ghost; [lia | assumption]) E0 E1) as S.
+  replace (cf - 1 + 1) with cf in S by lia.
+  Exists V1_2; Exists a_2; Exists jd_2; Exists p_2.
+  replace (2 * p_2 * osf + cf - 1) with (2 * p_2 * osf + (cf - 1)) by lia.
+  sep_apply S.
+  unfold msub.
+  VSOLVE3X.
+@@ X_entail_wit_4
+  vpre; vdedup.
+  Exists Lm; Exists a; Exists jd; Exists p.
+  VSOLVE3X.
+@@ X_entail_wit_5
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Nlo : X86Base.isnan32 (bits_of_fp32 lo) = false) by (rewrite isnan_x86_rv by (apply bits32_range); assumption).
+  assert (Ex0 : (i0 - input_pre) ÷ sizeof ( FLOAT ) = 2 * p_3 * isf + jd_3) by VPREM.
+  assert (Ex1 : (i1 - input_pre) ÷ sizeof ( FLOAT ) = (2 * p_3 + (1 - a_3)) * isf + jd_3) by VPREM.
+  assert (Ew : (w - weights_pre) ÷ sizeof ( FLOAT ) = 2 * jd_3) by VPREM.
+  rewrite Ex0, Ex1, Ew in *.
+  pose proof (vx_vec_comp X W lo hi isf (2 * p_3) jd_3 (2 * p_3 * isf + jd_3) (2 * jd_3) (2 * jd_3 + 4) R R_3 ltac:(assumption) ltac:(assumption) Nlo ltac:(VPREM) ltac:(VPREM) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)) as E0.
+  pose proof (vx_vec_comp X W lo hi isf (2 * p_3 + (1 - a_3)) jd_3 ((2 * p_3 + (1 - a_3)) * isf + jd_3) (2 * jd_3) (2 * jd_3 + 4) R_2 R_4 ltac:(assumption) ltac:(assumption) Nlo ltac:(VPREM) ltac:(VPREM) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)) as E1.
+  rewrite E0, E1.
+  Exists a_3; Exists jd_3; Exists p_3.
+  assert (Hs : Lm_2 = vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_3 jd_3 jd_3) by (unfold vx_st in *; assumption).
+  subst Lm_2. subst o0.
+  sep_apply (window_split output_pre ((rows_pre - 1) * osf + cf) (2 * p_3 * osf + jd_3) 4 (vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_3 jd_3 jd_3) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)).
+  unfold msub.
+  VSOLVE3X.
+@@ X_entail_wit_6
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (E1 : o1 = output_pre + (2 * p_2 * osf + jd_2 + (1 - a_2) * osf) * sizeof ( FLOAT )) by (vz; lia).
+  unfold vx_mem2.
+  pose proof (step_g0 (vx_val X W lo hi isf) cf osf rows_pre p_2 jd_2 4 a_2 (x86_store_ps (vx_vec X W lo hi isf (2 * p_2) jd_2) 4) output_pre o0 o1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Hao ltac:(apply x86_store_len; lia) ltac:(intros u Hu; apply x86_store_vx; lia) ltac:(assumption) E1) as S.
+  Exists a_2; Exists jd_2; Exists p_2.
+  sep_apply S.
+  VSOLVE3X.
+@@ X_entail_wit_7
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  unfold vx_mem2.
+  pose proof (step_g1 (vx_val X W lo hi isf) cf osf rows_pre p_2 jd_2 4 a_2 (x86_store_ps (vx_vec X W lo hi isf (2 * p_2 + (1 - a_2)) jd_2) 4) output_pre o1
+    ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Ha1 Hao ltac:(apply x86_store_len; lia) ltac:(intros u Hu; apply x86_store_vx; lia) ltac:(assumption)) as S.
+  Exists (g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) p_2 (jd_2 + 4) (jd_2 + 4)); Exists a_2; Exists jd_2; Exists p_2.
+  sep_apply S.
+  VSOLVE3X.
+@@ X_entail_wit_8
+  vpre; vdedup.
+  Exists Lm_3; Exists a_3; Exists (jd_3 + 4); Exists p_3; Exists (vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_3 0 0);
+  Exists output_increment_2; Exists input_increment_2;
+  Exists (output_pre + (2 * p_3 * osf + (1 - a_3) * osf) * sizeof ( FLOAT )); Exists (input_pre + (2 * p_3 * isf + (1 - a_3) * isf) * sizeof ( FLOAT ));
+  Exists (output_pre + (2 * p_3 * osf) * sizeof ( FLOAT )); Exists (input_pre + (2 * p_3 * isf) * sizeof ( FLOAT ));
+  Exists weights_pre; Exists a_3; Exists channels_pre; Exists 0; Exists rows_2; Exists p_3.
+  VSOLVE3X.
+@@ X_entail_wit_9
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Hm : 1 <= cf - jd_3 <= 3) by VPREM.
+  assert (HL : Z.land c (2 * 4) <> 0) by assumption.
+  pose proof (land8_pos c (cf - jd_3) ltac:(lia) Hm HL) as Hge2.
+  assert (Nlo : X86Base.isnan32 (bits_of_fp32 lo) = false) by (rewrite isnan_x86_rv by (apply bits32_range); assumption).
+  assert (Ex0 : (i0 - input_pre) ÷ sizeof ( FLOAT ) = 2 * p_3 * isf + jd_3) by VPREM.
+  assert (Ex1 : (i1 - input_pre) ÷ sizeof ( FLOAT ) = (2 * p_3 + (1 - a_3)) * isf + jd_3) by VPREM.
+  assert (Ew : (w - weights_pre) ÷ sizeof ( FLOAT ) = 2 * jd_3) by VPREM.
+  rewrite Ex0, Ex1, Ew in *.
+  pose proof (vx_vec_comp X W lo hi isf (2 * p_3) jd_3 (2 * p_3 * isf + jd_3) (2 * jd_3) (2 * jd_3 + 4) R R_3 ltac:(assumption) ltac:(assumption) Nlo ltac:(VPREM) ltac:(VPREM) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)) as E0.
+  pose proof (vx_vec_comp X W lo hi isf (2 * p_3 + (1 - a_3)) jd_3 ((2 * p_3 + (1 - a_3)) * isf + jd_3) (2 * jd_3) (2 * jd_3 + 4) R_2 R_4 ltac:(assumption) ltac:(assumption) Nlo ltac:(VPREM) ltac:(VPREM) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)) as E1.
+  rewrite E0, E1.
+  Exists a_3; Exists jd_3; Exists p_3.
+  assert (Hs : Lm_2 = vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_3 jd_3 jd_3) by (unfold vx_st in *; assumption).
+  subst Lm_2. subst o0.
+  sep_apply (window_split output_pre ((rows_pre - 1) * osf + cf) (2 * p_3 * osf + jd_3) 2 (vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_3 jd_3 jd_3) ltac:(VPREM) ltac:(VPREM) ltac:(VPREM)).
+  unfold msub.
+  assert (Ui0 : unsigned_last_nbits i0 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0c : unsigned_last_nbits (i0 + c) 64 = i0 + c) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits i1 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1c : unsigned_last_nbits (i1 + c) 64 = i1 + c) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Ui0, Ui0c, Ui1, Ui1c.
+  VSOLVE3X.
+@@ X_entail_wit_10
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (E1 : o1 = output_pre + (2 * p_2 * osf + jd_2 + (1 - a_2) * osf) * sizeof ( FLOAT )) by (vz; lia).
+  unfold vx_mem2.
+  pose proof (step_g0 (vx_val X W lo hi isf) cf osf rows_pre p_2 jd_2 2 a_2 (x86_store_ps (vx_vec X W lo hi isf (2 * p_2) jd_2) 2) output_pre o0 o1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Hao ltac:(apply x86_store_len; lia) ltac:(intros u Hu; apply x86_store_vx; lia) ltac:(assumption) E1) as S.
+  Exists a_2; Exists jd_2; Exists p_2.
+  sep_apply S.
+  VSOLVE3X.
+@@ X_entail_wit_13_1
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  unfold vx_mem2.
+  replace (2 * p * osf + cf - 1) with (2 * p * osf + (cf - 1)) by lia.
+  pose proof (step_g1 (vx_val X W lo hi isf) cf osf rows_pre p (cf - 1) 1 a (x86_store_ps V1 1) output_pre o1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Ha1 Hao ltac:(apply x86_store_len; lia) ltac:(intros u Hu; assert (Hu0 : u = 0) by lia; subst u; replace (cf - 1 + 0) with (jd + (cf - 1 - jd)) by lia; apply store1_ghost; [lia | assumption]) ltac:(vz; lia)) as S.
+  replace (cf - 1 + 1) with cf in S by lia.
+  assert (Hpd : g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) p cf cf = g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0) by (replace cf with cf by lia; apply g_mem_pair_done; lia).
+  Exists (g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0).
+  sep_apply S.
+  rewrite Hpd.
+  assert (Uo0 : unsigned_last_nbits (o0 + 1 * sizeof ( FLOAT )) 64 = o0 + 1 * sizeof ( FLOAT )) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo0i : unsigned_last_nbits (o0 + 1 * sizeof ( FLOAT ) + output_increment) 64 = o0 + 1 * sizeof ( FLOAT ) + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits (i1) 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1i : unsigned_last_nbits (i1 + input_increment) 64 = i1 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1 : unsigned_last_nbits (o1 + 1 * sizeof ( FLOAT )) 64 = o1 + 1 * sizeof ( FLOAT )) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1i : unsigned_last_nbits (o1 + 1 * sizeof ( FLOAT ) + output_increment) 64 = o1 + 1 * sizeof ( FLOAT ) + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0 : unsigned_last_nbits (i0) 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0i : unsigned_last_nbits (i0 + input_increment) 64 = i0 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Uo0, Uo0i, Ui1, Ui1i, Uo1, Uo1i, Ui0, Ui0i.
+  assert (Ex : (o0 + 1 * sizeof ( FLOAT ) + output_increment - output_pre) ÷ sizeof ( FLOAT ) = (p + 1) * (2 * osf)) by VPREM.
+  rewrite Ex.
+  rewrite (vdivs_eq _ (2 * osf) (p + 1) ltac:(lia)); [ | lia ].
+  rewrite (vdivs_eq _ osf (2 * p + 2) ltac:(lia)); [ | lia ].
+  VSOLVE3X.
+@@ X_entail_wit_13_2
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  unfold vx_mem2.
+  replace (2 * p * osf + cf - 1) with (2 * p * osf + (cf - 1)) by lia.
+  pose proof (step_g1 (vx_val X W lo hi isf) cf osf rows_pre p (cf - 1) 1 a (x86_store_ps V1 1) output_pre o1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Ha1 Hao ltac:(apply x86_store_len; lia) ltac:(intros u Hu; assert (Hu0 : u = 0) by lia; subst u; replace (cf - 1 + 0) with (jd + (cf - 1 - jd)) by lia; apply store1_ghost; [lia | assumption]) ltac:(vz; lia)) as S.
+  replace (cf - 1 + 1) with cf in S by lia.
+  assert (Hpd : g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) p cf cf = g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0) by (replace cf with cf by lia; apply g_mem_pair_done; lia).
+  Exists (g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0).
+  sep_apply S.
+  rewrite Hpd.
+  assert (Uo0 : unsigned_last_nbits (o0 + 1 * sizeof ( FLOAT )) 64 = o0 + 1 * sizeof ( FLOAT )) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo0i : unsigned_last_nbits (o0 + 1 * sizeof ( FLOAT ) + output_increment) 64 = o0 + 1 * sizeof ( FLOAT ) + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits (i1) 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1i : unsigned_last_nbits (i1 + input_increment) 64 = i1 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1 : unsigned_last_nbits (o1 + 1 * sizeof ( FLOAT )) 64 = o1 + 1 * sizeof ( FLOAT )) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1i : unsigned_last_nbits (o1 + 1 * sizeof ( FLOAT ) + output_increment) 64 = o1 + 1 * sizeof ( FLOAT ) + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0 : unsigned_last_nbits (i0) 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0i : unsigned_last_nbits (i0 + input_increment) 64 = i0 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Uo0, Uo0i, Ui1, Ui1i, Uo1, Uo1i, Ui0, Ui0i.
+  assert (Ex : (o0 + 1 * sizeof ( FLOAT ) + output_increment - output_pre) ÷ sizeof ( FLOAT ) = (p + 1) * (2 * osf)) by VPREM.
+  rewrite Ex.
+  rewrite (vdivs_eq _ (2 * osf) (p + 1) ltac:(lia)); [ | lia ].
+  rewrite (vdivs_eq _ osf (2 * p + 2) ltac:(lia)); [ | lia ].
+  VSOLVE3X.
+@@ X_entail_wit_13_3
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  unfold vx_mem2.
+  replace (2 * p * osf + cf - 1) with (2 * p * osf + (cf - 1)) by lia.
+  pose proof (step_g1 (vx_val X W lo hi isf) cf osf rows_pre p (cf - 1) 1 a (x86_store_ps V1 1) output_pre o1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Ha1 Hao ltac:(apply x86_store_len; lia) ltac:(intros u Hu; assert (Hu0 : u = 0) by lia; subst u; replace (cf - 1 + 0) with (jd + (cf - 1 - jd)) by lia; apply store1_ghost; [lia | assumption]) ltac:(vz; lia)) as S.
+  replace (cf - 1 + 1) with cf in S by lia.
+  assert (Hpd : g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) p cf cf = g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0) by (replace cf with cf by lia; apply g_mem_pair_done; lia).
+  Exists (g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0).
+  sep_apply S.
+  rewrite Hpd.
+  assert (Uo0 : unsigned_last_nbits (o0 + 1 * sizeof ( FLOAT )) 64 = o0 + 1 * sizeof ( FLOAT )) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo0i : unsigned_last_nbits (o0 + 1 * sizeof ( FLOAT ) + output_increment) 64 = o0 + 1 * sizeof ( FLOAT ) + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits (i1) 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1i : unsigned_last_nbits (i1 + input_increment) 64 = i1 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1 : unsigned_last_nbits (o1 + 1 * sizeof ( FLOAT )) 64 = o1 + 1 * sizeof ( FLOAT )) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1i : unsigned_last_nbits (o1 + 1 * sizeof ( FLOAT ) + output_increment) 64 = o1 + 1 * sizeof ( FLOAT ) + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0 : unsigned_last_nbits (i0) 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0i : unsigned_last_nbits (i0 + input_increment) 64 = i0 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Uo0, Uo0i, Ui1, Ui1i, Uo1, Uo1i, Ui0, Ui0i.
+  assert (Ex : (o0 + 1 * sizeof ( FLOAT ) + output_increment - output_pre) ÷ sizeof ( FLOAT ) = (p + 1) * (2 * osf)) by VPREM.
+  rewrite Ex.
+  rewrite (vdivs_eq _ (2 * osf) (p + 1) ltac:(lia)); [ | lia ].
+  rewrite (vdivs_eq _ osf (2 * p + 2) ltac:(lia)); [ | lia ].
+  VSOLVE3X.
+@@ X_entail_wit_13_4
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  unfold vx_mem2.
+  replace (2 * p * osf + cf - 1) with (2 * p * osf + (cf - 1)) by lia.
+  pose proof (step_g1 (vx_val X W lo hi isf) cf osf rows_pre p (cf - 1) 1 a (x86_store_ps V1 1) output_pre o1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Ha1 Hao ltac:(apply x86_store_len; lia) ltac:(intros u Hu; assert (Hu0 : u = 0) by lia; subst u; replace (cf - 1 + 0) with (jd + (cf - 1 - jd)) by lia; apply store1_ghost; [lia | assumption]) ltac:(vz; lia)) as S.
+  replace (cf - 1 + 1) with cf in S by lia.
+  assert (Hpd : g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) p cf cf = g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0) by (replace cf with cf by lia; apply g_mem_pair_done; lia).
+  Exists (g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0).
+  sep_apply S.
+  rewrite Hpd.
+  assert (Uo0 : unsigned_last_nbits (o0 + 1 * sizeof ( FLOAT )) 64 = o0 + 1 * sizeof ( FLOAT )) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo0i : unsigned_last_nbits (o0 + 1 * sizeof ( FLOAT ) + output_increment) 64 = o0 + 1 * sizeof ( FLOAT ) + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits (i1) 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1i : unsigned_last_nbits (i1 + input_increment) 64 = i1 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1 : unsigned_last_nbits (o1 + 1 * sizeof ( FLOAT )) 64 = o1 + 1 * sizeof ( FLOAT )) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1i : unsigned_last_nbits (o1 + 1 * sizeof ( FLOAT ) + output_increment) 64 = o1 + 1 * sizeof ( FLOAT ) + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0 : unsigned_last_nbits (i0) 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0i : unsigned_last_nbits (i0 + input_increment) 64 = i0 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Uo0, Uo0i, Ui1, Ui1i, Uo1, Uo1i, Ui0, Ui0i.
+  assert (Ex : (o0 + 1 * sizeof ( FLOAT ) + output_increment - output_pre) ÷ sizeof ( FLOAT ) = (p + 1) * (2 * osf)) by VPREM.
+  rewrite Ex.
+  rewrite (vdivs_eq _ (2 * osf) (p + 1) ltac:(lia)); [ | lia ].
+  rewrite (vdivs_eq _ osf (2 * p + 2) ltac:(lia)); [ | lia ].
+  VSOLVE3X.
+@@ X_entail_wit_13_5
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Hm : 1 <= cf - jd <= 3) by VPREM.
+  assert (HL4 : Z.land c (1 * 4) = 0) by assumption.
+  pose proof (land4_neg c (cf - jd) ltac:(lia) Hm HL4) as Htwo.
+  unfold vx_mem2.
+  pose proof (step_g1 (vx_val X W lo hi isf) cf osf rows_pre p jd 2 a (x86_store_ps (vx_vec X W lo hi isf (2 * p + (1 - a)) jd) 2) output_pre o1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Ha1 Hao ltac:(apply x86_store_len; lia) ltac:(intros u Hu; apply x86_store_vx; lia) ltac:(vz; lia)) as S.
+  assert (Hpd : g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) p (jd + 2) (jd + 2) = g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0) by (replace (jd + 2) with cf by lia; apply g_mem_pair_done; lia).
+  Exists (g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0).
+  sep_apply S.
+  rewrite Hpd.
+  assert (Uo0 : unsigned_last_nbits (o0 + 2 * sizeof ( FLOAT )) 64 = o0 + 2 * sizeof ( FLOAT )) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo0i : unsigned_last_nbits (o0 + 2 * sizeof ( FLOAT ) + output_increment) 64 = o0 + 2 * sizeof ( FLOAT ) + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits (i1) 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1i : unsigned_last_nbits (i1 + input_increment) 64 = i1 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1 : unsigned_last_nbits (o1 + 2 * sizeof ( FLOAT )) 64 = o1 + 2 * sizeof ( FLOAT )) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1i : unsigned_last_nbits (o1 + 2 * sizeof ( FLOAT ) + output_increment) 64 = o1 + 2 * sizeof ( FLOAT ) + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0 : unsigned_last_nbits (i0) 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0i : unsigned_last_nbits (i0 + input_increment) 64 = i0 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Uo0, Uo0i, Ui1, Ui1i, Uo1, Uo1i, Ui0, Ui0i.
+  assert (Ex : (o0 + 2 * sizeof ( FLOAT ) + output_increment - output_pre) ÷ sizeof ( FLOAT ) = (p + 1) * (2 * osf)) by VPREM.
+  rewrite Ex.
+  rewrite (vdivs_eq _ (2 * osf) (p + 1) ltac:(lia)); [ | lia ].
+  rewrite (vdivs_eq _ osf (2 * p + 2) ltac:(lia)); [ | lia ].
+  VSOLVE3X.
+@@ X_entail_wit_13_6
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Hm : 1 <= cf - jd <= 3) by VPREM.
+  assert (HL4 : Z.land c (1 * 4) = 0) by assumption.
+  pose proof (land4_neg c (cf - jd) ltac:(lia) Hm HL4) as Htwo.
+  unfold vx_mem2.
+  pose proof (step_g1 (vx_val X W lo hi isf) cf osf rows_pre p jd 2 a (x86_store_ps (vx_vec X W lo hi isf (2 * p + (1 - a)) jd) 2) output_pre o1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Ha0 Ha1 Hao ltac:(apply x86_store_len; lia) ltac:(intros u Hu; apply x86_store_vx; lia) ltac:(vz; lia)) as S.
+  assert (Hpd : g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) p (jd + 2) (jd + 2) = g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0) by (replace (jd + 2) with cf by lia; apply g_mem_pair_done; lia).
+  Exists (g_mem (vx_val X W lo hi isf) cf osf ((rows_pre - 1) * osf + cf) (p + 1) 0 0).
+  sep_apply S.
+  rewrite Hpd.
+  assert (Uo0 : unsigned_last_nbits (o0 + 2 * sizeof ( FLOAT )) 64 = o0 + 2 * sizeof ( FLOAT )) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo0i : unsigned_last_nbits (o0 + 2 * sizeof ( FLOAT ) + output_increment) 64 = o0 + 2 * sizeof ( FLOAT ) + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits (i1) 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1i : unsigned_last_nbits (i1 + input_increment) 64 = i1 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1 : unsigned_last_nbits (o1 + 2 * sizeof ( FLOAT )) 64 = o1 + 2 * sizeof ( FLOAT )) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1i : unsigned_last_nbits (o1 + 2 * sizeof ( FLOAT ) + output_increment) 64 = o1 + 2 * sizeof ( FLOAT ) + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0 : unsigned_last_nbits (i0) 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0i : unsigned_last_nbits (i0 + input_increment) 64 = i0 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Uo0, Uo0i, Ui1, Ui1i, Uo1, Uo1i, Ui0, Ui0i.
+  assert (Ex : (o0 + 2 * sizeof ( FLOAT ) + output_increment - output_pre) ÷ sizeof ( FLOAT ) = (p + 1) * (2 * osf)) by VPREM.
+  rewrite Ex.
+  rewrite (vdivs_eq _ (2 * osf) (p + 1) ltac:(lia)); [ | lia ].
+  rewrite (vdivs_eq _ osf (2 * p + 2) ltac:(lia)); [ | lia ].
+  VSOLVE3X.
+@@ X_entail_wit_13_7
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Hm : 1 <= cf - jd_2 <= 3) by VPREM.
+  assert (HL8 : Z.land c (2 * 4) = 0) by assumption.
+  assert (HL4 : Z.land c (1 * 4) = 0) by assumption.
+  pose proof (land8_neg c (cf - jd_2) ltac:(lia) Hm HL8) as M1.
+  pose proof (land4_neg c (cf - jd_2) ltac:(lia) Hm HL4) as M2.
+  exfalso; lia.
+@@ X_entail_wit_13_8
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Hm : 1 <= cf - jd_2 <= 3) by VPREM.
+  assert (HL8 : Z.land c (2 * 4) = 0) by assumption.
+  assert (HL4 : Z.land c (1 * 4) = 0) by assumption.
+  pose proof (land8_neg c (cf - jd_2) ltac:(lia) Hm HL8) as M1.
+  pose proof (land4_neg c (cf - jd_2) ltac:(lia) Hm HL4) as M2.
+  exfalso; lia.
+@@ X_entail_wit_13_9
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Hs : Lm_3 = vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_2 jd_2 jd_2) by (unfold vx_st in *; assumption).
+  assert (Hjd : jd_2 = cf) by VPREM.
+  assert (Hpd : vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_2 jd_2 jd_2 = vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) (p_2 + 1) 0 0)
+    by (rewrite Hjd; unfold vx_mem2; apply g_mem_pair_done; lia).
+  Exists (vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) (p_2 + 1) 0 0).
+  rewrite Hs. rewrite Hpd.
+  assert (Uo0 : unsigned_last_nbits (o0) 64 = o0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo0i : unsigned_last_nbits (o0 + output_increment) 64 = o0 + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits (i1) 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1i : unsigned_last_nbits (i1 + input_increment) 64 = i1 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1 : unsigned_last_nbits (o1) 64 = o1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1i : unsigned_last_nbits (o1 + output_increment) 64 = o1 + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0 : unsigned_last_nbits (i0) 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0i : unsigned_last_nbits (i0 + input_increment) 64 = i0 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Uo0, Uo0i, Ui1, Ui1i, Uo1, Uo1i, Ui0, Ui0i.
+  assert (Ex : (o0 + output_increment - output_pre) ÷ sizeof ( FLOAT ) = (p_2 + 1) * (2 * osf)) by VPREM.
+  rewrite Ex.
+  rewrite (vdivs_eq _ (2 * osf) (p_2 + 1) ltac:(lia)); [ | lia ].
+  rewrite (vdivs_eq _ osf (2 * p_2 + 2) ltac:(lia)); [ | lia ].
+  VSOLVE3X.
+@@ X_entail_wit_13_10
+  vpre; vdedup; valf; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  assert (Hs : Lm_3 = vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_2 jd_2 jd_2) by (unfold vx_st in *; assumption).
+  assert (Hjd : jd_2 = cf) by VPREM.
+  assert (Hpd : vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) p_2 jd_2 jd_2 = vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) (p_2 + 1) 0 0)
+    by (rewrite Hjd; unfold vx_mem2; apply g_mem_pair_done; lia).
+  Exists (vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) (p_2 + 1) 0 0).
+  rewrite Hs. rewrite Hpd.
+  assert (Uo0 : unsigned_last_nbits (o0) 64 = o0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo0i : unsigned_last_nbits (o0 + output_increment) 64 = o0 + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1 : unsigned_last_nbits (i1) 64 = i1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui1i : unsigned_last_nbits (i1 + input_increment) 64 = i1 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1 : unsigned_last_nbits (o1) 64 = o1) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo1i : unsigned_last_nbits (o1 + output_increment) 64 = o1 + output_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0 : unsigned_last_nbits (i0) 64 = i0) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Ui0i : unsigned_last_nbits (i0 + input_increment) 64 = i0 + input_increment) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Uo0, Uo0i, Ui1, Ui1i, Uo1, Uo1i, Ui0, Ui0i.
+  assert (Ex : (o0 + output_increment - output_pre) ÷ sizeof ( FLOAT ) = (p_2 + 1) * (2 * osf)) by VPREM.
+  rewrite Ex.
+  rewrite (vdivs_eq _ (2 * osf) (p_2 + 1) ltac:(lia)); [ | lia ].
+  rewrite (vdivs_eq _ osf (2 * p_2 + 2) ltac:(lia)); [ | lia ].
+  VSOLVE3X.
+@@ equivalent_return_wit_1
+  vpre; vdedup; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  vsplit.
+  all: first [ solve [dump_pre_spatial; apply vx_final_related; assumption] | solve [cancel; vcs; cancel] | solve [vfu; cancel; vcs; cancel]
+             | solve [cancel; vcs; cancel; first [solve [apply derivable1_refl] | solve [entailer!]]] ].
+@@ K_return_wit_1
+  vpre; vdedup; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  pose proof (vdivs_two ((o0 - output_pre) ÷ sizeof ( FLOAT )) osf ltac:(lia) ltac:(VPREM) ltac:(assumption)) as Hv.
+  set (Q := vdivs ((o0 - output_pre) ÷ sizeof ( FLOAT )) (2 * osf)) in *.
+  assert (H1 : rows = 0) by assumption.
+  assert (Hr : rows = vm_doz rows_pre (vdivs ((o0 - output_pre) ÷ sizeof ( FLOAT )) osf)) by assumption.
+  assert (H5 : 2 * (Q - 1) < rows_pre) by assumption.
+  assert (H4 : 1 <= Q) by assumption.
+  assert (HQ : Q = (rows_pre + 1) / 2) by (clear - H1 Hr H5 H4 Hv Q; rewrite Hv in Hr; vpd; vpdh; vD; lia).
+  assert (Hs : Lm = vm_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) Q 0 0) by (unfold vm_st in *; assumption).
+  rewrite HQ in Hs. subst Lm.
+  unfold vm_final, vm_mem.
+  VSOLVE.
+@@ X_return_wit_1
+  vpre; vdedup; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  pose proof (vdivs_two ((o0 - output_pre) ÷ sizeof ( FLOAT )) osf ltac:(lia) ltac:(VPREM) ltac:(assumption)) as Hv.
+  set (Q := vdivs ((o0 - output_pre) ÷ sizeof ( FLOAT )) (2 * osf)) in *.
+  assert (H1 : rows = 0) by assumption.
+  assert (Hr : rows = vm_doz rows_pre (vdivs ((o0 - output_pre) ÷ sizeof ( FLOAT )) osf)) by assumption.
+  assert (H5 : 2 * (Q - 1) < rows_pre) by assumption.
+  assert (H4 : 1 <= Q) by assumption.
+  assert (HQ : Q = (rows_pre + 1) / 2) by (clear - H1 Hr H5 H4 Hv Q; rewrite Hv in Hr; vpd; vpdh; vD; lia).
+  assert (Hs : Lm = vx_mem2 X W lo hi cf isf osf ((rows_pre - 1) * osf + cf) Q 0 0) by (unfold vx_st in *; assumption).
+  rewrite HQ in Hs. subst Lm.
+  unfold vx_final, vx_mem.
+  VSOLVE.
+@@ K_entail_wit_1
+  vpre; vdedup; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  Exists (none_all ((rows_pre - 1) * osf + cf)).
+  unfold none_all.
+  sep_apply (FloatArray.undef_full_to_mixed_full output_pre ((rows_pre - 1) * osf + cf)).
+  assert (Ui : unsigned_last_nbits (input_pre + input_stride_pre) 64 = input_pre + input_stride_pre) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo : unsigned_last_nbits (output_pre + output_stride_pre) 64 = output_pre + output_stride_pre) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Ui, Uo.
+  replace ((output_pre - output_pre) ÷ sizeof ( FLOAT )) with 0 by (rewrite Z.sub_diag; reflexivity).
+  rewrite !vdivs_zero.
+  vpd; vpdh.
+  all: vsplit.
+  all: first [ solve [dump_pre_spatial; vz; vclq; lia] | VSOLVE3 ].
+@@ X_entail_wit_1
+  vpre; vdedup; (try unfold UndefStructPredvfloat32m1_t); (try unfold UndefStructPred__m128).
+  Exists (none_all ((rows_pre - 1) * osf + cf)).
+  unfold none_all.
+  sep_apply (FloatArray.undef_full_to_mixed_full output_pre ((rows_pre - 1) * osf + cf)).
+  assert (Ui : unsigned_last_nbits (input_pre + input_stride_pre) 64 = input_pre + input_stride_pre) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  assert (Uo : unsigned_last_nbits (output_pre + output_stride_pre) 64 = output_pre + output_stride_pre) by (apply unsigned_last_nbits_eq; vu64; split; VPREM).
+  rewrite Ui, Uo.
+  replace ((output_pre - output_pre) ÷ sizeof ( FLOAT )) with 0 by (rewrite Z.sub_diag; reflexivity).
+  rewrite !vdivs_zero.
+  vpd; vpdh.
+  all: vsplit.
+  all: first [ solve [dump_pre_spatial; vz; vclq; lia] | VSOLVE3X ].
+@@ K_entail_wit_12
+  vpre; vdedup.
+  Exists Lm_3; Exists Lm_3; Exists output_increment_2; Exists input_increment_2; Exists i0_2; Exists o1_2; Exists i1_2; Exists rows_2; Exists o0_2.
+  assert (Hq2 : vdivs ((o0_2 - output_pre) ÷ sizeof ( FLOAT )) osf = 2 * vdivs ((o0_2 - output_pre) ÷ sizeof ( FLOAT )) (2 * osf)) by (apply vdivs_two; [lia | lia | assumption]).
+  vpd; vpdh.
+  all: vsplit.
+  all: first [ solve [dump_pre_spatial; vz; vclq; lia] | VSOLVE3 ].
+@@ X_entail_wit_14
+  vpre; vdedup.
+  Exists Lm_3; Exists Lm_3; Exists output_increment_2; Exists input_increment_2; Exists i0_2; Exists o1_2; Exists i1_2; Exists rows_2; Exists o0_2.
+  assert (Hq2 : vdivs ((o0_2 - output_pre) ÷ sizeof ( FLOAT )) osf = 2 * vdivs ((o0_2 - output_pre) ÷ sizeof ( FLOAT )) (2 * osf)) by (apply vdivs_two; [lia | lia | assumption]).
+  vpd; vpdh.
+  all: vsplit.
+  all: first [ solve [dump_pre_spatial; vz; vclq; lia] | VSOLVE3X ].

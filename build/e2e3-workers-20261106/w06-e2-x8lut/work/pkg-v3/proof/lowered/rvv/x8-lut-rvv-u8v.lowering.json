@@ -1,0 +1,89 @@
+{
+ "tool": "rvv_ptr_lower 1.14.0",
+ "input": "x8-lut-rvv-u8v.c",
+ "input_sha256": "d2ccff7d79781034c8cf655c89821dab05a44cee53c1da1d52e9a4154af5f929",
+ "parse_profile": "xnn",
+ "functions": [
+  "xnn_x8_lut_ukernel__rvv_u8v"
+ ],
+ "rejections": [],
+ "rewrites": [
+  {
+   "function": "xnn_x8_lut_ukernel__rvv_u8v",
+   "rule": "R1",
+   "line": 29,
+   "original": "const vuint8m8_t vx = __riscv_vle8_v_u8m8(input, n);",
+   "rewritten": "vuint8m8_t vx;\n    qcp_p_vle8_v_u8m8(&vx, input, n);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8_lut_ukernel__rvv_u8v",
+   "rule": "R1",
+   "line": 31,
+   "original": "const vuint8m8_t vy = __riscv_vluxei8_v_u8m8(table, vx, n);",
+   "rewritten": "vuint8m8_t vy;\n    qcp_p_vluxei8_v_u8m8(&vy, table, &vx, n);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8_lut_ukernel__rvv_u8v",
+   "rule": "R6/R8",
+   "line": 32,
+   "original": "__riscv_vse8_v_u8m8(output, vy, n);",
+   "rewritten": "qcp_p_vse8_v_u8m8(output, &vy, n);"
+  }
+ ],
+ "rule_counts": {
+  "R1": 2,
+  "R6/R8": 1
+ },
+ "ptr_ops": [
+  {
+   "intrinsic": "__riscv_vle8_v_u8m8",
+   "ptr_op": "qcp_p_vle8_v_u8m8",
+   "return_type": "vuint8m8_t",
+   "params": [
+    "const uint8_t *",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    false
+   ],
+   "out_param": "vuint8m8_t"
+  },
+  {
+   "intrinsic": "__riscv_vluxei8_v_u8m8",
+   "ptr_op": "qcp_p_vluxei8_v_u8m8",
+   "return_type": "vuint8m8_t",
+   "params": [
+    "const uint8_t *",
+    "vuint8m8_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    true,
+    false
+   ],
+   "out_param": "vuint8m8_t"
+  },
+  {
+   "intrinsic": "__riscv_vse8_v_u8m8",
+   "ptr_op": "qcp_p_vse8_v_u8m8",
+   "return_type": "void",
+   "params": [
+    "uint8_t *",
+    "vuint8m8_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    true,
+    false
+   ],
+   "out_param": null
+  }
+ ],
+ "copy_types": [],
+ "output_sha256": "db48eabc3e378bc0775e3e97e4c946b1f7bd7668c38c6414996f85db4ae03472"
+}

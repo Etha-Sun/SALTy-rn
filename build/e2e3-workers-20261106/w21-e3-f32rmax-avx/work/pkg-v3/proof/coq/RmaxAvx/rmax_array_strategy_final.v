@@ -1,0 +1,20 @@
+From RmaxAvx Require Import rmax_array_strategy_goal rmax_array_strategy_proof.
+
+Module CheckedRmaxArray : rmax_array_Strategy_Correct.
+  Include rmax_array_strategy_proof.
+End CheckedRmaxArray.
+
+Print Assumptions CheckedRmaxArray.rmax_array_strategy1_correctness.
+Print Assumptions CheckedRmaxArray.rmax_array_strategy3_correctness.
+Print Assumptions CheckedRmaxArray.rmax_array_strategy4_correctness.
+Print Assumptions CheckedRmaxArray.rmax_array_strategy6_correctness.
+Print Assumptions CheckedRmaxArray.rmax_array_strategy10_correctness.
+Print Assumptions CheckedRmaxArray.rmax_array_strategy11_correctness.
+Print Assumptions CheckedRmaxArray.rmax_array_strategy12_correctness.
+Print Assumptions CheckedRmaxArray.rmax_array_strategy2_correctness.
+Print Assumptions CheckedRmaxArray.rmax_array_strategy5_correctness.
+Print Assumptions CheckedRmaxArray.rmax_array_strategy9_correctness.
+Print Assumptions CheckedRmaxArray.rmax_array_strategy7_correctness.
+Print Assumptions CheckedRmaxArray.rmax_array_strategy8_correctness.
+Print Assumptions CheckedRmaxArray.rmax_array_strategy21_correctness.
+Print Assumptions CheckedRmaxArray.rmax_array_strategy22_correctness.

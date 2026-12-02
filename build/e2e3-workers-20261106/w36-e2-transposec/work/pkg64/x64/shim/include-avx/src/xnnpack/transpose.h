@@ -1,0 +1,3 @@
+#ifndef VEKTO_SHIM_XNN_TRANSPOSE_H
+#define VEKTO_SHIM_XNN_TRANSPOSE_H
+#endif

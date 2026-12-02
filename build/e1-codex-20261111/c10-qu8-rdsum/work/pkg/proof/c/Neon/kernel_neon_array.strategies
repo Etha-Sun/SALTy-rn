@@ -1,0 +1,76 @@
+#include "neon_array_def.h"
+id : 1
+priority : core(5)
+left : UIntArray::full(?p, ?n, ?L) at 0
+right : UIntArray::mixed_full(p, n, ?S) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(S == n_some(L));
+
+id : 2
+priority : core(1)
+left : UIntArray::mixed_full(?p, ?n, n_some(?L)) at 0
+action : left_erase(0);
+         left_add(UIntArray::full(p, n, L));
+
+id : 3
+priority : core(6)
+left : UIntArray::full(?b, ?n, ?L) at 0
+right : UIntArray::undef_full(pointer_offset(b, ?k, unsigned int), ?m) at 1
+check : infer(0 <= k);
+        infer(0 <= m);
+        infer(k+m <= n);
+action : left_erase(0);
+         right_erase(1);
+         left_add(UIntArray::full(b, k, sublist{Z}(0, k, L)));
+         left_add(UIntArray::full(pointer_offset(b, k+m, unsigned int), n-k-m, sublist{Z}(k+m, n, L)));
+
+id : 4
+priority : core(6)
+left : UIntArray::full(?b, ?n, ?L) at 0
+       (?p == pointer_offset(b, ?k, unsigned int)) at 2
+right : UIntArray::undef_full(p, ?m) at 1
+check : infer(0 <= k);
+        infer(0 <= m);
+        infer(k+m <= n);
+action : left_erase(0);
+         right_erase(1);
+         left_add(UIntArray::full(b, k, sublist{Z}(0, k, L)));
+         left_add(UIntArray::full(pointer_offset(b, k+m, unsigned int), n-k-m, sublist{Z}(k+m, n, L)));
+
+id : 5
+priority : core(6)
+left : UIntArray::full(?b, ?n, ?L) at 0
+       (?p == pointer_offset(b, ?k, unsigned int)) at 2
+right : UIntArray::undef_full(pointer_offset(p, ?d, unsigned int), ?m) at 1
+check : infer(0 <= k+d);
+        infer(0 <= m);
+        infer(k+d+m <= n);
+action : left_erase(0);
+         right_erase(1);
+         left_add(UIntArray::full(b, k+d, sublist{Z}(0, k+d, L)));
+         left_add(UIntArray::full(pointer_offset(b, k+d+m, unsigned int), n-k-d-m, sublist{Z}(k+d+m, n, L)));
+
+id : 6
+priority : core(0)
+left : (?p == pointer_offset(pointer_offset(?b, ?k, unsigned int), ?d, unsigned int)) at 0
+action : left_erase(0);
+         left_add(p == pointer_offset(b, k+d, unsigned int));
+
+id : 7
+priority : core(0)
+left : ((?c & 4) != 0) at 0
+check : infer(0 <= c);
+        infer(c < 8);
+action : left_erase(0);
+         left_add(rd_bit4(c) == 4);
+         left_add(4 <= c);
+
+id : 8
+priority : core(0)
+left : ((?c & 2) != 0) at 0
+check : infer(0 <= c);
+        infer(c < 8);
+action : left_erase(0);
+         left_add(rd_bit2(c) == 2);
+         left_add(2 <= c);

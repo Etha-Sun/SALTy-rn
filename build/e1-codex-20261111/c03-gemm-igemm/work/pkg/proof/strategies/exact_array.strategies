@@ -1,0 +1,100 @@
+#include "memory_array_def.h"
+
+/* Explicit which-implies cuts supply windows. Match equal shapes before
+   invoking any arithmetic inference (QCP-016). No inferred pair search. */
+id : 1
+priority : core(1)
+left : FloatArray::full(?p, ?n, ?l1) at 0
+right : FloatArray::full(p, n, ?l2) at 1
+action : left_erase(0); right_erase(1); right_add(l1 == l2);
+
+id : 2
+priority : core(1)
+left : FloatArray::undef_full(?p, ?n) at 0
+right : FloatArray::undef_full(p, n) at 1
+action : left_erase(0); right_erase(1);
+
+id : 3
+priority : core(1)
+left : UIntArray::full(?p, ?n, ?l) at 0
+right : UIntArray::undef_full(p, n) at 1
+action : left_erase(0); right_erase(1);
+
+id : 4
+priority : core(1)
+left : FloatArray::full(?p, ?n, ?l) at 0
+right : FloatArray::undef_full(p, n) at 1
+action : left_erase(0); right_erase(1);
+
+id : 5
+priority : core(1)
+right : FloatArray::full(?p, 0, ?l) at 0
+action : right_add(l == nil{fp32}); right_erase(0);
+
+id : 6
+priority : core(1)
+right : FloatArray::undef_full(?p, 0) at 0
+action : right_erase(0);
+
+id : 7
+priority : post(2)
+left : FloatArray::full(?p, 0, ?l) at 0
+action : left_erase(0);
+
+id : 8
+priority : post(2)
+left : FloatArray::undef_full(?p, 0) at 0
+action : left_erase(0);
+
+/* The vector input resources dominate GEMM states. Avoid the builtin
+   infer-based pairing for these equal UIntArray shapes too (QCP-016). */
+id : 9
+priority : core(1)
+left : UIntArray::full(?p, ?n, ?l1) at 0
+right : UIntArray::full(p, n, ?l2) at 1
+action : left_erase(0); right_erase(1); right_add(l1 == l2);
+
+id : 10
+priority : core(1)
+left : UIntArray::undef_full(?p, ?n) at 0
+right : UIntArray::undef_full(p, n) at 1
+action : left_erase(0); right_erase(1);
+
+/* Address equality remains an explicit generated obligation; no inference
+   assumption is introduced. Fallback only after exact-address matches. */
+id : 11
+priority : core(10)
+left : FloatArray::undef_full(?p, ?n) at 0
+right : FloatArray::undef_full(?q, n) at 1
+action : left_erase(0); right_erase(1); right_add(p == q);
+
+/* Preserve identical output contents; progress expressions may differ only
+   when the generated equality VC proves their integer arguments equal. */
+id : 12
+priority : core(10)
+left : out_state(?mr,?c,?sc,?n,?k,?a,?w,?lo,?hi,uniform(?x)) at 0
+right : out_state(mr,c,sc,n,k,a,w,lo,hi,uniform(?y)) at 1
+action : left_erase(0); right_erase(1); right_add(x == y);
+
+/* Exact prefix/mixed conversion: retain arithmetic as explicit proof VCs. */
+id : 13
+priority : core(1)
+left : FloatArray::full(?p, ?m, ?l) at 0
+       FloatArray::undef_full(p + 4*m, ?u) at 1
+right : FloatArray::mixed_full(p, ?n, ?s) at 2
+action : left_erase(1); left_erase(0); right_erase(2);
+         right_add(0 <= u); right_add(s == some_pre{fp32}(l,u)); right_add(n == m+u);
+
+id : 14
+priority : core(1)
+left : FloatArray::mixed_full(?p, ?n, ?s) at 0
+right : FloatArray::full(p, ?m, ?l) at 1
+        FloatArray::undef_full(p + 4*m, ?u) at 2
+action : left_erase(0); right_erase(2); right_erase(1);
+         right_add(0 <= u); right_add(s == some_pre{fp32}(l,u)); right_add(n == m+u);
+
+id : 15
+priority : core(1)
+left : FloatArray::mixed_full(?p, ?n, ?s1) at 0
+right : FloatArray::mixed_full(p, n, ?s2) at 1
+action : left_erase(0); right_erase(1); right_add(s1 == s2);

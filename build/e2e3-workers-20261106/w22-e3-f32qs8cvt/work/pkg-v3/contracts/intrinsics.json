@@ -1,0 +1,359 @@
+{
+ "_doc": "Reviewed intrinsic contract table of the f32-qs8-vcvt package. Intrinsics need no C body and no proof of a body: each entry names the Coq function that gives the contract in functional form (lane level and/or list level, in the shared per-ISA contract library files listed under libraries), the differential-test case(s) against the real instruction and the Coq lemma that checks them (faithfulness evidence, not a proof). proof/check.py gate G2 verifies every field mechanically against the sources.",
+ "libraries": {
+  "rvv": {
+   "qcp_contract_files": [
+    "contracts/rvv/decls.h.in",
+    "contracts/rvv/frontend.h.in"
+   ],
+   "coq_files": [
+    "proof/bridge/lanes/RvvLanes.v",
+    "proof/bridge/lanes/RvvLists.v",
+    "proof/bridge/lanes/Vsetvl.v"
+   ],
+   "lane_difftest": {
+    "summary": "proof/bridge/lanes/difftest-lane-summary.json",
+    "check": "proof/bridge/lanes/DiffLaneCheck.v"
+   },
+   "mem_difftest": {
+    "summary": "proof/bridge/lanes/difftest-rvv-mem-summary.json",
+    "check": "proof/bridge/lanes/DiffRvvMemCheck.v"
+   }
+  },
+  "neon": {
+   "qcp_contract_files": [
+    "contracts/neon/decls.h.in",
+    "contracts/neon/frontend.h.in"
+   ],
+   "coq_files": [
+    "proof/bridge/lanes/NeonLanes.v",
+    "proof/bridge/lanes/NeonLists.v"
+   ],
+   "lane_difftest": {
+    "summary": "proof/bridge/lanes/difftest-lane-summary.json",
+    "check": "proof/bridge/lanes/DiffLaneCheck.v"
+   },
+   "list_difftest": {
+    "summary": "proof/bridge/lanes/difftest-neon-lists-summary.json",
+    "check": "proof/bridge/lanes/DiffNeonListsCheck.v"
+   }
+  }
+ },
+ "rvv": {
+  "__riscv_vsetvl_e32m2": {
+   "wrapper": "qcp_p_vsetvl",
+   "coq": "vsetvl_rel",
+   "file": "proof/bridge/lanes/Vsetvl.v",
+   "kind": "mem",
+   "difftest": [
+    "vsetvl"
+   ],
+   "lemmas": [
+    "lok_vsetvl",
+    "lok_vsetvl_rel"
+   ],
+   "note": "RVV 1.0 three-segment non-deterministic model; qemu returns one admissible value"
+  },
+  "__riscv_vle32_v_f32m2": {
+   "wrapper": "qcp_p_vle32_v_f32m2",
+   "coq": "vle32_list",
+   "file": "proof/bridge/lanes/RvvLists.v",
+   "kind": "mem",
+   "difftest": [
+    "vle32"
+   ],
+   "lemmas": [
+    "lok_vle32"
+   ],
+   "note": "lanes >= vl are arbitrary: the contract quantifies the tail existentially"
+  },
+  "__riscv_vfmul_vf_f32m2": {
+   "wrapper": "qcp_p_vfmul_vf_f32m2",
+   "coq": "rvv_vfmul_vf",
+   "list": "vfmul_vf_list",
+   "file": "proof/bridge/lanes/RvvLanes.v",
+   "kind": "lane",
+   "difftest": [
+    "vfmul_vf"
+   ],
+   "lemmas": [
+    "ok_vfmul_vf"
+   ],
+   "nan_rule": "result bits equal, or both NaN"
+  },
+  "__riscv_vfmax_vf_f32m2": {
+   "wrapper": "qcp_p_vfmax_vf_f32m2",
+   "coq": "rvv_vfmax_vf",
+   "list": "vfmax_vf_list",
+   "file": "proof/bridge/lanes/RvvLanes.v",
+   "kind": "lane",
+   "difftest": [
+    "vfmax_vf"
+   ],
+   "lemmas": [
+    "ok_vfmax_vf"
+   ],
+   "nan_rule": "exact bits"
+  },
+  "__riscv_vfmin_vf_f32m2": {
+   "wrapper": "qcp_p_vfmin_vf_f32m2",
+   "coq": "rvv_vfmin_vf",
+   "list": "vfmin_vf_list",
+   "file": "proof/bridge/lanes/RvvLanes.v",
+   "kind": "lane",
+   "difftest": [
+    "vfmin_vf"
+   ],
+   "lemmas": [
+    "ok_vfmin_vf"
+   ],
+   "nan_rule": "exact bits"
+  },
+  "__riscv_vfcvt_x_f_v_i32m2": {
+   "wrapper": "qcp_p_vfcvt_x_f_v_i32m2",
+   "coq": "rvv_vfcvt_x_f",
+   "list": "vfcvt_x_f_list",
+   "file": "proof/bridge/lanes/RvvLanes.v",
+   "kind": "lane",
+   "difftest": [
+    "vfcvt_x_f"
+   ],
+   "lemmas": [
+    "ok_vfcvt_x_f"
+   ],
+   "note": "frm = RNE; NaN and +inf give 0x7fffffff, out-of-range saturates"
+  },
+  "__riscv_vadd_vx_i32m2": {
+   "wrapper": "qcp_p_vadd_vx_i32m2",
+   "coq": "rvv_vadd_vx",
+   "list": "vadd_vx_list",
+   "file": "proof/bridge/lanes/RvvLanes.v",
+   "kind": "lane",
+   "difftest": [
+    "vadd_vx"
+   ],
+   "lemmas": [
+    "ok_vadd_vx"
+   ]
+  },
+  "__riscv_vncvt_x_x_w_i16m1": {
+   "wrapper": "qcp_p_vncvt_x_x_w_i16m1",
+   "coq": "rvv_vncvt16",
+   "list": "vncvt16_list",
+   "file": "proof/bridge/lanes/RvvLanes.v",
+   "kind": "lane",
+   "difftest": [
+    "vncvt16"
+   ],
+   "lemmas": [
+    "ok_vncvt16"
+   ],
+   "note": "truncating narrow (mod 2^16)"
+  },
+  "__riscv_vncvt_x_x_w_i8mf2": {
+   "wrapper": "qcp_p_vncvt_x_x_w_i8mf2",
+   "coq": "rvv_vncvt8",
+   "list": "vncvt8_list",
+   "file": "proof/bridge/lanes/RvvLanes.v",
+   "kind": "lane",
+   "difftest": [
+    "vncvt8_vse8"
+   ],
+   "lemmas": [
+    "ok_vncvt8_vse8"
+   ],
+   "note": "truncating narrow (mod 2^8); the lane test checks vncvt8 followed by vse8"
+  },
+  "__riscv_vse8_v_i8mf2": {
+   "wrapper": "qcp_p_vse8_v_i8mf2",
+   "coq": "rvv_vse8",
+   "list": "vse8_list",
+   "file": "proof/bridge/lanes/RvvLanes.v",
+   "kind": "mem",
+   "difftest": [
+    "vse8",
+    "vse8g"
+   ],
+   "lemmas": [
+    "lok_vse8",
+    "lok_vse8g",
+    "ok_vncvt8_vse8"
+   ],
+   "note": "stores exactly vl bytes (vse8g: guard bytes after the store stay untouched)"
+  }
+ },
+ "neon": {
+  "vld1q_f32": {
+   "qcpo": "qcpo_vld1q_f32",
+   "list": "neon_vld1q_f32_list",
+   "nok": "nok_vld1q_f32",
+   "list_difftest": "vld1q_f32",
+   "note": "load 4 consecutive floats (bit patterns unchanged)"
+  },
+  "vdupq_n_f32": {
+   "qcpo": "qcpo_vdupq_n_f32",
+   "list": "neon_dup_list",
+   "nok": "nok_vdupq_n_f32",
+   "list_difftest": "vdupq_n_f32",
+   "note": "broadcast of the float bit pattern"
+  },
+  "vdupq_n_s16": {
+   "qcpo": "qcpo_vdupq_n_s16",
+   "list": "neon_dup_list",
+   "nok": "nok_vdupq_n_s16",
+   "list_difftest": "vdupq_n_s16",
+   "note": "broadcast"
+  },
+  "vmulq_f32": {
+   "qcpo": "qcpo_vmulq_f32",
+   "list": "neon_vmulq_f32_list",
+   "nok": "nok_vmulq_f32",
+   "list_difftest": "vmulq_f32",
+   "note": "lane-wise multiply, RNE (FPCR.RMode = RN, FZ = 0); NaN: bits equal or both NaN",
+   "coq": "neon_vmulq_f32",
+   "file": "proof/bridge/lanes/NeonLanes.v",
+   "difftest": [
+    "vmulq_f32"
+   ],
+   "lemmas": [
+    "ok_vmulq_f32"
+   ]
+  },
+  "vcvtnq_s32_f32": {
+   "qcpo": "qcpo_vcvtnq_s32_f32",
+   "list": "neon_vcvtnq_s32_f32_list",
+   "nok": "nok_vcvtnq_s32_f32",
+   "list_difftest": "vcvtnq_s32_f32",
+   "note": "FCVTNS: RNE, saturating, NaN gives 0",
+   "coq": "neon_vcvtnq_s32_f32",
+   "file": "proof/bridge/lanes/NeonLanes.v",
+   "difftest": [
+    "vcvtnq_s32_f32"
+   ],
+   "lemmas": [
+    "ok_vcvtnq_s32_f32"
+   ]
+  },
+  "vqmovn_s32": {
+   "qcpo": "qcpo_vqmovn_s32",
+   "list": "neon_vqmovn_s32_list",
+   "nok": "nok_vqmovn_s32",
+   "list_difftest": "vqmovn_s32",
+   "note": "saturating narrow",
+   "coq": "neon_vqmovn_s32",
+   "file": "proof/bridge/lanes/NeonLanes.v",
+   "difftest": [
+    "vqmovn_s32"
+   ],
+   "lemmas": [
+    "ok_vqmovn_s32"
+   ]
+  },
+  "vcombine_s16": {
+   "qcpo": "qcpo_vcombine_s16",
+   "list": "neon_vcombine_s16_list",
+   "nok": "nok_vcombine_s16",
+   "list_difftest": "vcombine_s16",
+   "note": "concatenate low/high halves"
+  },
+  "vqaddq_s16": {
+   "qcpo": "qcpo_vqaddq_s16",
+   "list": "neon_vqaddq_s16_list",
+   "nok": "nok_vqaddq_s16",
+   "list_difftest": "vqaddq_s16",
+   "note": "saturating add",
+   "coq": "neon_vqaddq_s16",
+   "file": "proof/bridge/lanes/NeonLanes.v",
+   "difftest": [
+    "vqaddq_s16"
+   ],
+   "lemmas": [
+    "ok_vqaddq_s16"
+   ]
+  },
+  "vqmovn_s16": {
+   "qcpo": "qcpo_vqmovn_s16",
+   "list": "neon_vqmovn_s16_list",
+   "nok": "nok_vqmovn_s16",
+   "list_difftest": "vqmovn_s16",
+   "note": "saturating narrow",
+   "coq": "neon_vqmovn_s16",
+   "file": "proof/bridge/lanes/NeonLanes.v",
+   "difftest": [
+    "vqmovn_s16"
+   ],
+   "lemmas": [
+    "ok_vqmovn_s16"
+   ]
+  },
+  "vcombine_s8": {
+   "qcpo": "qcpo_vcombine_s8",
+   "list": "neon_vcombine_s8_list",
+   "nok": "nok_vcombine_s8",
+   "list_difftest": "vcombine_s8",
+   "note": "concatenate"
+  },
+  "vext_s8": {
+   "qcpo": "qcpo_vext_s8",
+   "list": "neon_vext_s8_list",
+   "nok": "nok_vext_s8",
+   "list_difftest": "vext_s8",
+   "note": "extract at lane offset n (0..7)"
+  },
+  "vreinterpret_u32_s8": {
+   "qcpo": "qcpo_vreinterpret_u32_s8",
+   "list": "neon_vreinterpret_u32_s8_list",
+   "nok": "nok_vreinterpret_u32_s8",
+   "list_difftest": "vreinterpret_u32_s8",
+   "note": "little-endian byte regrouping"
+  },
+  "vreinterpret_u16_s8": {
+   "qcpo": "qcpo_vreinterpret_u16_s8",
+   "list": "neon_vreinterpret_u16_s8_list",
+   "nok": "nok_vreinterpret_u16_s8",
+   "list_difftest": "vreinterpret_u16_s8",
+   "note": "little-endian byte regrouping"
+  },
+  "vst1q_s8": {
+   "qcpo": "qcpo_vst1q_s8",
+   "list": null,
+   "nok": "nok_vst1q_s8",
+   "list_difftest": "vst1q_s8",
+   "note": "stores the 16 lanes V unchanged (Ensure CharArray::full(a0, 16, V))"
+  },
+  "vst1_s8": {
+   "qcpo": "qcpo_vst1_s8",
+   "list": null,
+   "nok": "nok_vst1_s8",
+   "list_difftest": "vst1_s8",
+   "note": "stores the 8 lanes V unchanged"
+  },
+  "vst1_lane_s8": {
+   "qcpo": "qcpo_vst1_lane_s8",
+   "list": "neon_vst1_lane_s8_list",
+   "nok": "nok_vst1_lane_s8",
+   "list_difftest": "vst1_lane_s8",
+   "note": "stores lane n as 1 byte"
+  },
+  "vst1_lane_u16": {
+   "qcpo": "qcpo_vst1_lane_u16",
+   "list": "neon_vst1_lane_u16_list",
+   "nok": "nok_vst1_lane_u16",
+   "list_difftest": "vst1_lane_u16",
+   "note": "stores lane n as 2 bytes (little endian)"
+  },
+  "vst1_lane_u32": {
+   "qcpo": "qcpo_vst1_lane_u32",
+   "list": "neon_vst1_lane_u32_list",
+   "nok": "nok_vst1_lane_u32",
+   "list_difftest": "vst1_lane_u32",
+   "note": "stores lane n as 4 bytes (little endian)"
+  }
+ },
+ "trivial_forwarders": "none: neither kernel calls an xnn_* wrapper or any other non-intrinsic function",
+ "neon_copies": {
+  "qcp_copy_float32x4_t": "UIntArray",
+  "qcp_copy_int16x8_t": "IntArray",
+  "qcp_copy_int8x8_t": "IntArray"
+ }
+}

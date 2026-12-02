@@ -1,0 +1,62 @@
+Require Import Coq.ZArith.ZArith.
+Require Import Coq.Bool.Bool.
+Require Import Coq.Strings.String.
+Require Import Coq.Lists.List.
+Require Import Coq.micromega.Psatz.
+From AUXLib Require Import int_auto Axioms Feq Idents ListLib VMap.
+Require Import SetsClass.SetsClass. Import SetsNotation.
+From SimpleC.SL Require Import Mem SeparationLogic FloatLib.
+Require Import Logic.LogicGenerator.demo932.Interface.
+From VektoRvv Require Import RvvModel RvvNan RvvArray.
+From PreluSpec Require Import PreluSpec UCharFacts RvvChunk VcFacts MagicConst.
+From @NS@ Require Import Model mod1_strategy_goal mod1_strategy_proof rvv_strategy_goal rvv_strategy_proof flat_goal.
+Local Open Scope Z_scope.
+Local Open Scope sets.
+Local Open Scope string_scope.
+Local Open Scope list.
+Import Snaive_C_Rules64.
+Local Open Scope sac.
+
+Ltac ukern_close :=
+  repeat first [ rewrite sizeof_uchar in * | rewrite Z.mul_1_r in * ];
+  first [ assumption | lia | apply Z.rem_1_r
+        | (apply UIntArray.full_to_undef_full)
+        | (apply UShortArray.full_to_undef_full)
+        | (apply UCharArray.full_to_undef_full)
+        | (match goal with
+           | |- UCharArray.undef_full ?x ?m |-- UCharArray.undef_full ?x ?n ** _ =>
+               let H := fresh "Hs" in
+               pose proof (UCharArray.undef_full_split_to_undef_full x n m ltac:(lia)) as H;
+               unfold StoreUCharAsElement.sizeA in H; rewrite sizeof_uchar, Z.mul_1_r in H; exact H
+           end) ].
+
+Ltac chunk_rewrite K zpa zpb zpo pm nm mn mx A B :=
+  match goal with
+  | |- context [rv_vse_u8_list ?n ?X] =>
+      let H := fresh "Hch" in
+      assert (H : rv_vse_u8_list n X = prelu_list zpa zpb zpo pm nm mn mx (sublist K (K + n) A) (sublist K (K + n) B))
+        by (eapply vprelu_chunk_off; try eassumption; try lia; first [ reflexivity | apply magic_bits32 ]);
+      rewrite H; clear H
+  end.
+
+Ltac chunk_rewrite_c K zpa sl zpo pm nm mn mx A :=
+  match goal with
+  | |- context [rv_vse_u8_list ?n ?X] =>
+      let H := fresh "Hch" in
+      assert (H : rv_vse_u8_list n X = preluc_list zpa sl zpo pm nm mn mx (sublist K (K + n) A))
+        by (eapply vpreluc_chunk_off; try eassumption; try lia; first [ reflexivity | apply magic_bits32 ]);
+      rewrite H; clear H
+  end.
+
+Ltac chunk_rewrite_r K zpa sl zpo pm nm mn mx A :=
+  match goal with
+  | |- context [rv_vse_u8_list ?n ?X] =>
+      let H := fresh "Hch" in
+      assert (H : rv_vse_u8_list n X = rpreluc_list zpa sl zpo pm nm mn mx (sublist K (K + n) A))
+        by (eapply vrpreluc_chunk_off; try eassumption; try lia; first [ reflexivity | apply magic_bits32 ]);
+      rewrite H; clear H
+  end.
+
+Module Checked_flat : flat_goal.VC_Correct.
+Include CheckedRvv.
+Include CheckedMod1.

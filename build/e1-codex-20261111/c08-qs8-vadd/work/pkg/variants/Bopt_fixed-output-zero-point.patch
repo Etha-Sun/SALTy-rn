@@ -1,0 +1,24 @@
+--- a/qs8-vadd-minmax.Bopt-rvv.c
++++ b/qs8-vadd-minmax.Bopt-rvv.c
+@@ -44,11 +44,9 @@
+   const int8_t output_min = params->scalar.output_min;
+   const int8_t output_max = params->scalar.output_max;
+ 
+-  // Precompute loop-invariant base accumulator offset: (ozp << shift) - azp*amul - bzp*bmul
++  // Precompute the input-zero-point offset; add the output zero point after narrowing.
+   // This allows the calculation: (a*amul + b*bmul) + acc_offset
+-  const int64_t ozp_shifted = (int64_t)output_zero_point << shift;
+-  const int64_t acc_offset_64 = ozp_shifted 
+-                              - ((int64_t)a_zero_point * a_multiplier) 
++  const int64_t acc_offset_64 = - ((int64_t)a_zero_point * a_multiplier)
+                               - ((int64_t)b_zero_point * b_multiplier);
+   const int32_t acc_offset = (int32_t)acc_offset_64;
+ 
+@@ -78,6 +76,7 @@
+ 
+     // 5. Narrowing with fixed-point rounding and saturation (i32m8 -> i16m4 -> i8m2)
+     vint16m4_t vacc16 = __riscv_vnclip_wx_i16m4(vacc, shift, __RISCV_VXRM_RNU, vl);
++    vacc16 = __riscv_vsadd_vx_i16m4(vacc16, output_zero_point, vl);
+     vint8m2_t vout = __riscv_vnclip_wx_i8m2(vacc16, 0, __RISCV_VXRM_RDN, vl);
+ 
+     // 6. Final Clamping

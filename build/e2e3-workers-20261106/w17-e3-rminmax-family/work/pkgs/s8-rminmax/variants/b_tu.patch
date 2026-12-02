@@ -1,0 +1,13 @@
+--- impl/s8-rminmax-rvv-u8v.c	2026-11-07 15:01:17.120118849 -0800
++++ variants/s8-rminmax-rvv-u8v.tu.c	2026-11-07 15:01:38.360529113 -0800
+@@ -37,8 +37,8 @@
+   while (batch > 0) {
+     size_t vl = __riscv_vsetvl_e8m8(batch); batch -= vl;
+     vint8m8_t vinput = __riscv_vle8_v_i8m8(input, vl); input += vl;
+-    vmin = __riscv_vmin(vmin, vinput, vl);
+-    vmax = __riscv_vmax(vmax, vinput, vl);
++    vmin = __riscv_vmin_vv_i8m8_tu(vmin, vmin, vinput, vl);
++    vmax = __riscv_vmax_vv_i8m8_tu(vmax, vmax, vinput, vl);
+   }
+ 
+   vint8m1_t min = __riscv_vle8_v_i8m1(output, 1);

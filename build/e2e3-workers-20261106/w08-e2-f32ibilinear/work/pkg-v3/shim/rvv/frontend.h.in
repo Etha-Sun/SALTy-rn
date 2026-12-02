@@ -1,0 +1,40 @@
+/*@ Import Coq Require Import IbSpec.IbSpec */
+/*@ Import Coq Require Import IbRvvLib.RvvLanes */
+/*@ Import Coq Require Import IbRvv@V@.Model */
+/*@ Extern Coq (FloatArray::full : Z -> Z -> list fp32 -> Assertion)
+               (FloatArray::missing_i : Z -> Z -> Z -> Z -> list fp32 -> Assertion)
+               (FloatArray::seg : Z -> Z -> Z -> list fp32 -> Assertion)
+               (InFloatArray::full : Z -> Z -> list fp32 -> Assertion)
+               (OutFloatArray::full : Z -> Z -> list fp32 -> Assertion)
+               (PtrArray::full : Z -> Z -> list Z -> Assertion)
+               (PtrArray::missing_i : Z -> Z -> Z -> Z -> list Z -> Assertion)
+               (PtrArray::seg : Z -> Z -> Z -> list Z -> Assertion)
+               (UIntArray::full : Z -> Z -> list Z -> Assertion)
+               (UIntArray::missing_i : Z -> Z -> Z -> Z -> list Z -> Assertion)
+               (UIntArray::seg : Z -> Z -> Z -> list Z -> Assertion)
+               (UIntArray::undef_full : Z -> Z -> Assertion)
+               (UIntArray::undef_seg : Z -> Z -> Z -> Assertion)
+               (UIntArray::undef_missing_i : Z -> Z -> Z -> Z -> Assertion)
+               (Znth: {A} -> Z -> list A -> A -> A)
+               (ib_addr : list Z -> Z -> Z -> Z)
+               (ib_run : list Z -> list fp32 -> list fp32 -> list fp32 -> Z -> Z -> Z -> Z -> Z -> list fp32)
+               (ib_state : list Z -> list fp32 -> list fp32 -> list fp32 -> Z -> Z -> Z -> Z -> Z -> Z -> list fp32)
+               (ib_rows_ok : list Z -> Z -> Z -> Z -> Z -> Z -> Prop)
+               (ib_geom : Z -> Z -> Z -> Z -> Prop)
+               (vsetvl_rel : Z -> Z -> Z -> Prop)
+               (vle_lanes : Z -> Z -> list fp32 -> list Z)
+               (vsub_lanes : Z -> list Z -> list Z -> list Z)
+               (vadd_lanes : Z -> list Z -> list Z -> list Z)
+               (vmulf_lanes : Z -> list Z -> fp32 -> list Z)
+               (vse_vals : Z -> list Z -> list fp32)
+               (ib_write : list fp32 -> Z -> list fp32 -> list fp32)
+               (fz : fp32)
+               (fp32_is : fp32 -> fp32 -> Prop)
+               (two64 : Z) (two62 : Z) (wrap64 : Z -> Z) */
+typedef unsigned long long size_t;
+typedef unsigned long long uintptr_t;
+typedef struct vfloat32m4_t { unsigned int s[@L@]; } vfloat32m4_t;
+#define NULL 0
+#define assert(c) qcp_assert(c)
+/*@ include strategies "float_array.strategies" */
+/*@ include strategies "ptr_array.strategies" */

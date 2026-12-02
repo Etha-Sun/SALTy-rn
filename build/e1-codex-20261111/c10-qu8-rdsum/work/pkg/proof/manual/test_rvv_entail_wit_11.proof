@@ -1,0 +1,11 @@
+Proof.
+ unfold test_rvv_entail_wit_11;left;intros;pre_process;subst.
+ assert (r=0) by lia. subst r. rewrite ?Z.sub_0_r in *.
+ match goal with |- context [UIntArray.full _ _ (app (b_reg32 _ _ _ _ _ _) ?tail)] => Exists tail end.
+ sep_apply (b_uint_split3 output_pre channels_pre (channels_pre-channels) (vsl_app vf channels)
+   (b_partial M0 input_pre rows_pre channels_pre input_stride_pre (channels_pre-channels) Init) ltac:(lia) ltac:(lia) ltac:(lia)).
+ csimpl;entailer!.
+ all:replace (output_pre+(channels_pre-channels+vsl_app vf channels)*sizeof(UINT)) with (output_pre+(channels_pre-channels)*sizeof(UINT)+vsl_app vf channels*sizeof(UINT)) by ring.
+ all:replace (channels_pre-(channels_pre-channels)-vsl_app vf channels) with (channels-vsl_app vf channels) by ring.
+ all:apply derivable1_refl.
+Qed.

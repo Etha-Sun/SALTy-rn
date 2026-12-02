@@ -1,0 +1,21 @@
+{
+ "status": "approved (E2): x64-transposec x86 AVX 4x4 source == new RVV target, VLEN 128/256/512 (one migration: x64-transposec -> RVV)",
+ "time": "2026-11-20T21:15-08:00",
+ "worker": "Claude Sonnet 5.5 (w36)",
+ "package": "build/e2e3-workers-20261106/w36-e2-transposec/work/pkg64",
+ "recheck": "build/e2e3-workers-20261106/rechecks/w36x64/run",
+ "result": "supervisor relocated pkg-only clean-dir check.py --jobs 32 RESULT: PASS (6326 s), rc=0, 12/12 gates: identity, lowering with pinned tool 1.23.7 (--trust-intrinsic-vocabulary), library pins v1.7.3, 67 Coq files from scratch, QCP of 4 units (x86 201 VCs, rvv 105 per VLEN), proofs, equivalent() at VLEN 128/256/512, contracts, B1 646 VCs 0 duplicate-address LHS, witness, call closure, difftests (x86 43158 reg + 4320 mem cases, rvv 214031+ cases, 0 Coq failures)",
+ "library": "intrinsics v1.7.3 (VEKTO_X86_LOADU_SI256_I64 Int64 view)",
+ "tool": "rvv_ptr_lower v1.23.7 pinned, x86 flags --isa x86 --preprocessed --trust-intrinsic-vocabulary --do-while-normalise",
+ "conditions": [
+  "C-022: block_width >= 1 and block_height >= 1",
+  "C-024: one-past-the-end addresses of input and outputs are representable (no address wrap)",
+  "C-026: the input is readable for nin = (block_height-1)*input_stride + 8*block_width bytes (the AVX kernel reads only active lanes: maskload)",
+  "C-031: nin <= INT64_MAX (stride decode of the strided loads)",
+  "VEKTO-M assert: assert() compiled out in both units (NDEBUG build); the asserted conditions are in the input domain xt_strideok",
+  "VEKTO-M strategy: QCP strategy UIntArray::full |- UIntArray::undef_full (proved with UIntArray.full_to_undef_full); needed for extractf128 into an initialised register",
+  "R58: --do-while-normalise applied to the x86 unit (while(1) form)",
+  "mask_table: static const int64_t mask_table[7] of the AVX source is a function-local array after lowering; Int64Array view of _mm256_loadu_si256 from library v1.7.3"
+ ],
+ "notes": "partial correctness; one migration (RVV); x8/x24 widths and HVX still in progress"
+}

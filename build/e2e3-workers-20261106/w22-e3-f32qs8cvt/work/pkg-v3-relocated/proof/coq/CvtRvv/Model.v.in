@@ -1,0 +1,15 @@
+(* Per-VLEN model of the CvtRvv units: undefined-struct predicates of the vector register types
+   (a register is a struct with one unsigned-int array field "s" of N = VLEN/16 lanes; every type used by the kernel has N lanes). *)
+From Coq Require Import ZArith String List.
+From SimpleC.SL Require Export Mem SeparationLogic.
+Import Snaive_C_Rules64.
+Local Open Scope string_scope.
+Local Open Scope sac.
+Definition UndefStructPredvfloat32m2_t (p : Z) : Assertion :=
+  UIntArray.undef_full &(p # "vfloat32m2_t" ->ₛ "s") @N@.
+Definition UndefStructPredvint32m2_t (p : Z) : Assertion :=
+  UIntArray.undef_full &(p # "vint32m2_t" ->ₛ "s") @N@.
+Definition UndefStructPredvint16m1_t (p : Z) : Assertion :=
+  UIntArray.undef_full &(p # "vint16m1_t" ->ₛ "s") @N@.
+Definition UndefStructPredvint8mf2_t (p : Z) : Assertion :=
+  UIntArray.undef_full &(p # "vint8mf2_t" ->ₛ "s") @N@.

@@ -1,0 +1,187 @@
+{
+ "package": "pkg-vprelu",
+ "operator": "qu8-vprelu (AVX2 u16 -> RVV u1v), XNNPACK 867d5a34",
+ "sources": {
+  "original": {
+   "path": "impl/qu8-vprelu-avx2-u16.c",
+   "sha256": "0d3b38f2a0269a5e2acd56419074d5c9ead67d066bdea275dc344a670d01cf88",
+   "xnnpack_file": "src/qu8-vprelu/gen/qu8-vprelu-avx2-u16.c"
+  },
+  "target": {
+   "path": "target/qu8-vprelu-rvv-u1v.c",
+   "sha256": "94ef1dc974389f2d366caf4c766a15f3c46282af9bf8be28c91c80ae96d457d6"
+  }
+ },
+ "library": {
+  "name": "intrinsics-v1.7.0",
+  "path": "/srv/home/yuechunsun/tools/lean/build/e2e3-workers-20261106/intrinsics-v1.7.0",
+  "SHA256SUMS_sha256": "bcf4224741e6dafa07de15404c9e0ff1435b29e5036a2ff66e0043d5b5a260c7",
+  "files": {
+   "x86/x86_contracts.h": "40a6710258008ae611dd22f92227bc19e2f5c6f52e6040122dd7f67bf3123cf3",
+   "x86/X86Base.v": "b65ada9fc0222d53aa5b80f7469a8af12ec1a64be055ef56118748ffb51f0887",
+   "x86/X86Range.v": "5685e7df55cf8f6796f6b5e619911a8bef77066ae6d9639140b2d61384d2ea44",
+   "x86/X86Lib.v": "22aed85617eda526993c4efa495e6d6f4f707620bbdd813772e6c3bb1bdbf2ea",
+   "rvv/RvvModel.v": "f2e5b8559e5dc0807491a9ef3ae67c72c49359ea1b7e4747f9744070a8529acf",
+   "rvv/RvvNan.v": "ad976696b5097c12238e8a57eb6a8aa1e187b7f44f691a714fe5f1fc6daa3ddb",
+   "rvv/RvvArray.v": "60ef6d67236992de7887501351e1535bb94b885e7355e5f9557bce327bcee349",
+   "rvv/rvv_e2_aliases.h": "06ef0f43aca5050160c212fdfd0d82a35a2e520495860a9fb369ca218648f7ac",
+   "rvv/rvv_ops.json": "fb50d62e4704db405cfdb1d789926d5791612375760067fb3fc640141498d602",
+   "rvv/DiffLib.v": "277d3f8e7b2970970a07b118a53eb6653280478354b9f62a35a78a70f4c9c6c1",
+   "rvv/difftest/gen_difftest.py": "89b067ad9aa1b48bf1e0d47655838284a58f6e48dce1efcbdcc6a36346ff1dbb",
+   "rvv/difftest/gen_coq.py": "4dafaccea8d2c507d1c3eba3f195cfb3091317fa057ec1b8f7024c0af35dac6e",
+   "x86/difftest/gen.py": "46c74fb14bf892a5f37839339b2ae6c087f8933db7f895448d202385fadb5dc4",
+   "x86/difftest/gen_mem.py": "19f9f5a44ca13ebcbf780160941de30b24af74bfa0a530a984347a52c8ce6af4",
+   "x86/difftest/DiffBase.v": "df4fadd69551af238a51222386cfe8409ea3039083083de8d2498ce7f58b1b9f",
+   "gate/x86-tools/ops.py": "40953bb2e2a5a6204a99adb502c04384c753d0502f426d704b2ef7f3734b0a64",
+   "rvv/rvv_contracts_vlen128.h": "d338059084a11e7c10cef3ea9b2e13b67e8d2b803467b314c7664eef9db15007",
+   "rvv/rvv_contracts_vlen256.h": "c5c23b96f0f0934b77eff610667f90a06ed27cd39617c409261fb81d0bcc7af2",
+   "rvv/rvv_contracts_vlen512.h": "fb193dc8d9053881e05fc734fdf492ab4db1977a31a6ede7050b4cdab1f40da8"
+  },
+  "flags": [
+   "VEKTO_X86_BYTES_UCHAR (x86 units)"
+  ],
+  "note": "contracts are read from the pinned library; the lane / list functions behind them are differentially tested by the library's own gates"
+ },
+ "tool": {
+  "name": "rvv_ptr_lower",
+  "version": "v1.22.0",
+  "path": "tool/rvv_ptr_lower/rvv_ptr_lower.py",
+  "sha256": "90b6d7eceb7287a1cc12413489b0106f5569cb4a0c8465ba80115fa6dd2af510",
+  "config_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+  "rules_used": "none beyond the default rule set; R58 not used (QCP does not crash on these do-while loops)"
+ },
+ "environment_premises": {
+  "rvv": {
+   "frm": "RNE (round to nearest even)",
+   "vlen": [
+    128,
+    256,
+    512
+   ],
+   "vsetvl": "RVV 1.0 non-deterministic three-segment model (library vsl_ok), tail arbitrary"
+  },
+  "x86": {
+   "mxcsr": "round to nearest even, DAZ and FTZ off",
+   "isa": "AVX2 + FMA available; the kernel uses _mm256_{mul,add,max,min}_ps, no FMA contraction (-ffp-contract=off)"
+  },
+  "hvx": "not done (see hvx_status)"
+ },
+ "hvx_status": {
+  "done": false,
+  "reason": "the kernel's fp32 multiply and the magic-bias add need qf32 / IEEE sf instructions, which QEMU (7.2 and 11.1.3) does not execute; a fixed-point replacement would change the algorithm (supervisor decision 11-13: not done)"
+ },
+ "conditions": [
+  {
+   "id": "VEKTO-C-018",
+   "kind": "C",
+   "text": "inputs and outputs do not overlap; in-place calls are not covered",
+   "origin": "supervisor ruling (NOTICE-C018)"
+  },
+  {
+   "id": "VEKTO-C-010",
+   "kind": "C",
+   "text": "mn - zpo, mx - zpo and 1262485504 - zpo stay within int32",
+   "origin": "C undefined behaviour (signed overflow of the scalar prelude)",
+   "original_non_equivalence": "none"
+  },
+  {
+   "id": "VEKTO-M-001",
+   "kind": "M",
+   "text": "AVX2 XN_OOB_READS: the input arrays are readable for batch + 16 bytes",
+   "origin": "XNNPACK API convention (XN_EXTRA_BYTES)"
+  },
+  {
+   "id": "G-params-layout",
+   "kind": "G",
+   "text": "params union layout (8 four-byte fields) used only by the non-emptiness witness"
+  }
+ ],
+ "target_generation": {
+  "attempts": 1,
+  "note": "target written once, difftested against the original (scalar u1/u8, AVX2) and frozen"
+ },
+ "package_files": {
+  "spec.c": "f8534edb466622f75b72cd0b6877971c6a6a46e03e784efa3e80f8b3cd4d1452",
+  "target/qu8-vprelu-rvv-u1v.c": "94ef1dc974389f2d366caf4c766a15f3c46282af9bf8be28c91c80ae96d457d6",
+  "difftest/check_intrinsics.py": "40c9bc6e1299cd6699ccd29abf734914ea5ab2f02b1df3fd96c38faecdba724d",
+  "difftest/harness.c": "18e01ec7f131f1fc12902ebfb6ba555a267e8f48185bdae8a26425f3a8a795b1",
+  "dev/axcheck.py": "c5651f7006bfe1376ce2c47e373355920d40e987a20f0e2fd2c16206d9e2c5be",
+  "dev/build_coq.sh": "c2d774d277067837dadb77fd4d5a9dcbeaf7fc40064d2f6f3c1e573e1182b53e",
+  "dev/coqc.sh": "171da7bd6bc78cea1895f4cdb5c69340cdce6e1f4fe61c55c8b00fd224bbcaee",
+  "dev/coqc_wrap.py": "ed50957fc1bc40d9225bbe07885325bc4f24f8846f7d9e4ade8cebca803bf69d",
+  "dev/gate_avx.sh": "76a2b9b3b59381f26b165eeeb06f1282f77d8d46a1f17228d4d7a8c8ebba9561",
+  "dev/gate_rvv.sh": "334b0ffa92696786cc9fa6ac71211b6c7b9f20bfcaee96207ab54f5b4bbebf57",
+  "dev/gen_avx_unit.py": "7d8b7685f24e3ce9b7aacf011b6eecb68d113ac54de1b88092b4a4f2c934b450",
+  "dev/gen_bridge_body.py": "b6d959af4e33f115f591852960a42d7a76066de71c531642877a3cf558f38e5b",
+  "dev/gen_parts_avx.py": "4421b555625277a5d724363a8f524b3e99347c521277216989e667cba2220728",
+  "dev/gen_parts_rvv.py": "eec2a2f2b29ea5d51985431a315d985d817636482a926cadfa99653ba6c506bd",
+  "dev/gen_rvv_unit.py": "21f25c995c6fc943892512868ff74de3fbc6adf8c09e54f29fcc391e85bed430",
+  "dev/gen_witness.py": "6bea724cd391726935a2228afd1472e9bfc680e89a7027335784483e5751302b",
+  "dev/run_avx.sh": "530a8e2c7cd4f2c1e9e9e41578d11ed540383fdd12aa81fb2574a45ab21c2c73",
+  "dev/run_bridge.sh": "d65da7c73eb603bec56929e7d1aa5f5a10245411c91a16eddddb25de44730673",
+  "dev/run_rvv.sh": "6d0b2374b1dc7d3ea44ac988ffd2032027215c75cf7e9bba2a141ea7d79fbb74",
+  "dev/witness_hdr.v": "53583def1bb7fcb006d141e9d2ecb1a48482da55395093380c6803ae1f4a8147",
+  "dev/witness_helpers.v": "4896a43d8840cf90e5fe7e1f162086d0bfa9af0a141b518e4bcea582d1b815f3",
+  "dev/lib/rvv/RvvArray.v": "60ef6d67236992de7887501351e1535bb94b885e7355e5f9557bce327bcee349",
+  "dev/lib/rvv/RvvModel.v": "f2e5b8559e5dc0807491a9ef3ae67c72c49359ea1b7e4747f9744070a8529acf",
+  "dev/lib/rvv/RvvNan.v": "ad976696b5097c12238e8a57eb6a8aa1e187b7f44f691a714fe5f1fc6daa3ddb",
+  "dev/lib/x86/X86Base.v": "b65ada9fc0222d53aa5b80f7469a8af12ec1a64be055ef56118748ffb51f0887",
+  "dev/lib/x86/X86Lib.v": "22aed85617eda526993c4efa495e6d6f4f707620bbdd813772e6c3bb1bdbf2ea",
+  "dev/lib/x86/X86Range.v": "5685e7df55cf8f6796f6b5e619911a8bef77066ae6d9639140b2d61384d2ea44",
+  "dev/br/vprelu/bridge.c": "1289488d7c4c6aef417de51e4461e2fd246ea151da3b8cc52b927ef76952a31b",
+  "dev/br/vprelu/compare.c": "56ccdffeb60bbd85e97a5942be199aa556fe3a0f9057cf15b02b6543f279d4ae",
+  "dev/br/vprelu/spec.c": "f8534edb466622f75b72cd0b6877971c6a6a46e03e784efa3e80f8b3cd4d1452",
+  "dev/lowered/vprelu/rvv/qcp_rvv_ptr_ops.h": "3895b9ffb02c92b422227c4bb4dfc1bd6e827b3ee9e6711782c5c66173354d73",
+  "dev/lowered/vprelu/rvv/qcp_rvv_ptr_ops.proto.h": "c3d12fa5c8c9b4c4eb6794c893a71e87d3d64f7309a019f69d5f04e2915bd3dd",
+  "dev/lowered/vprelu/rvv/qu8-vprelu-rvv-u1v.lowered.c": "d61be927dab107bf2d680566688e4ccf7027efa8e4bd43699e41b7e8fce9e6b8",
+  "dev/lowered/vprelu/rvv/qu8-vprelu-rvv-u1v.lowering.json": "c97877b7bc1334ee83e89096d9a49b9b55b642c5040af8d568e15ed1ca48be59",
+  "dev/lowered/vprelu/x86/qcp_x86_ptr_ops.h": "59867c6a8fd704e0b8ced0c62d0158a2dff3d4e13ac215be05bd6dd451391f0f",
+  "dev/lowered/vprelu/x86/qcp_x86_ptr_ops.proto.h": "fc4d744991dc79d18dbbcd3e7d436c83c0028ea6054de964a593e6565526400e",
+  "dev/lowered/vprelu/x86/qu8-vprelu-avx2-u16.lowering.json": "fbb2fca173e83f0bb7854c62601a72dfc145d432b134bb8f7aa9d73e1a120787",
+  "dev/lowered/vprelu/x86/qu8-vprelu-avx2-u16.normalization.json": "fbb2fca173e83f0bb7854c62601a72dfc145d432b134bb8f7aa9d73e1a120787",
+  "dev/lowered/vprelu/x86/qu8-vprelu-avx2-u16.normalized.c": "6a120e052fcbb0c42537db427c606fe89d4d0d93f94627f94553f8d43731e114",
+  "proof/allowlist.txt": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc",
+  "impl/qu8-vprelu-avx2-u16.c": "0d3b38f2a0269a5e2acd56419074d5c9ead67d066bdea275dc344a670d01cf88",
+  "proof-src/avx_header.v.in": "cca77e7ff942a3122f67c6dd728a0806c1603d8066f68eea9712f7e1c61d5417",
+  "proof-src/avx_strategy_proof.v.in": "294b359df2339504f4d6a4f973d2f16d269253ec92a39337d4b3c3c08b842b11",
+  "proof-src/mod1_strategy_proof.v": "b7a69186a3fca9d595db6671030da2dfaab97397b9810143f18c845fc3ed25b4",
+  "proof-src/rvv_header.v.in": "23e3600b2cc824adcd5450b4c1e8f2544bdf969e911431841bcc87d064d20cfb",
+  "proof-src/rvv_strategy_proof.v.in": "e5f1c87be16ea2082be752cd07c1a362f68378b034ea607a1fded3c5b365ed99",
+  "proof-src/ubr_strategy_proof.v": "fb2fd8293d44ff849ac6fbff28324b66565d85f878072f3cbba188cee45746fa",
+  "proof-src/vprelu/avx_hand.v": "70330e7f7ba9b3165d3f937dbb3327de7cf8bc4973087c9ad779c3e8fc6cdc71",
+  "proof-src/vprelu/hand.v": "796b16f54f1ccd769a2ed5f2710cd16d4ff9044c03dbc92ad178c3a92883e981",
+  "proof-src/vprelu/header.v": "12f23d102673866815f994809e877415a21e66efda2c1dc933cda2728eaf57c9",
+  "proof-src/vprelu/rvv_hand.v": "f22d6df4b39f9a8df8dd9ea1eb99bd75855da9c09e34c579bcf4c0a7306dc4d6",
+  "proof-src/c/avx/avx.strategies": "df64123ae7939d945df4313595ba941b00804c18f10fb1f0adda2917985a4084",
+  "proof-src/c/avx/mod1.strategies": "237879ec5de2749eb9c3057dd4dee8fc56d15dc090c2cfec336c96f9ccc2df49",
+  "proof-src/c/avx/rvv_defs.h": "b3d7a2cd5fd696a2321f3f0e550fcf631c99d2f6950b2972164a2fabf586f2ad",
+  "proof-src/c/bridge/ubr.strategies": "641beb1f96d0fd2cfe70c03c031b3905ddc2e9622287f7c688ee787d588baa82",
+  "proof-src/c/bridge/ubr_defs.h": "bbb3223aa9918d90424438fcd76b626a8d1a1fc6b94f81a80c1c1c1140544137",
+  "proof-src/c/rvv/mod1.strategies": "237879ec5de2749eb9c3057dd4dee8fc56d15dc090c2cfec336c96f9ccc2df49",
+  "proof-src/c/rvv/rvv.strategies": "6a5f544379968b3616fb8df2cfc1754f7386a570c1a72a8fe700456a8c324603",
+  "proof-src/c/rvv/rvv_defs.h": "b3d7a2cd5fd696a2321f3f0e550fcf631c99d2f6950b2972164a2fabf586f2ad",
+  "tool/scan_goal.py": "618456bdf0efd018482eaf4b691e9a98bad4f650d67285262b4da4c0fc7234d5",
+  "tool/rvv_ptr_lower/config-neon-xc.json": "df022550459d936238843b8c981519476e0b7921cd89a7f2abfcff6cf224fab7",
+  "tool/rvv_ptr_lower/config.json": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+  "tool/rvv_ptr_lower/rvv_ptr_lower.py": "90b6d7eceb7287a1cc12413489b0106f5569cb4a0c8465ba80115fa6dd2af510",
+  "tool/rvv_ptr_lower/stub-include/pthreadpool.h": "f117dc824d973c549a64a2156e5b1750d8a75c2e7120c6b7bb28aef8ee36d4c1",
+  "spec/observation.v": "7df97e3971943329ee7e7bc9ed59a5d487c20bb8fba2568fc676550f23cfd185",
+  "coq/AddMulRel.v": "e59c1ebc06a3d27ee0682ca44a2440305a24631ea145bb9bf0ca92d9f70833e2",
+  "coq/AddRel.v": "fe808b505f75247b99eabc8ab88904ea3725fb8f01ce57d87d186a5a453f495f",
+  "coq/ClampRel.v": "71708658dd60a99e21862190d7196bdb89077990a83ba86a022a04a2ceb871ef",
+  "coq/ClampRel2.v": "43f9ccd9eb3312c7547d1c8bae66582d6da035ea10d4d4ec090eb6652f37ab65",
+  "coq/FloatComm.v": "5668011b1a0a254dd269952862111fea0476ee269c52669d7b17789eb1177cd2",
+  "coq/FloatLane.v": "320081634350577ca0924fe5f7502340bc1087065252e2abacde0af719dbadc3",
+  "coq/LaneAll.v": "0aeccb611248c1e8924fda19fa00ac0f433ae040f4c7d8201bbce2cb71b83039",
+  "coq/MagicConst.v": "49f8c40f83b05c3b520205e4d48ff36b9ac7830540955ca72652b25149522b71",
+  "coq/PreluLane.v": "e55174b3e892119ec2aaa8dd9e45ad49422ef3f8b2251ca48ccb46fd22fbd7ad",
+  "coq/PreluSpec.v": "6423a09845a27fb5f32e78431c02f8b62035430ec4d0b06348d8608b07056e77",
+  "coq/RvvChunk.v": "25cd5dad0331e60d14539485c71bbb9e8a25d5607944c1cc23bb4cfd7c952244",
+  "coq/UCharFacts.v": "51e4baadd7cde70b6ab9da3c0b963d8694ce919ff5dea3124ae56ea392744ed2",
+  "coq/VcFacts.v": "5970e551f51f473d645c166c010fb86b43a21956bb9506ed5c463926d4bbd048",
+  "coq/X86Chunk.v": "4265e76c876a2342cad1c530c26f4309861db08910137761099845114d0a38ca",
+  "coq/X86Prelu.v": "e6062df1862a9d812b1d3c4b97552f0dd27c1a4e042d18701c56fbf620177568",
+  "coq/X86PreluC.v": "eaf42818c1d089571669c8f61fac0a31add4b54443c184a63b7157986300dbc0",
+  "coq/X86Tail.v": "b99a1b92279d43a11f9656b9116948773b2d120d7c3d7d4dce7b3ceec031a570"
+ }
+}

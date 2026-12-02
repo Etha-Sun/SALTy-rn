@@ -1,0 +1,94 @@
+{
+  "scope": "Supervisor only: full GEMM R58 generation exceeds two-hour worker limit; local RSS effect unconfirmed",
+  "lowering_argv": [
+    "python3",
+    "pkg/proof/prepare_gemm_r58_original.py",
+    "--run-dir",
+    "runs/msg33-gemm-r58-supervisor-lowering01",
+    "--jobs",
+    "32"
+  ],
+  "commands": [
+    [
+      "python3",
+      "pkg/proof/prepare_rvv_units.py",
+      "--run-dir",
+      "runs/msg33-rvv128-r58-supervisor-long01-12h",
+      "--vlen",
+      "128",
+      "--jobs",
+      "32",
+      "--lowering-dir",
+      "runs/msg33-gemm-r58-supervisor-lowering01",
+      "--seconds",
+      "43200",
+      "--supervisor-long",
+      "--memory-gib",
+      "64",
+      "--do-while-normalise",
+      "--execute"
+    ],
+    [
+      "python3",
+      "pkg/proof/prepare_rvv_units.py",
+      "--run-dir",
+      "runs/msg33-rvv256-r58-supervisor-long01-12h",
+      "--vlen",
+      "256",
+      "--jobs",
+      "32",
+      "--lowering-dir",
+      "runs/msg33-gemm-r58-supervisor-lowering01",
+      "--seconds",
+      "43200",
+      "--supervisor-long",
+      "--memory-gib",
+      "64",
+      "--do-while-normalise",
+      "--execute"
+    ],
+    [
+      "python3",
+      "pkg/proof/prepare_rvv_units.py",
+      "--run-dir",
+      "runs/msg33-rvv512-r58-supervisor-long01-12h",
+      "--vlen",
+      "512",
+      "--jobs",
+      "32",
+      "--lowering-dir",
+      "runs/msg33-gemm-r58-supervisor-lowering01",
+      "--seconds",
+      "43200",
+      "--supervisor-long",
+      "--memory-gib",
+      "64",
+      "--do-while-normalise",
+      "--execute"
+    ]
+  ],
+  "targets": {
+    "128": {
+      "unit_sha256": "e97f3826446bb26a827186b4a47048a06f9e191f9afa813cba8a6fe568aabe2a",
+      "source_lowered_sha256": "c2d23f7fe0e57f575d40789410fe1189d18985e72e15ac5e782786a61e1db4a2",
+      "do_while_normalise": true,
+      "unit_source": "proof/candidates/gemm-r58/vlen128.c"
+    },
+    "256": {
+      "unit_sha256": "402160f321f565e48840149de3b852b03cf29fd6f83422f92b454c78a6bf3b54",
+      "source_lowered_sha256": "c2d23f7fe0e57f575d40789410fe1189d18985e72e15ac5e782786a61e1db4a2",
+      "do_while_normalise": true,
+      "unit_source": "proof/candidates/gemm-r58/vlen256.c"
+    },
+    "512": {
+      "unit_sha256": "e2d268b19b7ce8328c321449c86dbc2f27af13b0be20c8da20d970d14ab88eaa",
+      "source_lowered_sha256": "c2d23f7fe0e57f575d40789410fe1189d18985e72e15ac5e782786a61e1db4a2",
+      "do_while_normalise": true,
+      "unit_source": "proof/candidates/gemm-r58/vlen512.c"
+    }
+  },
+  "strict_preflights_passed": true,
+  "qcp_executed_in_preflights": false,
+  "seconds": 43200,
+  "memory_bytes": 68719476736
+}

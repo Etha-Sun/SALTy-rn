@@ -1,0 +1,118 @@
+--- a/pkg/variants/f32-maxpool.A_fixed-neon.c
++++ b/pkg/variants/f32-maxpool.A_fixed-neon.c
+@@ -29,37 +29,37 @@
+     const float** i = (const float**) input;
+ 
+     // First pass: load the inputs, store the max pool in the output.
+-    const float* i0 = *i++;
+-    const float* i1 = 1 < kernel_elements ? *i++ : i0;
+-    const float* i2 = 2 < kernel_elements ? *i++ : i0;
+-    const float* i3 = 3 < kernel_elements ? *i++ : i0;
+-    const float* i4 = 4 < kernel_elements ? *i++ : i0;
+-    const float* i5 = 5 < kernel_elements ? *i++ : i0;
+-    const float* i6 = 6 < kernel_elements ? *i++ : i0;
+-    const float* i7 = 7 < kernel_elements ? *i++ : i0;
+-    const float* i8 = 8 < kernel_elements ? *i++ : i0;
+-    i0 = (const float*) ((uintptr_t) i0 + input_offset);
+-    i1 = (const float*) ((uintptr_t) i1 + input_offset);
+-    i2 = (const float*) ((uintptr_t) i2 + input_offset);
+-    i3 = (const float*) ((uintptr_t) i3 + input_offset);
+-    i4 = (const float*) ((uintptr_t) i4 + input_offset);
+-    i5 = (const float*) ((uintptr_t) i5 + input_offset);
+-    i6 = (const float*) ((uintptr_t) i6 + input_offset);
+-    i7 = (const float*) ((uintptr_t) i7 + input_offset);
+-    i8 = (const float*) ((uintptr_t) i8 + input_offset);
+-
+-    float* o = output;
+-    size_t c = channels;
+-    for (; c >= 4; c -= 4) {
+-      const float32x4_t vi0 = vld1q_f32(i0); i0 += 4;
+-      const float32x4_t vi1 = vld1q_f32(i1); i1 += 4;
+-      const float32x4_t vi2 = vld1q_f32(i2); i2 += 4;
+-      const float32x4_t vi3 = vld1q_f32(i3); i3 += 4;
+-      const float32x4_t vi4 = vld1q_f32(i4); i4 += 4;
+-      const float32x4_t vi5 = vld1q_f32(i5); i5 += 4;
+-      const float32x4_t vi6 = vld1q_f32(i6); i6 += 4;
+-      const float32x4_t vi7 = vld1q_f32(i7); i7 += 4;
+-      const float32x4_t vi8 = vld1q_f32(i8); i8 += 4;
++    const float* first_i0 = *i++;
++    const float* first_i1 = 1 < kernel_elements ? *i++ : first_i0;
++    const float* first_i2 = 2 < kernel_elements ? *i++ : first_i0;
++    const float* first_i3 = 3 < kernel_elements ? *i++ : first_i0;
++    const float* first_i4 = 4 < kernel_elements ? *i++ : first_i0;
++    const float* first_i5 = 5 < kernel_elements ? *i++ : first_i0;
++    const float* first_i6 = 6 < kernel_elements ? *i++ : first_i0;
++    const float* first_i7 = 7 < kernel_elements ? *i++ : first_i0;
++    const float* first_i8 = 8 < kernel_elements ? *i++ : first_i0;
++    first_i0 = (const float*) ((uintptr_t) first_i0 + input_offset);
++    first_i1 = (const float*) ((uintptr_t) first_i1 + input_offset);
++    first_i2 = (const float*) ((uintptr_t) first_i2 + input_offset);
++    first_i3 = (const float*) ((uintptr_t) first_i3 + input_offset);
++    first_i4 = (const float*) ((uintptr_t) first_i4 + input_offset);
++    first_i5 = (const float*) ((uintptr_t) first_i5 + input_offset);
++    first_i6 = (const float*) ((uintptr_t) first_i6 + input_offset);
++    first_i7 = (const float*) ((uintptr_t) first_i7 + input_offset);
++    first_i8 = (const float*) ((uintptr_t) first_i8 + input_offset);
++
++    float* first_o = output;
++    size_t first_c = channels;
++    for (; first_c >= 4; first_c -= 4) {
++      const float32x4_t vi0 = vld1q_f32(first_i0); first_i0 += 4;
++      const float32x4_t vi1 = vld1q_f32(first_i1); first_i1 += 4;
++      const float32x4_t vi2 = vld1q_f32(first_i2); first_i2 += 4;
++      const float32x4_t vi3 = vld1q_f32(first_i3); first_i3 += 4;
++      const float32x4_t vi4 = vld1q_f32(first_i4); first_i4 += 4;
++      const float32x4_t vi5 = vld1q_f32(first_i5); first_i5 += 4;
++      const float32x4_t vi6 = vld1q_f32(first_i6); first_i6 += 4;
++      const float32x4_t vi7 = vld1q_f32(first_i7); first_i7 += 4;
++      const float32x4_t vi8 = vld1q_f32(first_i8); first_i8 += 4;
+ 
+       const float32x4_t vmax018 = vmaxq_f32(vmaxq_f32(vi0, vi1), vi8);
+       const float32x4_t vmax23 = vmaxq_f32(vi2, vi3);
+@@ -73,18 +73,18 @@
+       vacc = vmaxq_f32(vacc, vmin);
+       vacc = vminq_f32(vacc, vmax);
+ 
+-      vst1q_f32(o, vacc); o += 4;
++      vst1q_f32(first_o, vacc); first_o += 4;
+     }
+-    if (c != 0) {
+-      const float32x4_t vi0 = vld1q_f32(i0);
+-      const float32x4_t vi1 = vld1q_f32(i1);
+-      const float32x4_t vi2 = vld1q_f32(i2);
+-      const float32x4_t vi3 = vld1q_f32(i3);
+-      const float32x4_t vi4 = vld1q_f32(i4);
+-      const float32x4_t vi5 = vld1q_f32(i5);
+-      const float32x4_t vi6 = vld1q_f32(i6);
+-      const float32x4_t vi7 = vld1q_f32(i7);
+-      const float32x4_t vi8 = vld1q_f32(i8);
++    if (first_c != 0) {
++      const float32x4_t vi0 = vld1q_f32(first_i0);
++      const float32x4_t vi1 = vld1q_f32(first_i1);
++      const float32x4_t vi2 = vld1q_f32(first_i2);
++      const float32x4_t vi3 = vld1q_f32(first_i3);
++      const float32x4_t vi4 = vld1q_f32(first_i4);
++      const float32x4_t vi5 = vld1q_f32(first_i5);
++      const float32x4_t vi6 = vld1q_f32(first_i6);
++      const float32x4_t vi7 = vld1q_f32(first_i7);
++      const float32x4_t vi8 = vld1q_f32(first_i8);
+ 
+       const float32x4_t vmax018 = vmaxq_f32(vmaxq_f32(vi0, vi1), vi8);
+       const float32x4_t vmax23 = vmaxq_f32(vi2, vi3);
+@@ -99,12 +99,12 @@
+       vacc = vminq_f32(vacc, vmax);
+ 
+       float32x2_t vacc_lo = vget_low_f32(vacc);
+-      if (c & 2) {
+-        vst1_f32(o, vacc_lo); o += 2;
++      if (first_c & 2) {
++        vst1_f32(first_o, vacc_lo); first_o += 2;
+         vacc_lo = vget_high_f32(vacc);
+       }
+-      if (c & 1) {
+-        vst1_lane_f32(o, vacc_lo, 0); o += 1;
++      if (first_c & 1) {
++        vst1_lane_f32(first_o, vacc_lo, 0); first_o += 1;
+       }
+     }
+ 

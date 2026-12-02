@@ -1,0 +1,8 @@
+unfold test_neon_entail_wit_9. left. intros.
+csimpl. xt_tail_address BW BH OS block_width bh PO o1 1.
+xt_tail_word o1.
+unfold xt_lane0,lane.
+match goal with E:o1=PO+?k*4 |- _ =>rewrite E end.
+entailer!.
+all:first [solve [match goal with |- _ |-- UIntArray.mixed_full _ _ _ =>xt_merge_window end]
+ | solve [assumption] | solve [reflexivity] | solve [xt_pointer_ring] | solve [lia]].

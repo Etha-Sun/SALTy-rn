@@ -1,0 +1,100 @@
+#include "repair_array_def.h"
+id : 1
+priority : core(1)
+left : UIntArray::full(?p, ?n1, ?l) at 0
+right : UIntArray::undef_full(?q, ?n2) at 1
+check : infer(q == p);
+        infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);
+
+id : 2
+priority : core(1)
+left : UCharArray::full(?p, ?n1, ?l) at 0
+right : UCharArray::undef_full(?q, ?n2) at 1
+check : infer(q == p);
+        infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);
+
+id : 3
+priority : core(1)
+left : UShortArray::full(?p, ?n1, ?l) at 0
+right : UShortArray::undef_full(?q, ?n2) at 1
+check : infer(q == p);
+        infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);
+
+id : 4
+priority : core(1)
+left : FloatArray::full(?p, ?n1, ?l) at 0
+right : FloatArray::undef_full(?q, ?n2) at 1
+check : infer(q == p);
+        infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);
+
+id : 5
+priority : core(0)
+left : FloatArray::undef_full(pointer_offset(pointer_offset(?p, ?a, float), ?b, float), ?n) at 0
+action : left_erase(0);
+         left_add(FloatArray::undef_full(pointer_offset(p, a + b, float), n));
+
+id : 6
+priority : core(0)
+left : FloatArray::full(pointer_offset(pointer_offset(?p, ?a, float), ?b, float), ?n, ?l) at 0
+action : left_erase(0);
+         left_add(FloatArray::full(pointer_offset(p, a + b, float), n, l));
+
+id : 7
+priority : core(0)
+right : FloatArray::undef_full(pointer_offset(pointer_offset(?p, ?a, float), ?b, float), ?n) at 0
+action : right_erase(0);
+         right_add(FloatArray::undef_full(pointer_offset(p, a + b, float), n));
+
+id : 8
+priority : core(0)
+right : FloatArray::full(pointer_offset(pointer_offset(?p, ?a, float), ?b, float), ?n, ?l) at 0
+action : right_erase(0);
+         right_add(FloatArray::full(pointer_offset(p, a + b, float), n, l));
+
+id : 9
+priority : core(1)
+left : FloatArray::undef_full(pointer_offset(?p, ?a, float), ?n) at 0
+right : FloatArray::undef_full(pointer_offset(?p, ?b, float), ?m) at 1
+check : infer(a == b);
+        infer(n == m);
+action : left_erase(0);
+         right_erase(1);
+
+id : 10
+priority : core(1)
+left : FloatArray::undef_full(?p, ?n) at 0
+right : FloatArray::undef_full(?p, ?m) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(n == m);
+
+id : 11
+priority : core(3)
+left : FloatArray::undef_full(?p, ?n) at 0
+right : FloatArray::undef_full(?q, ?m) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(p == q);
+         right_add(n == m);
+
+id : 12
+priority : core(1)
+left : FloatArray::full(?p, ?n, ?l) at 0
+right : FloatArray::mixed_full(?p, ?n, some_all{fp32}(?l)) at 1
+action : left_erase(0);
+         right_erase(1);
+
+id : 13
+priority : core(1)
+left : FloatArray::mixed_full(?p, ?n, some_all{fp32}(?l)) at 0
+right : FloatArray::full(?p, ?n, ?l) at 1
+action : left_erase(0);
+         right_erase(1);

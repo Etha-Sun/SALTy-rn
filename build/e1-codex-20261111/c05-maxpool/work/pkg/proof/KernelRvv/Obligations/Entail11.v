@@ -1,0 +1,22 @@
+From KernelRvv Require Import kernel_goal Tactics.
+From MaxPool Require Import MemoryFacts.
+Import Snaive_C_Rules64.
+Local Open Scope Z_scope. Local Open Scope sac.
+Lemma proof_of_test_rvv_entail_wit_11 : test_rvv_entail_wit_11.
+Proof. unfold test_rvv_entail_wit_11;left;k_intro.
+ match goal with HG:mp_geometry_any F ?Um PT W output_pixels_pre kernel_elements_pre channels_pre input_pre input_offset_pre input_pixel_stride_pre input_increment_pre output_pre output_increment_pre |- _=>
+ pose proof(proj1(proj1(proj2 HG (output_pixels_pre-output_pixels) ltac:(lia))))as HT end.
+ match goal with Hi:input=mp_table_at _ _ _ |- _=>rewrite <-Hi in HT end.
+ change sizeof(PTR)with(8:Z)in *.
+ match goal with Hp:k_ptr_base=input |- _=>rewrite Hp in * end.
+ assert(Hnew:mp_ptr_present PT(input+(k+3)*8)).
+ { destruct HT as[Ht[Hn HC]]. replace(input+(k+3)*8)with(input+8*(k+3))by ring.
+ apply HC;unfold mp_pointer_count;lia. }
+ assert(Hprev:mp_ptr_present PT(input+(k+2)*8)).
+ { destruct HT as[Ht[Hn HC]]. replace(input+(k+2)*8)with(input+8*(k+2))by ring.
+ apply HC;unfold mp_pointer_count;lia. }
+ sepcon_assoc_change;sep_apply(proj2(mp_ptr_data_pop PT _ Hprev)).
+ unfold mp_input_mem;rewrite(mp_ptr_data_pop PT _ Hnew).
+ Exists V_2;entailer_with ltac:(first[assumption|lia]).
+Qed.
+Print Assumptions proof_of_test_rvv_entail_wit_11.

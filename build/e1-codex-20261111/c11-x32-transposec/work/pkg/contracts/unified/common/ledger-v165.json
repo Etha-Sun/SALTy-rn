@@ -1,0 +1,87 @@
+{
+  "version": "common-v1.6.5",
+  "bound": 9007199254740991,
+  "floor_contract": "double floor(double x) /*@ With (n : Z) Require -9007199254740991 <= n && n <= 9007199254740991 && x == fp64_of_Z(n) && emp Ensure __return == fp64_of_Z(n) && emp */;",
+  "sources": {
+    "floor_u64.c": "6b1d27e1be6a5e9a225f2b52bcab4c11492d8975dc2c0cb19e53e8e7da489b52",
+    "floor_i64_qcp.c": "2a2f294ac64f935fc3347aca6ada963363413242dc31751d879b84c4a627f870",
+    "floor_probe.c": "b1ef7861a1fbe6051de414ca05557633fb01bbadbfe2e1626556f2cfbd1888f0",
+    "floor_u64_probe.c": "bf17561c100b71137ed5a33e2aee1da81b8a3ad711b39df36850a8a533bc1b0d",
+    "helper_probe.c": "7626d087d707ec62a72c805716de58992b922d0708e087f14a8b1901c6a45956",
+    "check.py": "fabd5d15b350e97807a1f1b87ad5e0d9a35d488c755dbb3de8c88104c4a132af",
+    "floor_i64_probe.c": "28dda21ec78b91566172579d3a63424a195b82ab74c9a289b2fae98b67450a0c",
+    "CommonLib.v": "b9098ea81a34af1c9e88e9cc37c85ed3c84a98371f5cbebf3ec1a4b86d592bcc",
+    "assumptions-allowlist.STANDARD.txt": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc",
+    "floor_i64.c": "0bc21e961a9bbc2f3ba26206f8c34e055189394042643ae948e32ddd78d3f4b4",
+    "FloorModel.v": "898e1faaf69ee359799bd46a74c12ec206fd385afed76bd3537786238b26805b",
+    "FloorU64.v": "d1d19ad80576c512922b001efcbab1e3a23b1be0e59a609912bbb452841b3cb5",
+    "ledger-v164.json": "73423e8437efcb8ed8eeb77f1d04d7147941cdfabb543dabed853342b4714b1a",
+    "gen_common.py": "5b34f783a24780ead8e0649743f6c0874ab909fbc79daf1b08d3a4ca4d589dc5",
+    "FloorI64.v": "467beb43eb4c7f330af5295e193872d5f430d4a576d3a040e4a1c83ed6b91012",
+    "common_contracts.h": "489cc9a88f91b5ce780c3e172b8f3d69bbb8a1b704afaa6a0e1a35144cedf04b"
+  },
+  "tools": {
+    "env": {
+      "path": ".local/qcp/env-exec.sh",
+      "sha256": "d0318630720e43e3213dca6d921678d553c9fc8b9f40914a88f6f90473d71ff3"
+    },
+    "coq_flags": {
+      "path": ".local/qcp/runtime/coq-flags.json",
+      "sha256": "798eec19cebeeb20c12131e9e89de72bc99b970d98a9405909ebcccabefbf588"
+    },
+    "qcp_env": {
+      "path": ".local/qcp/runtime/bin/qcp-env",
+      "sha256": "a9d49b095e3cc47f78f1d75185b5ea888db1c0655084f73c4ae0d69dc5d39be2"
+    },
+    "coqc": {
+      "path": ".local/qcp/coq-8.20.1/bin/coqc",
+      "sha256": "f42930059b9da09d3432fe3b164490943cf67483421b131fa8596ec8c1cae3fa"
+    },
+    "unaligned_header": {
+      "path": "benchmark/XNNPACK/src/xnnpack/unaligned.h",
+      "sha256": "87614bc528d514006e97bdd687b117eee560b77a81c6e69a9e79191a2d53e2c6"
+    },
+    "gcc": {
+      "path": "/usr/bin/x86_64-linux-gnu-gcc-11",
+      "system": true,
+      "sha256": "821af3c74506283c179ca413bb33e6b528805a4dd8a5c09df125e5ad560a9e89"
+    },
+    "libm": {
+      "path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+      "system": true,
+      "sha256": "3dd5511ae94785c9f921429b0f2b2f7aabb461b6f0e6de6dfdbef15f24bdfee6"
+    },
+    "qcp": {
+      "path": ".local/qcp/runtime/bin/qcp",
+      "sha256": "0e74c446cebca8c804ff9b838f07c67f23e31a093630675bc720b25c986e1032"
+    },
+    "qcp_symbolic": {
+      "path": ".local/qcp/QCP-V2.1.4/linux-binary/symexec",
+      "sha256": "0e74c446cebca8c804ff9b838f07c67f23e31a093630675bc720b25c986e1032"
+    },
+    "FloatLib": {
+      "path": ".local/qcp/QCP-V2.1.4/Rocq/SeparationLogic/FloatLib.vo",
+      "sha256": "fc53035a0213268f08a0a013ec979b8cd23e498dcb541ed1c6936030cc83942b"
+    }
+  },
+  "premises": [
+    "IEEE binary64 double",
+    "libm C floor semantics for finite integral arguments",
+    "QCP fp64_eq is numerical equality; both zero signs permitted",
+    "Differential tests are evidence, not verification of libm machine code",
+    "-fno-builtin -frounding-math -ffp-contract=off; real libm address checked with dlsym",
+    "64-bit long long; only |x| <= 2^53-1",
+    "provider host body linked from floor_i64.c without replacement",
+    "R53 applicability and integer expression evaluation are obligations of the lowering tool and callers",
+    "64-bit unsigned long long; unsigned provider uses 0 <= x <= 2^53-1",
+    "unsigned provider host body linked from floor_u64.c without replacement"
+  ],
+  "baseline_release": "intrinsics-v1.6.2",
+  "baseline_common_model_sha256": "b9098ea81a34af1c9e88e9cc37c85ed3c84a98371f5cbebf3ec1a4b86d592bcc",
+  "baseline_v164_header_sha256": "658cfc2020ffec8267ace854215378eac8cd5a196fb6cd8eb29f3248a7602399",
+  "baseline_v164_model_sha256": "898e1faaf69ee359799bd46a74c12ec206fd385afed76bd3537786238b26805b",
+  "provider_contract": "long long qcp_floor_i64(long long x) /*@ Require -9007199254740991 <= x && x <= 9007199254740991 && emp Ensure __return == x@pre && emp */;",
+  "baseline_v165_i64_header_sha256": "a15489a3890925d21eb8436e1d04fe9966d33bf1a51fdcb0f8f8658242ab89dc",
+  "baseline_v165_i64_model_sha256": "467beb43eb4c7f330af5295e193872d5f430d4a576d3a040e4a1c83ed6b91012",
+  "unsigned_provider_contract": "unsigned long long qcp_floor_u64(unsigned long long x) /*@ Require x <= 9007199254740991 && emp Ensure __return == x@pre && emp */;"
+}

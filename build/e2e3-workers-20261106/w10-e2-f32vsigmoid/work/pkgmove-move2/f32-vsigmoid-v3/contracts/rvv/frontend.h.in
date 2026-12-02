@@ -1,0 +1,48 @@
+/*@ Import Coq Require Import SigLanes.LaneBase */
+/*@ Import Coq Require Import SigLanes.RvvLists */
+/*@ Import Coq Require Import SigLanes.SigmoidLanes */
+/*@ Import Coq Require Import SigLanes.Vsetvl */
+/*@ Import Coq Require Import SigLanes.SigmSpec */
+/*@ Import Coq Require Import VsigRvv@V@.Model */
+/*@ Extern Coq (FloatArray::full : Z -> Z -> list fp32 -> Assertion)
+               (FloatArray::undef_full: Z -> Z -> Assertion)
+               (UIntArray::full : Z -> Z -> list Z -> Assertion)
+               (UIntArray::undef_full: Z -> Z -> Assertion)
+               (Znth: {A} -> Z -> list A -> A -> A)
+               (replace_Znth: {A} -> Z -> A -> list A -> list A)
+               (repeat_Z: {A} -> A -> Z -> list A)
+               (vle32_list : Z -> list fp32 -> list Z)
+               (vse32_list : Z -> list Z -> list fp32)
+               (vfadd_vv_list : Z -> list Z -> list Z -> list Z)
+               (vfadd_vf_list : Z -> list Z -> fp32 -> list Z)
+               (vfsub_vf_list : Z -> list Z -> fp32 -> list Z)
+               (vfrsub_vf_list : Z -> list Z -> fp32 -> list Z)
+               (vfmul_vv_list : Z -> list Z -> list Z -> list Z)
+               (vfmul_vf_list : Z -> list Z -> fp32 -> list Z)
+               (vfdiv_vv_list : Z -> list Z -> list Z -> list Z)
+               (vor_vx_list : Z -> list Z -> Z -> list Z)
+               (vsll_vx_list : Z -> list Z -> Z -> list Z)
+               (vmflt_vf_list : Z -> list Z -> fp32 -> list Z)
+               (vmslt_vx_list : Z -> list Z -> Z -> list Z)
+               (vfmerge_vfm_list : Z -> list Z -> fp32 -> list Z -> list Z)
+               (vmerge_vvm_list : Z -> list Z -> list Z -> list Z -> list Z)
+               (vreinterpret_f32_u32_list : list Z -> list Z)
+               (vreinterpret_u32_f32_list : list Z -> list Z)
+               (vreinterpret_f32_i32_list : list Z -> list Z)
+               (vsetvl_rel : Z -> Z -> Z -> Prop)
+               (sigm_rvv : list fp32 -> list fp32)
+               (c_cutoff : fp32) (c_magic : fp32) (c_log2e : fp32) (c_ln2_hi : fp32) (c_ln2_lo : fp32)
+               (c_c5 : fp32) (c_c4 : fp32) (c_c3 : fp32) (c_c2 : fp32) (c_c1 : fp32) (c_one : fp32) (c_zero : fp32) */
+/*@ include strategies "vsig_array.strategies" */
+typedef unsigned long long size_t;
+typedef unsigned int uint32_t;
+typedef struct vfloat32m2_t { unsigned int s[@N@]; } vfloat32m2_t;
+typedef struct vuint32m2_t { unsigned int s[@N@]; } vuint32m2_t;
+typedef struct vint32m2_t { unsigned int s[@N@]; } vint32m2_t;
+typedef struct vbool16_t { unsigned int s[@N@]; } vbool16_t;
+struct xnn_f32_default_params { char unused; };
+#define NULL 0
+#define restrict
+#define UINT32_C(c) c##U
+#define XNN_LOG2_SIZEOF_FLOAT 2
+#define assert(c) qcp_assert(c)

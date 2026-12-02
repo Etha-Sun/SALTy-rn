@@ -1,0 +1,234 @@
+{
+  "package": "x32-unpool (E2-22, SSE2 -> HVX)",
+  "schema": "vekto-package-v2",
+  "status": "EQUIVALENT under the conditions below (SSE2 source x32-unpool vs HVX 128-byte target). Whole-kernel QCP proofs of both kernels and of spec.c::equivalent; proof/check.py rc=0 from an empty directory (see REPORT.md).",
+  "xnnpack": {
+    "path": "benchmark/XNNPACK",
+    "commit": "867d5a344790802ee067be62f572c2e2722bf6fb"
+  },
+  "registration": {
+    "x86_source": "src/configs/unpool-config.c:43-44 (XNN_ARCH_X86/X86_64, XNN_ENABLE_SSE2, xnn_arch_x86_sse2) -> xnn_x32_unpool_ukernel__sse2; scalar fallback line 48",
+    "rvv_hvx_fallback": "src/configs/unpool-config.c:52-53 (#else) -> xnn_x32_unpool_ukernel__scalar; no RISC-V / Hexagon branch",
+    "performance_baseline": "src/x32-unpool/x32-unpool-scalar.c (not measured this round)"
+  },
+  "sources": {
+    "A_x86_registered_sse2": {
+      "path": "impl/x32-unpool-sse2.c",
+      "sha256": "1a2146f26dd9a9fd89f9b6a6c1a3b5cb57e06aee5d60fbc34f3510759fb80b9e",
+      "xnnpack_file": "src/x32-unpool/x32-unpool-sse2.c"
+    },
+    "B_hvx_target": {
+      "path": "impl/x32-unpool-hvx.c",
+      "sha256": "b472921cfa696857431741d32a6c85ff5d21886d7774fe5a095f422bf2f0b622"
+    },
+    "scalar_baseline": {
+      "path": "impl/x32-unpool-scalar.c",
+      "sha256": "471f75cc179a5eab8ca16fb271bccd2ec6099504deb4b6354b4cb118842eb0fa",
+      "xnnpack_file": "src/x32-unpool/x32-unpool-scalar.c"
+    }
+  },
+  "target_generation": {
+    "target": "impl/x32-unpool-hvx.c",
+    "sha256": "b472921cfa696857431741d32a6c85ff5d21886d7774fe5a095f422bf2f0b622",
+    "attempts": 1,
+    "failures": [],
+    "frozen": true,
+    "design": "Q6_V_vsplat_R of fill once; per window a loop of unaligned full-vector stores (HVX_UVector, 32 words each) while c >= 32, then if c != 0 one Q6_V_vstu_variable of c * 4 bytes (XNNPACK polyfill); the scatter loop is the source loop verbatim. The if (c != 0) guard is required: vstu_variable with n = 0 on a 128-byte aligned address writes the whole vector (library finding 1).",
+    "hvx_flags": "-mcpu=hexagonv67+hvxv68+hvx_length128b (__HVX_ARCH__ 68, __HVX_LENGTH__ 128); run on qemu-hexagon 7.2 (-cpu v67) and 11.1.3 (-cpu v73)"
+  },
+  "tool": {
+    "name": "rvv_ptr_lower 1.22.0",
+    "rvv_ptr_lower_sha256": "90b6d7eceb7287a1cc12413489b0106f5569cb4a0c8465ba80115fa6dd2af510",
+    "config_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+    "x86_lowering": "`--isa x86 --do-while-normalise` (R58, user-approved opt-in 11-14)",
+    "hvx_lowering": "`--isa hvx --do-while-normalise` (R54 handles *((HVX_UVector*) p) = v with a uint32_t pointer; R58 as for x86)"
+  },
+  "library": {
+    "name": "intrinsics-v1.7.0 (shared, read-only; files used by this package copied byte for byte into contracts/lib)",
+    "sha256sums_sha256": "bcf4224741e6dafa07de15404c9e0ff1435b29e5036a2ff66e0043d5b5a260c7",
+    "files": [
+      "x86/x86_contracts.h",
+      "x86/X86Base.v",
+      "x86/X86Lib.v",
+      "x86/X86Range.v",
+      "rvv/RvvModel.v",
+      "hvx/hvx_contracts.h",
+      "hvx/hvx_types.h",
+      "hvx/coq/HvxModel.v",
+      "hvx/coq/HvxViews.v",
+      "hvx/coq/HvxMem.v",
+      "hvx/coq/HvxStructModel.v",
+      "hvx/coq/HvxExt.v"
+    ],
+    "x86_flavour": "gcc -E -P -CC -nostdinc -DVEKTO_X86_BYTES_CHAR -DVEKTO_X86_STORE_WORDS on x86/x86_contracts.h",
+    "hvx_flavour": "gcc -E -P -CC -nostdinc -DVEKTO_HVX_VSTU_WORDS on hvx/hvx_contracts.h (vstu into a uint32_t array)",
+    "rvv_note": "RvvModel.v is only a dependency of the shared proof libraries (UnTac, UnpoolLemmas); no RVV contract is used by this package",
+    "intrinsic_difftests": "carried by the library gate (intrinsics-v1.7.0/gate/run-gates.sh); not re-run by this package (accepted by the supervisor 11-15)"
+  },
+  "manual_rewrites": [],
+  "manual_rewrites_note": "none; the QCP do-while crash is handled by the rule tool rule R58",
+  "environment_premises": {
+    "hvx": {
+      "arch": "__HVX_ARCH__ >= 66 (target compiled with hvxv68), HVX 128-byte vector mode (__HVX_LENGTH__ 128); no floating point"
+    },
+    "x86": {
+      "isa": "x86-64 little endian, SSE2",
+      "mxcsr": "round-to-nearest-even, DAZ off, FTZ off (no floating point is used)"
+    },
+    "rvv": "not part of this package"
+  },
+  "conditions": [
+    {
+      "id": "C-xu-1 (provisional name)",
+      "where": "spec.c Require",
+      "what": "kernel_elements >= 1",
+      "source_category": "XNNPACK runtime enforced",
+      "basis": "src/operators/unpooling-nhwc.c:50; test/unpool-microkernel-tester.h p()",
+      "excludes": "kernel_elements = 0: do-while runs once, --0 wraps"
+    },
+    {
+      "id": "C-xu-2 (provisional name)",
+      "where": "spec.c Require",
+      "what": "1 <= channels < 2^62",
+      "source_category": "XNNPACK runtime enforced",
+      "basis": "XNNPACK runtime enforced for channels >= 1 (src/operators/unpooling-nhwc.c; tester c()); the upper bound is C undefined behaviour: object sizes are bounded by PTRDIFF_MAX; the proof needs 4 * channels < 2^64 because the scatter loop keeps the byte offset in a size_t",
+      "excludes": "channels = 0 (do-while body runs once, count wraps) and channels >= 2^62 (offset wraps)"
+    },
+    {
+      "id": "C-xu-3 (provisional name)",
+      "where": "spec.c unpool_win_ok",
+      "what": "every window lies inside the backing buffer",
+      "source_category": "C undefined behaviour",
+      "basis": "object bounds; src/indirection.c:957; unpooling-nhwc.c:170",
+      "excludes": "out-of-object writes"
+    },
+    {
+      "id": "C-xu-4 (provisional name)",
+      "where": "spec.c unpool_idx_ok",
+      "what": "index[t] < kernel_elements",
+      "source_category": "C undefined behaviour + callers take the index from the max-pool argmax",
+      "basis": "kernel reads output[index[t]]; no assert; tester i_rng(0,p-1)",
+      "excludes": "read outside the pointer table"
+    },
+    {
+      "id": "M-xu-1 (provisional name)",
+      "where": "spec.c Require",
+      "what": "single backing buffer, window offsets arbitrary (equal or overlapping windows allowed); the whole buffer is observed",
+      "source_category": "our own choice (weaker premise than disjoint windows)",
+      "basis": "differential test and the order-independence of the fill phase; operator windows come from one output tensor",
+      "excludes": "-"
+    },
+    {
+      "id": "C-013",
+      "where": "spec.c Require",
+      "what": "both output buffers hold the same initial content",
+      "source_category": "our own choice (whole-buffer observation)",
+      "basis": "as in w08",
+      "excludes": "-"
+    },
+    {
+      "id": "C-018",
+      "where": "spec.c Require",
+      "what": "input, index, pointer tables and output buffers pairwise separate (no in-place); windows among themselves are NOT constrained",
+      "source_category": "our own choice",
+      "basis": "SUPERVISOR-NOTICE-c018",
+      "excludes": "output overlapping input/index/table"
+    }
+  ],
+  "nan": "not applicable (integer data movement); no C-017 / C-017b",
+  "qcp_findings": [
+    {
+      "id": "QCP-int-cast-store",
+      "text": "A store through an int pointer into a cell asserted as unsigned (undef_data_at(p)) leaves p # UInt |-> v with the raw signed v (probe: 6-line unit; work/probe/qt2/t5.c). Hypotheses 0 <= v <= UINT_MAX are then false for negative v and proofs go vacuous. Handling: the SSE2 tail cell is asserted as undef_data_at((int*) o) (an Int cell, probe t6.c) and converted with store_int_cast and cvt_set1 (proof/coq/UnpoolSpec/UnpoolX86Lemmas.v), so the proof covers every fill value."
+    }
+  ],
+  "original_non_equivalence": "none inside the conditions: the SSE2 original, the scalar original and the HVX target agree on every difftest case (2 x 20000, guard pages, overlapping windows); outside the conditions the kernels have undefined behaviour (check.py gate difftest)",
+  "difftest_expected": {
+    "seeds": [
+      20261113,
+      20261114
+    ],
+    "cases_per_seed": 20000,
+    "files_per_seed": 5,
+    "negctl_cases": 2000,
+    "md5": {
+      "20261113": "59205f056b53f528e387acfd63859dd4",
+      "20261114": "b9577f81394d136b607a8c9259c062e3"
+    },
+    "note": "md5 of the x86 SSE2 output file of each seed; x86 scalar, hexagon scalar and the HVX target on v67 and v73 must be byte-identical to it"
+  },
+  "pins": {
+    "spec.c": "62b017bb2c888acb4d3dc1b791914e86b7aa6b4d2916d97c91d256f416cd492c",
+    "spec/observation.v": "298db82c02976a4a313b6696acef963f489fd7ea748ba767caa56fb2c86a972c",
+    "tools/rvv_ptr_lower/config.json": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+    "tools/rvv_ptr_lower/rvv_ptr_lower.py": "90b6d7eceb7287a1cc12413489b0106f5569cb4a0c8465ba80115fa6dd2af510",
+    "tools/rvv_ptr_lower/stub-include/pthreadpool.h": "f117dc824d973c549a64a2156e5b1750d8a75c2e7120c6b7bb28aef8ee36d4c1",
+    "contracts/lib/SHA256SUMS": "bcf4224741e6dafa07de15404c9e0ff1435b29e5036a2ff66e0043d5b5a260c7",
+    "contracts/lib/hvx/coq/HvxExt.v": "8873a0ec39bbae8682538e29447523cdbe2bfb004325e6fc1407135e739287fc",
+    "contracts/lib/hvx/coq/HvxMem.v": "bb955eacb7b68e60a008481d9220e937f0fccdfa8b6acf0e3060d7609243a33e",
+    "contracts/lib/hvx/coq/HvxModel.v": "ee067c7b7b0a9b5219c909715e10f48e4fcbed32ee5543656b4020c36370ad0c",
+    "contracts/lib/hvx/coq/HvxStructModel.v": "010f486a7bf5dfce8ffb0a2a662cca17bf4a6bf8e350327a4945cd7d91679ad7",
+    "contracts/lib/hvx/coq/HvxViews.v": "d9c7d29d6b39615a25a13ec350d9cf40d43fb88233af804484daac962cab274c",
+    "contracts/lib/hvx/hvx_contracts.h": "4f8bfcdfdbc1e55a5d4ad5a719b0b4dbddada44e914c3b8d280756bb475bb60b",
+    "contracts/lib/hvx/hvx_types.h": "7ecab97c3ee25c81cee564c94659b7549c1d632ca9d837a249ee5eacf9e424e6",
+    "contracts/lib/rvv/RvvModel.v": "f2e5b8559e5dc0807491a9ef3ae67c72c49359ea1b7e4747f9744070a8529acf",
+    "contracts/lib/x86/X86Base.v": "b65ada9fc0222d53aa5b80f7469a8af12ec1a64be055ef56118748ffb51f0887",
+    "contracts/lib/x86/X86Lib.v": "22aed85617eda526993c4efa495e6d6f4f707620bbdd813772e6c3bb1bdbf2ea",
+    "contracts/lib/x86/X86Range.v": "5685e7df55cf8f6796f6b5e619911a8bef77066ae6d9639140b2d61384d2ea44",
+    "contracts/lib/x86/x86_contracts.h": "40a6710258008ae611dd22f92227bc19e2f5c6f52e6040122dd7f67bf3123cf3",
+    "proof/bridge/bridge.c": "9ac454bd034d162eb906d63dd4de0a1c1be376934e141a1c72304355b2b439f1",
+    "proof/coq/UnpoolSpec/UnTac.v": "7570cf6d751a3a8be9d64a6115ee2e4c7159c9463ff4b933502db2e0fc33b312",
+    "proof/coq/UnpoolSpec/UnpoolHvxLemmas.v": "d57a069e01faf26a6a4e3788ad6dc8546addc340a283a1fa9f110e87f910c8ed",
+    "proof/coq/UnpoolSpec/UnpoolLemmas.v": "43a66544fdcb9e231dde3e4731e9fe3067ffa2422d19d3f7a9d1a234f5f7f294",
+    "proof/coq/UnpoolSpec/UnpoolSpec.v": "33d99a36c0612db05e5cd8e393fcaaaecf5628ce92c2bde0d748103add0d1040",
+    "proof/coq/UnpoolSpec/UnpoolX86Lemmas.v": "8288ae3f8a81d4d41b8474d56c1d3e48a1b8dc86e2f3b756583c88d20e6dd9ee",
+    "proof/coq/VektoSpec/Observation.v": "298db82c02976a4a313b6696acef963f489fd7ea748ba767caa56fb2c86a972c",
+    "proof/coq/models/UnX86Model/Model.v": "ee19f5ed8c977a32543aeff49f9bcebd1853e58056bf026d24bfbf80db8d5035",
+    "proof/gen/equiv_proofs.py": "25044f88d75b29fa770e5585a6415b71ee4c73ac4a251edd274a573c404e3bc1",
+    "proof/gen/equiv_unit.py": "8849c38fcd505c1ba954bee50ef0d83a174a0076b958e61e9ba306b4123089e5",
+    "proof/gen/hvx_auto.py": "0023d798b8cfb83fdeabf704f94bb54742c25bccf50e8d42130fe935c4d42a34",
+    "proof/gen/hvx_manual.py": "bf4a8d137b041373cd3d9fc39191712a243c2e43c5d27e59fb2a610cf35583a3",
+    "proof/gen/hvx_unit.py": "99701922f7e1bad816bc1bffe6a7e7f7bec13318a9332fd7a0dad0ff199895dd",
+    "proof/gen/proofs_manual_hvx.py": "afb725a7387b075c9570060f3876002d24a8d27a1970c05f559a44ed65916ba6",
+    "proof/gen/proofs_manual_x86.py": "7f944b8f02e79dd57d47e47fbe47ebde9eefcafbdcb7e5db15a8136dab38102f",
+    "proof/gen/rvv_unit.py": "4f225a5714891c776bbf7e55d9daa51decf844331a0897f60001c61c87125fad",
+    "proof/gen/x86_auto.py": "f3cdb7f528070100eee3e9fc4248753f4746af93a4f51791823e6d3ca7dab577",
+    "proof/gen/x86_manual.py": "d94cf0a23677212844a405ee30048f51bb82f3b8362541dafd727e728db849d3",
+    "proof/gen/x86_unit.py": "b853d511677b4af0c7cc5ddaacec2e62ae695fb5f9e8831c6d5bc42ce1fb871e",
+    "proof/lowered/hvx/qcp_hvx_ptr_ops.h": "f52914f085210a29bc5a4fe70b5588a95cfc177f5228c44bbc92cae41178c151",
+    "proof/lowered/hvx/qcp_hvx_ptr_ops.proto.h": "e14feca84371969a064089cc420a37b035a519772f470dc4e45ca6528be29a95",
+    "proof/lowered/hvx/x32-unpool-hvx.lowered.c": "c14ef6a8b7a0722e38baf72c198884573afe6c795de90029c692ed57990885a3",
+    "proof/lowered/hvx/x32-unpool-hvx.lowering.json": "fb5bcb2ebbc037f0639883fbeaa607cd8b8cb2c95cc62f87410469629378f4f4",
+    "proof/lowered/hvx/x32-unpool-hvx.normalized.c": "546e65fcba7044d967fd06c64b0d4088f2aa83958a136539523c4714eaf708b0",
+    "proof/lowered/x86/qcp_x86_ptr_ops.h": "ec17d5e087fb044be6429350a6a87215eada5605deea5950dfd82e9697bc3cbc",
+    "proof/lowered/x86/qcp_x86_ptr_ops.proto.h": "8049458985bb2713d834d7fd84ab2b530896bf39af36cb9fd51ad0a2393075d3",
+    "proof/lowered/x86/x32-unpool-sse2.lowering.json": "022eb9c4c3c13ded34d4fae16e7a3a96786bed9a45ec186cd6ad96e3ce37630d",
+    "proof/lowered/x86/x32-unpool-sse2.normalization.json": "022eb9c4c3c13ded34d4fae16e7a3a96786bed9a45ec186cd6ad96e3ce37630d",
+    "proof/lowered/x86/x32-unpool-sse2.normalized.c": "02e1072b5d8a71dec1e066927560c273d192c2811f289a52fd59b205f66daf9f",
+    "proof/strategies/ptr_array.strategies": "2d7b6ee228f32466606c642ec7351b3350c71305d6406b2453111d7742b8aeaa",
+    "proof/strategies/ptr_array_strategy_proof.v": "231f78d8c583cb2c1a369f31c22c443ea754bf9092f8c4d069d32b9d10a03992",
+    "proof/strategies/uint_array.strategies": "1e29fb1027a9b46452ae9e2cab349faf6e498f74e2eafe79afea01860cb5d86f",
+    "proof/strategies/uint_array_def.h": "c51bfb2db2c41581bf8dba7be462c3961fc8706beae76082585c24f2820bd397",
+    "proof/strategies/uint_array_strategy_proof.v": "4c270563dfb0f3847aa65100dd8cd82e1fb4588ba415bfd8ff15f7d572637606",
+    "proof/lib/common.py": "2ff9865ae39c86ac3e3632da19f3c83eff84e40e7c53532554d95f567ca2f880",
+    "proof/lib/dtest.py": "db6384db02e94654a23669a34c8f1ff80920f6cb27d7ba485c7495e24fb01534",
+    "proof/lib/gates_a.py": "da48f6d3db9a075fa501f0a557c6ea512b0e9badf2ebd93dea9387b74e39ed25",
+    "proof/lib/gates_b.py": "9bace995345fc8b028f6beb30fdfffc9322d28434f77bf9cc4881aafb00f8d44",
+    "proof/lib/scan_goal.py": "618456bdf0efd018482eaf4b691e9a98bad4f650d67285262b4da4c0fc7234d5",
+    "proof/lib/witness.py": "fad9cbc4eaa6a9350b1c7ccc8c0b257118251dbb9de341765deca44331729887",
+    "proof/witness/NonEmpty.v": "23527464aa66a58ac49f81a0d9c1a65c09d7edad9bcc633c367ac0395caa1c1d",
+    "proof/assumptions-allowlist.txt": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc",
+    "difftest/build_run.sh": "2382abf4db54a0b1f804618fd11b322c0b8add1000ac3536ad668ff4c53c6e5a",
+    "difftest/harness.c": "47a1726c39a96c070785d277b7cad397533a502774df8fbf4572e82128728a81",
+    "difftest/mutants/hvx-m1.c": "8825fdca0f6ecd8b0cfff9ecdb29de87c0ae27ced89613ba0af074cda5e89e6e",
+    "difftest/mutants/hvx-m2.c": "1d66b2b72f343bc18b20de3d95479a0935a7929dafa3c09b9b9699171e0c4908",
+    "difftest/mutants/hvx-m3.c": "bdfe68c0bd1e1e42a680aed021376cac1e5f7a969d9b9c38da17f5d16436091f",
+    "difftest/negctl.sh": "050cc1a0ccaa92232e2ed417a69e7ca2f731d234ad2d15fadf7fe21865ac2ba2",
+    "impl/x32-unpool-hvx.c": "b472921cfa696857431741d32a6c85ff5d21886d7774fe5a095f422bf2f0b622",
+    "impl/x32-unpool-scalar.c": "471f75cc179a5eab8ca16fb271bccd2ec6099504deb4b6354b4cb118842eb0fa",
+    "impl/x32-unpool-sse2.c": "1a2146f26dd9a9fd89f9b6a6c1a3b5cb57e06aee5d60fbc34f3510759fb80b9e"
+  },
+  "check_py": {
+    "command": "python3 proof/check.py --jobs 32 --run-dir <empty dir>"
+  }
+}

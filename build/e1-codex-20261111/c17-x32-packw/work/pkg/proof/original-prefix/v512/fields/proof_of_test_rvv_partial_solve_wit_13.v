@@ -1,0 +1,33 @@
+From Coq Require Import ZArith List Lia Ring.
+From SimpleC.SL Require Import SeparationLogic.
+From X32Packw Require Import MainFinalFacts.
+From VektoRvv Require Import RvvModel.
+From C17Packw Require Import RvvProgress RvvStoreFacts packw_strategy_proof.
+From C17Rvv512 Require Import kernel_goal.
+From C17OrigTransfer512 Require Import StructBridge.
+Import ListNotations Snaive_C_Rules64.
+Local Open Scope Z_scope. Local Open Scope sac.
+Lemma proof_of_test_rvv_partial_solve_wit_13:test_rvv_partial_solve_wit_13.
+Proof. unfold test_rvv_partial_solve_wit_13; intros _. unfold test_rvv_partial_solve_wit_13_aux. intros;poly_store_unfold;Rename pre_process_pure.
+ all: cbn[sizeof_front_end_type sizeof_front_end_type_of_ptr_size]in *.
+ all: rewrite ?Z.add_0_r in *.
+ all: repeat match goal with |-context[(?p+?d)-?p]=>replace((p+d)-p)with d by ring end.
+ all: rewrite ?Z.sub_diag.
+ all: try replace(0÷4)with 0 by reflexivity.
+ all: try replace(8÷4)with 2 by reflexivity.
+ all: try rewrite !Z.rem_0_l by lia.
+ all: sep_apply (proj1(c17_input_loan F bias_ptr n ltac:(assumption) ltac:(assumption))).
+ all: try match goal with |-_|--?Q=>lazymatch Q with context[c17_output_rest ?W ?O ?p ?n]=>
+ let HW:=fresh "OutputWindow"in assert(HW:pw_write_window W p n)by(
+ first[assumption|match goal with HC:c17_store_cap W ?q ?active ?threshold ?width|-_=>
+ replace p with q by ring;apply(c17_write_window_prefix W q width n(HC ltac:(lia))ltac:(lia))end]);
+ match goal with Hnd:NoDup W|-_=>let Hr:=fresh "OutputLoan"in pose proof(c17_output_loan W O p n Hnd HW)as Hr;sep_apply Hr end end end.
+ all: repeat match goal with |-context[c17_output_write ?O ?p ?n ?V]=>let T:=fresh "State"in remember(c17_output_write O p n V)as T end.
+ all: repeat match goal with |-context[c17_pair_progress ?F ?G ?O ?g ?t ?n]=>let T:=fresh "State"in remember(c17_pair_progress F G O g t n)as T end.
+ all: repeat match goal with |-context[c17_four_progress ?F ?G ?O ?g ?t ?n]=>let T:=fresh "State"in remember(c17_four_progress F G O g t n)as T end.
+ all: repeat match goal with |-context[pw_tile_state ?F ?G ?O ?g ?t]=>let T:=fresh "State"in remember(pw_tile_state F G O g t)as T end.
+ all: try sep_apply c17_alloc_vuint32m1_t.
+ all: try sep_apply c17_alloc_vuint32m2_t.
+ all: try sep_apply c17_alloc_vuint32m2x2_t.
+ all: entailer_with ltac:(lia). Qed.
+Print Assumptions proof_of_test_rvv_partial_solve_wit_13.

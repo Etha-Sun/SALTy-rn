@@ -1,0 +1,17 @@
+    /*@ Inv
+          0 <= c && c < channels@pre / 4 &&
+          0 < output_pixels && output_pixels <= output_pixels@pre &&
+          input == input@pre + 4 * (output_pixels@pre - (output_pixels - 1)) && weights == weights@pre + 2 * (output_pixels@pre - (output_pixels - 1)) &&
+          (size_t)i0 == ib_addr(T, input_offset@pre, 4 * (output_pixels@pre - output_pixels)) + 4 * (channels@pre / 4 - c) &&
+          (size_t)i1 == ib_addr(T, input_offset@pre, 4 * (output_pixels@pre - output_pixels) + 1) + 4 * (channels@pre / 4 - c) &&
+          (size_t)i2 == ib_addr(T, input_offset@pre, 4 * (output_pixels@pre - output_pixels) + 2) + 4 * (channels@pre / 4 - c) &&
+          (size_t)i3 == ib_addr(T, input_offset@pre, 4 * (output_pixels@pre - output_pixels) + 3) + 4 * (channels@pre / 4 - c) &&
+          fp32_is(valphah, W[2 * (output_pixels@pre - output_pixels)]) && fp32_is(valphav, W[2 * (output_pixels@pre - output_pixels) + 1]) &&
+          output == output@pre + ((output_pixels@pre - output_pixels) * (channels@pre / 4 + output_increment@pre / 4) + (channels@pre / 4 - c)) &&
+          PtrArray::full(input@pre, 4 * (output_pixels@pre - (output_pixels - 1)), sublist(0, 4 * (output_pixels@pre - (output_pixels - 1)), T)) *
+          PtrArray::full(input, 4 * (output_pixels - 1), sublist(4 * (output_pixels@pre - (output_pixels - 1)), 4 * output_pixels@pre, T)) *
+          FloatArray::full(weights@pre, 2 * (output_pixels@pre - (output_pixels - 1)), sublist(0, 2 * (output_pixels@pre - (output_pixels - 1)), W)) *
+          FloatArray::full(weights, 2 * (output_pixels - 1), sublist(2 * (output_pixels@pre - (output_pixels - 1)), 2 * output_pixels@pre, W)) *
+          InFloatArray::full(fb, Zlength(F), F) *
+          OutFloatArray::full(output@pre, Zlength(Out),
+             ib_state(T, F, W, Out, input_offset@pre, fb, channels@pre / 4, output_increment@pre / 4, (output_pixels@pre - output_pixels), (channels@pre / 4 - c))) */

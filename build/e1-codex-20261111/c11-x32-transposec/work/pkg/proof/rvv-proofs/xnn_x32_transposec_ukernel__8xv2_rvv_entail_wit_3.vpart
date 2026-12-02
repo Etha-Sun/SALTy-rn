@@ -1,0 +1,9 @@
+unfold xnn_x32_transposec_ukernel__8xv2_rvv_entail_wit_3. left. intros.
+csimpl. xt_rvv_prepare.
+subst input_stride_u32 output_stride_u32.
+assert(Eb:unsigned_last_nbits(bh*(IS/4))64=bh*(IS/4)) by
+ (apply(xt_rrow_offset_64 BW BH IS bh);lia).
+rewrite Eb.
+assert(Ep:xt_rpart IN OLD BW BH IS OS bh retval 0=xt_rpart IN OLD BW BH IS OS bh 0 0) by
+ (apply xt_rpart_no_columns;try lia;apply xt_strideok_cases;assumption).
+rewrite Ep. entailer!;first[lia|ring].

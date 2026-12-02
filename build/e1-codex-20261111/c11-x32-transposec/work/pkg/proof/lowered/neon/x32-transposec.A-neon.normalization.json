@@ -1,0 +1,267 @@
+{
+ "tool": "rvv_ptr_lower 1.21.0",
+ "isa": "neon",
+ "input": "x32-transposec.A-neon.c",
+ "input_sha256": "8493c77a023aa7d43fdbf559c7316a242cb5ed529b56b63c66bc2a7693b2fd3a",
+ "parse_profile": "xnn",
+ "rewrites": [
+  {
+   "function": "test_neon",
+   "rule": "R52",
+   "line": 37,
+   "original": "vst1_u32(o1, v0_0.val[1]);",
+   "rewritten": "uint32x2_t qcpv_t1; qcpo_tuple_get_uint32x2x2_t(&qcpv_t1, &v0_0, 1); vst1_u32(o1, qcpv_t1);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R52",
+   "line": 38,
+   "original": "vst1_u32(o0, v0_0.val[0]);",
+   "rewritten": "uint32x2_t qcpv_t2; qcpo_tuple_get_uint32x2x2_t(&qcpv_t2, &v0_0, 0); vst1_u32(o0, qcpv_t2);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R52",
+   "line": 48,
+   "original": "uint32x2_t v0_low = v0_0.val[0];",
+   "rewritten": "uint32x2_t qcpv_t3; qcpo_tuple_get_uint32x2x2_t(&qcpv_t3, &v0_0, 0); uint32x2_t v0_low = qcpv_t3;"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R52",
+   "line": 49,
+   "original": "uint32x2_t v1_low = v0_0.val[1];",
+   "rewritten": "uint32x2_t qcpv_t4; qcpo_tuple_get_uint32x2x2_t(&qcpv_t4, &v0_0, 1); uint32x2_t v1_low = qcpv_t4;"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R52",
+   "line": 1,
+   "original": "",
+   "rewritten": "void qcpo_tuple_get_uint32x2x2_t(uint32x2_t *dst, const uint32x2x2_t *src, int component);\n"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 32,
+   "original": "const uint32x2_t v1_0 = vld1_u32(i0);",
+   "rewritten": "uint32x2_t v1_0;\n      qcpo_vld1_u32(&v1_0, i0);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 33,
+   "original": "const uint32x2_t v1_1 = vld1_u32(i1);",
+   "rewritten": "uint32x2_t v1_1;\n      qcpo_vld1_u32(&v1_1, i1);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 35,
+   "original": "const uint32x2x2_t v0_0 = vzip_u32(v1_0, v1_1);",
+   "rewritten": "uint32x2x2_t v0_0;\n      qcpo_vzip_u32(&v0_0, &v1_0, &v1_1);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 38,
+   "original": "vst1_u32",
+   "rewritten": "qcpo_vst1_u32"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 38,
+   "original": "qcpv_t1",
+   "rewritten": "&qcpv_t1"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 39,
+   "original": "vst1_u32",
+   "rewritten": "qcpo_vst1_u32"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 39,
+   "original": "qcpv_t2",
+   "rewritten": "&qcpv_t2"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 43,
+   "original": "const uint32x2_t v1_0 = vld1_u32(i0);",
+   "rewritten": "uint32x2_t v1_0;\n      qcpo_vld1_u32(&v1_0, i0);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 44,
+   "original": "const uint32x2_t v1_1 = vmov_n_u32(0);",
+   "rewritten": "uint32x2_t v1_1;\n      qcpo_vmov_n_u32(&v1_1, 0);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 46,
+   "original": "const uint32x2x2_t v0_0 = vzip_u32(v1_0, v1_1);",
+   "rewritten": "uint32x2x2_t v0_0;\n      qcpo_vzip_u32(&v0_0, &v1_0, &v1_1);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R32",
+   "line": 49,
+   "original": "uint32x2_t v0_low = qcpv_t3;",
+   "rewritten": "uint32x2_t v0_low;\n      qcp_copy_uint32x2_t(&v0_low, &qcpv_t3);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R32",
+   "line": 50,
+   "original": "uint32x2_t v1_low = qcpv_t4;",
+   "rewritten": "uint32x2_t v1_low;\n      qcp_copy_uint32x2_t(&v1_low, &qcpv_t4);"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 53,
+   "original": "vst1_lane_u32",
+   "rewritten": "qcpo_vst1_lane_u32"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 53,
+   "original": "v1_low",
+   "rewritten": "&v1_low"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 54,
+   "original": "vst1_lane_u32",
+   "rewritten": "qcpo_vst1_lane_u32"
+  },
+  {
+   "function": "test_neon",
+   "rule": "R31",
+   "line": 54,
+   "original": "v0_low",
+   "rewritten": "&v0_low"
+  }
+ ],
+ "rejections": [],
+ "output_sha256": "9a86cfe849170f611765099da3aafb496f11aa274474a40a3c898fe923ed8312",
+ "r25_retained": [
+  {
+   "function": "test_neon",
+   "rule": "R25",
+   "reason": "entry"
+  }
+ ],
+ "xc": {
+  "ops": [
+   {
+    "name": "qcpo_vld1_u32",
+    "original": "vld1_u32",
+    "macro": true,
+    "result": "vec",
+    "result_type": "uint32x2_t",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "function-like macro",
+    "sites": 3
+   },
+   {
+    "name": "qcpo_vmov_n_u32",
+    "original": "vmov_n_u32",
+    "macro": false,
+    "result": "vec",
+    "result_type": "uint32x2_t",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "uint32_t"
+     }
+    ],
+    "origin": "system header",
+    "sites": 1
+   },
+   {
+    "name": "qcpo_vst1_lane_u32",
+    "original": "vst1_lane_u32",
+    "macro": true,
+    "result": "void",
+    "result_type": "void",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "int"
+     },
+     {
+      "role": "vec-in",
+      "type": "uint32x2_t"
+     },
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "function-like macro",
+    "sites": 2
+   },
+   {
+    "name": "qcpo_vst1_u32",
+    "original": "vst1_u32",
+    "macro": true,
+    "result": "void",
+    "result_type": "void",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "int"
+     },
+     {
+      "role": "vec-in",
+      "type": "uint32x2_t"
+     }
+    ],
+    "origin": "function-like macro",
+    "sites": 2
+   },
+   {
+    "name": "qcpo_vzip_u32",
+    "original": "vzip_u32",
+    "macro": false,
+    "result": "vec",
+    "result_type": "uint32x2x2_t",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "uint32x2_t"
+     },
+     {
+      "role": "vec-in",
+      "type": "uint32x2_t"
+     }
+    ],
+    "origin": "system header",
+    "sites": 2
+   }
+  ],
+  "converted_functions": [],
+  "copies": [
+   "uint32x2_t"
+  ],
+  "tuple_providers": [
+   "get"
+  ]
+ }
+}

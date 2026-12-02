@@ -1,0 +1,102 @@
+#include "mp_arrays_def.h"
+
+id : 1
+priority : core(1)
+left : CharArray::full(?p, ?n, ?l) at 0
+right : CharArray::undef_full(p, n) at 1
+action : right_erase(1);
+         left_erase(0);
+
+id : 2
+priority : core(1)
+left : UCharArray::full(?p, ?n, ?l) at 0
+right : UCharArray::undef_full(p, n) at 1
+action : right_erase(1);
+         left_erase(0);
+
+id : 3
+priority : core(1)
+left : CharArray::full(?p, ?n, ?l) at 0
+right : CharArray::mixed_full(p, n, some_all(l)) at 1
+action : right_erase(1);
+         left_erase(0);
+
+id : 4
+priority : core(1)
+left : CharArray::mixed_full(?p, ?n, some_all(?l)) at 0
+right : CharArray::full(p, n, l) at 1
+action : right_erase(1);
+         left_erase(0);
+
+id : 5
+priority : core(1)
+left : CharArray::mixed_full(?p, ?n, ?S) at 0
+right : CharArray::undef_full(p, n) at 1
+action : right_erase(1);
+         left_erase(0);
+
+id : 6
+priority : core(1)
+left : UCharArray::full(?p, ?n, ?l) at 0
+right : UCharArray::mixed_full(p, n, some_all(l)) at 1
+action : right_erase(1);
+         left_erase(0);
+
+id : 7
+priority : core(1)
+left : UCharArray::mixed_full(?p, ?n, some_all(?l)) at 0
+right : UCharArray::full(p, n, l) at 1
+action : right_erase(1);
+         left_erase(0);
+
+id : 8
+priority : core(1)
+left : UCharArray::mixed_full(?p, ?n, ?S) at 0
+right : UCharArray::undef_full(p, n) at 1
+action : right_erase(1);
+         left_erase(0);
+
+id : 9
+priority : core(1)
+left : UIntArray::full(?p, ?n, ?l) at 0
+right : UIntArray::undef_full(p, n) at 1
+action : right_erase(1);
+         left_erase(0);
+
+id : 10
+priority : core(1)
+left : CharArray::undef_full(?p, ?n) at 0
+right : undef_data_at(?q, I8) at 1
+check : infer(q == p);
+        infer(1 <= n);
+action : right_erase(1);
+         left_erase(0);
+         left_add(CharArray::undef_full(p + (1 * sizeof(I8)), n - 1));
+
+id : 11
+priority : core(1)
+left : UCharArray::undef_full(?p, ?n) at 0
+right : undef_data_at(?q, U8) at 1
+check : infer(q == p);
+        infer(1 <= n);
+action : right_erase(1);
+         left_erase(0);
+         left_add(UCharArray::undef_full(p + (1 * sizeof(U8)), n - 1));
+
+id : 12
+priority : core(1)
+left : CharArray::full(?p, ?n1, ?l) at 0
+right : CharArray::undef_full(?q, ?n2) at 1
+check : infer(q == p);
+        infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);
+
+id : 13
+priority : core(1)
+left : UCharArray::full(?p, ?n1, ?l) at 0
+right : UCharArray::undef_full(?q, ?n2) at 1
+check : infer(q == p);
+        infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);

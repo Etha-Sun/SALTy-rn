@@ -1,0 +1,152 @@
+// Copyright 2025 Google LLC
+//
+// This source code is licensed under the BSD-style license found in the
+// LICENSE file in the root directory of this source tree.
+//
+// RVV (LMUL=2, SEW=8) counterpart of xnn_s8_maxpool_minmax_ukernel_9p__sse41_u16.
+// It keeps the structure of the x86 kernel: the first pass reads 9 pointers and
+// stores the clamped maximum, every later pass reads up to 9 more pointers and
+// maximises them into the previous output.
+
+#include <assert.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include <riscv_vector.h>
+
+#include "src/xnnpack/maxpool.h"
+
+void xnn_s8_maxpool_minmax_ukernel_9p__rvv_u2v(
+    size_t output_pixels,
+    size_t kernel_elements,
+    size_t channels,
+    const int8_t** input,
+    size_t input_offset,
+    size_t input_pixel_stride,
+    int8_t* output,
+    size_t input_increment,
+    size_t output_increment,
+    const struct xnn_s8_minmax_params* restrict params)
+{
+  assert(output_pixels != 0);
+  assert(channels != 0);
+
+  const int8_t output_min = params->scalar.min;
+  const int8_t output_max = params->scalar.max;
+
+  do {
+    const int8_t** i = (const int8_t**) input;
+
+    // First pass: load the inputs, store the max pool in the output.
+    const int8_t* i0 = *i++;
+    const int8_t* i1 = 1 < kernel_elements ? *i++ : i0;
+    const int8_t* i2 = 2 < kernel_elements ? *i++ : i0;
+    const int8_t* i3 = 3 < kernel_elements ? *i++ : i0;
+    const int8_t* i4 = 4 < kernel_elements ? *i++ : i0;
+    const int8_t* i5 = 5 < kernel_elements ? *i++ : i0;
+    const int8_t* i6 = 6 < kernel_elements ? *i++ : i0;
+    const int8_t* i7 = 7 < kernel_elements ? *i++ : i0;
+    const int8_t* i8 = 8 < kernel_elements ? *i++ : i0;
+    i0 = (const int8_t*) ((uintptr_t) i0 + input_offset);
+    i1 = (const int8_t*) ((uintptr_t) i1 + input_offset);
+    i2 = (const int8_t*) ((uintptr_t) i2 + input_offset);
+    i3 = (const int8_t*) ((uintptr_t) i3 + input_offset);
+    i4 = (const int8_t*) ((uintptr_t) i4 + input_offset);
+    i5 = (const int8_t*) ((uintptr_t) i5 + input_offset);
+    i6 = (const int8_t*) ((uintptr_t) i6 + input_offset);
+    i7 = (const int8_t*) ((uintptr_t) i7 + input_offset);
+    i8 = (const int8_t*) ((uintptr_t) i8 + input_offset);
+
+    int8_t* o = (int8_t*) output;
+    size_t c = channels;
+    do {
+      const size_t n = __riscv_vsetvl_e8m2(c);
+
+      const vint8m2_t vi0 = __riscv_vle8_v_i8m2(i0, n); i0 += n;
+      const vint8m2_t vi1 = __riscv_vle8_v_i8m2(i1, n); i1 += n;
+      const vint8m2_t vi2 = __riscv_vle8_v_i8m2(i2, n); i2 += n;
+      const vint8m2_t vi3 = __riscv_vle8_v_i8m2(i3, n); i3 += n;
+      const vint8m2_t vi4 = __riscv_vle8_v_i8m2(i4, n); i4 += n;
+      const vint8m2_t vi5 = __riscv_vle8_v_i8m2(i5, n); i5 += n;
+      const vint8m2_t vi6 = __riscv_vle8_v_i8m2(i6, n); i6 += n;
+      const vint8m2_t vi7 = __riscv_vle8_v_i8m2(i7, n); i7 += n;
+      const vint8m2_t vi8 = __riscv_vle8_v_i8m2(i8, n); i8 += n;
+
+      const vint8m2_t vmax018 = __riscv_vmax_vv_i8m2(__riscv_vmax_vv_i8m2(vi0, vi1, n), vi8, n);
+      const vint8m2_t vmax23 = __riscv_vmax_vv_i8m2(vi2, vi3, n);
+      const vint8m2_t vmax45 = __riscv_vmax_vv_i8m2(vi4, vi5, n);
+      const vint8m2_t vmax67 = __riscv_vmax_vv_i8m2(vi6, vi7, n);
+
+      const vint8m2_t vmax2345 = __riscv_vmax_vv_i8m2(vmax23, vmax45, n);
+      const vint8m2_t vmax01678 = __riscv_vmax_vv_i8m2(vmax018, vmax67, n);
+      vint8m2_t vacc = __riscv_vmax_vv_i8m2(vmax2345, vmax01678, n);
+
+      vacc = __riscv_vmax_vx_i8m2(vacc, output_min, n);
+      vacc = __riscv_vmin_vx_i8m2(vacc, output_max, n);
+
+      __riscv_vse8_v_i8m2(o, vacc, n); o += n;
+
+      c -= n;
+    } while (c != 0);
+
+    // Passes 1 - n: Max more inputs to the output.
+    for (ptrdiff_t k = (ptrdiff_t) kernel_elements - 9; k > 0; k -= 9) {
+      const int8_t* j0 = *i++;
+      const int8_t* j1 = 1 < k ? *i++ : j0;
+      const int8_t* j2 = 2 < k ? *i++ : j0;
+      const int8_t* j3 = 3 < k ? *i++ : j0;
+      const int8_t* j4 = 4 < k ? *i++ : j0;
+      const int8_t* j5 = 5 < k ? *i++ : j0;
+      const int8_t* j6 = 6 < k ? *i++ : j0;
+      const int8_t* j7 = 7 < k ? *i++ : j0;
+      const int8_t* j8 = 8 < k ? *i++ : j0;
+      j0 = (const int8_t*) ((uintptr_t) j0 + input_offset);
+      j1 = (const int8_t*) ((uintptr_t) j1 + input_offset);
+      j2 = (const int8_t*) ((uintptr_t) j2 + input_offset);
+      j3 = (const int8_t*) ((uintptr_t) j3 + input_offset);
+      j4 = (const int8_t*) ((uintptr_t) j4 + input_offset);
+      j5 = (const int8_t*) ((uintptr_t) j5 + input_offset);
+      j6 = (const int8_t*) ((uintptr_t) j6 + input_offset);
+      j7 = (const int8_t*) ((uintptr_t) j7 + input_offset);
+      j8 = (const int8_t*) ((uintptr_t) j8 + input_offset);
+
+      int8_t* p = (int8_t*) output;
+      size_t d = channels;
+      do {
+        const size_t n = __riscv_vsetvl_e8m2(d);
+
+        const vint8m2_t vi0 = __riscv_vle8_v_i8m2(j0, n); j0 += n;
+        const vint8m2_t vi1 = __riscv_vle8_v_i8m2(j1, n); j1 += n;
+        const vint8m2_t vi2 = __riscv_vle8_v_i8m2(j2, n); j2 += n;
+        const vint8m2_t vi3 = __riscv_vle8_v_i8m2(j3, n); j3 += n;
+        const vint8m2_t vi4 = __riscv_vle8_v_i8m2(j4, n); j4 += n;
+        const vint8m2_t vi5 = __riscv_vle8_v_i8m2(j5, n); j5 += n;
+        const vint8m2_t vi6 = __riscv_vle8_v_i8m2(j6, n); j6 += n;
+        const vint8m2_t vi7 = __riscv_vle8_v_i8m2(j7, n); j7 += n;
+        const vint8m2_t vi8 = __riscv_vle8_v_i8m2(j8, n); j8 += n;
+        const vint8m2_t vprev = __riscv_vle8_v_i8m2((const int8_t*) p, n);
+
+        const vint8m2_t vmax018 = __riscv_vmax_vv_i8m2(__riscv_vmax_vv_i8m2(vi0, vi1, n), vi8, n);
+        const vint8m2_t vmax23 = __riscv_vmax_vv_i8m2(vi2, vi3, n);
+        const vint8m2_t vmax45 = __riscv_vmax_vv_i8m2(vi4, vi5, n);
+        const vint8m2_t vmax67 = __riscv_vmax_vv_i8m2(vi6, vi7, n);
+
+        const vint8m2_t vmax2345 = __riscv_vmax_vv_i8m2(vmax23, vmax45, n);
+        const vint8m2_t vmax01678 = __riscv_vmax_vv_i8m2(vmax018, vmax67, n);
+        const vint8m2_t vmax012345678 = __riscv_vmax_vv_i8m2(vmax2345, vmax01678, n);
+
+        vint8m2_t vacc = __riscv_vmax_vv_i8m2(vprev, vmax012345678, n);
+
+        vacc = __riscv_vmin_vx_i8m2(vacc, output_max, n);
+
+        __riscv_vse8_v_i8m2(p, vacc, n); p += n;
+
+        d -= n;
+      } while (d != 0);
+    }
+
+    input = (const int8_t**) ((uintptr_t) input + input_increment);
+    input_offset += input_pixel_stride;
+    output = (int8_t*) ((uintptr_t) output + output_increment);
+  } while (--output_pixels != 0);
+}

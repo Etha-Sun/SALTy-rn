@@ -1,0 +1,5 @@
+Require Import C03IgemmNew.unit_goal.
+Require C03IgemmPass2.VC_test_neon_safety_wit_107.
+Definition proof_of_test_neon_safety_wit_107 : C03IgemmNew.unit_goal.test_neon_safety_wit_107 := C03IgemmPass2.VC_test_neon_safety_wit_107.proof_of_test_neon_safety_wit_107.
+Set Printing All.
+Print Assumptions proof_of_test_neon_safety_wit_107.

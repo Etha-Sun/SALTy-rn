@@ -1,0 +1,15 @@
+unfold xnn_x32_transposec_ukernel__8xv2_rvv_entail_wit_5. left. intros.
+csimpl. xt_rvv_prepare.
+subst input_stride_u32 output_stride_u32 i_row o_col i_ptr o_ptr.
+repeat rewrite ?Z.add_0_l,?Z.add_0_r,?Z.mul_0_l,?Z.mul_0_r in *.
+replace (PI+4*bh*(IS/4)+4*bw-PI) with (4*(bh*(IS/4)+bw)) in * by ring.
+replace (PI+4*bh*(IS/4)+bw*4-PI) with (4*(bh*(IS/4)+bw)) in * by ring.
+replace (PO+4*bh+4*bw*(OS/4)) with (PO+(bh+bw*(OS/4))*4) in * by ring.
+replace (PO+(bh+bw*(OS/4))*4+vl*4) with (PO+(bh+bw*(OS/4)+vl)*4) in * by ring.
+pose proof(xt_routput_bounds BW BH OS bh vl bw ltac:(lia) ltac:(lia) ltac:(lia)
+ ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) as [A B].
+assert(HL:Zlength(xt_rpart IN OLD BW BH IS OS bh vl bw)=xt_nout BW BH OS)
+ by (rewrite xt_rpart_length;assumption).
+sep_apply(xt_mix_extract PO (xt_nout BW BH OS)
+ (xt_rpart IN OLD BW BH IS OS bh vl bw) (bh+bw*(OS/4)) vl HL ltac:(lia) ltac:(lia)).
+Exists T. entailer!;first[lia|ring].

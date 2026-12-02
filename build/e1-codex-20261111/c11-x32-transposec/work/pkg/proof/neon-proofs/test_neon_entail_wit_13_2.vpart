@@ -1,0 +1,20 @@
+unfold test_neon_entail_wit_13_2. intros.
+xt_drop_duplicates. vc_sz. vc_quot.
+assert(Hbw:2<=BW) by (apply (xt_nonfirst_width BW block_width);[lia|assumption]).
+assert(Hcur:block_width=BW-2*((BW+1)/2-(block_width+1)/2)) by (apply xt_remaining_columns;[lia|assumption]).
+pose proof(xt_strideok_iff BH BW IS ltac:(assumption)) as Hstride_i.
+pose proof(xt_strideok_iff BW BH OS ltac:(assumption)) as Hstride_o.
+assert(Hso:4*BH<=OS) by (destruct Hstride_o;lia).
+assert(Hdelta:xt_ok 1 block_width OS=OS) by (unfold xt_ok;destruct(Z.ltb_spec 1 block_width);[ring|lia]).
+assert(Hprev_delta:xt_ok 1 (BW-2*((BW+1)/2-(block_width+1)/2-1)) OS=OS)
+ by (unfold xt_ok;destruct(Z.ltb_spec 1 (BW-2*((BW+1)/2-(block_width+1)/2-1)));[ring|lia]).
+rewrite Hprev_delta in *.
+destruct (Z.eq_dec BH 1) as [EH|EH];
+ [xt_root_left;xt_root_left | assert(Hsi:4*BW<=IS) by (destruct Hstride_i;lia);xt_root_right];
+Exists (xt_rd BH 2);Exists (xt_rd BH 2);
+repeat rewrite ?Z.sub_diag,?Z.mul_0_l,?Z.mul_0_r,?Z.add_0_l,?Z.add_0_r;
+rewrite Hdelta;
+repeat rewrite Z.add_0_r;
+vc_sz;
+entailer!;first [solve [assumption] | solve [reflexivity] | solve [congruence]
+ | solve [xt_pointer_ring] | solve [xt_entry_mod] | solve [lia]].

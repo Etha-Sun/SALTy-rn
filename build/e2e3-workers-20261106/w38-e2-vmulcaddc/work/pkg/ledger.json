@@ -1,0 +1,150 @@
+{
+ "package": "f32-vmulcaddc-minmax: x86 SSE 2x (source) vs RVV 2x (target), XNNPACK 867d5a34",
+ "format": "v2",
+ "xnnpack": {
+  "commit_prefix": "867d5a34",
+  "x86_source": "src/f32-vmulcaddc/gen/f32-vmulcaddc-c4-minmax-sse-2x.c"
+ },
+ "frozen_target": {
+  "file": "impl/f32-vmulcaddc-c4-minmax-rvv-2x.c",
+  "sha256": "363bdd7122168b61e9ba11d4d6703373cafb8c4a2cca0341392ed7d5b4ddb16b",
+  "note": "newly written RVV target (algorithm of the source: two rows per iteration, 4 channels per tile, vfmul then vfadd, max(lo) then min(hi)); generation record in target-gen/"
+ },
+ "library": {
+  "name": "intrinsics-v1.7.0",
+  "origin": "build/e2e3-workers-20261106/intrinsics-v1.7.0 (copied verbatim to contracts/unified)",
+  "SHA256SUMS_sha256": "bcf4224741e6dafa07de15404c9e0ff1435b29e5036a2ff66e0043d5b5a260c7",
+  "contract_files": [
+   "contracts/unified/rvv/rvv_contracts_vlen128.h",
+   "contracts/unified/rvv/rvv_contracts_vlen256.h",
+   "contracts/unified/rvv/rvv_contracts_vlen512.h",
+   "contracts/unified/x86/x86_contracts.h",
+   "contracts/unified/rvv/RvvModel.v",
+   "contracts/unified/x86/X86Lib.v"
+  ]
+ },
+ "tool": {
+  "version": "rvv_ptr_lower 1.22.0",
+  "rvv_ptr_lower_sha256": "90b6d7eceb7287a1cc12413489b0106f5569cb4a0c8465ba80115fa6dd2af510",
+  "config_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+  "flags": [
+   "--do-while-normalise"
+  ],
+  "flag_note": "R58 (opt-in, approved by the user 2026-11-14): do { S } while (C); becomes while (1) { S if (!(C)) break; }; the loop invariant of the unit is at the loop head before while (1)",
+  "commands": [
+   "python3 proof/vendor/rvv_ptr_lower/rvv_ptr_lower.py impl/f32-vmulcaddc-c4-minmax-sse-2x.c --isa x86 --out-dir <run>/lowered/x86 --config proof/vendor/rvv_ptr_lower/config.json --do-while-normalise",
+   "python3 proof/vendor/rvv_ptr_lower/rvv_ptr_lower.py impl/f32-vmulcaddc-c4-minmax-rvv-2x.c --isa rvv --out-dir <run>/lowered/rvv --config proof/vendor/rvv_ptr_lower/config.json --do-while-normalise"
+  ],
+  "repository_copy": "tools/rvv_ptr_lower/rvv_ptr_lower.py (repository, same sha256)"
+ },
+ "allowlist": {
+  "sha256": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc",
+  "origin": "build/e2e3-workers-20261106/assumptions-allowlist.STANDARD.txt"
+ },
+ "intrinsics_used": {
+  "rvv": [
+   "__riscv_vsetvl_e32m1",
+   "qcp_p_vle32_v_f32m1",
+   "qcp_p_vse32_v_f32m1",
+   "qcp_p_vfmul_vv_f32m1",
+   "qcp_p_vfadd_vv_f32m1",
+   "qcp_p_vfmax_vf_f32m1",
+   "qcp_p_vfmin_vf_f32m1"
+  ],
+  "x86_reg": [
+   "mm_add_ps",
+   "mm_mul_ps",
+   "mm_max_ps",
+   "mm_min_ps",
+   "mm_movehl_ps",
+   "mm_set1_ps"
+  ],
+  "x86_mem_functions": [
+   "x86_loadu_ps4",
+   "x86_store_ps"
+  ],
+  "not_instructions": [
+   "qcp_p_copy_vfloat32m1_t",
+   "qcp_copy___m128 (register copies of the QCP register model)"
+  ]
+ },
+ "environment_premises": {
+  "RVV": "frm = RNE; vsetvl is the RVV 1.0 three-section relation (vsl_ok(VLMAX, vf)), tail elements arbitrary; VLEN 128/256/512, SEW 32, LMUL 1 (the target uses vl = 4 at every VLEN)",
+  "x86": "x86-64 SSE (the kernel uses SSE only); MXCSR = round to nearest even, DAZ and FTZ off",
+  "C": "64-bit pointers (unsigned, no wrap), little endian, QCP --arch=64 --endian=little --no-float-finite-vc",
+  "QEMU": "qemu-riscv64 7.2 and 11.1.3 (library difftest); target-gen/run_diff.sh runs the kernels on both"
+ },
+ "conditions": {
+  "VEKTO-C-035": {
+   "text": "clamp bounds min and max are not NaN (vm_nn(lo) && vm_nn(hi))",
+   "class": "XNNPACK runtime enforced",
+   "source": "convolution-nhwc.c:922-942 (explicit check)",
+   "status": "approved by the supervisor (11-13 ruling)",
+   "excludes": "x86 maxps/minps return the second operand for a NaN bound, RVV vfmax/vfmin the non-NaN operand: original kernels differ (reproduced by the gate)"
+  },
+  "VEKTO-C-014": {
+   "text": "outputs do not overlap input, weights, params or each other",
+   "class": "restrict qualifiers of both kernels",
+   "expressed_as": "separating conjunction"
+  },
+  "VEKTO-C-032": {
+   "text": "over-read window of the last channel tile (input (rows-1)*isf + 4*nt floats, weights 8*nt floats)",
+   "class": "XNN_OOB_READS family"
+  }
+ },
+ "known_limits": [
+  "program-level performance is not part of the claim (target uses vl = 4 per tile at VLEN 256/512)",
+  "the witness omits the two stores into the params struct and the frame cells (see status.json witness.atom_notes)"
+ ],
+ "package_sha256": {
+  "impl/f32-vmulcaddc-c4-minmax-rvv-2x.c": "363bdd7122168b61e9ba11d4d6703373cafb8c4a2cca0341392ed7d5b4ddb16b",
+  "impl/f32-vmulcaddc-c4-minmax-sse-2x.c": "2524d85746ef4c37028a8bedadf6bc3a2a409ca808f5727a2d22065d8ae6fae2",
+  "proof/assumptions-allowlist.txt": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc",
+  "proof/check.py": "13548885a7bd53847abe5d4a253a1526c43b8560c86756d262d79c4999d039d5",
+  "proof/coq/VmcExtra.v": "b5bc0834890dea5d47c8d2d03038377871eedcf684f6f552a247a796f310f3bc",
+  "proof/coq/VmcLane.v": "a74fe0e8765017c94f205fcb6f71e5db8163a68e38d3adde20a4c9b4b27da083",
+  "proof/coq/VmcLists.v": "d270d4921bde3434c029f026b7388f6adc8e9cfa179a73272eb2403d8c23398e",
+  "proof/coq/VmcMem.v": "bf3b494dd10a23e12887b903bd23ee61693ce0b851da1f6fe78fc1a7b82475b0",
+  "proof/coq/VmcObs.v": "d3f79c75cb609cff671a98a6f369630f8edeeae3c3e2d26cedb836c21cb9adea",
+  "proof/coq/VmcSpec.v": "4fbe05914d75b12e5305f410dd303e19007fa510b78507cbef816f6182ef56d3",
+  "proof/coq/VmcStep.v": "6c3f209631bd55500368a606cb10ba19dbfdddb5c9b0949c5c733b0a4e3274e6",
+  "proof/coq/VmcStepG.v": "136ae8e2d845175094225d5cdcff4854854fc443d44883c836473cbb099293c7",
+  "proof/coq/VmcStepX.v": "52162c407c7d9ce43cbba9d0e5239c42a39eb757d75fa048351d11cb276076ea",
+  "proof/coq/VmcTac.v": "6cd426b22d9c8a5bdb5141bc5b5903d21ed8f4398c102b3ef32c7908874dde35",
+  "proof/coq/VmcX86.v": "0d587a7221de29cd389c275a67ec2c4eb6caed7d1383676b0b03eb980c22d87f",
+  "proof/lib/gates.py": "f0ff7a3c47a13bfe250704d2402492cd8e2cfe130b80d90edc6a4c0d05da04f2",
+  "proof/lib/gen_spec.py": "e9627246a2c7c09ebad6446887fd7e4b0d03f4a040b503241d765ad79a91c564",
+  "proof/lib/gen_unit.py": "b07e002090eca5b879cb6d123b1480ca6144e0e4654fa25c40f7d310061803ad",
+  "proof/lib/intr_difftest.py": "f607bb48389cc6914949c4123fc24cb3f561855e6da5954d82b823f94d5d0809",
+  "proof/lib/macros.py": "f07b9867386569203b68577757f52c37f371c99960e9579cf0973d874518f3f7",
+  "proof/lib/scan_goal.py": "618456bdf0efd018482eaf4b691e9a98bad4f650d67285262b4da4c0fc7234d5",
+  "proof/lib/vcprove.py": "11927a4792f516a9671b69f52a1634bec24e8ed290a97612ccdc1b442975d6c2",
+  "proof/lib/witness_gate.py": "c318a246aa065aec059b5c8c6162189411b715f440e398582b43cae054b4f7c6",
+  "proof/lowered/rvv/f32-vmulcaddc-c4-minmax-rvv-2x.lowered.c": "c241a46d01dbef5bc5e9bec71c61bb14214d23ed1f5932da6dc5378c23879d69",
+  "proof/lowered/rvv/f32-vmulcaddc-c4-minmax-rvv-2x.lowering.json": "3f50336b827b6d9027c918f52fcf1a3d9bdc44786c9cb1364f1b7584b6df9799",
+  "proof/lowered/rvv/qcp_rvv_ptr_ops.h": "f56e4fd2bfa5f2f9ef88e483fcb47c09919cb8466377066a31fe6020e28628bb",
+  "proof/lowered/rvv/qcp_rvv_ptr_ops.proto.h": "d8774708ad09053113e4138724ec3f5527de3cf0fe8f608282f89bb827f936a0",
+  "proof/lowered/x86/f32-vmulcaddc-c4-minmax-sse-2x.lowering.json": "3414b6f5ce7e1245883b66c0bfcbcf2f79891d67d64914f9e6d886f7a554c1fb",
+  "proof/lowered/x86/f32-vmulcaddc-c4-minmax-sse-2x.normalization.json": "3414b6f5ce7e1245883b66c0bfcbcf2f79891d67d64914f9e6d886f7a554c1fb",
+  "proof/lowered/x86/f32-vmulcaddc-c4-minmax-sse-2x.normalized.c": "fee65bfe9080869bf8669d55404d421d924a0e55208cbaf13d06c108960675b0",
+  "proof/lowered/x86/qcp_x86_ptr_ops.h": "eaadcf1772738f1894554c1a401941679494773ecfce0ecba2fb811dd21ac53c",
+  "proof/lowered/x86/qcp_x86_ptr_ops.proto.h": "6b654abac752ee8c6b121221614424f72153b50b4db1f66d23617a34981defb3",
+  "proof/strat/vmc.strategies": "fa3c96cd4e3695f66c97e44f3815a9b1b60c876bfb0e5c5edca3e48bfb6d7482",
+  "proof/strat/vmc_def.h": "0d905b20f096713802ff1e2c0d6468aa5971a40ee92f30a087ca368a4d86ddb5",
+  "proof/strat/vmc_strategy_proof.v": "4820e966562b14476cce108ef466088214ae964656ba109b8946fbcb4f5297d0",
+  "proof/tactics/tactics.txt": "aa67ecb06ebd9a43525ae286a7e1d57851d70942f47326e6d61996ad20c4a82a",
+  "proof/vendor/rvv_ptr_lower/config.json": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+  "proof/vendor/rvv_ptr_lower/rvv_ptr_lower.py": "90b6d7eceb7287a1cc12413489b0106f5569cb4a0c8465ba80115fa6dd2af510",
+  "proof/vendor/rvv_ptr_lower/stub-include/pthreadpool.h": "f117dc824d973c549a64a2156e5b1750d8a75c2e7120c6b7bb28aef8ee36d4c1",
+  "proof/witness/NonEmpty.v": "14dc1d438fc7d8c610f4e67dd2bc50f8262bf5a5deba38ed643e4f18048b04a9",
+  "spec/observation.v": "ad01f41ab3cc718de15cbef6e0f90d033da1e0f61759be303c6f9f0ba36b2ea1",
+  "spec.c": "2d6eb37be7dd42f5c315f97f9a82e6f3d270ae9006457c86908dbe3ca72f1bf7",
+  "target-gen/FROZEN.sha256": "07d001ef63521eac720dc3c4ee441099170b65b8407bf6b7f3e263d0ee32f4f5",
+  "target-gen/compare.py": "d24f31e3bce04e33ff4a770f9768f7241d41654f3c0adc6522bd629ce1c98060",
+  "target-gen/driver.c": "1b98b844642232ae793e34b82bb3b88861ab91bd64d445a08e0b8f1184aff9fd",
+  "target-gen/env.sh": "bb5ee4fa2d60e3d65c129ce57257f61e9fc1315a404c2deef50959e1c5b85547",
+  "target-gen/f32-vmulcaddc-c4-minmax-rvv-2x.c": "363bdd7122168b61e9ba11d4d6703373cafb8c4a2cca0341392ed7d5b4ddb16b",
+  "target-gen/mutants.sh": "88aa8c209e6c305552f669921d2f5e856d620fb5ab7e418259d416f947d18432",
+  "target-gen/run_diff.sh": "5aca00d81ba1527e085d26854ce2f756ba7278d28f8b08dbf123061925eba1d2"
+ }
+}

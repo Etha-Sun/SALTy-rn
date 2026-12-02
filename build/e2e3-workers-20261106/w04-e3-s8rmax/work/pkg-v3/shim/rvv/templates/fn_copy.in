@@ -1,0 +1,14 @@
+void qcp_p_copy_vint8m8_t(vint8m8_t *qcp_r, const vint8m8_t *qcp_a)
+/*@ With (V : list Z) (W : list Z)
+    Require CharArray::full(qcp_a->s, @N@, V) * CharArray::full(qcp_r->s, @N@, W)
+    Ensure CharArray::full(qcp_a@pre->s, @N@, V) * CharArray::full(qcp_r@pre->s, @N@, V) */
+//@@BODY
+{
+  size_t i;
+  /*@ Inv 0 <= i && i <= @N@ &&
+          CharArray::full(qcp_a@pre->s, @N@, V) *
+          CharArray::full(qcp_r@pre->s, @N@, app(sublist(0, i, V), sublist(i, @N@, W))) */
+  for (i = 0; i < @N@; ++i) {
+    qcp_r->s[i] = qcp_a->s[i];
+  }
+}

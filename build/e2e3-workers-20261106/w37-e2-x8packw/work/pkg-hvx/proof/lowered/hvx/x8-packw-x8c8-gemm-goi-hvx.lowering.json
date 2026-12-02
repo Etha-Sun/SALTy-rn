@@ -1,0 +1,939 @@
+{
+ "tool": "rvv_ptr_lower 1.23.7",
+ "input": "x8-packw-x8c8-gemm-goi-hvx.c",
+ "input_sha256": "ce500ca951811b62dffb66434d4aca4d59ffbfdd206981f202a6d1699cea05b4",
+ "parse_profile": "xnn",
+ "functions": [
+  "safe_load_u64",
+  "xnn_x8c8_pack_k__hvx",
+  "xnn_x8c8_copy_bias__hvx",
+  "xnn_x8c8_zero_bias__hvx",
+  "xnn_x8_packw_gemm_goi_ukernel_x8c8__hvx"
+ ],
+ "rejections": [],
+ "isa": "hvx",
+ "rewrites": [
+  {
+   "function": "xnn_x8_packw_gemm_goi_ukernel_x8c8__hvx",
+   "rule": "R65",
+   "line": 358,
+   "original": "(intptr_t)",
+   "rewritten": "(uintptr_t)"
+  },
+  {
+   "function": "xnn_x8_packw_gemm_goi_ukernel_x8c8__hvx",
+   "rule": "R15",
+   "line": 359,
+   "original": "--g",
+   "rewritten": "g"
+  },
+  {
+   "function": "xnn_x8_packw_gemm_goi_ukernel_x8c8__hvx",
+   "rule": "R15",
+   "line": 359,
+   "original": "",
+   "rewritten": "    g -= 1;  /* R15: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_x8_packw_gemm_goi_ukernel_x8c8__hvx",
+   "rule": "R58",
+   "line": 282,
+   "original": "do ",
+   "rewritten": "while (1) "
+  },
+  {
+   "function": "xnn_x8_packw_gemm_goi_ukernel_x8c8__hvx",
+   "rule": "R58",
+   "line": 360,
+   "original": "",
+   "rewritten": "    if (!(g != 0)) break;  /* R58: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_x8_packw_gemm_goi_ukernel_x8c8__hvx",
+   "rule": "R58",
+   "line": 360,
+   "original": " while (g != 0);",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 52,
+   "original": "const HVX_Vector v0 = *((const HVX_UVector*) w0);",
+   "rewritten": "HVX_Vector v0;\n    qcp_p_load_HVX_UVector_int8_t(&v0, w0);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 53,
+   "original": "const HVX_Vector v1 = *((const HVX_UVector*) w1);",
+   "rewritten": "HVX_Vector v1;\n    qcp_p_load_HVX_UVector_int8_t(&v1, w1);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 54,
+   "original": "const HVX_Vector v2 = *((const HVX_UVector*) w2);",
+   "rewritten": "HVX_Vector v2;\n    qcp_p_load_HVX_UVector_int8_t(&v2, w2);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 55,
+   "original": "const HVX_Vector v3 = *((const HVX_UVector*) w3);",
+   "rewritten": "HVX_Vector v3;\n    qcp_p_load_HVX_UVector_int8_t(&v3, w3);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 56,
+   "original": "const HVX_Vector v4 = *((const HVX_UVector*) w4);",
+   "rewritten": "HVX_Vector v4;\n    qcp_p_load_HVX_UVector_int8_t(&v4, w4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 57,
+   "original": "const HVX_Vector v5 = *((const HVX_UVector*) w5);",
+   "rewritten": "HVX_Vector v5;\n    qcp_p_load_HVX_UVector_int8_t(&v5, w5);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 58,
+   "original": "const HVX_Vector v6 = *((const HVX_UVector*) w6);",
+   "rewritten": "HVX_Vector v6;\n    qcp_p_load_HVX_UVector_int8_t(&v6, w6);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 59,
+   "original": "const HVX_Vector v7 = *((const HVX_UVector*) w7);",
+   "rewritten": "HVX_Vector v7;\n    qcp_p_load_HVX_UVector_int8_t(&v7, w7);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 61,
+   "original": "const HVX_VectorPair p1_0 = Q6_W_vshuff_VVR(v1, v0, 8);",
+   "rewritten": "HVX_VectorPair p1_0;\n    qcp_p_Q6_W_vshuff_VVR(&p1_0, &v1, &v0, 8);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 62,
+   "original": "const HVX_Vector a1_0 = Q6_V_lo_W(p1_0);",
+   "rewritten": "HVX_Vector a1_0;\n    qcp_p_Q6_V_lo_W(&a1_0, &p1_0);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 63,
+   "original": "const HVX_Vector a1_1 = Q6_V_hi_W(p1_0);",
+   "rewritten": "HVX_Vector a1_1;\n    qcp_p_Q6_V_hi_W(&a1_1, &p1_0);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 64,
+   "original": "const HVX_VectorPair p1_2 = Q6_W_vshuff_VVR(v3, v2, 8);",
+   "rewritten": "HVX_VectorPair p1_2;\n    qcp_p_Q6_W_vshuff_VVR(&p1_2, &v3, &v2, 8);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 65,
+   "original": "const HVX_Vector a1_2 = Q6_V_lo_W(p1_2);",
+   "rewritten": "HVX_Vector a1_2;\n    qcp_p_Q6_V_lo_W(&a1_2, &p1_2);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 66,
+   "original": "const HVX_Vector a1_3 = Q6_V_hi_W(p1_2);",
+   "rewritten": "HVX_Vector a1_3;\n    qcp_p_Q6_V_hi_W(&a1_3, &p1_2);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 67,
+   "original": "const HVX_VectorPair p1_4 = Q6_W_vshuff_VVR(v5, v4, 8);",
+   "rewritten": "HVX_VectorPair p1_4;\n    qcp_p_Q6_W_vshuff_VVR(&p1_4, &v5, &v4, 8);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 68,
+   "original": "const HVX_Vector a1_4 = Q6_V_lo_W(p1_4);",
+   "rewritten": "HVX_Vector a1_4;\n    qcp_p_Q6_V_lo_W(&a1_4, &p1_4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 69,
+   "original": "const HVX_Vector a1_5 = Q6_V_hi_W(p1_4);",
+   "rewritten": "HVX_Vector a1_5;\n    qcp_p_Q6_V_hi_W(&a1_5, &p1_4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 70,
+   "original": "const HVX_VectorPair p1_6 = Q6_W_vshuff_VVR(v7, v6, 8);",
+   "rewritten": "HVX_VectorPair p1_6;\n    qcp_p_Q6_W_vshuff_VVR(&p1_6, &v7, &v6, 8);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 71,
+   "original": "const HVX_Vector a1_6 = Q6_V_lo_W(p1_6);",
+   "rewritten": "HVX_Vector a1_6;\n    qcp_p_Q6_V_lo_W(&a1_6, &p1_6);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 72,
+   "original": "const HVX_Vector a1_7 = Q6_V_hi_W(p1_6);",
+   "rewritten": "HVX_Vector a1_7;\n    qcp_p_Q6_V_hi_W(&a1_7, &p1_6);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 73,
+   "original": "const HVX_VectorPair p2_0 = Q6_W_vshuff_VVR(a1_2, a1_0, 16);",
+   "rewritten": "HVX_VectorPair p2_0;\n    qcp_p_Q6_W_vshuff_VVR(&p2_0, &a1_2, &a1_0, 16);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 74,
+   "original": "const HVX_Vector a2_0 = Q6_V_lo_W(p2_0);",
+   "rewritten": "HVX_Vector a2_0;\n    qcp_p_Q6_V_lo_W(&a2_0, &p2_0);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 75,
+   "original": "const HVX_Vector a2_2 = Q6_V_hi_W(p2_0);",
+   "rewritten": "HVX_Vector a2_2;\n    qcp_p_Q6_V_hi_W(&a2_2, &p2_0);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 76,
+   "original": "const HVX_VectorPair p2_1 = Q6_W_vshuff_VVR(a1_3, a1_1, 16);",
+   "rewritten": "HVX_VectorPair p2_1;\n    qcp_p_Q6_W_vshuff_VVR(&p2_1, &a1_3, &a1_1, 16);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 77,
+   "original": "const HVX_Vector a2_1 = Q6_V_lo_W(p2_1);",
+   "rewritten": "HVX_Vector a2_1;\n    qcp_p_Q6_V_lo_W(&a2_1, &p2_1);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 78,
+   "original": "const HVX_Vector a2_3 = Q6_V_hi_W(p2_1);",
+   "rewritten": "HVX_Vector a2_3;\n    qcp_p_Q6_V_hi_W(&a2_3, &p2_1);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 79,
+   "original": "const HVX_VectorPair p2_4 = Q6_W_vshuff_VVR(a1_6, a1_4, 16);",
+   "rewritten": "HVX_VectorPair p2_4;\n    qcp_p_Q6_W_vshuff_VVR(&p2_4, &a1_6, &a1_4, 16);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 80,
+   "original": "const HVX_Vector a2_4 = Q6_V_lo_W(p2_4);",
+   "rewritten": "HVX_Vector a2_4;\n    qcp_p_Q6_V_lo_W(&a2_4, &p2_4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 81,
+   "original": "const HVX_Vector a2_6 = Q6_V_hi_W(p2_4);",
+   "rewritten": "HVX_Vector a2_6;\n    qcp_p_Q6_V_hi_W(&a2_6, &p2_4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 82,
+   "original": "const HVX_VectorPair p2_5 = Q6_W_vshuff_VVR(a1_7, a1_5, 16);",
+   "rewritten": "HVX_VectorPair p2_5;\n    qcp_p_Q6_W_vshuff_VVR(&p2_5, &a1_7, &a1_5, 16);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 83,
+   "original": "const HVX_Vector a2_5 = Q6_V_lo_W(p2_5);",
+   "rewritten": "HVX_Vector a2_5;\n    qcp_p_Q6_V_lo_W(&a2_5, &p2_5);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 84,
+   "original": "const HVX_Vector a2_7 = Q6_V_hi_W(p2_5);",
+   "rewritten": "HVX_Vector a2_7;\n    qcp_p_Q6_V_hi_W(&a2_7, &p2_5);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 85,
+   "original": "const HVX_VectorPair p3_0 = Q6_W_vshuff_VVR(a2_4, a2_0, 32);",
+   "rewritten": "HVX_VectorPair p3_0;\n    qcp_p_Q6_W_vshuff_VVR(&p3_0, &a2_4, &a2_0, 32);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 86,
+   "original": "const HVX_Vector a3_0 = Q6_V_lo_W(p3_0);",
+   "rewritten": "HVX_Vector a3_0;\n    qcp_p_Q6_V_lo_W(&a3_0, &p3_0);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 87,
+   "original": "const HVX_Vector a3_4 = Q6_V_hi_W(p3_0);",
+   "rewritten": "HVX_Vector a3_4;\n    qcp_p_Q6_V_hi_W(&a3_4, &p3_0);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 88,
+   "original": "const HVX_VectorPair p3_1 = Q6_W_vshuff_VVR(a2_5, a2_1, 32);",
+   "rewritten": "HVX_VectorPair p3_1;\n    qcp_p_Q6_W_vshuff_VVR(&p3_1, &a2_5, &a2_1, 32);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 89,
+   "original": "const HVX_Vector a3_1 = Q6_V_lo_W(p3_1);",
+   "rewritten": "HVX_Vector a3_1;\n    qcp_p_Q6_V_lo_W(&a3_1, &p3_1);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 90,
+   "original": "const HVX_Vector a3_5 = Q6_V_hi_W(p3_1);",
+   "rewritten": "HVX_Vector a3_5;\n    qcp_p_Q6_V_hi_W(&a3_5, &p3_1);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 91,
+   "original": "const HVX_VectorPair p3_2 = Q6_W_vshuff_VVR(a2_6, a2_2, 32);",
+   "rewritten": "HVX_VectorPair p3_2;\n    qcp_p_Q6_W_vshuff_VVR(&p3_2, &a2_6, &a2_2, 32);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 92,
+   "original": "const HVX_Vector a3_2 = Q6_V_lo_W(p3_2);",
+   "rewritten": "HVX_Vector a3_2;\n    qcp_p_Q6_V_lo_W(&a3_2, &p3_2);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 93,
+   "original": "const HVX_Vector a3_6 = Q6_V_hi_W(p3_2);",
+   "rewritten": "HVX_Vector a3_6;\n    qcp_p_Q6_V_hi_W(&a3_6, &p3_2);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 94,
+   "original": "const HVX_VectorPair p3_3 = Q6_W_vshuff_VVR(a2_7, a2_3, 32);",
+   "rewritten": "HVX_VectorPair p3_3;\n    qcp_p_Q6_W_vshuff_VVR(&p3_3, &a2_7, &a2_3, 32);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 95,
+   "original": "const HVX_Vector a3_3 = Q6_V_lo_W(p3_3);",
+   "rewritten": "HVX_Vector a3_3;\n    qcp_p_Q6_V_lo_W(&a3_3, &p3_3);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 96,
+   "original": "const HVX_Vector a3_7 = Q6_V_hi_W(p3_3);",
+   "rewritten": "HVX_Vector a3_7;\n    qcp_p_Q6_V_hi_W(&a3_7, &p3_3);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 97,
+   "original": "const HVX_VectorPair p4_0 = Q6_W_vshuff_VVR(a3_1, a3_0, 64);",
+   "rewritten": "HVX_VectorPair p4_0;\n    qcp_p_Q6_W_vshuff_VVR(&p4_0, &a3_1, &a3_0, 64);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 98,
+   "original": "const HVX_Vector a4_0 = Q6_V_lo_W(p4_0);",
+   "rewritten": "HVX_Vector a4_0;\n    qcp_p_Q6_V_lo_W(&a4_0, &p4_0);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 99,
+   "original": "const HVX_Vector a4_1 = Q6_V_hi_W(p4_0);",
+   "rewritten": "HVX_Vector a4_1;\n    qcp_p_Q6_V_hi_W(&a4_1, &p4_0);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 100,
+   "original": "const HVX_VectorPair p4_2 = Q6_W_vshuff_VVR(a3_3, a3_2, 64);",
+   "rewritten": "HVX_VectorPair p4_2;\n    qcp_p_Q6_W_vshuff_VVR(&p4_2, &a3_3, &a3_2, 64);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 101,
+   "original": "const HVX_Vector a4_2 = Q6_V_lo_W(p4_2);",
+   "rewritten": "HVX_Vector a4_2;\n    qcp_p_Q6_V_lo_W(&a4_2, &p4_2);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 102,
+   "original": "const HVX_Vector a4_3 = Q6_V_hi_W(p4_2);",
+   "rewritten": "HVX_Vector a4_3;\n    qcp_p_Q6_V_hi_W(&a4_3, &p4_2);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 103,
+   "original": "const HVX_VectorPair p4_4 = Q6_W_vshuff_VVR(a3_5, a3_4, 64);",
+   "rewritten": "HVX_VectorPair p4_4;\n    qcp_p_Q6_W_vshuff_VVR(&p4_4, &a3_5, &a3_4, 64);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 104,
+   "original": "const HVX_Vector a4_4 = Q6_V_lo_W(p4_4);",
+   "rewritten": "HVX_Vector a4_4;\n    qcp_p_Q6_V_lo_W(&a4_4, &p4_4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 105,
+   "original": "const HVX_Vector a4_5 = Q6_V_hi_W(p4_4);",
+   "rewritten": "HVX_Vector a4_5;\n    qcp_p_Q6_V_hi_W(&a4_5, &p4_4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 106,
+   "original": "const HVX_VectorPair p4_6 = Q6_W_vshuff_VVR(a3_7, a3_6, 64);",
+   "rewritten": "HVX_VectorPair p4_6;\n    qcp_p_Q6_W_vshuff_VVR(&p4_6, &a3_7, &a3_6, 64);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 107,
+   "original": "const HVX_Vector a4_6 = Q6_V_lo_W(p4_6);",
+   "rewritten": "HVX_Vector a4_6;\n    qcp_p_Q6_V_lo_W(&a4_6, &p4_6);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 108,
+   "original": "const HVX_Vector a4_7 = Q6_V_hi_W(p4_6);",
+   "rewritten": "HVX_Vector a4_7;\n    qcp_p_Q6_V_hi_W(&a4_7, &p4_6);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R37",
+   "line": 110,
+   "original": "*((HVX_UVector*) (out + 0)) = a4_0;",
+   "rewritten": "qcp_p_store_HVX_UVector_int8_t((out + 0), &a4_0);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R37",
+   "line": 111,
+   "original": "*((HVX_UVector*) (out + 512)) = a4_1;",
+   "rewritten": "qcp_p_store_HVX_UVector_int8_t((out + 512), &a4_1);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R37",
+   "line": 112,
+   "original": "*((HVX_UVector*) (out + 128)) = a4_2;",
+   "rewritten": "qcp_p_store_HVX_UVector_int8_t((out + 128), &a4_2);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R37",
+   "line": 113,
+   "original": "*((HVX_UVector*) (out + 640)) = a4_3;",
+   "rewritten": "qcp_p_store_HVX_UVector_int8_t((out + 640), &a4_3);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R37",
+   "line": 114,
+   "original": "*((HVX_UVector*) (out + 256)) = a4_4;",
+   "rewritten": "qcp_p_store_HVX_UVector_int8_t((out + 256), &a4_4);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R37",
+   "line": 115,
+   "original": "*((HVX_UVector*) (out + 768)) = a4_5;",
+   "rewritten": "qcp_p_store_HVX_UVector_int8_t((out + 768), &a4_5);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R37",
+   "line": 116,
+   "original": "*((HVX_UVector*) (out + 384)) = a4_6;",
+   "rewritten": "qcp_p_store_HVX_UVector_int8_t((out + 384), &a4_6);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R37",
+   "line": 117,
+   "original": "*((HVX_UVector*) (out + 896)) = a4_7;",
+   "rewritten": "qcp_p_store_HVX_UVector_int8_t((out + 896), &a4_7);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 134,
+   "original": "const HVX_VectorPair vp0 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx0 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx0), 4);",
+   "rewritten": "HVX_VectorPair vp0;\n      HVX_Vector qcpv_t1;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t1, (int) (uint32_t) (vx0 >> 32));\n      HVX_Vector qcpv_t2;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t2, (int) (uint32_t) vx0);\n      qcp_p_Q6_W_vshuff_VVR(&vp0, &qcpv_t1, &qcpv_t2, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 135,
+   "original": "Q6_V_vstu_variable(out + 0, 8, Q6_V_lo_W(vp0));",
+   "rewritten": "HVX_Vector qcpv_t3;\n      qcp_p_Q6_V_lo_W(&qcpv_t3, &vp0);\n      qcp_p_Q6_V_vstu_variable(out + 0, 8, &qcpv_t3);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 139,
+   "original": "const HVX_VectorPair vp1 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx1 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx1), 4);",
+   "rewritten": "HVX_VectorPair vp1;\n      HVX_Vector qcpv_t4;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t4, (int) (uint32_t) (vx1 >> 32));\n      HVX_Vector qcpv_t5;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t5, (int) (uint32_t) vx1);\n      qcp_p_Q6_W_vshuff_VVR(&vp1, &qcpv_t4, &qcpv_t5, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 140,
+   "original": "Q6_V_vstu_variable(out + 8, 8, Q6_V_lo_W(vp1));",
+   "rewritten": "HVX_Vector qcpv_t6;\n      qcp_p_Q6_V_lo_W(&qcpv_t6, &vp1);\n      qcp_p_Q6_V_vstu_variable(out + 8, 8, &qcpv_t6);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 144,
+   "original": "const HVX_VectorPair vp2 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx2 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx2), 4);",
+   "rewritten": "HVX_VectorPair vp2;\n      HVX_Vector qcpv_t7;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t7, (int) (uint32_t) (vx2 >> 32));\n      HVX_Vector qcpv_t8;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t8, (int) (uint32_t) vx2);\n      qcp_p_Q6_W_vshuff_VVR(&vp2, &qcpv_t7, &qcpv_t8, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 145,
+   "original": "Q6_V_vstu_variable(out + 16, 8, Q6_V_lo_W(vp2));",
+   "rewritten": "HVX_Vector qcpv_t9;\n      qcp_p_Q6_V_lo_W(&qcpv_t9, &vp2);\n      qcp_p_Q6_V_vstu_variable(out + 16, 8, &qcpv_t9);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 149,
+   "original": "const HVX_VectorPair vp3 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx3 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx3), 4);",
+   "rewritten": "HVX_VectorPair vp3;\n      HVX_Vector qcpv_t10;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t10, (int) (uint32_t) (vx3 >> 32));\n      HVX_Vector qcpv_t11;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t11, (int) (uint32_t) vx3);\n      qcp_p_Q6_W_vshuff_VVR(&vp3, &qcpv_t10, &qcpv_t11, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 150,
+   "original": "Q6_V_vstu_variable(out + 24, 8, Q6_V_lo_W(vp3));",
+   "rewritten": "HVX_Vector qcpv_t12;\n      qcp_p_Q6_V_lo_W(&qcpv_t12, &vp3);\n      qcp_p_Q6_V_vstu_variable(out + 24, 8, &qcpv_t12);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 154,
+   "original": "const HVX_VectorPair vp4 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx4 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx4), 4);",
+   "rewritten": "HVX_VectorPair vp4;\n      HVX_Vector qcpv_t13;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t13, (int) (uint32_t) (vx4 >> 32));\n      HVX_Vector qcpv_t14;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t14, (int) (uint32_t) vx4);\n      qcp_p_Q6_W_vshuff_VVR(&vp4, &qcpv_t13, &qcpv_t14, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 155,
+   "original": "Q6_V_vstu_variable(out + 32, 8, Q6_V_lo_W(vp4));",
+   "rewritten": "HVX_Vector qcpv_t15;\n      qcp_p_Q6_V_lo_W(&qcpv_t15, &vp4);\n      qcp_p_Q6_V_vstu_variable(out + 32, 8, &qcpv_t15);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 159,
+   "original": "const HVX_VectorPair vp5 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx5 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx5), 4);",
+   "rewritten": "HVX_VectorPair vp5;\n      HVX_Vector qcpv_t16;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t16, (int) (uint32_t) (vx5 >> 32));\n      HVX_Vector qcpv_t17;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t17, (int) (uint32_t) vx5);\n      qcp_p_Q6_W_vshuff_VVR(&vp5, &qcpv_t16, &qcpv_t17, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 160,
+   "original": "Q6_V_vstu_variable(out + 40, 8, Q6_V_lo_W(vp5));",
+   "rewritten": "HVX_Vector qcpv_t18;\n      qcp_p_Q6_V_lo_W(&qcpv_t18, &vp5);\n      qcp_p_Q6_V_vstu_variable(out + 40, 8, &qcpv_t18);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 164,
+   "original": "const HVX_VectorPair vp6 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx6 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx6), 4);",
+   "rewritten": "HVX_VectorPair vp6;\n      HVX_Vector qcpv_t19;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t19, (int) (uint32_t) (vx6 >> 32));\n      HVX_Vector qcpv_t20;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t20, (int) (uint32_t) vx6);\n      qcp_p_Q6_W_vshuff_VVR(&vp6, &qcpv_t19, &qcpv_t20, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 165,
+   "original": "Q6_V_vstu_variable(out + 48, 8, Q6_V_lo_W(vp6));",
+   "rewritten": "HVX_Vector qcpv_t21;\n      qcp_p_Q6_V_lo_W(&qcpv_t21, &vp6);\n      qcp_p_Q6_V_vstu_variable(out + 48, 8, &qcpv_t21);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 169,
+   "original": "const HVX_VectorPair vp7 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx7 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx7), 4);",
+   "rewritten": "HVX_VectorPair vp7;\n      HVX_Vector qcpv_t22;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t22, (int) (uint32_t) (vx7 >> 32));\n      HVX_Vector qcpv_t23;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t23, (int) (uint32_t) vx7);\n      qcp_p_Q6_W_vshuff_VVR(&vp7, &qcpv_t22, &qcpv_t23, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 170,
+   "original": "Q6_V_vstu_variable(out + 56, 8, Q6_V_lo_W(vp7));",
+   "rewritten": "HVX_Vector qcpv_t24;\n      qcp_p_Q6_V_lo_W(&qcpv_t24, &vp7);\n      qcp_p_Q6_V_vstu_variable(out + 56, 8, &qcpv_t24);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 188,
+   "original": "const HVX_VectorPair vp0 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx0 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx0), 4);",
+   "rewritten": "HVX_VectorPair vp0;\n      HVX_Vector qcpv_t25;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t25, (int) (uint32_t) (vx0 >> 32));\n      HVX_Vector qcpv_t26;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t26, (int) (uint32_t) vx0);\n      qcp_p_Q6_W_vshuff_VVR(&vp0, &qcpv_t25, &qcpv_t26, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 189,
+   "original": "Q6_V_vstu_variable(out + 0, 8, Q6_V_lo_W(vp0));",
+   "rewritten": "HVX_Vector qcpv_t27;\n      qcp_p_Q6_V_lo_W(&qcpv_t27, &vp0);\n      qcp_p_Q6_V_vstu_variable(out + 0, 8, &qcpv_t27);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 193,
+   "original": "const HVX_VectorPair vp1 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx1 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx1), 4);",
+   "rewritten": "HVX_VectorPair vp1;\n      HVX_Vector qcpv_t28;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t28, (int) (uint32_t) (vx1 >> 32));\n      HVX_Vector qcpv_t29;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t29, (int) (uint32_t) vx1);\n      qcp_p_Q6_W_vshuff_VVR(&vp1, &qcpv_t28, &qcpv_t29, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 194,
+   "original": "Q6_V_vstu_variable(out + 8, 8, Q6_V_lo_W(vp1));",
+   "rewritten": "HVX_Vector qcpv_t30;\n      qcp_p_Q6_V_lo_W(&qcpv_t30, &vp1);\n      qcp_p_Q6_V_vstu_variable(out + 8, 8, &qcpv_t30);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 198,
+   "original": "const HVX_VectorPair vp2 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx2 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx2), 4);",
+   "rewritten": "HVX_VectorPair vp2;\n      HVX_Vector qcpv_t31;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t31, (int) (uint32_t) (vx2 >> 32));\n      HVX_Vector qcpv_t32;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t32, (int) (uint32_t) vx2);\n      qcp_p_Q6_W_vshuff_VVR(&vp2, &qcpv_t31, &qcpv_t32, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 199,
+   "original": "Q6_V_vstu_variable(out + 16, 8, Q6_V_lo_W(vp2));",
+   "rewritten": "HVX_Vector qcpv_t33;\n      qcp_p_Q6_V_lo_W(&qcpv_t33, &vp2);\n      qcp_p_Q6_V_vstu_variable(out + 16, 8, &qcpv_t33);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 203,
+   "original": "const HVX_VectorPair vp3 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx3 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx3), 4);",
+   "rewritten": "HVX_VectorPair vp3;\n      HVX_Vector qcpv_t34;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t34, (int) (uint32_t) (vx3 >> 32));\n      HVX_Vector qcpv_t35;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t35, (int) (uint32_t) vx3);\n      qcp_p_Q6_W_vshuff_VVR(&vp3, &qcpv_t34, &qcpv_t35, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 204,
+   "original": "Q6_V_vstu_variable(out + 24, 8, Q6_V_lo_W(vp3));",
+   "rewritten": "HVX_Vector qcpv_t36;\n      qcp_p_Q6_V_lo_W(&qcpv_t36, &vp3);\n      qcp_p_Q6_V_vstu_variable(out + 24, 8, &qcpv_t36);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 208,
+   "original": "const HVX_VectorPair vp4 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx4 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx4), 4);",
+   "rewritten": "HVX_VectorPair vp4;\n      HVX_Vector qcpv_t37;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t37, (int) (uint32_t) (vx4 >> 32));\n      HVX_Vector qcpv_t38;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t38, (int) (uint32_t) vx4);\n      qcp_p_Q6_W_vshuff_VVR(&vp4, &qcpv_t37, &qcpv_t38, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 209,
+   "original": "Q6_V_vstu_variable(out + 32, 8, Q6_V_lo_W(vp4));",
+   "rewritten": "HVX_Vector qcpv_t39;\n      qcp_p_Q6_V_lo_W(&qcpv_t39, &vp4);\n      qcp_p_Q6_V_vstu_variable(out + 32, 8, &qcpv_t39);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 213,
+   "original": "const HVX_VectorPair vp5 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx5 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx5), 4);",
+   "rewritten": "HVX_VectorPair vp5;\n      HVX_Vector qcpv_t40;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t40, (int) (uint32_t) (vx5 >> 32));\n      HVX_Vector qcpv_t41;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t41, (int) (uint32_t) vx5);\n      qcp_p_Q6_W_vshuff_VVR(&vp5, &qcpv_t40, &qcpv_t41, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 214,
+   "original": "Q6_V_vstu_variable(out + 40, 8, Q6_V_lo_W(vp5));",
+   "rewritten": "HVX_Vector qcpv_t42;\n      qcp_p_Q6_V_lo_W(&qcpv_t42, &vp5);\n      qcp_p_Q6_V_vstu_variable(out + 40, 8, &qcpv_t42);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 218,
+   "original": "const HVX_VectorPair vp6 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx6 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx6), 4);",
+   "rewritten": "HVX_VectorPair vp6;\n      HVX_Vector qcpv_t43;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t43, (int) (uint32_t) (vx6 >> 32));\n      HVX_Vector qcpv_t44;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t44, (int) (uint32_t) vx6);\n      qcp_p_Q6_W_vshuff_VVR(&vp6, &qcpv_t43, &qcpv_t44, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 219,
+   "original": "Q6_V_vstu_variable(out + 48, 8, Q6_V_lo_W(vp6));",
+   "rewritten": "HVX_Vector qcpv_t45;\n      qcp_p_Q6_V_lo_W(&qcpv_t45, &vp6);\n      qcp_p_Q6_V_vstu_variable(out + 48, 8, &qcpv_t45);"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R1",
+   "line": 223,
+   "original": "const HVX_VectorPair vp7 = Q6_W_vshuff_VVR(Q6_V_vsplat_R((int) (uint32_t) (vx7 >> 32)), Q6_V_vsplat_R((int) (uint32_t) vx7), 4);",
+   "rewritten": "HVX_VectorPair vp7;\n      HVX_Vector qcpv_t46;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t46, (int) (uint32_t) (vx7 >> 32));\n      HVX_Vector qcpv_t47;\n      qcp_p_Q6_V_vsplat_R(&qcpv_t47, (int) (uint32_t) vx7);\n      qcp_p_Q6_W_vshuff_VVR(&vp7, &qcpv_t46, &qcpv_t47, 4);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x8c8_pack_k__hvx",
+   "rule": "R6/R8",
+   "line": 224,
+   "original": "Q6_V_vstu_variable(out + 56, 8, Q6_V_lo_W(vp7));",
+   "rewritten": "HVX_Vector qcpv_t48;\n      qcp_p_Q6_V_lo_W(&qcpv_t48, &vp7);\n      qcp_p_Q6_V_vstu_variable(out + 56, 8, &qcpv_t48);"
+  },
+  {
+   "function": "xnn_x8c8_zero_bias__hvx",
+   "rule": "R6/R8",
+   "line": 251,
+   "original": "Q6_V_vstu_variable(out, 32, Q6_V_vsplat_R(0));",
+   "rewritten": "HVX_Vector qcpv_t49;\n  qcp_p_Q6_V_vsplat_R(&qcpv_t49, 0);\n  qcp_p_Q6_V_vstu_variable(out, 32, &qcpv_t49);"
+  }
+ ],
+ "rule_counts": {
+  "R65": 1,
+  "R15": 2,
+  "R58": 3,
+  "R1": 72,
+  "R37": 8,
+  "R6/R8": 17
+ },
+ "ptr_ops": [
+  {
+   "kind": "builtin",
+   "intrinsic": "__builtin_HEXAGON_V6_hi_128B",
+   "callee": "__builtin_HEXAGON_V6_hi_128B",
+   "macro": "Q6_V_hi_W",
+   "ptr_op": "qcp_p_Q6_V_hi_W",
+   "return_type": "HVX_Vector",
+   "params": [
+    "HVX_VectorPair"
+   ],
+   "vector_params": [
+    true
+   ],
+   "out_param": "HVX_Vector"
+  },
+  {
+   "kind": "builtin",
+   "intrinsic": "__builtin_HEXAGON_V6_lo_128B",
+   "callee": "__builtin_HEXAGON_V6_lo_128B",
+   "macro": "Q6_V_lo_W",
+   "ptr_op": "qcp_p_Q6_V_lo_W",
+   "return_type": "HVX_Vector",
+   "params": [
+    "HVX_VectorPair"
+   ],
+   "vector_params": [
+    true
+   ],
+   "out_param": "HVX_Vector"
+  },
+  {
+   "kind": "builtin",
+   "intrinsic": "__builtin_HEXAGON_V6_lvsplatw_128B",
+   "callee": "__builtin_HEXAGON_V6_lvsplatw_128B",
+   "macro": "Q6_V_vsplat_R",
+   "ptr_op": "qcp_p_Q6_V_vsplat_R",
+   "return_type": "HVX_Vector",
+   "params": [
+    "int"
+   ],
+   "vector_params": [
+    false
+   ],
+   "out_param": "HVX_Vector"
+  },
+  {
+   "kind": "wrapper",
+   "intrinsic": "Q6_V_vstu_variable",
+   "callee": "Q6_V_vstu_variable",
+   "macro": null,
+   "ptr_op": "qcp_p_Q6_V_vstu_variable",
+   "return_type": "void",
+   "params": [
+    "void *",
+    "unsigned int",
+    "HVX_Vector"
+   ],
+   "vector_params": [
+    false,
+    false,
+    true
+   ],
+   "out_param": null
+  },
+  {
+   "kind": "builtin",
+   "intrinsic": "__builtin_HEXAGON_V6_vshuffvdd_128B",
+   "callee": "__builtin_HEXAGON_V6_vshuffvdd_128B",
+   "macro": "Q6_W_vshuff_VVR",
+   "ptr_op": "qcp_p_Q6_W_vshuff_VVR",
+   "return_type": "HVX_VectorPair",
+   "params": [
+    "HVX_Vector",
+    "HVX_Vector",
+    "int"
+   ],
+   "vector_params": [
+    true,
+    true,
+    false
+   ],
+   "out_param": "HVX_VectorPair"
+  },
+  {
+   "kind": "load",
+   "intrinsic": null,
+   "callee": null,
+   "macro": null,
+   "ptr_op": "qcp_p_load_HVX_UVector_int8_t",
+   "return_type": "HVX_Vector",
+   "params": [
+    "const signed char *"
+   ],
+   "vector_params": [
+    false
+   ],
+   "out_param": "HVX_Vector",
+   "load_type": "HVX_UVector"
+  },
+  {
+   "kind": "store",
+   "intrinsic": null,
+   "callee": null,
+   "macro": null,
+   "ptr_op": "qcp_p_store_HVX_UVector_int8_t",
+   "return_type": "void",
+   "params": [
+    "signed char *",
+    "HVX_Vector"
+   ],
+   "vector_params": [
+    false,
+    true
+   ],
+   "out_param": null,
+   "load_type": "HVX_UVector"
+  }
+ ],
+ "copy_types": [],
+ "output_sha256": "9a2561af59bc13c594587e536317989b6af07932afee93162e40a7a62a127d0a"
+}

@@ -1,0 +1,13 @@
+unfold test_neon_entail_wit_12_11. left. intros.
+xt_drop_duplicates. csimpl. vc_quot.
+assert(Hbh:bh=0) by (first [assumption |
+ match goal with Hb:Z.land bh 1=0 |- _ =>
+ rewrite (xt_land1 bh ltac:(lia)) in Hb;rewrite Z.mod_small in Hb by lia;lia end]).
+try solve [exfalso;lia].
+subst bh.
+assert(Hrd:xt_rd BH 2=BH) by (unfold xt_rd;
+ match goal with Hm:0 mod 2=BH mod 2 |- _ =>change(0=BH mod 2) in Hm;lia end).
+rewrite Hrd in *.
+repeat rewrite Z.sub_0_r in *.
+rewrite xt_mpart_advance by (first [lia | apply xt_columns_nonneg;lia]).
+entailer!;first [assumption | reflexivity | xt_pointer_ring | lia].

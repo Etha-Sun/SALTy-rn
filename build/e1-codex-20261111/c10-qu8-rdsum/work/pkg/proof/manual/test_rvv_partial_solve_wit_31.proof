@@ -1,0 +1,9 @@
+Proof.
+ unfold test_rvv_partial_solve_wit_31;intros;pre_process;subst;
+ try (unfold UndefStructPredvuint8m2_t,UndefStructPredvuint16m4_t,UndefStructPredvuint32m8_t);
+ csimpl;try c10_read_window;repeat c10_full_to_undef;
+ rewrite ?Z.sub_diag,?b_partial_zero,?b_u64_repr,?b_reg32_zero,?b_reg16_zero in *;entailer!.
+ all: try (c10_restore_any_window;try c10_read_window;entailer!).
+ all: try rewrite Z.sub_diag.
+ all: cbn;lia.
+Qed.

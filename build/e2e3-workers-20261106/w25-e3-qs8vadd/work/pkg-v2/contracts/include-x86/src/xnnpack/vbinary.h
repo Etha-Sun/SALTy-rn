@@ -1,0 +1,3 @@
+#ifndef VEKTO_SHIM_VBINARY_H
+#define VEKTO_SHIM_VBINARY_H
+#endif

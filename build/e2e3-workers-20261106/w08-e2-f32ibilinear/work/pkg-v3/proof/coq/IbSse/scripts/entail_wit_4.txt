@@ -1,0 +1,36 @@
+right. intros.
+name_hyps Out. name_out output_2.
+rewrite ?sizeof_float in *.
+unfold two62, two64 in *.
+pose proof (ib_geom_facts _ _ _ _ HGeom) as (Hn & Hinc & HP & Hbound & Hnt & Hmul).
+assert (HD : channels_pre - c_2 = 4 * ((channels_pre - c_2) ÷ 4)) by (qr_facts; lia).
+set (D := (channels_pre - c_2) ÷ 4) in *.
+assert (HDe : D = (channels_pre - c_2) ÷ 4) by reflexivity.
+assert (HD2 : (channels_pre - (c_2 - 4 * 4)) ÷ 4 = D + 4) by (rewrite HDe; qr_facts; lia).
+set (K := output_pixels_pre - output_pixels_2) in *.
+assert (HKe : K = output_pixels_pre - output_pixels_2) by reflexivity.
+assert (Hk0 : 0 <= K) by lia.
+assert (Hk1 : K < output_pixels_pre) by lia.
+assert (HDn : D + 4 <= channels_pre ÷ 4) by (rewrite HDe; qr_facts; lia).
+assert (HD0 : 0 <= D) by (rewrite HDe; qr_facts; lia).
+pose proof (HRows (4 * K) ltac:(lia)) as (R0a & R0b & R0c).
+pose proof (HRows (4 * K + 1) ltac:(lia)) as (R1a & R1b & R1c).
+pose proof (HRows (4 * K + 2) ltac:(lia)) as (R2a & R2b & R2c).
+pose proof (HRows (4 * K + 3) ltac:(lia)) as (R3a & R3b & R3c).
+pose proof (ib_run_len T F W Out input_offset_pre fb (channels_pre ÷ 4) (output_increment_pre ÷ 4) output_pixels_pre K HGeom Hk0 Hk1) as Hrl.
+assert (Hpos : (output_2 - output_pre) ÷ 4 = K * (channels_pre ÷ 4 + output_increment_pre ÷ 4) + D).
+{ rewrite HOut. replace (output_pre + (K * (channels_pre ÷ 4 + output_increment_pre ÷ 4) + D) * 4 - output_pre) with ((K * (channels_pre ÷ 4 + output_increment_pre ÷ 4) + D) * 4) by lia. rewrite Z.quot_mul by lia. reflexivity. }
+assert (H0 : (i0_2 - fb) ÷ 4 = ib_row T input_offset_pre fb (4 * K) + D) by (apply quot_row; lia).
+assert (H1 : (i1_2 - fb) ÷ 4 = ib_row T input_offset_pre fb (4 * K + 1) + D) by (apply quot_row; lia).
+assert (H2 : (i2_2 - fb) ÷ 4 = ib_row T input_offset_pre fb (4 * K + 2) + D) by (apply quot_row; lia).
+assert (H3 : (i3_2 - fb) ÷ 4 = ib_row T input_offset_pre fb (4 * K + 3) + D) by (apply quot_row; lia).
+assert (Hah : Znth (2 * K) W __default_fp32 = Znth (2 * K) W fz) by (apply Znth_indep; lia).
+assert (Hav : Znth (2 * K + 1) W __default_fp32 = Znth (2 * K + 1) W fz) by (apply Znth_indep; lia).
+pose proof (sse_step T F W Out input_offset_pre fb (channels_pre ÷ 4) (output_increment_pre ÷ 4) K D 4
+  ((output_2 - output_pre) ÷ 4) ((i0_2 - fb) ÷ 4) ((i1_2 - fb) ÷ 4) ((i2_2 - fb) ÷ 4) ((i3_2 - fb) ÷ 4)
+  (Znth (2 * K) W __default_fp32) (Znth (2 * K + 1) W __default_fp32)
+  (sse_storeu_vals (sse_ibvec F ((i0_2 - fb) ÷ 4) ((i1_2 - fb) ÷ 4) ((i2_2 - fb) ÷ 4) ((i3_2 - fb) ÷ 4) (Znth (2 * K) W __default_fp32) (Znth (2 * K + 1) W __default_fp32)))
+  ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Hrl Hpos H0 H1 H2 H3 Hah Hav (sse_storeu_ibvec _ _ _ _ _ _ _)) as E1.
+rewrite HD2.
+entailer_with ltac:(lia).
+1: (qr_facts; lia).

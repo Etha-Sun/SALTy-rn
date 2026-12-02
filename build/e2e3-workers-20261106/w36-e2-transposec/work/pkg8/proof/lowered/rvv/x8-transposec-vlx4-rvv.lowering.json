@@ -1,0 +1,240 @@
+{
+ "tool": "rvv_ptr_lower 1.23.7",
+ "input": "x8-transposec-vlx4-rvv.c",
+ "input_sha256": "984707ce91979a12f28a7a817350e97dfdb42a644b5f88c006c17903e71e9fba",
+ "parse_profile": "self",
+ "functions": [
+  "xnn_x8_transposec_ukernel__vlx4_rvv"
+ ],
+ "rejections": [],
+ "rewrites": [
+  {
+   "function": "xnn_x8_transposec_ukernel__vlx4_rvv",
+   "rule": "R1",
+   "line": 42,
+   "original": "vuint8m1x4_t tuple = __riscv_vlsseg4e8_v_u8m1x4(i0, input_stride, vl);",
+   "rewritten": "vuint8m1x4_t tuple;\n          qcp_p_vlsseg4e8_v_u8m1x4(&tuple, i0, input_stride, vl);"
+  },
+  {
+   "function": "xnn_x8_transposec_ukernel__vlx4_rvv",
+   "rule": "R6/R8",
+   "line": 43,
+   "original": "__riscv_vse8_v_u8m1(o0, __riscv_vget_v_u8m1x4_u8m1(tuple, 0), vl);",
+   "rewritten": "vuint8m1_t qcpv_t1;\n          qcp_p_vget_v_u8m1x4_u8m1(&qcpv_t1, &tuple, 0);\n          qcp_p_vse8_v_u8m1(o0, &qcpv_t1, vl);"
+  },
+  {
+   "function": "xnn_x8_transposec_ukernel__vlx4_rvv",
+   "rule": "R6/R8",
+   "line": 44,
+   "original": "__riscv_vse8_v_u8m1(o1, __riscv_vget_v_u8m1x4_u8m1(tuple, 1), vl);",
+   "rewritten": "vuint8m1_t qcpv_t2;\n          qcp_p_vget_v_u8m1x4_u8m1(&qcpv_t2, &tuple, 1);\n          qcp_p_vse8_v_u8m1(o1, &qcpv_t2, vl);"
+  },
+  {
+   "function": "xnn_x8_transposec_ukernel__vlx4_rvv",
+   "rule": "R6/R8",
+   "line": 45,
+   "original": "__riscv_vse8_v_u8m1(o2, __riscv_vget_v_u8m1x4_u8m1(tuple, 2), vl);",
+   "rewritten": "vuint8m1_t qcpv_t3;\n          qcp_p_vget_v_u8m1x4_u8m1(&qcpv_t3, &tuple, 2);\n          qcp_p_vse8_v_u8m1(o2, &qcpv_t3, vl);"
+  },
+  {
+   "function": "xnn_x8_transposec_ukernel__vlx4_rvv",
+   "rule": "R6/R8",
+   "line": 46,
+   "original": "__riscv_vse8_v_u8m1(o3, __riscv_vget_v_u8m1x4_u8m1(tuple, 3), vl);",
+   "rewritten": "vuint8m1_t qcpv_t4;\n          qcp_p_vget_v_u8m1x4_u8m1(&qcpv_t4, &tuple, 3);\n          qcp_p_vse8_v_u8m1(o3, &qcpv_t4, vl);"
+  },
+  {
+   "function": "xnn_x8_transposec_ukernel__vlx4_rvv",
+   "rule": "R1",
+   "line": 50,
+   "original": "vuint8m1x3_t tuple = __riscv_vlsseg3e8_v_u8m1x3(i0, input_stride, vl);",
+   "rewritten": "vuint8m1x3_t tuple;\n          qcp_p_vlsseg3e8_v_u8m1x3(&tuple, i0, input_stride, vl);"
+  },
+  {
+   "function": "xnn_x8_transposec_ukernel__vlx4_rvv",
+   "rule": "R6/R8",
+   "line": 51,
+   "original": "__riscv_vse8_v_u8m1(o0, __riscv_vget_v_u8m1x3_u8m1(tuple, 0), vl);",
+   "rewritten": "vuint8m1_t qcpv_t5;\n          qcp_p_vget_v_u8m1x3_u8m1(&qcpv_t5, &tuple, 0);\n          qcp_p_vse8_v_u8m1(o0, &qcpv_t5, vl);"
+  },
+  {
+   "function": "xnn_x8_transposec_ukernel__vlx4_rvv",
+   "rule": "R6/R8",
+   "line": 52,
+   "original": "__riscv_vse8_v_u8m1(o1, __riscv_vget_v_u8m1x3_u8m1(tuple, 1), vl);",
+   "rewritten": "vuint8m1_t qcpv_t6;\n          qcp_p_vget_v_u8m1x3_u8m1(&qcpv_t6, &tuple, 1);\n          qcp_p_vse8_v_u8m1(o1, &qcpv_t6, vl);"
+  },
+  {
+   "function": "xnn_x8_transposec_ukernel__vlx4_rvv",
+   "rule": "R6/R8",
+   "line": 53,
+   "original": "__riscv_vse8_v_u8m1(o2, __riscv_vget_v_u8m1x3_u8m1(tuple, 2), vl);",
+   "rewritten": "vuint8m1_t qcpv_t7;\n          qcp_p_vget_v_u8m1x3_u8m1(&qcpv_t7, &tuple, 2);\n          qcp_p_vse8_v_u8m1(o2, &qcpv_t7, vl);"
+  },
+  {
+   "function": "xnn_x8_transposec_ukernel__vlx4_rvv",
+   "rule": "R1",
+   "line": 57,
+   "original": "vuint8m1x2_t tuple = __riscv_vlsseg2e8_v_u8m1x2(i0, input_stride, vl);",
+   "rewritten": "vuint8m1x2_t tuple;\n          qcp_p_vlsseg2e8_v_u8m1x2(&tuple, i0, input_stride, vl);"
+  },
+  {
+   "function": "xnn_x8_transposec_ukernel__vlx4_rvv",
+   "rule": "R6/R8",
+   "line": 58,
+   "original": "__riscv_vse8_v_u8m1(o0, __riscv_vget_v_u8m1x2_u8m1(tuple, 0), vl);",
+   "rewritten": "vuint8m1_t qcpv_t8;\n          qcp_p_vget_v_u8m1x2_u8m1(&qcpv_t8, &tuple, 0);\n          qcp_p_vse8_v_u8m1(o0, &qcpv_t8, vl);"
+  },
+  {
+   "function": "xnn_x8_transposec_ukernel__vlx4_rvv",
+   "rule": "R6/R8",
+   "line": 59,
+   "original": "__riscv_vse8_v_u8m1(o1, __riscv_vget_v_u8m1x2_u8m1(tuple, 1), vl);",
+   "rewritten": "vuint8m1_t qcpv_t9;\n          qcp_p_vget_v_u8m1x2_u8m1(&qcpv_t9, &tuple, 1);\n          qcp_p_vse8_v_u8m1(o1, &qcpv_t9, vl);"
+  },
+  {
+   "function": "xnn_x8_transposec_ukernel__vlx4_rvv",
+   "rule": "R1",
+   "line": 63,
+   "original": "vuint8m1_t v_d0 = __riscv_vlse8_v_u8m1(i0, input_stride, vl);",
+   "rewritten": "vuint8m1_t v_d0;\n          qcp_p_vlse8_v_u8m1(&v_d0, i0, input_stride, vl);"
+  },
+  {
+   "function": "xnn_x8_transposec_ukernel__vlx4_rvv",
+   "rule": "R6/R8",
+   "line": 64,
+   "original": "__riscv_vse8_v_u8m1(o0, v_d0, vl);",
+   "rewritten": "qcp_p_vse8_v_u8m1(o0, &v_d0, vl);"
+  }
+ ],
+ "rule_counts": {
+  "R1": 4,
+  "R6/R8": 10
+ },
+ "ptr_ops": [
+  {
+   "intrinsic": "__riscv_vget_v_u8m1x2_u8m1",
+   "ptr_op": "qcp_p_vget_v_u8m1x2_u8m1",
+   "return_type": "vuint8m1_t",
+   "params": [
+    "vuint8m1x2_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    true,
+    false
+   ],
+   "out_param": "vuint8m1_t"
+  },
+  {
+   "intrinsic": "__riscv_vget_v_u8m1x3_u8m1",
+   "ptr_op": "qcp_p_vget_v_u8m1x3_u8m1",
+   "return_type": "vuint8m1_t",
+   "params": [
+    "vuint8m1x3_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    true,
+    false
+   ],
+   "out_param": "vuint8m1_t"
+  },
+  {
+   "intrinsic": "__riscv_vget_v_u8m1x4_u8m1",
+   "ptr_op": "qcp_p_vget_v_u8m1x4_u8m1",
+   "return_type": "vuint8m1_t",
+   "params": [
+    "vuint8m1x4_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    true,
+    false
+   ],
+   "out_param": "vuint8m1_t"
+  },
+  {
+   "intrinsic": "__riscv_vlse8_v_u8m1",
+   "ptr_op": "qcp_p_vlse8_v_u8m1",
+   "return_type": "vuint8m1_t",
+   "params": [
+    "const uint8_t *",
+    "long",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    false,
+    false
+   ],
+   "out_param": "vuint8m1_t"
+  },
+  {
+   "intrinsic": "__riscv_vlsseg2e8_v_u8m1x2",
+   "ptr_op": "qcp_p_vlsseg2e8_v_u8m1x2",
+   "return_type": "vuint8m1x2_t",
+   "params": [
+    "const uint8_t *",
+    "long",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    false,
+    false
+   ],
+   "out_param": "vuint8m1x2_t"
+  },
+  {
+   "intrinsic": "__riscv_vlsseg3e8_v_u8m1x3",
+   "ptr_op": "qcp_p_vlsseg3e8_v_u8m1x3",
+   "return_type": "vuint8m1x3_t",
+   "params": [
+    "const uint8_t *",
+    "long",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    false,
+    false
+   ],
+   "out_param": "vuint8m1x3_t"
+  },
+  {
+   "intrinsic": "__riscv_vlsseg4e8_v_u8m1x4",
+   "ptr_op": "qcp_p_vlsseg4e8_v_u8m1x4",
+   "return_type": "vuint8m1x4_t",
+   "params": [
+    "const uint8_t *",
+    "long",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    false,
+    false
+   ],
+   "out_param": "vuint8m1x4_t"
+  },
+  {
+   "intrinsic": "__riscv_vse8_v_u8m1",
+   "ptr_op": "qcp_p_vse8_v_u8m1",
+   "return_type": "void",
+   "params": [
+    "uint8_t *",
+    "vuint8m1_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    true,
+    false
+   ],
+   "out_param": null
+  }
+ ],
+ "copy_types": [],
+ "output_sha256": "e30d1b72a415f6afcd91b530ac381ee6a261eb0c517faebe010fd7ef6914f1da"
+}

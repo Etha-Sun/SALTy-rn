@@ -1,0 +1,10 @@
+right. intros.
+rewrite sizeof_float in *.
+subst output_pixels_3.
+rewrite (Zsublist_nil T (4 * (output_pixels_pre - 0)) (4 * output_pixels_pre)) by lia.
+rewrite (Zsublist_nil W (2 * (output_pixels_pre - 0)) (2 * output_pixels_pre)) by lia.
+rewrite PtrArray.full_empty, FloatArray.full_empty.
+entailer_with ltac:(lia).
+all: try solve [ replace (output_pixels_pre - 0) with output_pixels_pre by lia; reflexivity ].
+all: try solve [ replace (4 * (output_pixels_pre - 0)) with (4 * output_pixels_pre) by lia; apply sublist_self; lia ].
+all: try solve [ replace (2 * (output_pixels_pre - 0)) with (2 * output_pixels_pre) by lia; apply sublist_self; lia ].

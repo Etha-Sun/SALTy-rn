@@ -1,0 +1,42 @@
+Proof.
+ unfold test_neon_entail_wit_29;left;intros;pre_process;subst.
+ all:try n_init_range.
+ all:try(unfold UndefStructPredfloat32x4_t, UndefStructPredfloat32x2_t, UndefStructPredint32x4_t, UndefStructPreduint32x4_t, UndefStructPredint32x2_t, UndefStructPreduint16x8_t, UndefStructPreduint32x2x2_t, UndefStructPreduint32x2_t, UndefStructPredint16x8_t, UndefStructPredint16x4_t, UndefStructPreduint16x4_t, UndefStructPredint8x16_t, UndefStructPreduint8x16_t, UndefStructPredint8x8_t, UndefStructPreduint8x8_t, UndefStructPreduint8x16x4_t).
+ all:csimpl.
+all: try match goal with |- ?P |-- _ =>
+ match P with context [rd_mem ?M] =>
+  prop_apply (rd_mem_range M);let HM:=fresh "Hbytes" in Intros_p HM;
+  prop_apply (NeonReuse.RvvFacts.rd_mem_addresses M);let HA:=fresh "Haddresses" in Intros_p HA
+ end end.
+
+ all:try c10_read_window.
+ all:repeat c10_full_to_undef.
+ all:rewrite ?Z.sub_diag,?Z.sub_0_r,?n_u64_repr,?n_partial_zero in *.
+ all:try rewrite n_partial_finished by lia.
+ all:entailer_with ltac:(assumption || lia).
+ all:try(c10_restore_any_window;try c10_read_window;entailer_with ltac:(assumption || lia)).
+ all:try ring.
+ all:rewrite ?Z.add_0_r in *.
+ all:try reflexivity.
+all: rewrite ?sizeof_uchar, ?Z.mul_1_r, ?Z.mul_1_l in *.
+all: unfold win_get in *;rewrite ?Z.add_0_l,?Z.add_0_r in *.
+all: rewrite ?n_read8 in * by assumption.
+all: repeat match goal with |- context[ngen 8(fun i=>rd_read_lane ?M ?p i 8)] => fold (n_r8 M p) end;
+rewrite ?n_list_a16 in *.
+1: pose proof (n_chain_selected8 M0 input_pre rows_pre channels_pre input_stride_pre
+ (channels_pre-channels) r current_batch zero_pre 0 Haddresses PreH15 PreH16
+ ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(assumption) ltac:(assumption)
+ ltac:(lia) ltac:(lia) ltac:(unfold rd_zero_size;destruct (Z.leb 32 channels_pre);pose proof(Z.le_max_l 8 channels_pre);lia)) as Echain.
+1: rewrite ?Z.add_0_r in Echain.
+1: rewrite Echain.
+1: reflexivity.
+all: try (apply rd_pointer_cast_group_step_flat;try assumption;lia).
+all: try (rewrite rd_u64_add_left;apply rd_pointer_group_step_flat_zero;try assumption;lia).
+all: try (replace (rd_min252 r-(current_batch-7)) with ((rd_min252 r-current_batch)+7) by ring;
+ rewrite Z.rem_add by lia;assumption).
+all: pose proof(Z.quot_rem (rd_min252 r-current_batch) 7 ltac:(lia)) as Hqr;
+ replace (rd_min252 r-(current_batch-7)) with
+ ((Z.quot (rd_min252 r-current_batch) 7+1)*7) by nia;
+ rewrite Z.rem_mul by lia;reflexivity.
+
+Qed.

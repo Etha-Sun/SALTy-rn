@@ -1,0 +1,13 @@
+#include "specmemory_decl.h"
+id : 1
+priority : core(1)
+left : output_readable(?W,?O,?base,?i,?a) at 0
+       out_data(W,O) at 1
+right : data_at(pointer_offset(base,i,float),float,?v) at 2
+action : left_erase(1); right_erase(2);
+         left_add(output_read_loan(W,O,pointer_offset(base,i,float),a)); right_add(v == a);
+id : 2
+priority : core(3)
+left : output_read_loan(?W,?O,?p,?a) at 0
+       data_at(p,float,a) at 1
+action : left_erase(0); left_erase(1); left_add(out_data(W,O));

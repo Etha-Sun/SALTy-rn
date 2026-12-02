@@ -1,0 +1,88 @@
+Require Import Coq.ZArith.ZArith.
+Require Import Coq.Bool.Bool.
+Require Import Coq.Strings.String.
+Require Import Coq.Lists.List.
+Require Import Coq.micromega.Psatz.
+From AUXLib Require Import int_auto Axioms Feq Idents ListLib VMap.
+Require Import SetsClass.SetsClass. Import SetsNotation.
+From SimpleC.SL Require Import Mem SeparationLogic.
+Require Import Logic.LogicGenerator.demo932.Interface.
+Local Open Scope Z_scope.
+Local Open Scope sets.
+Local Open Scope string_scope.
+Local Open Scope list.
+Import Snaive_C_Rules64.
+Require Import VclampSpec.VclampSpec.
+Require Import VclampNeon.NeonModel.
+Require Import VclampNeon.NeonLemmas.
+Require Import VclampNeon.NeonAuto.
+Local Open Scope sac.
+From VclampNeon Require Import bytes_s8_strategy_goal.
+From VclampNeon Require Import bytes_s8_strategy_proof.
+Require Import VclampNeon.kernel_goal.
+Lemma proof_of_xnn_s8_vclamp_ukernel__neon_u64_safety_wit_10 : xnn_s8_vclamp_ukernel__neon_u64_safety_wit_10.
+Proof.
+unfold xnn_s8_vclamp_ukernel__neon_u64_safety_wit_10; intros; entailer!; try (unfold INT_MAX, INT_MIN; simpl; lia).
+
+Qed.
+
+Lemma proof_of_xnn_s8_vclamp_ukernel__neon_u64_safety_wit_26 : xnn_s8_vclamp_ukernel__neon_u64_safety_wit_26.
+Proof.
+unfold xnn_s8_vclamp_ukernel__neon_u64_safety_wit_26; intros; entailer!; try (unfold INT_MAX, INT_MIN; simpl; lia).
+
+Qed.
+
+Lemma proof_of_xnn_s8_vclamp_ukernel__neon_u64_safety_wit_42 : xnn_s8_vclamp_ukernel__neon_u64_safety_wit_42.
+Proof.
+unfold xnn_s8_vclamp_ukernel__neon_u64_safety_wit_42; intros; entailer!; try (unfold INT_MAX, INT_MIN; simpl; lia).
+
+Qed.
+
+Lemma proof_of_xnn_s8_vclamp_ukernel__neon_u64_return_wit_8 : xnn_s8_vclamp_ukernel__neon_u64_return_wit_8.
+Proof.
+unfold xnn_s8_vclamp_ukernel__neon_u64_return_wit_8; left; intros. exfalso.
+apply (land_pat_000 batch ltac:(lia) ltac:(assumption) ltac:(assumption) ltac:(assumption) ltac:(assumption)).
+
+Qed.
+
+Lemma proof_of_xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_9_pure : xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_9_pure.
+Proof.
+unfold xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_9_pure; try left; intros; try (unfold UndefStructPredint8x16_t; csimpl). entailer!.
+all: try (match goal with H : context[Z.land ?b _] |- _ => pose proof (land_bits b ltac:(lia)) end).
+all: try (repeat rewrite idxS).
+all: try (rewrite sizeof_char in *).
+all: try (match goal with |- CharArray.undef_full ?o ?m |-- CharArray.undef_full ?o ?m' => replace m' with m by lia; entailer! end).
+all: try lia.
+
+Qed.
+
+Lemma proof_of_xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_21 : xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_21.
+Proof.
+unfold xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_21; intros. entailer!.
+
+Qed.
+
+Lemma proof_of_xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_35_pure : xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_35_pure.
+Proof.
+unfold xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_35_pure; intros. entailer!.
+
+Qed.
+
+Lemma proof_of_xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_46 : xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_46.
+Proof.
+unfold xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_46; intros. entailer!.
+
+Qed.
+
+Lemma proof_of_xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_56 : xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_56.
+Proof.
+unfold xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_56, xnn_s8_vclamp_ukernel__neon_u64_partial_solve_wit_56_aux; intros _; try left; intros. entailer!.
+all: try (match goal with H : context[Z.land ?b _] |- _ => pose proof (land_bits b ltac:(lia)) end).
+all: try (repeat rewrite idxS).
+all: try (rewrite sizeof_char in *).
+all: try (match goal with |- CharArray.undef_full ?p ?n |-- CharArray.undef_full ?p' ?n' => replace p' with p by lia; replace n' with n by lia; entailer! end).
+all: try (match goal with |- CharArray.full ?o ?b ?l2 ** CharArray.full ?op ?K ?l1 |-- CharArray.full ?op ?K2 (?l1 ++ ?l2) => replace K2 with (K + b) by lia; apply (merge2 op o K b l1 l2); [lia | lia | rewrite sizeof_char; lia] end).
+all: try lia.
+
+Qed.
+

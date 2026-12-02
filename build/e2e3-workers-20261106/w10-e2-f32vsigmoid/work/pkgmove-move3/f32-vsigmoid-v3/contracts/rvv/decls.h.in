@@ -1,0 +1,133 @@
+size_t __riscv_vsetvl_e32m2(size_t avl)
+/*@ Require 0 < avl && emp
+    Ensure vsetvl_rel(@N@, avl@pre, __return) &&
+           1 <= __return && __return <= avl@pre && __return <= @N@ && emp */;
+void qcp_assert(int c)
+/*@ Require c != 0 && emp
+    Ensure emp */;
+void qcp_p_copy_vfloat32m2_t(vfloat32m2_t *qcp_r, const vfloat32m2_t *qcp_a)
+/*@ With (V : list Z)
+    Require UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a->s, @N@, V)
+    Ensure UIntArray::full(qcp_a@pre->s, @N@, V) * UIntArray::full(qcp_r@pre->s, @N@, V) */;
+void qcp_p_vle32_v_f32m2(vfloat32m2_t *qcp_r, const float *qcp_a0, size_t qcp_a1)
+/*@ With (n : Z) (L : list fp32)
+    Require 0 <= qcp_a1 && qcp_a1 <= n && qcp_a1 <= @N@ &&
+            FloatArray::full(qcp_a0, n, L) * UIntArray::undef_full(qcp_r->s, @N@)
+    Ensure exists T, Zlength(T) == @N@ - qcp_a1@pre &&
+           FloatArray::full(qcp_a0@pre, n, L) *
+           UIntArray::full(qcp_r@pre->s, @N@, app(vle32_list(qcp_a1@pre, L), T)) */;
+void qcp_p_vse32_v_f32m2(float *qcp_a0, const vfloat32m2_t *qcp_a1, size_t qcp_a2)
+/*@ With (m : Z) (V : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= m && qcp_a2 <= @N@ &&
+            FloatArray::undef_full(qcp_a0, m) * UIntArray::full(qcp_a1->s, @N@, V)
+    Ensure FloatArray::full(qcp_a0@pre, qcp_a2@pre, vse32_list(qcp_a2@pre, V)) *
+           FloatArray::undef_full(qcp_a0@pre + qcp_a2@pre * sizeof(float), m - qcp_a2@pre) *
+           UIntArray::full(qcp_a1@pre->s, @N@, V) */;
+void qcp_p_vreinterpret_v_f32m2_u32m2(vuint32m2_t *qcp_r, const vfloat32m2_t *qcp_a0)
+/*@ With (X : list Z)
+    Require UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X)
+    Ensure UIntArray::full(qcp_a0@pre->s, @N@, X) *
+           UIntArray::full(qcp_r@pre->s, @N@, vreinterpret_f32_u32_list(X)) */;
+void qcp_p_vreinterpret_v_u32m2_f32m2(vfloat32m2_t *qcp_r, const vuint32m2_t *qcp_a0)
+/*@ With (X : list Z)
+    Require UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X)
+    Ensure UIntArray::full(qcp_a0@pre->s, @N@, X) *
+           UIntArray::full(qcp_r@pre->s, @N@, vreinterpret_u32_f32_list(X)) */;
+void qcp_p_vreinterpret_v_f32m2_i32m2(vint32m2_t *qcp_r, const vfloat32m2_t *qcp_a0)
+/*@ With (X : list Z)
+    Require UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X)
+    Ensure UIntArray::full(qcp_a0@pre->s, @N@, X) *
+           UIntArray::full(qcp_r@pre->s, @N@, vreinterpret_f32_i32_list(X)) */;
+void qcp_p_vor_vx_u32m2(vuint32m2_t *qcp_r, const vuint32m2_t *qcp_a0, unsigned int qcp_a1, size_t qcp_a2)
+/*@ With (X : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @N@ &&
+            UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X)
+    Ensure exists T, Zlength(T) == @N@ - qcp_a2@pre &&
+           UIntArray::full(qcp_a0@pre->s, @N@, X) *
+           UIntArray::full(qcp_r@pre->s, @N@, app(vor_vx_list(qcp_a2@pre, X, qcp_a1@pre), T)) */;
+void qcp_p_vsll_vx_u32m2(vuint32m2_t *qcp_r, const vuint32m2_t *qcp_a0, size_t qcp_a1, size_t qcp_a2)
+/*@ With (X : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @N@ &&
+            UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X)
+    Ensure exists T, Zlength(T) == @N@ - qcp_a2@pre &&
+           UIntArray::full(qcp_a0@pre->s, @N@, X) *
+           UIntArray::full(qcp_r@pre->s, @N@, app(vsll_vx_list(qcp_a2@pre, X, qcp_a1@pre), T)) */;
+void qcp_p_vfadd_vv_f32m2(vfloat32m2_t *qcp_r, const vfloat32m2_t *qcp_a0, const vfloat32m2_t *qcp_a1, size_t qcp_a2)
+/*@ With (X : list Z) (Y : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @N@ &&
+            UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X) * UIntArray::full(qcp_a1->s, @N@, Y)
+    Ensure exists T, Zlength(T) == @N@ - qcp_a2@pre &&
+           UIntArray::full(qcp_a0@pre->s, @N@, X) * UIntArray::full(qcp_a1@pre->s, @N@, Y) *
+           UIntArray::full(qcp_r@pre->s, @N@, app(vfadd_vv_list(qcp_a2@pre, X, Y), T)) */;
+void qcp_p_vfmul_vv_f32m2(vfloat32m2_t *qcp_r, const vfloat32m2_t *qcp_a0, const vfloat32m2_t *qcp_a1, size_t qcp_a2)
+/*@ With (X : list Z) (Y : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @N@ &&
+            UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X) * UIntArray::full(qcp_a1->s, @N@, Y)
+    Ensure exists T, Zlength(T) == @N@ - qcp_a2@pre &&
+           UIntArray::full(qcp_a0@pre->s, @N@, X) * UIntArray::full(qcp_a1@pre->s, @N@, Y) *
+           UIntArray::full(qcp_r@pre->s, @N@, app(vfmul_vv_list(qcp_a2@pre, X, Y), T)) */;
+void qcp_p_vfdiv_vv_f32m2(vfloat32m2_t *qcp_r, const vfloat32m2_t *qcp_a0, const vfloat32m2_t *qcp_a1, size_t qcp_a2)
+/*@ With (X : list Z) (Y : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @N@ &&
+            UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X) * UIntArray::full(qcp_a1->s, @N@, Y)
+    Ensure exists T, Zlength(T) == @N@ - qcp_a2@pre &&
+           UIntArray::full(qcp_a0@pre->s, @N@, X) * UIntArray::full(qcp_a1@pre->s, @N@, Y) *
+           UIntArray::full(qcp_r@pre->s, @N@, app(vfdiv_vv_list(qcp_a2@pre, X, Y), T)) */;
+void qcp_p_vfadd_vf_f32m2(vfloat32m2_t *qcp_r, const vfloat32m2_t *qcp_a0, float qcp_a1, size_t qcp_a2)
+/*@ With (X : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @N@ &&
+            UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X)
+    Ensure exists T, Zlength(T) == @N@ - qcp_a2@pre &&
+           UIntArray::full(qcp_a0@pre->s, @N@, X) *
+           UIntArray::full(qcp_r@pre->s, @N@, app(vfadd_vf_list(qcp_a2@pre, X, qcp_a1@pre), T)) */;
+void qcp_p_vfsub_vf_f32m2(vfloat32m2_t *qcp_r, const vfloat32m2_t *qcp_a0, float qcp_a1, size_t qcp_a2)
+/*@ With (X : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @N@ &&
+            UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X)
+    Ensure exists T, Zlength(T) == @N@ - qcp_a2@pre &&
+           UIntArray::full(qcp_a0@pre->s, @N@, X) *
+           UIntArray::full(qcp_r@pre->s, @N@, app(vfsub_vf_list(qcp_a2@pre, X, qcp_a1@pre), T)) */;
+void qcp_p_vfrsub_vf_f32m2(vfloat32m2_t *qcp_r, const vfloat32m2_t *qcp_a0, float qcp_a1, size_t qcp_a2)
+/*@ With (X : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @N@ &&
+            UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X)
+    Ensure exists T, Zlength(T) == @N@ - qcp_a2@pre &&
+           UIntArray::full(qcp_a0@pre->s, @N@, X) *
+           UIntArray::full(qcp_r@pre->s, @N@, app(vfrsub_vf_list(qcp_a2@pre, X, qcp_a1@pre), T)) */;
+void qcp_p_vfmul_vf_f32m2(vfloat32m2_t *qcp_r, const vfloat32m2_t *qcp_a0, float qcp_a1, size_t qcp_a2)
+/*@ With (X : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @N@ &&
+            UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X)
+    Ensure exists T, Zlength(T) == @N@ - qcp_a2@pre &&
+           UIntArray::full(qcp_a0@pre->s, @N@, X) *
+           UIntArray::full(qcp_r@pre->s, @N@, app(vfmul_vf_list(qcp_a2@pre, X, qcp_a1@pre), T)) */;
+void qcp_p_vmflt_vf_f32m2_b16(vbool16_t *qcp_r, const vfloat32m2_t *qcp_a0, float qcp_a1, size_t qcp_a2)
+/*@ With (X : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @N@ &&
+            UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X)
+    Ensure exists T, Zlength(T) == @N@ - qcp_a2@pre &&
+           UIntArray::full(qcp_a0@pre->s, @N@, X) *
+           UIntArray::full(qcp_r@pre->s, @N@, app(vmflt_vf_list(qcp_a2@pre, X, qcp_a1@pre), T)) */;
+void qcp_p_vmslt_vx_i32m2_b16(vbool16_t *qcp_r, const vint32m2_t *qcp_a0, int qcp_a1, size_t qcp_a2)
+/*@ With (X : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @N@ &&
+            UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X)
+    Ensure exists T, Zlength(T) == @N@ - qcp_a2@pre &&
+           UIntArray::full(qcp_a0@pre->s, @N@, X) *
+           UIntArray::full(qcp_r@pre->s, @N@, app(vmslt_vx_list(qcp_a2@pre, X, qcp_a1@pre), T)) */;
+void qcp_p_vfmerge_vfm_f32m2(vfloat32m2_t *qcp_r, const vfloat32m2_t *qcp_a0, float qcp_a1, const vbool16_t *qcp_a2, size_t qcp_a3)
+/*@ With (X : list Z) (M : list Z)
+    Require 0 <= qcp_a3 && qcp_a3 <= @N@ &&
+            UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X) * UIntArray::full(qcp_a2->s, @N@, M)
+    Ensure exists T, Zlength(T) == @N@ - qcp_a3@pre &&
+           UIntArray::full(qcp_a0@pre->s, @N@, X) * UIntArray::full(qcp_a2@pre->s, @N@, M) *
+           UIntArray::full(qcp_r@pre->s, @N@, app(vfmerge_vfm_list(qcp_a3@pre, X, qcp_a1@pre, M), T)) */;
+void qcp_p_vmerge_vvm_f32m2(vfloat32m2_t *qcp_r, const vfloat32m2_t *qcp_a0, const vfloat32m2_t *qcp_a1, const vbool16_t *qcp_a2, size_t qcp_a3)
+/*@ With (X : list Z) (Y : list Z) (M : list Z)
+    Require 0 <= qcp_a3 && qcp_a3 <= @N@ &&
+            UIntArray::undef_full(qcp_r->s, @N@) * UIntArray::full(qcp_a0->s, @N@, X) *
+            UIntArray::full(qcp_a1->s, @N@, Y) * UIntArray::full(qcp_a2->s, @N@, M)
+    Ensure exists T, Zlength(T) == @N@ - qcp_a3@pre &&
+           UIntArray::full(qcp_a0@pre->s, @N@, X) * UIntArray::full(qcp_a1@pre->s, @N@, Y) *
+           UIntArray::full(qcp_a2@pre->s, @N@, M) *
+           UIntArray::full(qcp_r@pre->s, @N@, app(vmerge_vvm_list(qcp_a3@pre, X, Y, M), T)) */;

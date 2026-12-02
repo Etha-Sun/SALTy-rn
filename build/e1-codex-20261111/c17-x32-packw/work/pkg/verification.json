@@ -1,0 +1,138 @@
+{
+  "schema": "vekto-c17-checked-replay-v1",
+  "created_utc": "2026-11-14T04:46:38.328464+00:00",
+  "passed": true,
+  "partial": false,
+  "original_equivalent": false,
+  "approved_fixed_equivalent": true,
+  "verification_scope": "QCP source VC partial correctness, using pinned lowering/frontend and reviewed intrinsic contracts; source-program termination is not a separately checked theorem.",
+  "observation": "Complete packed-buffer state, including preservation of unwritten values and initialization state",
+  "library_version": "1.6.6",
+  "library_inventory_sha256": "27623ca91efdc62e9db33c2dad5bed71fd4fceab478b3bcbd881ed66da60dc09",
+  "rule_tool_version": "rvv_ptr_lower 1.21.0",
+  "ledger_input_sha256": "a0bf248e496da6891d1609c16d90937aaf35c9cd1674d7ae5891577a34b37638",
+  "checker_sha256": "b7afe861aea4f004235f09d00c262126473f1d3b9ea2ef16fd08e1d557710cd0",
+  "ledger_role": "Exact checked input snapshot retained in evidence/ledger.replayed-input.json; current ledger updates result metadata only",
+  "current_ledger_sha256": "15b4c5a52911b22d63fbda1923b2519e86e9679ab2c84688f9cb54183dc9f04e",
+  "proof_configuration_and_source_pins_unchanged": true,
+  "approved_patch_sha256": "b24422655ffca9a1508fdd6d6a7f959a66ed0245d2480211dddb75d2f7e09b2b",
+  "source_VC_fields": {
+    "A": 228,
+    "B_fixed_per_VLEN": 265,
+    "B_fixed_VLENs": [
+      128,
+      256,
+      512
+    ],
+    "comparator_per_VLEN": 12
+  },
+  "strategies": {
+    "A": 18,
+    "B_fixed": 15,
+    "comparator_selected_packw_prefix": 12
+  },
+  "contract_audit": {
+    "declarations": 81,
+    "mutation_rejections": 255,
+    "missing": []
+  },
+  "heap_witness_mutation_rejections": 92,
+  "original_counterexample": {
+    "g": 1,
+    "nc": 1,
+    "kc": 1,
+    "bias": "NULL",
+    "fill": "0xdeadbeef",
+    "extra_bytes": 0,
+    "first_four_words": {
+      "neon-72": [
+        0,
+        0,
+        1073741824,
+        3735928559
+      ],
+      "rvv-128-72": [
+        0,
+        3735928559,
+        1073741824,
+        0
+      ],
+      "fixed-128-72": [
+        0,
+        0,
+        1073741824,
+        3735928559
+      ]
+    }
+  },
+  "native": {
+    "configs": 20,
+    "cases_per_config": 3276
+  },
+  "lowered": {
+    "configs": 40,
+    "cases_per_config": 2520
+  },
+  "conditions": [
+    {
+      "marker": "[VEKTO-C-018]",
+      "text": "input storage separated from output storage"
+    },
+    {
+      "marker": "[VEKTO-C-候选]",
+      "text": "extra_bytes%4=0 in reused storage model; actual ordinary f32 FC call uses extra_weights_bytes=0; evidence/L1.md"
+    }
+  ],
+  "hardware_performance": "unmeasured",
+  "termination": "not a separately checked theorem",
+  "replays": [
+    {
+      "kind": "original-workspace",
+      "rc": 0,
+      "passed": true,
+      "partial": false,
+      "seconds": 2204.018,
+      "status_sha256": "11f6f734a028233e1e63baa1a1f449dcfd93163eb18e64b35019492e443dea04",
+      "gate_names": [
+        "pins-and-source-identity",
+        "semantic-patch-replay",
+        "lowering-replay",
+        "library-name-coverage",
+        "generated-helper-bodies",
+        "native-original-fixed-full-state",
+        "original-counterexample-C-QEMU",
+        "qemu-full-state",
+        "fresh-source-neon",
+        "fresh-source-comparator",
+        "fresh-source-rvv",
+        "all-actual-contracts-and-mutations",
+        "actual-source-call-closure"
+      ]
+    },
+    {
+      "kind": "pkg-only-relocated",
+      "rc": 0,
+      "passed": true,
+      "partial": false,
+      "seconds": 1883.395,
+      "status_sha256": "19bd5a994fcf600619023c9d8d9be757f487024da400f27b7a488c1a340b60ce",
+      "gate_names": [
+        "pins-and-source-identity",
+        "semantic-patch-replay",
+        "lowering-replay",
+        "library-name-coverage",
+        "generated-helper-bodies",
+        "native-original-fixed-full-state",
+        "original-counterexample-C-QEMU",
+        "qemu-full-state",
+        "fresh-source-neon",
+        "fresh-source-comparator",
+        "fresh-source-rvv",
+        "all-actual-contracts-and-mutations",
+        "actual-source-call-closure"
+      ]
+    }
+  ],
+  "relocated_old_workspace_references": 0,
+  "proof_sources_unchanged_between_replays": true
+}

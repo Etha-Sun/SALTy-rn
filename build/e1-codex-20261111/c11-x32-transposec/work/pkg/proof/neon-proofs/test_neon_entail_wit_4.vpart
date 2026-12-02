@@ -1,0 +1,5 @@
+unfold test_neon_entail_wit_4. left. intros.
+csimpl. assert(0<=xt_ok 1 block_width OS) by (unfold xt_ok;destruct(Z.ltb_spec 1 block_width);nia).
+vc_quot. entailer!;first [solve [assumption] | solve [reflexivity] | solve [lia] |
+ match goal with |- _ |-- UIntArray.mixed_full _ _ _ => xt_merge_store BW BH OS block_width bh PO o1 1 2 end |
+ solve [vc_pt IS OS BH BW]].

@@ -1,0 +1,42 @@
+#include "window_def.h"
+id : 1
+priority : core(5)
+left : rd_mem(?M) at 0
+right : UCharArray::full(?p, ?n, ?L) at 1
+check : infer(0 <= n);
+        infer(rd_window(M, p, n));
+action : left_erase(0);
+         right_erase(1);
+         left_add(rd_mem(rd_cut(M, p, n)));
+         right_add(L == rd_read(M, p, n));
+
+id : 2
+priority : core(1)
+left : UCharArray::full(?p, ?n, rd_read(?M, p, n)) at 0
+       rd_mem(rd_cut(M, p, n)) at 1
+check : infer(0 <= n);
+        infer(rd_window(M, p, n));
+action : left_erase(1);
+         left_erase(0);
+         left_add(rd_mem(M));
+
+id : 3
+priority : core(1)
+left : UShortArray::full(?p, ?n, ?L) at 0
+right : UShortArray::undef_full(p, n) at 1
+action : left_erase(0);
+         right_erase(1);
+
+id : 4
+priority : core(1)
+left : UIntArray::full(?p, ?n, ?L) at 0
+right : UIntArray::undef_full(p, n) at 1
+action : left_erase(0);
+         right_erase(1);
+
+id : 5
+priority : core(1)
+left : UCharArray::full(?p, ?n, ?L) at 0
+right : UCharArray::undef_full(p, n) at 1
+action : left_erase(0);
+         right_erase(1);

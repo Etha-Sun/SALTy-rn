@@ -1,0 +1,61 @@
+/*@ Import Coq Require Import PreluSpec.PreluSpec */
+/*@ Import Coq Require Import RvvContracts.RvvLanes */
+/*@ Import Coq Require Import PreluRvv@V@.Model */
+/*@ include strategies "mod1.strategies" */
+/*@ include strategies "prelu_char.strategies" */
+/*@ Extern Coq (CharArray::full : Z -> Z -> list Z -> Assertion)
+               (CharArray::undef_full: Z -> Z -> Assertion)
+               (ShortArray::full : Z -> Z -> list Z -> Assertion)
+               (ShortArray::undef_full: Z -> Z -> Assertion)
+               (IntArray::full : Z -> Z -> list Z -> Assertion)
+               (IntArray::undef_full: Z -> Z -> Assertion)
+               (Znth: {A} -> Z -> list A -> A -> A)
+               (Z_to_fp32 : Z -> fp32)
+               (fp32_of_bits : Z -> fp32)
+               (prelu_list : Z -> Z -> Z -> fp32 -> fp32 -> Z -> Z -> list Z -> list Z -> list Z)
+               (vsetvl_rel : Z -> Z -> Z -> Prop)
+               (vle8_rel : Z -> list Z -> list Z -> Prop)
+               (vse8_res : Z -> Z -> list Z -> list Z -> list Z)
+               (vsext_rel : Z -> list Z -> list Z -> Prop)
+               (vsub_rel : Z -> list Z -> Z -> list Z -> Prop)
+               (vmslt_rel : Z -> list Z -> Z -> list Z -> Prop)
+               (vmul_rel : Z -> list Z -> list Z -> list Z -> Prop)
+               (vmerge_rel : Z -> list Z -> list Z -> list Z -> list Z -> Prop)
+               (vfmv_rel : Z -> fp32 -> list Z -> Prop)
+               (vfmerge_rel : Z -> list Z -> fp32 -> list Z -> list Z -> Prop)
+               (vfcvt_rel : Z -> list Z -> list Z -> Prop)
+               (vfmul_rel : Z -> list Z -> list Z -> list Z -> Prop)
+               (vfmax_rel : Z -> list Z -> fp32 -> list Z -> Prop)
+               (vfmin_rel : Z -> list Z -> fp32 -> list Z -> Prop)
+               (vfadd_rel : Z -> list Z -> fp32 -> list Z -> Prop)
+               (vnclip16_rel : Z -> list Z -> list Z -> Prop)
+               (vnclip8_rel : Z -> list Z -> list Z -> Prop) */
+typedef unsigned long long size_t;
+typedef signed char int8_t;
+typedef short int16_t;
+typedef int int32_t;
+typedef struct vint8m1_t { signed char s[@L@]; } vint8m1_t;
+typedef struct vint16m2_t { short s[@L@]; } vint16m2_t;
+typedef struct vint32m4_t { int s[@L@]; } vint32m4_t;
+typedef struct vfloat32m4_t { int s[@L@]; } vfloat32m4_t;
+typedef struct vbool8_t { signed char s[@L@]; } vbool8_t;
+union xnn_qs8_vprelu_scalar_params {
+  struct {
+    int32_t input_zero_point;
+    int32_t slope_zero_point;
+    int32_t output_zero_point;
+    float positive_multiplier;
+    float rprelu_positive_multiplier;
+    float negative_multiplier;
+    int32_t output_min;
+    int32_t output_max;
+  } scalar;
+};
+#define NULL 0
+#define INT32_C(x) x
+#define INT64_MAX 9223372036854775807
+#define __RISCV_VXRM_RNU 0
+#define assert(c) qcp_assert(c)
+void qcp_assert(int c)
+/*@ Require c != 0 && emp
+    Ensure emp */;

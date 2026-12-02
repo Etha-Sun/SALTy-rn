@@ -1,0 +1,10 @@
+{
+ "status": "approved (E1): qu8-vadd original NEON A vs Bopt RVV NOT equivalent (main result); A == Bopt_fixed (saturating narrow, then add output zero point with saturation, clamp at 0; one logical change in 4 paths, +14/-6) proved at VLEN 128/256/512",
+ "time": "2026-11-12",
+ "worker": "Codex gpt-6.1-sol (c13)",
+ "package": "build/e1-codex-20261111/c13-qu8-vadd/work/pkg",
+ "recheck": "build/e2e3-workers-20261106/rechecks/e1c13/run",
+ "result": "supervisor relocated clean-dir check.py --jobs 32 rc=0",
+ "fix_basis": "Reference: src/qu8-vadd/gen/qu8-vadd-minmax-scalar-u1.c computes asr(acc, shift) + output_zero_point, then clamps. Bopt fused the zero point before a wrapping narrow (vnsra). Fix checked against this reference by the supervisor (FIX-AUDIT-20261112).",
+ "notes": "intrinsics v1.6.x; fix minimal and pre-audited"
+}

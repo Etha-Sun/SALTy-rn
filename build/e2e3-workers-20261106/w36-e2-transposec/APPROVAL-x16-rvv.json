@@ -1,0 +1,13 @@
+{
+ "status": "approved (E2): x16-transposec x86 SSE2 8x8 source == new RVV target, VLEN 128/256/512 (one migration: x16-transposec -> RVV)",
+ "time": "2026-11-17T16:20-08:00",
+ "worker": "Claude Sonnet 5.5 (w36)",
+ "package": "build/e2e3-workers-20261106/w36-e2-transposec/work (x16 package: proof/check.py, proof/x16)",
+ "recheck": "build/e2e3-workers-20261106/rechecks/e2-w36x16-v172/run",
+ "result": "supervisor relocated clean-dir check.py --jobs 32 rc=0, 12/12 gates PASS, 7919 s: x86 371 VCs, rvv 105 VCs x3 VLEN, equivalent() Qed at 128/256/512, B1 833 VCs 0 duplicate-address LHS, witness satisfiable, call closure, difftests (x86 43158 reg + 4080 mem cases; rvv 213331+ cases, 0 Coq failures)",
+ "attempts": "attempt 1 (13:35) exited in setup because the supervisor's package copy lacked proof/x16/scripts/scratch; copy fixed (identical to worker tree), attempt 2 passed",
+ "library": "intrinsics v1.7.2 pins (bcf42247 manifest as checked by g3)",
+ "tool": "rvv_ptr_lower 1.23.4 pinned in proof/tool, x86 flags --do-while-normalise (R58, user-approved)",
+ "conditions": ["C-018", "C-022", "C-024", "C-026 (window)", "C-031", "xt_strideok assert domain"],
+ "notes": "partial correctness; one migration (RVV only; HVX and other widths x8/x24/x64 still in progress)"
+}

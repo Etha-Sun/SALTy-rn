@@ -1,0 +1,107 @@
+Require Import Coq.ZArith.ZArith.
+Require Import Coq.Bool.Bool.
+Require Import Coq.Lists.List.
+Require Import Coq.Strings.String.
+Require Import Coq.micromega.Psatz.
+From SimpleC.SL Require Import SeparationLogic.
+From PreluRvv@V@ Require Import rvv_strategy_goal.
+Import Snaive_C_Rules64.
+Require Import PreluSpec.UCharFacts.
+Local Open Scope Z_scope.
+Local Open Scope sac.
+Local Open Scope string.
+
+Module CheckedRvv : rvv_Strategy_Correct.
+
+Lemma rvv_strategy4_correctness : rvv_strategy4.
+Proof.
+  pre_process_default.
+  Intros_p H.
+  subst l2.
+  cancel.
+Qed.
+
+Lemma rvv_strategy6_correctness : rvv_strategy6.
+Proof.
+  pre_process_default.
+  prop_apply (UCharArray.full_Zlength p n l1).
+  Intros.
+  split_pure_spatial.
+  - cancel.
+  - dump_pre_spatial.
+    rewrite <- H.
+    apply Zlength_nonneg.
+Qed.
+
+Lemma rvv_strategy7_correctness : rvv_strategy7.
+Proof.
+  pre_process_default.
+  subst n.
+  Intros_p H.
+  subst l.
+  rewrite UCharArray.full_empty.
+  split_pure_spatial.
+  - cancel.
+  - dump_pre_spatial.
+    reflexivity.
+Qed.
+
+Lemma rvv_strategy14_correctness : rvv_strategy14.
+Proof.
+  pre_process_default.
+  subst n2.
+  Intros_p H.
+  subst l2.
+  cancel.
+Qed.
+
+Lemma rvv_strategy13_correctness : rvv_strategy13.
+Proof.
+  pre_process_default.
+  subst q.
+  pose proof (UCharArray.full_merge_to_full p n1 (n1 + n2) l1 l2) as Hm.
+  replace (n1 + n2 - n1) with n2 in Hm by lia.
+  rewrite !sizeof_uchar, !Z.mul_1_r in Hm.
+  sep_apply_l_atomic Hm.
+  - dump_pre_spatial.
+    lia.
+  - cancel.
+    Intros_r l.
+    apply_sepcon_adjoint.
+    entailer!.
+Qed.
+
+
+Lemma rvv_strategy19_correctness : rvv_strategy19.
+Proof.
+  pre_process_default. subst.
+  sep_apply (UIntArray.full_to_undef_full p n2 l). cancel.
+Qed.
+
+Lemma rvv_strategy20_correctness : rvv_strategy20.
+Proof.
+  pre_process_default. subst.
+  sep_apply (UShortArray.full_to_undef_full p n2 l). cancel.
+Qed.
+
+Lemma rvv_strategy21_correctness : rvv_strategy21.
+Proof.
+  pre_process_default.
+  sep_apply_l_atomic (UCharArray.undef_full_split_to_undef_full p m n).
+  - dump_pre_spatial.
+    lia.
+  - rewrite sizeof_uchar, Z.mul_1_r.
+    cancel.
+    Intros_r.
+    apply_sepcon_adjoint.
+    entailer!.
+Qed.
+
+Lemma rvv_strategy22_correctness : rvv_strategy22.
+Proof.
+  pre_process_default. subst.
+  cancel.
+Qed.
+
+End CheckedRvv.
+Include CheckedRvv.

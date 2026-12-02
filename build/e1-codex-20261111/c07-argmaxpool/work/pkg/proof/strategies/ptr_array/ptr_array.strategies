@@ -1,0 +1,58 @@
+#include "ptr_array_def.h"
+
+id : 1
+priority : core(1)
+left : PtrArray::full(?p, ?n, ?l) at 0
+right : store(?p + (?i * sizeof(PTR)), PTR, ?v) at 1
+check : infer(0 <= i);
+        infer(i < n);
+action : right_erase(1);
+         left_erase(0);
+         left_add(PtrArray::missing_i(p, i, 0, n, l));
+         right_add(v == l[i]);
+
+id : 2
+priority : post(1)
+left : PtrArray::missing_i(?p, ?i, 0, ?n, ?l) at 0
+       store(p + i * sizeof(PTR), PTR, l[i]) at 1
+check : infer(0 <= i);
+        infer(i < n);
+action : left_erase(1);
+         left_erase(0);
+         left_add(PtrArray::full(p, n, l));
+
+id : 4
+priority : core(1)
+left : PtrArray::full(?p, ?n, ?l1) at 0
+right : PtrArray::full(p, n, ?l2) at 1
+action : right_erase(1);
+         left_erase(0);
+         right_add(l1 == l2);
+
+id : 5
+priority : core(1)
+left : PtrArray::missing_i(?p, ?i, ?v, ?n, ?l) at 0
+right : PtrArray::missing_i(p, i, v, n, l) at 1
+action : left_erase(0);
+         right_erase(1); 
+
+
+
+id : 6
+priority : core(1)
+left : PtrArray::full(?p, ?n, ?l) at 0
+right : store(p, PTR, ?v) at 1
+check : infer(0 < n);
+action : right_erase(1);
+         left_erase(0);
+         left_add(PtrArray::missing_i(p, 0, 0, n, l));
+         right_add(v == l[0]);
+
+id : 7
+priority : post(1)
+left : PtrArray::missing_i(?p, 0, 0, ?n, ?l) at 0
+       store(p, PTR, l[0]) at 1
+check : infer(0 < n);
+action : left_erase(1);
+         left_erase(0);
+         left_add(PtrArray::full(p, n, l));

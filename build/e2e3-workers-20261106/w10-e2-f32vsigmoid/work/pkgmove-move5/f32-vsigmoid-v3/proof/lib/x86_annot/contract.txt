@@ -1,0 +1,5 @@
+/*@ With (A : list fp32)
+    Require batch != 0 && batch % 4 == 0 && Zlength(A) == (batch >> 2) && input != 0 && output != 0 &&
+            FloatArray::full(input, (batch >> 2), A) * FloatArray::undef_full(output, (batch >> 2))
+    Ensure FloatArray::full(input@pre, (batch@pre >> 2), A) *
+           FloatArray::full(output@pre, (batch@pre >> 2), sigm_avx(A)) */

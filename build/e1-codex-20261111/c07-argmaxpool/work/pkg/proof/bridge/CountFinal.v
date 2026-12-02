@@ -1,0 +1,11 @@
+Require CountProof.unsigned_counters_goal CountProof.CountChecked.
+Module Actual : CountProof.unsigned_counters_goal.VC_Correct := CountProof.CountChecked.Checked.
+Print Assumptions Actual.proof_of_next9_safety_wit_1.
+Print Assumptions Actual.proof_of_next9_safety_wit_2.
+Print Assumptions Actual.proof_of_next9_safety_wit_3.
+Print Assumptions Actual.proof_of_next9_return_wit_1.
+Print Assumptions Actual.proof_of_next9_return_wit_2.
+Print Assumptions Actual.proof_of_remaining_safety_wit_1.
+Print Assumptions Actual.proof_of_remaining_return_wit_1.
+Print Assumptions Actual.proof_of_unroll2_safety_wit_1.
+Print Assumptions Actual.proof_of_unroll2_return_wit_1.

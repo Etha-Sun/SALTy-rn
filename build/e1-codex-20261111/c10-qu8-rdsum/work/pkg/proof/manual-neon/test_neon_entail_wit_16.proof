@@ -1,0 +1,42 @@
+Proof.
+ unfold test_neon_entail_wit_16;left;intros;pre_process;subst.
+ all:try n_init_range.
+ all:try(unfold UndefStructPredfloat32x4_t, UndefStructPredfloat32x2_t, UndefStructPredint32x4_t, UndefStructPreduint32x4_t, UndefStructPredint32x2_t, UndefStructPreduint16x8_t, UndefStructPreduint32x2x2_t, UndefStructPreduint32x2_t, UndefStructPredint16x8_t, UndefStructPredint16x4_t, UndefStructPreduint16x4_t, UndefStructPredint8x16_t, UndefStructPreduint8x16_t, UndefStructPredint8x8_t, UndefStructPreduint8x8_t, UndefStructPreduint8x16x4_t).
+ all:csimpl.
+ all:try c10_read_window.
+ all:repeat c10_full_to_undef.
+ all:rewrite ?Z.sub_diag,?Z.sub_0_r,?n_u64_repr,?n_partial_zero in *.
+ all:try rewrite n_partial_finished by lia.
+ all:entailer_with ltac:(assumption || lia).
+ all:try(c10_restore_any_window;try c10_read_window;entailer_with ltac:(assumption || lia)).
+ all:try ring.
+ all:rewrite ?Z.add_0_r in *.
+ all:try reflexivity.
+all: rewrite ?UIntArray.undef_full_empty, ?n_store4, ?Z.add_0_r in *.
+Ltac c10_store_progress4 :=
+ match goal with |- ?P |-- UIntArray.full ?p ?n (rd_partial ?M ?base ?rows ?n ?stride ?next ?Init) =>
+  lazymatch P with context [UIntArray.full p ?k (sublist 0 ?k (rd_partial M base rows n stride ?old Init))] =>
+   replace old with k in * by lia;
+   replace next with (k+4) in * by lia;
+   lazymatch goal with |- ?P0 |-- _ =>
+    lazymatch P0 with context [n_list4 (rd_result_lane M base rows stride ?col Init) ?v1 ?v2 ?v3] =>
+     replace col with k in * by lia
+    end
+   end;
+   rewrite (n_result_list4 M base rows n stride k Init ltac:(lia) ltac:(lia));
+   lazymatch goal with |- ?P1 |-- _ =>
+    lazymatch P1 with context [UIntArray.full ?q 4 (sublist k (k+4) (rd_results M base rows n stride Init))] =>
+     replace q with (p+k*sizeof(UINT)) by ring
+    end;
+    lazymatch P1 with context [UIntArray.full ?q ?len (sublist (k+4) n (rd_partial M base rows n stride k Init))] =>
+     replace q with (p+(k+4)*sizeof(UINT)) by ring;
+     replace len with (n-k-4) by lia
+    end
+   end;
+   sep_apply (n_store_progress4 M base rows n stride k Init p ltac:(lia) ltac:(lia) ltac:(lia));
+   entailer_with ltac:(assumption || lia)
+  end
+ end.
+all: try c10_store_progress4.
+
+Qed.

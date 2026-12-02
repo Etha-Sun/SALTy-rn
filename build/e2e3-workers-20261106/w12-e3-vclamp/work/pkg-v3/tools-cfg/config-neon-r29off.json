@@ -1,0 +1,269 @@
+{
+ "comment": "Parse configuration for rvv_ptr_lower. Paths are relative to the repository root. The include prefix mirrors the SALTy/sol-pipeline RVV harness prelude (research/sol-pipeline-comparison-20261030/rvv_eval.py). Per-ISA settings are under 'isa'; top-level target/profile keys mirror isa.rvv for backward compatibility. Paths starting with '@tool/' are relative to the tool directory; the pthreadpool stub is a last-resort include path (used only when the real header is absent). vector_type_regex / heap_write_regex (per ISA) drive R21 / R22; enable_r21 (per ISA; true only for x86) switches R21 on; enable_r29 (nested pure calls lifted) and enable_r30 (where-annotations for pure vector callees, replaces R22) are per ISA; enable_r29 is true for x86 and (v1.11) neon, enable_r30 true only for x86; neon has its own pure_regex; see README. enable_xc (v1.10; per ISA, true only for x86) switches the X-C out-parameter lowering (R31/R32/R24) on; it needs enable_r29 and replaces R30 (enable_r30 must be false on x86 when enable_xc is true) and R22; for any other ISA enable_xc=true is rejected. v1.12: enable_xc is also accepted for neon (default off; config-neon-xc.json enables it together with enable_r21); xc_ptrform (per ISA, neon true) exempts `&var` arguments of declared-only heap-write callees with a `const V *` parameter from the X-C address checks; pure_extra (per ISA, neon ['__assert_fail']) lists declared-only callees treated as pure; for isa hvx enable_xc=true is still rejected.",
+ "clang": [
+  "research/sol-pipeline-comparison-20261030/tools/ziglang/zig",
+  "clang"
+ ],
+ "clang_resource_include": "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/include",
+ "libc_includes": [
+  "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/riscv64-linux-musl",
+  "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/generic-musl",
+  "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/any-linux-any"
+ ],
+ "user_includes": [
+  "benchmark/XNNPACK",
+  "benchmark/XNNPACK/src",
+  "third_party/zephyr/third-party/executorch/backends/xnnpack/third-party/pthreadpool/include",
+  "@tool/stub-include"
+ ],
+ "target_flags": [
+  "-target",
+  "riscv64-unknown-linux-musl",
+  "-march=rv64gcv_zvfh",
+  "-std=gnu99"
+ ],
+ "profiles": {
+  "xnn": [
+   "stdint.h",
+   "stddef.h",
+   "assert.h",
+   "math.h",
+   "riscv_vector.h",
+   "src/xnnpack/common.h",
+   "src/xnnpack/math.h",
+   "src/xnnpack/microparams.h"
+  ],
+  "self": [
+   "stdint.h",
+   "stddef.h",
+   "assert.h",
+   "math.h",
+   "riscv_vector.h",
+   "src/xnnpack/common.h",
+   "src/xnnpack/math.h"
+  ]
+ },
+ "profile_order": [
+  "xnn",
+  "self"
+ ],
+ "isa": {
+  "rvv": {
+   "target_flags": [
+    "-target",
+    "riscv64-unknown-linux-musl",
+    "-march=rv64gcv_zvfh",
+    "-std=gnu99"
+   ],
+   "libc_includes": [
+    "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/riscv64-linux-musl",
+    "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/generic-musl",
+    "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/any-linux-any"
+   ],
+   "profiles": {
+    "xnn": [
+     "stdint.h",
+     "stddef.h",
+     "assert.h",
+     "math.h",
+     "riscv_vector.h",
+     "src/xnnpack/common.h",
+     "src/xnnpack/math.h",
+     "src/xnnpack/microparams.h"
+    ],
+    "self": [
+     "stdint.h",
+     "stddef.h",
+     "assert.h",
+     "math.h",
+     "riscv_vector.h",
+     "src/xnnpack/common.h",
+     "src/xnnpack/math.h"
+    ]
+   },
+   "profile_order": [
+    "xnn",
+    "self"
+   ],
+   "user_includes": [
+    "benchmark/XNNPACK",
+    "benchmark/XNNPACK/src",
+    "third_party/zephyr/third-party/executorch/backends/xnnpack/third-party/pthreadpool/include",
+    "@tool/stub-include"
+   ],
+   "enable_r21": false,
+   "enable_r29": false,
+   "enable_r30": false,
+   "vector_type_regex": "^__rvv_\\w+_t$",
+   "heap_write_regex": "^(?:__riscv_vs(?:e|se|oxei|uxei|seg|sseg)\\d|(?:memcpy|memmove|memset)$)"
+  },
+  "neon": {
+   "target_flags": [
+    "-target",
+    "aarch64-unknown-linux-musl",
+    "-std=gnu99"
+   ],
+   "libc_includes": [
+    "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/aarch64-linux-musl",
+    "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/generic-musl",
+    "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/any-linux-any"
+   ],
+   "profiles": {
+    "xnn": [
+     "stdint.h",
+     "stddef.h",
+     "assert.h",
+     "math.h",
+     "arm_neon.h",
+     "src/xnnpack/common.h",
+     "src/xnnpack/math.h",
+     "src/xnnpack/microparams.h"
+    ],
+    "self": [
+     "stdint.h",
+     "stddef.h",
+     "assert.h",
+     "math.h",
+     "arm_neon.h",
+     "src/xnnpack/common.h",
+     "src/xnnpack/math.h"
+    ]
+   },
+   "profile_order": [
+    "xnn",
+    "self"
+   ],
+   "user_includes": [
+    "benchmark/XNNPACK",
+    "benchmark/XNNPACK/src",
+    "third_party/zephyr/third-party/executorch/backends/xnnpack/third-party/pthreadpool/include",
+    "@tool/stub-include"
+   ],
+   "enable_r21": false,
+   "enable_r29": false,
+   "enable_r30": false,
+   "vector_type_regex": "^(?:u?int(?:8|16|32|64)|float(?:16|32|64)|bfloat16|poly(?:8|16|64))x\\d+(?:x\\d+)?_t$",
+   "pure_regex": "^v(?!st)[a-z0-9_]+_(?:[suf]|bf|p)(?:8|16|32|64)(?:_x[234])?$",
+   "heap_write_regex": "^(?:(?:qcp_)?vst|(?:memcpy|memmove|memset)$)",
+   "pure_extra": [
+    "__assert_fail"
+   ],
+   "xc_ptrform": true
+  },
+  "x86": {
+   "target_flags": [
+    "-target",
+    "x86_64-unknown-linux-musl",
+    "-mavx",
+    "-std=gnu99"
+   ],
+   "libc_includes": [
+    "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/x86_64-linux-musl",
+    "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/generic-musl",
+    "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/any-linux-any"
+   ],
+   "user_includes": [
+    "benchmark/XNNPACK",
+    "benchmark/XNNPACK/src",
+    "third_party/zephyr/third-party/executorch/backends/xnnpack/third-party/pthreadpool/include",
+    "@tool/stub-include"
+   ],
+   "profiles": {
+    "xnn": [
+     "stdint.h",
+     "stddef.h",
+     "assert.h",
+     "math.h",
+     "immintrin.h",
+     "src/xnnpack/common.h",
+     "src/xnnpack/math.h",
+     "src/xnnpack/microparams.h"
+    ],
+    "self": [
+     "stdint.h",
+     "stddef.h",
+     "assert.h",
+     "math.h",
+     "immintrin.h",
+     "src/xnnpack/common.h",
+     "src/xnnpack/math.h"
+    ]
+   },
+   "profile_order": [
+    "xnn",
+    "self"
+   ],
+   "enable_r21": true,
+   "enable_r29": true,
+   "enable_r30": false,
+   "pure_regex": "^(?:(?:_mm(?:64|128|256|512)?_|__builtin_ia32_)(?!\\w*(?:store|stream|maskmov|maskstore|scatter|prefetch|clflush|clwb|cldemote|pause|fence|empty|emms|zeroall|zeroupper|malloc|free|setcsr|getcsr|ldmxcsr|stmxcsr|monitor|mwait|movdir|rdtsc|rdpmc|rdrand|rdseed|xbegin|xend|xabort|xtest|tpause|umwait))\\w+|__builtin_(?:expect|constant_p|fabsf?|sqrtf?|copysignf?))$",
+   "vector_type_regex": "^__m(?:64|128|256|512)(?:bh|[dih])?$",
+   "heap_write_regex": "^(?:(?:qcp)?_mm\\d*_\\w*(?:store|stream|maskmove)|(?:memcpy|memmove|memset)$)",
+   "enable_xc": true,
+   "enable_r33": true
+  },
+  "hvx": {
+   "target_flags": [
+    "-target",
+    "hexagon-linux-musl",
+    "-mcpu=hexagonv67",
+    "-mhvx=v68",
+    "-mhvx-length=128B",
+    "-std=gnu99"
+   ],
+   "libc_includes": [
+    "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/hexagon-linux-musl",
+    "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/generic-musl",
+    "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/hexagon-linux-any",
+    "research/sol-pipeline-comparison-20261030/tools/ziglang/lib/libc/include/any-linux-any"
+   ],
+   "user_includes": [
+    "benchmark/XNNPACK",
+    "benchmark/XNNPACK/src",
+    "third_party/zephyr/third-party/executorch/backends/xnnpack/third-party/pthreadpool/include",
+    "@tool/stub-include"
+   ],
+   "profiles": {
+    "xnn": [
+     "stdint.h",
+     "stddef.h",
+     "assert.h",
+     "math.h",
+     "src/xnnpack/common.h",
+     "src/xnnpack/math.h",
+     "src/xnnpack/microparams.h"
+    ],
+    "self": [
+     "stdint.h",
+     "stddef.h",
+     "assert.h",
+     "math.h",
+     "src/xnnpack/common.h",
+     "src/xnnpack/math.h"
+    ]
+   },
+   "profile_order": [
+    "xnn",
+    "self"
+   ],
+   "enable_r21": false,
+   "enable_r29": false,
+   "enable_r30": false,
+   "vector_type_regex": "^(?:HVX_Vector|HVX_UVector|HVX_VectorPair|HVX_VectorPred|HEXAGON_Vect(?:1024|2048)|HEXAGON_UVect1024|HEXAGON_VecPred128)$",
+   "heap_write_regex": "^(?:__builtin_HEXAGON_V6_vS32|__builtin_HEXAGON_V6_vscatter|__builtin_HEXAGON_V6_vgather|(?:memcpy|memmove|memset)$)",
+   "vector_canonical": {
+    "__attribute__((__vector_size__(32 * sizeof(long)))) long": "HVX_Vector",
+    "__attribute__((__vector_size__(64 * sizeof(long)))) long": "HVX_VectorPair",
+    "__attribute__((__vector_size__(32 * sizeof(int)))) int": "HVX_Vector",
+    "__attribute__((__vector_size__(64 * sizeof(int)))) int": "HVX_VectorPair"
+   },
+   "vector_spelling": {
+    "HEXAGON_Vect1024": "HVX_Vector",
+    "HEXAGON_UVect1024": "HVX_UVector",
+    "HEXAGON_Vect2048": "HVX_VectorPair",
+    "HEXAGON_VecPred128": "HVX_VectorPred"
+   },
+   "ops_header": "qcp_hvx_ptr_ops.h"
+  }
+ }
+}

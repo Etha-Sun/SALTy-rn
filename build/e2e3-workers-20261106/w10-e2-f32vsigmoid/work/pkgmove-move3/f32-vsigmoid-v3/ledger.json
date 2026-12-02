@@ -1,0 +1,275 @@
+{
+ "package": "f32-vsigmoid-v3",
+ "schema": "vekto-package-v2",
+ "status": "Whole-kernel QCP proof, four stages (rvv x3 VLEN, x86, comparator, spec.c) + lane-level library + gates; completion is decided only by a fresh `python3 proof/check.py --run-dir <empty dir>` returning rc=0 (see REPORT.md)",
+ "kernel": "XNNPACK f32-vsigmoid (benchmark/XNNPACK @ 867d5a34)",
+ "sources": {
+  "avx": {
+   "path": "impl/f32-vsigmoid-avx-rr2-p5-div-u16.c",
+   "sha256": "f9e48f3a95ae266270443c59dbec8c691fefe433c817f742c02182ef1bd7b912",
+   "xnnpack_original": "/srv/home/yuechunsun/tools/lean/benchmark/XNNPACK/src/f32-vsigmoid/gen/f32-vsigmoid-avx-rr2-p5-div-u16.c",
+   "origin": "A, x86 AVX; symbol xnn_f32_vsigmoid_ukernel__avx_rr2_p5_div_u16; registered at src/configs/unary-elementwise-config.c:1968 on the consistent-arithmetic path (AVX512F and AVX2 branches are skipped by consistent_arithmetic)"
+  },
+  "rvv": {
+   "path": "impl/f32-vsigmoid-rvv-rr2-p5-div-u2v.c",
+   "sha256": "d539e77292a5571e9d98de9168c41b5bf017b9fc58e6bab004ac4302dfbc507d",
+   "origin": "B, generated RISC-V RVV target (e32m2, vsetvl do-while loop, VLEN-agnostic); same algorithm / constants / operation order as A; see target_generation"
+  }
+ },
+ "target_generation": {
+  "attempts": 1,
+  "failed_attempts": [],
+  "frozen_copy": "target-gen/f32-vsigmoid-rvv-rr2-p5-div-u2v.c",
+  "frozen_sha256": "d539e77292a5571e9d98de9168c41b5bf017b9fc58e6bab004ac4302dfbc507d",
+  "method": "hand-written (no automatic generator): transcription of the AVX rr2_p5_div dataflow to RVV intrinsics; vfdiv.vv is IEEE correctly rounded like _mm256_div_ps; mul/add kept separate (no FMA, -ffp-contract=off); vfmul.vf puts the vector first, so c5*t of the AVX source becomes t*c5 (needs fp32 multiplication commutativity, proved as fp32_mul_comm)",
+  "differential_evidence": {
+   "log": "target-gen/evidence/diff-try1.out",
+   "script": "target-gen/run_diff.sh",
+   "inputs": "8 sets x 4096 float32 (random bits, uniform ranges, log-uniform magnitudes, threshold neighbourhoods +-24 ulp, specials, mix); 428 (length,offset) calls (58124 output floats) per set incl. lengths 1..80, 95..97,111..113,127..130,191..193,255..257,383..385,511..513,1000..1025,2049; exact-sized heap input (OOB read would fault) and canary-checked output",
+   "result": "RVV (VLEN 128/256/512, qemu 7.2 and 11.1.3) is bit-identical (NaN~NaN only) to the AVX source and to scalar_rr2_p5_div_u1 on all 8 sets: 0 mismatches; AVX source vs scalar p5_u1/u4 also 0 mismatches",
+   "negative_control": "target-gen/evidence/mutant/ (mutated target is detected; mut.c and out.txt only, the 20 MB run directory is not packaged)",
+   "fallback_note": "the config fallback for RVV/HVX is scalar_rr2_lut64_p2_div_u2 (unary-elementwise-config.c:2002-2003), a DIFFERENT algorithm: it differs from the AVX/RVV p5 kernels by 1 ulp on up to ~25% of inputs (rows 'avx_src vs scalar_fallback' of diff-try1.out). The RVV target proved here is NOT equivalent to that fallback; it is the RVV counterpart of the x86 consistent-path kernel."
+  },
+  "files": {
+   "target-gen/build_rvv.sh": "8702be3b732c08c4a6f1a0de2006ced8e8e557925f98fc83524a80366eec3d11",
+   "target-gen/compare.py": "b39294bfebfff2a2694e6479b9fb265fd03b172ee61661911c89093144b2790d",
+   "target-gen/driver.c": "f0b0c9b4eaad14842180ae87d13c4a2125c929367ebc6f01608e29c033a26f23",
+   "target-gen/env.sh": "352c985de791b88831656e60c790a9fb2421fea61700d3a5c0176c47d8415f29",
+   "target-gen/evidence/diff-try1.out": "c5051c4a690055740086049a16247f39c28ab96e82df7c5b7406125fd5ba6c12",
+   "target-gen/evidence/mutant/mut.c": "eb26bece3b798e5c24753afe86e9995c9e51c7e3da03de126ab4b6b7b6d48e58",
+   "target-gen/evidence/mutant/out.txt": "efa4d9eb93d0f33162d6cd80bb36bb13cfd0e88c91bfd034e5f9c02d589d1157",
+   "target-gen/f32-vsigmoid-rvv-rr2-p5-div-u2v.c": "d539e77292a5571e9d98de9168c41b5bf017b9fc58e6bab004ac4302dfbc507d",
+   "target-gen/gen_inputs.py": "fcbbd520653d84f819af50923173c19dc2a02e02ec434bc6b73154f20689afae",
+   "target-gen/run_diff.sh": "fe88d350c6f82be0db48810fabb0bcca20df2cfed88a6330585140f9925b5eec"
+  },
+  "paths_note": "all paths are relative to the package root; target-gen/ is part of the package (dev scripts there are not run by check.py)"
+ },
+ "environment_premises": {
+  "NEON": "not used",
+  "RVV": "frm = RNE; RVV 1.0; vsetvl is the non-deterministic three-section model (vsetvl_rel in proof/bridge/Lanes/Vsetvl.v, tail elements arbitrary); VLEN 128/256/512 all proved and exercised in the differential tests",
+  "x86": "x86-64 AVX (no AVX2/FMA required by the source); MXCSR = round-to-nearest-even, DAZ = 0, FTZ = 0; __m64 is modelled as `typedef float __m64;` in the QCP frontend (used only through _mm_storel_pi)",
+  "HVX": "not used (HVX division is approximate; out of scope for this round)"
+ },
+ "conditions": [],
+ "conditions_note": "No condition beyond the original domain was added. spec.c requires n > 0 and disjoint buffers (input n readable floats, left/right n writable floats); XNN_OOB_READS is not assumed.",
+ "observation": "spec/observation.v: same_bits a b = identical binary32 bit pattern, or both NaN. Stricter than numeric equality (+0 and -0 distinct). The lane-level theorem proves Leibniz equality of the model values, which implies same_bits (same_bits_of_eq).",
+ "tools": {
+  "qcp": "2.1.4 (proof/lib/qcp_rvv.py / qcp_x86.py / qcp_spec.py)",
+  "coq": "8.20.1",
+  "env_exec": "/srv/home/yuechunsun/tools/lean/.local/qcp/env-exec.sh",
+  "coq_flags": "/srv/home/yuechunsun/tools/lean/.local/qcp/runtime/coq-flags.json",
+  "zig": "/srv/home/yuechunsun/tools/lean/research/sol-pipeline-comparison-20261030/tools/ziglang/zig",
+  "qemu_riscv64": "/srv/home/yuechunsun/tools/lean/research/sol-pipeline-comparison-20261030/tools/qemu-riscv64-static",
+  "qemu_riscv64_11": "/srv/home/yuechunsun/tools/lean/research/sol-pipeline-comparison-20261030/tools/qemu-11.1.3-dl/x/usr/bin/qemu-riscv64",
+  "rvv_ptr_lower": "tools/rvv_ptr_lower v1.13.0 vendored in the package (ledger vendored_tool: sha256 of every file pinned)",
+  "xnnpack": "/srv/home/yuechunsun/tools/lean/benchmark/XNNPACK"
+ },
+ "intrinsic_contracts": {
+  "table": "contracts/intrinsics.json",
+  "coq_models": {
+   "proof/bridge/Lanes/AvxLanes.v": {
+    "sha256": "1b9edc56feebe02fda6e1d9e2fa1fba60642e2de7a26acc70443ba9cceb3f99f",
+    "isa": "x86 AVX per-lane"
+   },
+   "proof/bridge/Lanes/AvxLists.v": {
+    "sha256": "c5d8e7efe96ba5acefe0f5c9d682a2dabada8cce7fda4c8099a8d578fcaca433",
+    "isa": "x86 AVX list level (QCP contracts)"
+   },
+   "proof/bridge/Lanes/RvvLanes.v": {
+    "sha256": "eea4ff017db7a70986b1bac9949edc68b18b9dd5ca4c9b18a984c2a26da391a2",
+    "isa": "RISC-V RVV 1.0 per-lane"
+   },
+   "proof/bridge/Lanes/RvvLists.v": {
+    "sha256": "90307612b96e8a41480688f57552e99d4ae66d1f108b542302600c10d5d95643",
+    "isa": "RISC-V RVV 1.0 list level (QCP contracts)"
+   },
+   "proof/bridge/Lanes/LaneBase.v": {
+    "sha256": "c49b94d877234e5eb756f014fd4301142149c578b1e22b38710b0b160a67c23f",
+    "isa": "shared vocabulary + fp32_mul_comm"
+   }
+  },
+  "faithfulness_evidence": {
+   "kind": "differential tests (evidence, not proof): gcc -mavx on this host for AVX; qemu-riscv64 7.2 and 11.1.3 at VLEN 128/256/512 for RVV (all six outputs byte-identical)",
+   "summary": "proof/bridge/Lanes/difftest-summary.json",
+   "checked_in_coq": "proof/bridge/Lanes/DiffData.v + DiffCheck.v (28 ok_<op> lemmas by vm_compute); NegControl.v shows five deliberately wrong models are rejected by the same data",
+   "nan_rule": "arithmetic ops: bits equal or both NaN (the Coq model has one canonical NaN); bitwise/compare/merge/shift/cast ops: exact bit equality incl. NaN inputs"
+  },
+  "reuse_note": "the shared contract-library layout (one file per ISA, not per kernel) is respected: AvxLanes.v / RvvLanes.v contain only intrinsic lane functions; SigmoidLanes.v is the kernel-specific part",
+  "unmodelled": "none: vle32/vse32/vsetvl have list-level Coq functions (RvvLists.v, Vsetvl.v) with differential-test evidence (DiffRvvMemCheck.v); every intrinsic of both kernels is modelled (gate G2)"
+ },
+ "lane_level_theorem": {
+  "file": "proof/bridge/Lanes/SigmoidLanes.v",
+  "statement": "forall vx, avx_lane vx = rvv_lane vx  (avx_lane / rvv_lane transcribe the unrolled per-lane dataflow of the two kernels, one named intrinsic lane function per operation)",
+  "scope": "per-lane value flow (the loops, tails, memory accesses and pointer arithmetic are proved at the QCP level by the four stages, using the list-level functions of AvxLists.v / RvvLists.v / Vsetvl.v)",
+  "new_lemmas": [
+   "bits32_range",
+   "of32_bits32",
+   "bits32_of32",
+   "SF2B_congr",
+   "fp32_mul_comm",
+   "bits_sign",
+   "testbit31_iff",
+   "andnot_ones",
+   "andnot_zero",
+   "lem_or",
+   "lem_shift",
+   "lem_flush",
+   "lem_blend",
+   "avx_lane_eq_rvv_lane",
+   "witness_pos",
+   "witness_neg",
+   "witness_nonempty"
+  ],
+  "new_axioms": [],
+  "assumptions": "Print Assumptions: only Classical_Prop.classic, ClassicalDedekindReals.sig_not_dec/sig_forall_dec, FunctionalExtensionality.functional_extensionality_dep (all in the STANDARD allowlist; copy at proof/assumptions-allowlist.txt, sha256 46d3357cfc5b57e3930508c27fbf91e900fe3b801e89a777cf4d7201c8281cb9)"
+ },
+ "witness": {
+  "lane_level": "proof/bridge/Lanes/Witness.v (1.0f, -1.0f)",
+  "whole_kernel": "proof/witness/witness.c: 21 float inputs (no NaN), batch = 84 bytes; proof/bridge/Lanes/WitnessList.v proves the precondition of `equivalent` (84 <> 0, 84 mod 4 = 0, <= SIZE_MAX, Zlength = batch>>2), sigm_avx = sigm_rvv and outputs_related on it, with the concrete output bit patterns WOUT; check.py (G8) compares WOUT with the real kernels (AVX native, RVV under qemu at VLEN 128/256/512)"
+ },
+ "performance_baseline_kernel": "xnn_f32_vsigmoid_ukernel__scalar_rr2_lut64_p2_div_u2 (config fallback for RVV/HVX, unary-elementwise-config.c:2002-2003)",
+ "limits": [
+  "Faithfulness of the intrinsic contracts is differential-test EVIDENCE (not proof): avx native; RVV qemu 7.2 and 11.1.3; vsetvl is a relation check (qemu is one refinement of the RVV 1.0 relation)",
+  "qcp_bits32 (comparator primitive, contract = bits_of_fp32) has only the witness as evidence (a reinterpretation)",
+  "__m64 is a `float` typedef in the QCP frontend (memory model only); the rule tool drops the `__m64*` cast of _mm_storel_pi (proposed rule X-S)",
+  "NaN arithmetic results are one canonical NaN in the model; observation compares NaN~NaN (NaN sign/payload not observed)"
+ ],
+ "qcp_stage": {
+  "rvv_source": "impl/f32-vsigmoid-rvv-rr2-p5-div-u2v.c",
+  "lowered_rvv": "proof/lowered/rvv/f32-vsigmoid-rvv-rr2-p5-div-u2v.lowered.c",
+  "lowered_rvv_sha256": "ec489587f2bae13f7560e54c6d26d675d4ff6262839f7ce9abdbfc7da523a92b",
+  "tool": {
+   "version": "rvv_ptr_lower 1.13.0",
+   "sha256_py": "6c61715975bced94361bf7c375935caf504f805d2682a8d4234abde521f68d13",
+   "sha256_config": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69"
+  },
+  "goal_sha256": {
+   "128": "62203a543267b86cc98d242a139adf81576a01c7b55db7da719a704129fdab02",
+   "256": "9a7ae061015e611d025a8246e748261275cda98877db71a60be95a14fc265800",
+   "512": "d737ce281bc5aa8686292c39457ff7fefb6b8780e752711d27f21c408b7bb61f"
+  },
+  "strategy_goal_sha256": "8f4c65e5adb3ae6c01b3b14329f16fe48c986873f1d57449cf0f88b4ce08c44f",
+  "witnesses": 167,
+  "strategies": 11,
+  "contract_library": {
+   "contracts/rvv/decls.h.in": "45bc622b129ba320c2e0ac71c92c75b6e0a85a188c4482f608f9c3dfb81018e1",
+   "contracts/rvv/frontend.h.in": "e04c09044224c244cac0a8f2961358796d8b421430ce76c636534b52d5281a68",
+   "proof/c/VsigRvv/vsig_array.strategies": "b27f90a577b154463824f9e875b2ba14b6d801a50ee0e91f2ff2f2d50658204f",
+   "proof/c/VsigRvv/vsig_array_def.h": "5fbce0470e188bc2aeed6f0bae4e51f0cc12f14a214eb20f9457eced9b7cb99d",
+   "proof/coq/VsigRvv/Model.v.in": "cec6bf3bd300e1478c846ebe1d9bd1a763cdad16f628f3505f6067d5705b74ae"
+  }
+ },
+ "qcp_stage_x86": {
+  "avx_source": "impl/f32-vsigmoid-avx-rr2-p5-div-u16.c",
+  "tool": {
+   "version": "rvv_ptr_lower 1.13.0",
+   "sha256_py": "6c61715975bced94361bf7c375935caf504f805d2682a8d4234abde521f68d13",
+   "sha256_config": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69"
+  },
+  "lowered_dir": "proof/lowered/avx",
+  "goal_sha256": "d89a00cfec62d91f1a25ae34deb06fffcad13b389f1827ca705fb4a53ae5fbc0",
+  "strategy_goal_sha256": "77e4269e0584a35b85ff5c6f86dcd8c6e14807ed50dee6cc2a0bb1be8e3f0e69",
+  "witnesses": 836,
+  "strategies": 13,
+  "contract_library": {
+   "contracts/avx/decls.h.in": "79fd79c516548174219cdb21e348522adbf2353d4057823a5fa85551a37e246f",
+   "contracts/avx/frontend.h.in": "03c4cb07cf4b434d7655f3a3ec7c1fdc82ed27b2e3c410b8a68a3898d8acf817",
+   "proof/c/VsigAvx/vsig_array_def.h": "5fbce0470e188bc2aeed6f0bae4e51f0cc12f14a214eb20f9457eced9b7cb99d",
+   "proof/c/VsigAvx/vsig_avx_array.strategies": "eba4f3aab552837c1ff7a115558a2be9efe05e232647b9232346113dbd1ba44d",
+   "proof/coq/VsigAvx/Model.v.in": "40db56adfdc2f7448446469a69b2d0bd33317e8179d904e8372abe8461519c36",
+   "proof/lib/x86_annot/assert.txt": "746a4045d77d2515e02e37958d50ae2c5a389bcf836218f8670b962226636120",
+   "proof/lib/x86_annot/contract.txt": "058e187cd1a9045b22278b3b927e534aab2c72d48d36f057eb05026b41876247",
+   "proof/lib/x86_annot/inv.txt": "d25c1e567443212a999d7063097c52f4bf3ae3301d068bd377df2c1a748c2087"
+  }
+ },
+ "qcp_stage_cmp": {
+  "goal_sha256": "9f35c8cf95208689d6958ea633cc6b62983f98d40e808dba67e4197bc1729196",
+  "strategy_goal_sha256": "bdc608ddeb7ba6ae475adee388d916d0dc341171e44eae0dd85d8fd0c20d88e9",
+  "witnesses": 30,
+  "strategies": 4,
+  "contract_library": {
+   "proof/c/VsigCmp/cmp.strategies": "95f411a435b5c75dbf67bb73195be955e791b197463236816a86565dbd83f207",
+   "proof/c/VsigCmp/comparator.c": "ccd06b47c5d635f6fd3ceab6ae00c8ab6d440fe9e9a7cc6286fc5479071959d5",
+   "proof/c/VsigCmp/observation.h": "b08f35a423fefaae5feaaa6fa61d5a576c182b59adf1b80b66b0433cccc5f23d",
+   "proof/c/VsigCmp/vsig_array_def.h": "2b545c1bcc5a2b7949dd0786764b539071df0c96fc3987f62eb567a0a499172b"
+  }
+ },
+ "qcp_stage_spec": {
+  "goal_sha256": "04f89ad1abc0af70e4e8f03aa002c5f9e70e38e3d34a3154b14c221e986cce0f",
+  "witnesses": 10,
+  "contract_library": {
+   "contracts/spec_frontend.h.in": "23741bfbe8dac2947d9caee0948d0cb6acc8c2a7833e7515ac1d74d6a07332cd",
+   "proof/bridge/bridge.c": "3d4cd07a6ad423bdc0c2c06da0243daf5dfaac4a256d5d5115fb1ee3b0ec6233"
+  }
+ },
+ "spec_files": {
+  "spec.c": "9cf64da80ccb4459aab194d02436dc03ee435ed22098022506d7a63e9e8d0bed",
+  "spec/observation.h": "b08f35a423fefaae5feaaa6fa61d5a576c182b59adf1b80b66b0433cccc5f23d",
+  "spec/observation.v": "f641dad686d30d8dc35da31fc06f4d2457138eebd30930cd57c00948e48d6b2a",
+  "contracts/intrinsics.json": "75ebf391a0900190e12f50b9dc68b8989a65f004c32405b8d77923594d9ed2ef",
+  "proof/bridge/Cmp/CmpLogic.v": "157e274fa18b798279c97171bf3fac7a7b4eca9256009860b532e49418b96761",
+  "proof/bridge/Cmp/ListBridge.v": "f464a12080ffea42b8dab7ccca982e67288770eff5eed69d2d0c466eb4a08dc9",
+  "proof/coq/VsigCmp/cmp_strategy_proof.v": "8b325f008491d513c8248361c477cdf2a53493d2dd23b5741ae4d74f6c2ae124",
+  "proof/coq/VsigCmp/comparator_checked.v": "754c3fcd59497f191daf1348a16af332bc6fe17e1caba4601a06c0fd0ab79871",
+  "proof/coq/VsigSpec/Model.v": "a87bca111a567407fc15132e581ef77453e3ccfc2dbd04c7414de90d22aaee76",
+  "proof/coq/VsigSpec/spec_checked.v": "5da0a1e34be529d41a730f415d3083b06f3bb08bae617405031ac34a3c6ba196",
+  "proof/witness/witness.c": "e9131b4ccc866cc2feca14e54e5fa8cb6d438e69e142481874a7be240282f3cf",
+  "proof/bridge/Lanes/ArrayFacts.v": "47a3f5c0202438c734619392e5581b96fd81aa930220e6cdeae868b9dc06021f",
+  "proof/bridge/Lanes/AvxChain.v": "92750ceb454acc1f1d7e7ddc1cbb59935974a4967b675370265d86300e6e3832",
+  "proof/bridge/Lanes/AvxLanes.v": "1b9edc56feebe02fda6e1d9e2fa1fba60642e2de7a26acc70443ba9cceb3f99f",
+  "proof/bridge/Lanes/AvxLists.v": "c5d8e7efe96ba5acefe0f5c9d682a2dabada8cce7fda4c8099a8d578fcaca433",
+  "proof/bridge/Lanes/AvxLoop.v": "1bd302ac48863373a852c4c6c513ab45704915007362f0bcfcc3d61d704bc200",
+  "proof/bridge/Lanes/AvxRet.v": "8490481dcbecaf89775fcdd1918692a7a52cce50a2c28d4b08efb030434b5ba7",
+  "proof/bridge/Lanes/Chain.v": "d866212556adf888ae9fe5d9d2f3309a90784ac8c4469a84f8e4b6ed3b53e35e",
+  "proof/bridge/Lanes/Consts.v": "526b9368302fa26e113f5cf3c4b4e11409127962a4a37b14adda15966f65b64c",
+  "proof/bridge/Lanes/DiffCheck.v": "13a8a86af019a18c0c5d03035304a36696e94cbb40f9e69c653c58f8eb1784e3",
+  "proof/bridge/Lanes/DiffData.v": "09ee03d4cfedd4502fe0ad6271c8730f4c098cf70b8c88f8b32c12eeeafddd03",
+  "proof/bridge/Lanes/DiffListCheck.v": "c75e2ad77f63a25ca670f32db5fad9d28c33eede942b36d440aabd9abc2015d5",
+  "proof/bridge/Lanes/DiffListData.v": "523ee0a2dcee5a3fcbba58666e5e2f96730d518da3ac4304c0ac7300ed9eb04e",
+  "proof/bridge/Lanes/DiffRvvMemCheck.v": "f707ed979c8af291fd3d46dc197e906ebcd977a9803829847702ad0d7b271b76",
+  "proof/bridge/Lanes/DiffRvvMemData.v": "6bba4f1719f40438f8df5e14ba70d9140f187d2b6bd82ce40ae9c9eaecc6d327",
+  "proof/bridge/Lanes/LaneBase.v": "c49b94d877234e5eb756f014fd4301142149c578b1e22b38710b0b160a67c23f",
+  "proof/bridge/Lanes/NegControl.v": "506d49884f6e5536c37e7df60c83313168f06e6995ddbeacd25b831f8bd50246",
+  "proof/bridge/Lanes/RvvLanes.v": "eea4ff017db7a70986b1bac9949edc68b18b9dd5ca4c9b18a984c2a26da391a2",
+  "proof/bridge/Lanes/RvvLists.v": "90307612b96e8a41480688f57552e99d4ae66d1f108b542302600c10d5d95643",
+  "proof/bridge/Lanes/SigmSpec.v": "4200ee0af3e35270c10f16a425108da255cedbf85c2202dcd251c74b850ee1ff",
+  "proof/bridge/Lanes/SigmoidLanes.v": "95f1ebfb8cfe07b81875abefdef8a9d148e42d5fdff3b44ac66f71218c21b651",
+  "proof/bridge/Lanes/Vsetvl.v": "a50abd9bde66d24eab997dd4eead7af43de8a2f95cb88583923c8feb0fe7cca2",
+  "proof/bridge/Lanes/Witness.v": "4d8f0a0ae1ddcf502a9850f308bb060ea534867b74fa720fd2380a964661f1c8",
+  "proof/bridge/Lanes/WitnessList.v": "a0ecf2502b136d013e040ad643586ee1733a229e0b96b169562d97ba2a2e2844",
+  "proof/bridge/Lanes/difftest-lists-summary.json": "9e9059da528c4b529bc98c7b98364a9bb455233ead8e03dfd1797157fe3063b2",
+  "proof/bridge/Lanes/difftest-rvv-mem-summary.json": "b213bb21dcc50a99ad1ffb6a311f73626e671a3b0252d80b7f1f10fff3ac341c",
+  "proof/bridge/Lanes/difftest-summary.json": "d08f4df5ff8ccdd7ebe6ff7dfe4723009573af1385b06f8030df2956db79363b",
+  "proof/assumptions-allowlist.txt": "46d3357cfc5b57e3930508c27fbf91e900fe3b801e89a777cf4d7201c8281cb9",
+  "difftest/avx_lists.c": "0f3fddc37463964b0084008c96a7a05144bd4af5a3c278052fe30b391a2bcc78",
+  "difftest/avx_lists.out": "4f3da669abda39e4740f25f21a27f6091c94abf5d2520dc5b0d3e747612421ca",
+  "difftest/pool.bin": "02679faa6214852e011ed8c25a75e6f4873b36b45f1e630e62ac204c2bdc0c33",
+  "difftest/gen_list_coq.py": "5eb8b21516cd9aede1404459045eefa8148c4bd09baa37b608df02c281c454c3",
+  "difftest/avx_ops.c": "b9f91a6ca2eb323b5540a704159e656cea7fb8a626c3c165d2ddae1b0a3d65af",
+  "difftest/rvv_ops.c": "dfdf4fa7a9f6ffd4b6bd5747972aff87640f1e1b1cc4cadef1ce3d8e3f3fffbe",
+  "difftest/gen_pool.py": "2bf57f36335d1eca66d322094e59a68515cdfbc8f355fc441224d33bce7686ac",
+  "difftest/gen_coq.py": "81ceefd4bf810038a8dcebf0d53ec3b7b173e6dde9a98011897c73f90ab36711",
+  "difftest/avx.out": "1cc9fabbb18b3ea40b5fba4003cd0e1388f410e2d4dc6373fe0cd66ee4bb7e92",
+  "difftest/rvv128.out": "4047fc79cc26361af33ced0824e60e0366924795474193995bd2d96267e76f8b",
+  "difftest/rvv128q11.out": "4047fc79cc26361af33ced0824e60e0366924795474193995bd2d96267e76f8b",
+  "difftest/rvv256.out": "4047fc79cc26361af33ced0824e60e0366924795474193995bd2d96267e76f8b",
+  "difftest/rvv256q11.out": "4047fc79cc26361af33ced0824e60e0366924795474193995bd2d96267e76f8b",
+  "difftest/rvv512.out": "4047fc79cc26361af33ced0824e60e0366924795474193995bd2d96267e76f8b",
+  "difftest/rvv512q11.out": "4047fc79cc26361af33ced0824e60e0366924795474193995bd2d96267e76f8b",
+  "difftest/rvv_mem128.out": "df3f4bcd9647e51f91cfa641be37a4c9ce8521ed0cece056648afe67aa4484e2",
+  "difftest/rvv_mem128q11.out": "df3f4bcd9647e51f91cfa641be37a4c9ce8521ed0cece056648afe67aa4484e2",
+  "difftest/rvv_mem256.out": "230d3f1b6265436dfc6e2c0e8581fe6232724860781551fe4c0a552f0cee516d",
+  "difftest/rvv_mem256q11.out": "230d3f1b6265436dfc6e2c0e8581fe6232724860781551fe4c0a552f0cee516d",
+  "difftest/rvv_mem512.out": "0a94643ae622e1785ff5d0d5f8eb46a2c60e2e5d8f8648c8e2a1f35c8afd7648",
+  "difftest/rvv_mem512q11.out": "0a94643ae622e1785ff5d0d5f8eb46a2c60e2e5d8f8648c8e2a1f35c8afd7648"
+ },
+ "vendored_tool": {
+  "dir": "tools/rvv_ptr_lower",
+  "source": "repo tools/rvv_ptr_lower v1.13.0 (supervisor 2026-11-09), copied byte-for-byte; check.py uses only this copy and fails if VEKTO_TOOL_DIR is set",
+  "files": {
+   "tools/rvv_ptr_lower/config.json": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+   "tools/rvv_ptr_lower/rvv_ptr_lower.py": "6c61715975bced94361bf7c375935caf504f805d2682a8d4234abde521f68d13",
+   "tools/rvv_ptr_lower/stub-include/pthreadpool.h": "f117dc824d973c549a64a2156e5b1750d8a75c2e7120c6b7bb28aef8ee36d4c1"
+  }
+ }
+}

@@ -1,0 +1,1115 @@
+{
+ "task": "E3-34 vclamp: XNNPACK {s8,u8}-vclamp-neon-u64 (AArch64 NEON) vs {s8,u8}-vclamp-avx2-u128 (x86-64 AVX2) [patch round 2026-11-09: package pkg-v3]",
+ "xnnpack": {
+  "commit": "867d5a34",
+  "path": "benchmark/XNNPACK"
+ },
+ "tool": {
+  "version": "rvv_ptr_lower 1.13.0",
+  "path": "tools-vendor/rvv_ptr_lower/rvv_ptr_lower.py",
+  "sha256": "6c61715975bced94361bf7c375935caf504f805d2682a8d4234abde521f68d13",
+  "config_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+  "identical_to_repo_tool": true,
+  "qcp": "QCP 2.1.4",
+  "coq": "Coq 8.20.1",
+  "note": "vendored copy of the repo rule tool v1.13.0 (byte-identical to tools/rvv_ptr_lower/rvv_ptr_lower.py at 2026-11-09), sha256 pinned here and checked by check.py. NEON runs with tools-cfg/config-neon-r29off.json (= repo neon config with enable_r29 false; that rule is not needed here and produces 0 rewrites). x86 runs with the default config. v1.13.0 reproduces the v1.12.1 .normalized.c / qcp_x86_ptr_ops*.h byte for byte (only the JSON metadata differs).",
+  "repo_config_identical": true
+ },
+ "lowering": [
+  {
+   "name": "neon-s8",
+   "input": "impl/s8-vclamp-neon-u64.c",
+   "isa": "neon",
+   "config": "tools-cfg/config-neon-r29off.json",
+   "lowered_dir": "proof/lowered/tool/neon-s8",
+   "config_sha256": "7c1f581821b8a6e556b26be1958076a0981116432d92731979c327cbb2fa9574"
+  },
+  {
+   "name": "x86-s8",
+   "input": "impl/s8-vclamp-avx2-u128.c",
+   "isa": "x86",
+   "config": null,
+   "lowered_dir": "proof/lowered/tool/x86-s8"
+  },
+  {
+   "name": "neon-u8",
+   "input": "impl/u8-vclamp-neon-u64.c",
+   "isa": "neon",
+   "config": "tools-cfg/config-neon-r29off.json",
+   "lowered_dir": "proof/lowered/tool/neon-u8",
+   "config_sha256": "7c1f581821b8a6e556b26be1958076a0981116432d92731979c327cbb2fa9574"
+  },
+  {
+   "name": "x86-u8",
+   "input": "impl/u8-vclamp-avx2-u128.c",
+   "isa": "x86",
+   "config": null,
+   "lowered_dir": "proof/lowered/tool/x86-u8"
+  }
+ ],
+ "sources": {
+  "impl/s8-vclamp-neon-u64.c": {
+   "path": "impl/s8-vclamp-neon-u64.c",
+   "sha256": "dfe6a1e1719c2a8d77b9d0909f63a4c2a60a04a44f13ad224db751b1b5120a11",
+   "role": "original XNNPACK source (byte-identical copy of benchmark/XNNPACK/src/s8-vclamp/s8-vclamp-neon-u64.c)"
+  },
+  "impl/s8-vclamp-avx2-u128.c": {
+   "path": "impl/s8-vclamp-avx2-u128.c",
+   "sha256": "433419cca2cc85cb61d262274e912ffdff4bf8659543dc6e272baf19095606cf",
+   "role": "original XNNPACK source (byte-identical copy of benchmark/XNNPACK/src/s8-vclamp/s8-vclamp-avx2-u128.c)"
+  },
+  "impl/u8-vclamp-neon-u64.c": {
+   "path": "impl/u8-vclamp-neon-u64.c",
+   "sha256": "b9b06d53196dd6e4fec9db69874b5ee02d327affcd79ea64c609c582bc5a3c97",
+   "role": "original XNNPACK source (byte-identical copy of benchmark/XNNPACK/src/u8-vclamp/u8-vclamp-neon-u64.c)"
+  },
+  "impl/u8-vclamp-avx2-u128.c": {
+   "path": "impl/u8-vclamp-avx2-u128.c",
+   "sha256": "1b98f9acaf8640a6884a8afdfa862372edbb6325d34495b137b834f712ce3f77",
+   "role": "original XNNPACK source (byte-identical copy of benchmark/XNNPACK/src/u8-vclamp/u8-vclamp-avx2-u128.c)"
+  },
+  "impl/unaligned.h": {
+   "path": "impl/unaligned.h",
+   "sha256": "87614bc528d514006e97bdd687b117eee560b77a81c6e69a9e79191a2d53e2c6",
+   "role": "XNNPACK src/xnnpack/unaligned.h (included by the kernels)"
+  },
+  "spec.c": {
+   "path": "spec.c",
+   "sha256": "cd4ba8b27d0c752dbdfc03e1879bb55bf930f75a7805f6d32fa14a2050ee68a3",
+   "role": "equivalent_s8 / equivalent_u8: input domain, outputs_related, call procedure"
+  },
+  "spec/observation.v": {
+   "path": "spec/observation.v",
+   "sha256": "ebd1624cf0087a95333c99f47db8ebd6c3bffc550c4293dea76623ad27bda2e4",
+   "role": "definition of the observation relation (byte-wise equality of the output arrays)"
+  },
+  "tools-cfg/config-neon-r29off.json": {
+   "path": "tools-cfg/config-neon-r29off.json",
+   "sha256": "7c1f581821b8a6e556b26be1958076a0981116432d92731979c327cbb2fa9574",
+   "role": "rvv_ptr_lower config for NEON (= repo neon config with enable_r29 false; 0 rewrites)"
+  },
+  "contracts/neon/NeonModel.v": {
+   "path": "contracts/neon/NeonModel.v",
+   "sha256": "a27a321b625939314a4b80e7afe18976e5a438a94e0b3d9ca3b73e6c8bbfe5df",
+   "role": "shared NEON intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/neon/bytes_s8.strategies": {
+   "path": "contracts/neon/bytes_s8.strategies",
+   "sha256": "49fd00759521ba08cf47613bf4998f1ecd16c97c0db8ae7084acfd83efb7418c",
+   "role": "shared NEON intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/neon/bytes_u8.strategies": {
+   "path": "contracts/neon/bytes_u8.strategies",
+   "sha256": "9982af2612546886de774936277367a14b506ab161cbe886ddff02eebcb601df",
+   "role": "shared NEON intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/neon/frontend_s8.h": {
+   "path": "contracts/neon/frontend_s8.h",
+   "sha256": "42c889488b53b0c69dfdae8e846325e9b4a654420d97b39a079753b4f605a405",
+   "role": "shared NEON intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/neon/frontend_u8.h": {
+   "path": "contracts/neon/frontend_u8.h",
+   "sha256": "40096782f8ae91d3ceb30f02e6d0f9158e8b29b29bd0e6ceae8f7e0e731c1eaf",
+   "role": "shared NEON intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/neon/gen_aux.py": {
+   "path": "contracts/neon/gen_aux.py",
+   "sha256": "dadda7ae13a145f5a960fe0b027f214e237e24cb6c14b9ec1e2cbfeca39d8092",
+   "role": "shared NEON intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/neon/gen_neon.py": {
+   "path": "contracts/neon/gen_neon.py",
+   "sha256": "821835e3e18e134b2bc99cf1188b5211a1e73165233faec5b6625ff0f36f4833",
+   "role": "shared NEON intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/neon/gen_strat_proof.py": {
+   "path": "contracts/neon/gen_strat_proof.py",
+   "sha256": "4c929a1afdfd513c28aeb3f91508882feaf97cefd8e7129eab32bb2d2676b9c1",
+   "role": "shared NEON intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/neon/model_s8.h": {
+   "path": "contracts/neon/model_s8.h",
+   "sha256": "db10ebbedd70924861cb795ac46c6fc4c585622d2cb1a545eae99b84a41e04fa",
+   "role": "shared NEON intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/neon/model_u8.h": {
+   "path": "contracts/neon/model_u8.h",
+   "sha256": "1188d75b6021a22a6a59138cc42a3176d06d2e69e8534a5b6a43f8ec8ba1cc02",
+   "role": "shared NEON intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/neon/neon_s8.h": {
+   "path": "contracts/neon/neon_s8.h",
+   "sha256": "fdb4c1bbe6d202681da8706d37d4ae3eb391dd1fe93abfef52cffffcfdc15fc7",
+   "role": "shared NEON intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/neon/neon_u8.h": {
+   "path": "contracts/neon/neon_u8.h",
+   "sha256": "00f17a52cf06ad9d2e919f74eed7b91fd54966ed41515e9b30b0ffddadf9e87d",
+   "role": "shared NEON intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/difftest/neon/run.py": {
+   "path": "contracts/difftest/neon/run.py",
+   "sha256": "1a2c5ba2f4d7be4b76e109940e1854c5fe5c3225b7a771ad712f783693197fee",
+   "role": "differential test of the named Coq functions of the NEON library against the real instructions"
+  },
+  "contracts/difftest/neon/hw.c": {
+   "path": "contracts/difftest/neon/hw.c",
+   "sha256": "09d3874c6a46e941be5bd777cf69e38c924e44afb42aac26bde96f86642b4b3e",
+   "role": "differential test of the named Coq functions of the NEON library against the real instructions"
+  },
+  "contracts/avx/AvxModel.v": {
+   "path": "contracts/avx/AvxModel.v",
+   "sha256": "5e55d2b07cdb81e090c823175d600d8afa480495db5212acbfdd2f837c2da761",
+   "role": "shared AVX intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/avx/avx_s8.h": {
+   "path": "contracts/avx/avx_s8.h",
+   "sha256": "470d4cda03057db362b77158013b359e903c7b884ad8de2b9e6f8ec6596f7d8b",
+   "role": "shared AVX intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/avx/avx_u8.h": {
+   "path": "contracts/avx/avx_u8.h",
+   "sha256": "e57ececd41d66007f1d72c676969027315e4f8459d7c61403a989f93ce0bab1f",
+   "role": "shared AVX intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/avx/bytes_s8.strategies": {
+   "path": "contracts/avx/bytes_s8.strategies",
+   "sha256": "c47e8d1720d09841ac207005952e8578cf9813b659d18eabcb7d6d4384c8a3d4",
+   "role": "shared AVX intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/avx/bytes_u8.strategies": {
+   "path": "contracts/avx/bytes_u8.strategies",
+   "sha256": "55d034df31305c1db89b3208ebdff95503b759a413d6b5c353020e117c7846d1",
+   "role": "shared AVX intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/avx/frontend_s8.h": {
+   "path": "contracts/avx/frontend_s8.h",
+   "sha256": "5e0752567455a6a510c362b9e8a66a301da45a48bd7b99fff3b6820662bc357a",
+   "role": "shared AVX intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/avx/frontend_u8.h": {
+   "path": "contracts/avx/frontend_u8.h",
+   "sha256": "6b27b2da1e41c9266fa6e1cb790ab00c68821d85c6ee0a09e627bcff96bc4078",
+   "role": "shared AVX intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/avx/gen_avx.py": {
+   "path": "contracts/avx/gen_avx.py",
+   "sha256": "d29f8d8036e3ee638da157c061226209796bbfd2b3ea72e7b4e5c157267920ca",
+   "role": "shared AVX intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/avx/gen_strat_proof.py": {
+   "path": "contracts/avx/gen_strat_proof.py",
+   "sha256": "882ebc856a9cd2516c7dc3fe3e23d495499350efb1d06ce774aebfb649e95290",
+   "role": "shared AVX intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/avx/model_s8.h": {
+   "path": "contracts/avx/model_s8.h",
+   "sha256": "f5ecde4f17b08705961b91f588d76ea855b204ab35c40d7fb6dcebe35faa0c88",
+   "role": "shared AVX intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/avx/model_u8.h": {
+   "path": "contracts/avx/model_u8.h",
+   "sha256": "5ca7627df1d1e45789656889a56e0b17a560f5b789fd9b2e6707691d5cfbacac",
+   "role": "shared AVX intrinsic-contract library (generated header / strategy / model / generator)"
+  },
+  "contracts/difftest/avx/run.py": {
+   "path": "contracts/difftest/avx/run.py",
+   "sha256": "6c64cc67fdda045002afb8a9b63d60bdb46e18cca102561778bfb27f71e20921",
+   "role": "differential test of the named Coq functions of the AVX library against the real instructions"
+  },
+  "contracts/difftest/avx/hw.c": {
+   "path": "contracts/difftest/avx/hw.c",
+   "sha256": "40469cd924390efdb5c1a6be8991f9311c9b0023e839f4d773e283277e1af597",
+   "role": "differential test of the named Coq functions of the AVX library against the real instructions"
+  },
+  "difftest/run.py": {
+   "path": "difftest/run.py",
+   "sha256": "caed809275dd6cfa5e037042da0e73f172105b6687bcdd44ce86811a1be5433e",
+   "role": "kernel-level differential test of the four original kernels (QEMU AArch64 / host AVX2)"
+  },
+  "difftest/kernel_dt.c": {
+   "path": "difftest/kernel_dt.c",
+   "sha256": "9fded87c0caa8e52b08e35af61e6bfd8469ced84fe37d587cc4a8f9795e109f0",
+   "role": "kernel-level differential test of the four original kernels (QEMU AArch64 / host AVX2)"
+  },
+  "proof/gen/avx_unit.py": {
+   "path": "proof/gen/avx_unit.py",
+   "sha256": "7975549d61c8681b4c3db3249eac53d87ba33775b84312c02914902bb0735d3e",
+   "role": "deterministic unit / bridge generator"
+  },
+  "proof/gen/contracts_lib.py": {
+   "path": "proof/gen/contracts_lib.py",
+   "sha256": "86c6f1cbe0f1fc4e77b0de9655746af03a3dda5f30058b5588cc20e6e3ad6a2c",
+   "role": "deterministic unit / bridge generator"
+  },
+  "proof/gen/gen_bridge.py": {
+   "path": "proof/gen/gen_bridge.py",
+   "sha256": "1e89fb80e994606d832afe916c1eee607dc70cc7f85efd080c8aa697c79ad59e",
+   "role": "deterministic unit / bridge generator"
+  },
+  "proof/gen/neon_unit.py": {
+   "path": "proof/gen/neon_unit.py",
+   "sha256": "80752a02d6b9e95ff59be54c30db03c001affa145d7dbd84e56937308751b2b6",
+   "role": "deterministic unit / bridge generator"
+  },
+  "proof/lib/gates.py": {
+   "path": "proof/lib/gates.py",
+   "sha256": "b6fed17703adf08efc395d6e66932f9234dc08acdd7f7785abc62ca805d0e5f6",
+   "role": "gate library"
+  },
+  "proof/lib/parallel.py": {
+   "path": "proof/lib/parallel.py",
+   "sha256": "94626a730f6842a5df98b40b98c2f577eb9e40be9802842397f6dbdd0f6b6ff3",
+   "role": "gate library"
+  },
+  "proof/witness/body_s8.v": {
+   "path": "proof/witness/body_s8.v",
+   "sha256": "882535a9a86ee32fa45718c928a572e5578a6a243a892576e8a3b9c4b0efece9",
+   "role": "non-emptiness witness"
+  },
+  "proof/witness/body_u8.v": {
+   "path": "proof/witness/body_u8.v",
+   "sha256": "cfda6a10e48a4382fa079ffe0aa002545445d496c73168a619bdf31feae67f9c",
+   "role": "non-emptiness witness"
+  },
+  "proof/witness/hdr.v": {
+   "path": "proof/witness/hdr.v",
+   "sha256": "ea3892faf11f82e8618d77129e6665704c3820d2bfa7b39272f7d3034f6ec36b",
+   "role": "non-emptiness witness"
+  },
+  "proof/witness/lib.v": {
+   "path": "proof/witness/lib.v",
+   "sha256": "548808edd852eb49267f3a34faf768f1d0b555a5d8754ce48b3ff07d70dacbfe",
+   "role": "non-emptiness witness"
+  },
+  "proof/assumptions-allowlist.txt": {
+   "path": "proof/assumptions-allowlist.txt",
+   "sha256": "db930f7632f74374b15763948e1b5dd660d3fa53c73900cf8d908d92290ca734",
+   "role": "axiom allowlist (STANDARD + 2 flagged entries)"
+  }
+ },
+ "trees": {
+  "tools-vendor": {
+   "path": "tools-vendor/rvv_ptr_lower",
+   "tree_sha256": "62124d92c8d1dc1b855946414aa1de448d4af06b76f6ff6b96006395ddcc94b8"
+  },
+  "coq-proofs-neon": {
+   "path": "proof/coq/VclampNeon",
+   "tree_sha256": "ee898829f3bcb06a4efd54bbc708a5140d384ababc62f86fffd01213ed33c956"
+  },
+  "coq-proofs-avx": {
+   "path": "proof/coq/VclampAvx",
+   "tree_sha256": "79b5df0f9c7824ae5812650ad5394d7e4bd8ee1a250e9210595c6bcbfc43fa37"
+  },
+  "coq-bridge": {
+   "path": "proof/bridge",
+   "tree_sha256": "8f1ac53794dd5facead79efed4ea843f14530f2249c0ffeee56d99a735a3a3b1"
+  }
+ },
+ "intrinsic_table": {
+  "s8": {
+   "qcp_assert": {
+    "isa": "both",
+    "evidence": "trivial",
+    "keys": [],
+    "named": [],
+    "note": "Require condition != 0 && emp, Ensure emp: a pure assertion with no machine effect"
+   },
+   "vdupq_n_s8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vdupq_n_s8"
+    ],
+    "named": []
+   },
+   "vld1q_s8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vld1q_vst1q_s8"
+    ],
+    "named": []
+   },
+   "qcp_vmaxq_s8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vmaxq_s8"
+    ],
+    "named": [
+     "s8_max"
+    ]
+   },
+   "qcp_vminq_s8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vminq_s8"
+    ],
+    "named": [
+     "s8_min"
+    ]
+   },
+   "qcp_vst1q_s8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vld1q_vst1q_s8"
+    ],
+    "named": [
+     "vlist16"
+    ]
+   },
+   "vld1_s8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vld1_s8"
+    ],
+    "named": [
+     "pack8"
+    ]
+   },
+   "vmax_s8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vmax_s8"
+    ],
+    "named": [
+     "pack8",
+     "lane8s",
+     "s8_max"
+    ]
+   },
+   "vmin_s8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vmin_s8"
+    ],
+    "named": [
+     "pack8",
+     "lane8s",
+     "s8_min"
+    ]
+   },
+   "qcp_vget_low_s8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vget_low_s8"
+    ],
+    "named": [
+     "pack8"
+    ]
+   },
+   "vst1_s8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vst1_s8"
+    ],
+    "named": [
+     "vlist8",
+     "lane8s"
+    ]
+   },
+   "vst1_lane_u32": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vst1_lane_u32_s"
+    ],
+    "named": [
+     "vlist4",
+     "lane8s"
+    ]
+   },
+   "vst1_lane_u16": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vst1_lane_u16_s"
+    ],
+    "named": [
+     "vlist2",
+     "lane8s"
+    ]
+   },
+   "vst1_lane_s8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vst1_lane_s8"
+    ],
+    "named": [
+     "vlist1",
+     "lane8s"
+    ]
+   },
+   "vext_s8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vext_s8"
+    ],
+    "named": [
+     "ext8"
+    ]
+   },
+   "vreinterpret_u32_s8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vst1_lane_u32_s"
+    ],
+    "named": []
+   },
+   "vreinterpret_u16_s8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vst1_lane_u16_s"
+    ],
+    "named": []
+   },
+   "qcpo__mm256_set1_epi8": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "set1_epi8"
+    ],
+    "named": [
+     "avx_set1_epi8"
+    ]
+   },
+   "qcpo__mm256_loadu_si256": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "loadu_i256"
+    ],
+    "named": [
+     "avx_loadu_i256"
+    ]
+   },
+   "qcpo__mm_loadu_si128": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "loadu_i128"
+    ],
+    "named": [
+     "avx_loadu_i128"
+    ]
+   },
+   "qcpo__mm256_storeu_si256": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "store_bytes_s"
+    ],
+    "named": [
+     "avx_store_bytes_s"
+    ]
+   },
+   "qcpo__mm_storeu_si128": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "store_bytes_s"
+    ],
+    "named": [
+     "avx_store_bytes_s"
+    ]
+   },
+   "qcpo__mm_storel_epi64": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "store_bytes_s"
+    ],
+    "named": [
+     "avx_store_bytes_s"
+    ]
+   },
+   "qcpo__mm256_max_epi8": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "max_epi8_256"
+    ],
+    "named": [
+     "avx_max_epi8"
+    ]
+   },
+   "qcpo__mm_max_epi8": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "max_epi8_128"
+    ],
+    "named": [
+     "avx_max_epi8"
+    ]
+   },
+   "qcpo__mm256_min_epi8": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "min_epi8_256"
+    ],
+    "named": [
+     "avx_min_epi8"
+    ]
+   },
+   "qcpo__mm_min_epi8": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "min_epi8_128"
+    ],
+    "named": [
+     "avx_min_epi8"
+    ]
+   },
+   "qcpo__mm256_castsi256_si128": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "cast256_128"
+    ],
+    "named": [
+     "avx_cast256_128"
+    ]
+   },
+   "qcpo__mm_cvtsi128_si32": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "cvtsi128_si32"
+    ],
+    "named": [
+     "avx_cvtsi128_si32"
+    ]
+   },
+   "qcpo__mm_unpackhi_epi64": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "unpackhi_epi64"
+    ],
+    "named": [
+     "avx_unpackhi_epi64"
+    ]
+   },
+   "qcpo__mm_srli_epi64": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "srli_epi64"
+    ],
+    "named": [
+     "avx_srli_epi64"
+    ]
+   },
+   "qcpo__mm_srli_epi32": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "srli_epi32"
+    ],
+    "named": [
+     "avx_srli_epi32"
+    ]
+   },
+   "qcp_copy___m128i": {
+    "isa": "avx",
+    "evidence": "wrapper",
+    "keys": [],
+    "named": [],
+    "note": "struct copy; mechanically checked in check.py (call_closure gate)"
+   },
+   "qcp_copy___m256i": {
+    "isa": "avx",
+    "evidence": "wrapper",
+    "keys": [],
+    "named": [],
+    "note": "struct copy; mechanically checked in check.py (call_closure gate)"
+   },
+   "unaligned_store_u32": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "unaligned_store_u32_s"
+    ],
+    "named": [
+     "le_bytes_s"
+    ],
+    "original_body": {
+     "header": "impl/unaligned.h",
+     "sha256": "87614bc528d514006e97bdd687b117eee560b77a81c6e69a9e79191a2d53e2c6",
+     "note": "contracts/difftest/avx/hw.c #includes the original header and calls the original unaligned_store_u32 at byte offsets 0..8 of a sentinel-filled buffer; the written bytes are compared with the contract function le_bytes_s and the bytes outside the written range must be unchanged"
+    }
+   },
+   "unaligned_store_u16": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "unaligned_store_u16_s"
+    ],
+    "named": [
+     "le_bytes_s"
+    ],
+    "original_body": {
+     "header": "impl/unaligned.h",
+     "sha256": "87614bc528d514006e97bdd687b117eee560b77a81c6e69a9e79191a2d53e2c6",
+     "note": "contracts/difftest/avx/hw.c #includes the original header and calls the original unaligned_store_u16 at byte offsets 0..8 of a sentinel-filled buffer; the written bytes are compared with the contract function le_bytes_s and the bytes outside the written range must be unchanged"
+    }
+   }
+  },
+  "u8": {
+   "qcp_assert": {
+    "isa": "both",
+    "evidence": "trivial",
+    "keys": [],
+    "named": [],
+    "note": "Require condition != 0 && emp, Ensure emp: a pure assertion with no machine effect"
+   },
+   "vdupq_n_u8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vdupq_n_u8"
+    ],
+    "named": []
+   },
+   "vld1q_u8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vld1q_vst1q_u8"
+    ],
+    "named": []
+   },
+   "qcp_vmaxq_u8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vmaxq_u8"
+    ],
+    "named": [
+     "u8_max"
+    ]
+   },
+   "qcp_vminq_u8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vminq_u8"
+    ],
+    "named": [
+     "u8_min"
+    ]
+   },
+   "qcp_vst1q_u8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vld1q_vst1q_u8"
+    ],
+    "named": [
+     "vlist16"
+    ]
+   },
+   "vld1_u8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vld1_u8"
+    ],
+    "named": [
+     "pack8"
+    ]
+   },
+   "vmax_u8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vmax_u8"
+    ],
+    "named": [
+     "pack8",
+     "lane8u",
+     "u8_max"
+    ]
+   },
+   "vmin_u8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vmin_u8"
+    ],
+    "named": [
+     "pack8",
+     "lane8u",
+     "u8_min"
+    ]
+   },
+   "qcp_vget_low_u8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vget_low_u8"
+    ],
+    "named": [
+     "pack8"
+    ]
+   },
+   "vst1_u8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vst1_u8"
+    ],
+    "named": [
+     "vlist8",
+     "lane8u"
+    ]
+   },
+   "vst1_lane_u32": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vst1_lane_u32_u"
+    ],
+    "named": [
+     "vlist4",
+     "lane8u"
+    ]
+   },
+   "vst1_lane_u16": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vst1_lane_u16_u"
+    ],
+    "named": [
+     "vlist2",
+     "lane8u"
+    ]
+   },
+   "vst1_lane_u8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vst1_lane_u8"
+    ],
+    "named": [
+     "vlist1",
+     "lane8u"
+    ]
+   },
+   "vext_u8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vext_u8"
+    ],
+    "named": [
+     "ext8"
+    ]
+   },
+   "vreinterpret_u32_u8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vst1_lane_u32_u"
+    ],
+    "named": []
+   },
+   "vreinterpret_u16_u8": {
+    "isa": "neon",
+    "evidence": "difftest",
+    "keys": [
+     "vst1_lane_u16_u"
+    ],
+    "named": []
+   },
+   "qcpo__mm256_set1_epi8": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "set1_epi8"
+    ],
+    "named": [
+     "avx_set1_epi8"
+    ]
+   },
+   "qcpo__mm256_loadu_si256": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "loadu_i256"
+    ],
+    "named": [
+     "avx_loadu_i256"
+    ]
+   },
+   "qcpo__mm_loadu_si128": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "loadu_i128"
+    ],
+    "named": [
+     "avx_loadu_i128"
+    ]
+   },
+   "qcpo__mm256_storeu_si256": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "store_bytes_u"
+    ],
+    "named": [
+     "avx_store_bytes_u"
+    ]
+   },
+   "qcpo__mm_storeu_si128": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "store_bytes_u"
+    ],
+    "named": [
+     "avx_store_bytes_u"
+    ]
+   },
+   "qcpo__mm_storel_epi64": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "store_bytes_u"
+    ],
+    "named": [
+     "avx_store_bytes_u"
+    ]
+   },
+   "qcpo__mm256_max_epu8": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "max_epu8_256"
+    ],
+    "named": [
+     "avx_max_epu8"
+    ]
+   },
+   "qcpo__mm_max_epu8": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "max_epu8_128"
+    ],
+    "named": [
+     "avx_max_epu8"
+    ]
+   },
+   "qcpo__mm256_min_epu8": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "min_epu8_256"
+    ],
+    "named": [
+     "avx_min_epu8"
+    ]
+   },
+   "qcpo__mm_min_epu8": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "min_epu8_128"
+    ],
+    "named": [
+     "avx_min_epu8"
+    ]
+   },
+   "qcpo__mm256_castsi256_si128": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "cast256_128"
+    ],
+    "named": [
+     "avx_cast256_128"
+    ]
+   },
+   "qcpo__mm_cvtsi128_si32": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "cvtsi128_si32"
+    ],
+    "named": [
+     "avx_cvtsi128_si32"
+    ]
+   },
+   "qcpo__mm_unpackhi_epi64": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "unpackhi_epi64"
+    ],
+    "named": [
+     "avx_unpackhi_epi64"
+    ]
+   },
+   "qcpo__mm_srli_epi64": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "srli_epi64"
+    ],
+    "named": [
+     "avx_srli_epi64"
+    ]
+   },
+   "qcpo__mm_srli_epi32": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "srli_epi32"
+    ],
+    "named": [
+     "avx_srli_epi32"
+    ]
+   },
+   "qcp_copy___m128i": {
+    "isa": "avx",
+    "evidence": "wrapper",
+    "keys": [],
+    "named": [],
+    "note": "struct copy; mechanically checked in check.py (call_closure gate)"
+   },
+   "qcp_copy___m256i": {
+    "isa": "avx",
+    "evidence": "wrapper",
+    "keys": [],
+    "named": [],
+    "note": "struct copy; mechanically checked in check.py (call_closure gate)"
+   },
+   "unaligned_store_u32": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "unaligned_store_u32_u"
+    ],
+    "named": [
+     "le_bytes_u"
+    ],
+    "original_body": {
+     "header": "impl/unaligned.h",
+     "sha256": "87614bc528d514006e97bdd687b117eee560b77a81c6e69a9e79191a2d53e2c6",
+     "note": "contracts/difftest/avx/hw.c #includes the original header and calls the original unaligned_store_u32 at byte offsets 0..8 of a sentinel-filled buffer; the written bytes are compared with the contract function le_bytes_u and the bytes outside the written range must be unchanged"
+    }
+   },
+   "unaligned_store_u16": {
+    "isa": "avx",
+    "evidence": "difftest",
+    "keys": [
+     "unaligned_store_u16_u"
+    ],
+    "named": [
+     "le_bytes_u"
+    ],
+    "original_body": {
+     "header": "impl/unaligned.h",
+     "sha256": "87614bc528d514006e97bdd687b117eee560b77a81c6e69a9e79191a2d53e2c6",
+     "note": "contracts/difftest/avx/hw.c #includes the original header and calls the original unaligned_store_u16 at byte offsets 0..8 of a sentinel-filled buffer; the written bytes are compared with the contract function le_bytes_u and the bytes outside the written range must be unchanged"
+    }
+   }
+  }
+ },
+ "intrinsic_libraries": {
+  "neon": {
+   "path": "contracts/neon",
+   "named_functions": "contracts/neon/NeonModel.v",
+   "difftest": "contracts/difftest/neon/run.py (QEMU AArch64 user mode, clang 20.1.2)"
+  },
+  "avx": {
+   "path": "contracts/avx",
+   "named_functions": "contracts/avx/AvxModel.v",
+   "difftest": "contracts/difftest/avx/run.py (host AVX2, gcc)"
+  }
+ },
+ "environment": {
+  "neon": "AArch64; FPCR.RMode = RN, FZ = 0 (the kernels are integer-only; no floating-point instruction is used)",
+  "x86": "x86-64 SysV ABI, AVX2; MXCSR RNE, DAZ/FTZ off (integer-only kernels); Axiom Hsz : sizeof(\"__m256i\") = 32 (VclampAvx/HszAx.v) is an x86-64 SysV / Intel intrinsic ABI fact, approved by the user 2026-11-09 (see approvals)",
+  "qcp": "QCP 2.1.4 --arch=64 --endian=little --no-float-finite-vc --no-exec-info"
+ },
+ "conditions": [
+  {
+   "id": "C1",
+   "marker": "[VEKTO-C-候选]",
+   "text": "lo <= hi (as int8 / uint8 values of the packed params)",
+   "basis": "XNNPACK asserts min <= max in xnn_init_{s8,u8}_minmax_params (src/microparams-init.c:791, :803); for lo > hi the NEON and AVX2 kernels disagree (main loop vs tail use different min/max order). The original non-equivalence stays proved as a_ne_b8s / a_ne_b8u (+ _full)."
+  },
+  {
+   "id": "C2",
+   "marker": "[VEKTO-C-候选]",
+   "text": "batch + 15 readable input bytes (the full 16-byte tail load is within the allocation)",
+   "basis": "both kernels XNN_OOB_READS: they load a full vector for the 1..15 tail bytes"
+  },
+  {
+   "id": "C3",
+   "marker": "[VEKTO-C-候选]",
+   "text": "parameter ranges (the min/max byte fields are in the int8 / uint8 range)",
+   "basis": "the params struct holds one byte per bound"
+  }
+ ],
+ "limits": {
+  "coqc_timeout_s": 7200,
+  "coqc_as_bytes": 34359738368,
+  "qcp_timeout_s": 7200,
+  "qcp_as_bytes": 103079215104,
+  "coq_jobs": 32
+ },
+ "approvals": [
+  {
+   "id": "Hsz",
+   "axiom": "Axiom Hsz : sizeof(\"__m256i\") = 32.",
+   "file": "proof/coq/VclampAvx/HszAx.v",
+   "approved_by": "user",
+   "date": "2026-11-09",
+   "label": "P-axiom2",
+   "consistency_proof": {
+    "path": "build/e2e3-workers-20261106/rechecks/axiom-consistency/Consistency.v",
+    "sha256": "8a7d396938d3be9cbc4041ce8f8ed8255d010a466ab3437660ae571559482b91",
+    "note": "machine-checked model of all STANDARD QCP axioms plus Hsz (model_exists); path is relative to the repository root"
+   }
+  },
+  {
+   "id": "addr_of_arrow_field",
+   "axiom": "SeparationLogic.Snaive_C_Rules64.addr_of_arrow_field",
+   "approved_by": "user",
+   "date": "2026-11-09",
+   "label": "P-axiom",
+   "consistency_proof": {
+    "path": "build/e2e3-workers-20261106/rechecks/axiom-consistency/Consistency.v",
+    "sha256": "8a7d396938d3be9cbc4041ce8f8ed8255d010a466ab3437660ae571559482b91"
+   }
+  }
+ ],
+ "forbidden_axioms": [
+  {
+   "name": "CNotation.addr_of_arrow_field_inv",
+   "why": "inconsistent with eval_addr and the congruence axioms (rechecks/axiom-consistency/Inconsistency.v)",
+   "enforced_by": "allowlist excludes it; check.py also greps the Print Assumptions logs"
+  }
+ ]
+}

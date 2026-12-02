@@ -1,0 +1,69 @@
+#include "a_v8_def.h"
+
+id : 1
+priority : core(1)
+left : a_v8_store(?base, ?done, ?p) at 0
+right : UIntArray::undef_full(p, 4) at 1
+check : infer(done == 0);
+action : left_erase(0);
+         right_erase(1);
+         
+
+id : 2
+priority : core(1)
+left : a_v8_store(?base, ?done, ?p) at 0
+right : UIntArray::full(p, 4, ?V) at 1
+check : infer(0 < done);
+action : left_erase(0);
+         right_erase(1);
+         right_add(V == a_rep(base + 8));
+
+id : 3
+priority : core(1)
+left : UIntArray::undef_full(?p, 4) at 0
+right : a_v8_store(?base, ?done, p) at 1
+check : infer(done == 0);
+action : left_erase(0);
+         right_erase(1);
+         
+
+id : 4
+priority : core(1)
+left : UIntArray::full(?p, 4, ?V) at 0
+right : a_v8_store(?base, ?done, p) at 1
+check : infer(0 < done);
+action : left_erase(0);
+         right_erase(1);
+         right_add(V == a_rep(base + 8));
+
+id : 5
+priority : core(1)
+left : a_v8_store(?base, ?done, ?p) at 0
+right : UIntArray::undef_full(p, 4) at 1
+check : infer(0 < done);
+action : left_erase(0);
+         right_erase(1);
+         
+
+id : 6
+priority : core(2)
+left : a_v8_store(?base, ?done, ?p) at 0
+right : UIntArray::undef_full(p, 4) at 1
+action : left_erase(0);
+         right_erase(1);
+
+id : 7
+priority : core(1)
+left : FloatArray::mixed_full(?p, ?n, ?S1) at 0
+right : FloatArray::mixed_full(p, n, ?S2) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(S1 == S2);
+
+id : 8
+priority : core(1)
+left : UIntArray::mixed_full(?p, ?n, ?S1) at 0
+right : UIntArray::mixed_full(p, n, ?S2) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(S1 == S2);

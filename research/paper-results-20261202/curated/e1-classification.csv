@@ -1,0 +1,36 @@
+worker,kernel,cause,condition_groups,source_note
+c01,qd8-f32-qc4w-gemm,NaN handling,nan_all;layout,APPROVAL C-017b C-029
+c02,f32-dwconv,FP reassociation,,APPROVAL refuted (summation order)
+c03g,f32-gemm,NaN handling,nan_all;layout,APPROVAL-GEMM C-017b C-018; C-029 cn_stride per CONDITIONS
+c03i,f32-igemm,NaN handling,nan_all;layout,APPROVAL-igemm C-017b C-018; C-029
+c04,f32-conv-hwc2chw,FP reassociation,,APPROVAL refuted (summation order)
+c05,f32-maxpool,NaN handling,nan_in;layout,APPROVAL C-017 C-031; A_fixed size_t counter (XNNPACK overflow fix)
+c06,f32-dwconv2d-chw,FP reassociation,,REPORT FMA order (no APPROVAL)
+c07,f32-argmaxpool,Integer width/saturation,layout,APPROVAL C-032(extra bytes; E1-local id); NaN/±0 selection and K=2^31+1 counter cex
+c08,qs8-vadd,Integer width/saturation,quant,REPORT C-018 + init-reachable params; zero point after narrowing
+c09,qs8-rdsum,,overflow,APPROVAL C-005
+c10,qu8-rdsum,,overflow,APPROVAL C-005
+c11,x32-transposec,,layout,APPROVAL C-022 C-024 C-031
+c12,f32-f16-vcvt,NaN handling,nan_in,APPROVAL C-017 (NaN converted to Inf)
+c13,qu8-vadd,Integer width/saturation,quant,REPORT C-003 init domain
+c14,f32-vrndne,,,APPROVAL C-018 only
+c15,qs8-vlrelu,Integer width/saturation,quant,APPROVAL C-034(init domain; E1-local id); int16 cast sign flip
+c16,qs8-vcvt,Integer width/saturation,quant,APPROVAL C-033(init domain; E1-local id); BOPT-005
+c17,x32-packw,Memory layout,layout,APPROVAL extra_bytes%4==0; strided stores and NULL bias
+c18,qs8-vmul,Rounding order,quant,APPROVAL refuted; |A-B|<=1 proved
+c19,f32-vadd,NaN handling,nan_all,APPROVAL
+c20,f32-vsub,NaN handling,nan_all,APPROVAL
+c21,f32-vmul,NaN handling,nan_all,APPROVAL
+c22,f32-vmulc,,,APPROVAL C-018 only
+c23,f32-vdiv,NaN handling,nan_all,APPROVAL
+c24,f32-vsqrt,NaN handling,nan_all,APPROVAL
+c25,f32-vmax,NaN handling,nan_in,APPROVAL
+c26,f32-vmin,NaN handling,nan_in,APPROVAL
+c27,f32-vlrelu,NaN handling,nan_all,APPROVAL
+c28,f32-vcmul,NaN handling,nan_all,APPROVAL
+c29,s8-vclamp,Unordered bounds (lo > hi),order;quant,APPROVAL C-019 + XNNPACK param range
+c30,u8-vclamp,Memory layout,order,APPROVAL BOPT-001 params layout; C-019
+c31,qs8-rsum,,overflow,APPROVAL C-004
+c32,qu8-rsum,,,APPROVAL memory contract only
+c33,qs8-f32-vcvt,Input outside quantization domain,quant,APPROVAL C-007
+c34,qu8-f32-vcvt,Input outside quantization domain,quant,APPROVAL C-007

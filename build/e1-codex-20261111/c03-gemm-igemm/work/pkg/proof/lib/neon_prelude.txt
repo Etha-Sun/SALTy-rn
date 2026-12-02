@@ -1,0 +1,22 @@
+
+typedef unsigned long long uintptr_t;
+#define NULL ((void*)0)
+#define XNN_UNPREDICTABLE(x) (x)
+#define XNN_UNLIKELY(x) (x)
+#define XNN_LIKELY(x) (x)
+void qcp_assert(int c);
+#define assert(x) qcp_assert(x)
+struct xnn_f32_minmax_params { struct { float min; float max; } scalar; };
+float32x4_t vld1q_f32(const float *p);
+float32x2_t vld1_f32(const float *p);
+float32x4_t vld1q_dup_f32(const float *p);
+float32x4_t vdupq_n_f32(float x);
+float32x4_t vdupq_lane_f32(float32x2_t x, int lane);
+float32x4_t vfmaq_f32(float32x4_t acc, float32x4_t x, float32x4_t y);
+float32x4_t vminq_f32(float32x4_t x, float32x4_t y);
+float32x4_t vmaxq_f32(float32x4_t x, float32x4_t y);
+float32x2_t vget_low_f32(float32x4_t x);
+float32x2_t vget_high_f32(float32x4_t x);
+void vst1q_f32(float *p, float32x4_t x);
+void vst1_f32(float *p, float32x2_t x);
+void vst1_lane_f32(float *p, float32x2_t x, int lane);

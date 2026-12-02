@@ -1,0 +1,15 @@
+(* Per-VLEN model of the RVV units: undefined-struct predicates of the vector register types
+   (a vector register is a struct with one 8-bit array field "s"; m8 has @N@ lanes, m1 has @N8@). *)
+From Coq Require Import ZArith String List.
+From SimpleC.SL Require Export Mem SeparationLogic.
+Import Snaive_C_Rules64.
+Local Open Scope string_scope.
+Local Open Scope sac.
+Definition UndefStructPredvint8m8_t (p : Z) : Assertion :=
+  CharArray.undef_full &(p # "vint8m8_t" ->ₛ "s") @N@.
+Definition UndefStructPredvint8m1_t (p : Z) : Assertion :=
+  CharArray.undef_full &(p # "vint8m1_t" ->ₛ "s") @N8@.
+Definition UndefStructPredvuint8m8_t (p : Z) : Assertion :=
+  UCharArray.undef_full &(p # "vuint8m8_t" ->ₛ "s") @N@.
+Definition UndefStructPredvuint8m1_t (p : Z) : Assertion :=
+  UCharArray.undef_full &(p # "vuint8m1_t" ->ₛ "s") @N8@.

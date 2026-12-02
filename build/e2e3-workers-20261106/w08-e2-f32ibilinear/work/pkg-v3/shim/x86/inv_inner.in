@@ -1,0 +1,20 @@
+    /*@ Inv
+          0 <= c && c <= channels@pre && c % 4 == 0 &&
+          0 < output_pixels && output_pixels <= output_pixels@pre &&
+          input == input@pre + 4 * (output_pixels@pre - (output_pixels - 1)) && weights == weights@pre + 2 * (output_pixels@pre - (output_pixels - 1)) &&
+          (size_t)i0 == ib_addr(T, input_offset@pre, 4 * (output_pixels@pre - output_pixels)) + (channels@pre - c) &&
+          (size_t)i1 == ib_addr(T, input_offset@pre, 4 * (output_pixels@pre - output_pixels) + 1) + (channels@pre - c) &&
+          (size_t)i2 == ib_addr(T, input_offset@pre, 4 * (output_pixels@pre - output_pixels) + 2) + (channels@pre - c) &&
+          (size_t)i3 == ib_addr(T, input_offset@pre, 4 * (output_pixels@pre - output_pixels) + 3) + (channels@pre - c) &&
+          output == output@pre + ((output_pixels@pre - output_pixels) * (channels@pre / 4 + output_increment@pre / 4) + (channels@pre - c) / 4) &&
+          UIntArray::full(valphah.s, 4, sse_splat(sse_lane(W[2 * (output_pixels@pre - output_pixels)]))) *
+          UIntArray::full(valphav.s, 4, sse_splat(sse_lane(W[2 * (output_pixels@pre - output_pixels) + 1]))) *
+          UIntArray::undef_full(valphahv.s, 4) * UIntArray::undef_full(qcpv_h1.s, 4) * UIntArray::undef_full(qcpv_dup1.s, 4) *
+          UIntArray::undef_full(qcpv_dup2.s, 4) * UIntArray::undef_full(qcpv_dup3.s, 4) *
+          PtrArray::full(input@pre, 4 * (output_pixels@pre - (output_pixels - 1)), sublist(0, 4 * (output_pixels@pre - (output_pixels - 1)), T)) *
+          PtrArray::full(input, 4 * (output_pixels - 1), sublist(4 * (output_pixels@pre - (output_pixels - 1)), 4 * output_pixels@pre, T)) *
+          FloatArray::full(weights@pre, 2 * (output_pixels@pre - (output_pixels - 1)), sublist(0, 2 * (output_pixels@pre - (output_pixels - 1)), W)) *
+          FloatArray::full(weights, 2 * (output_pixels - 1), sublist(2 * (output_pixels@pre - (output_pixels - 1)), 2 * output_pixels@pre, W)) *
+          InFloatArray::full(fb, Zlength(F), F) *
+          OutFloatArray::full(output@pre, Zlength(Out),
+             ib_state(T, F, W, Out, input_offset@pre, fb, channels@pre / 4, output_increment@pre / 4, (output_pixels@pre - output_pixels), (channels@pre - c) / 4)) */

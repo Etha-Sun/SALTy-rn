@@ -1,0 +1,26 @@
+Proof.
+ unfold test_neon_entail_wit_36_4;left;intros;pre_process;subst.
+ all:try n_init_range.
+ all:try(unfold UndefStructPredfloat32x4_t, UndefStructPredfloat32x2_t, UndefStructPredint32x4_t, UndefStructPreduint32x4_t, UndefStructPredint32x2_t, UndefStructPreduint16x8_t, UndefStructPreduint32x2x2_t, UndefStructPreduint32x2_t, UndefStructPredint16x8_t, UndefStructPredint16x4_t, UndefStructPreduint16x4_t, UndefStructPredint8x16_t, UndefStructPreduint8x16_t, UndefStructPredint8x8_t, UndefStructPreduint8x8_t, UndefStructPreduint8x16x4_t).
+ all:csimpl.
+ all:try c10_read_window.
+ all:repeat c10_full_to_undef.
+ all:rewrite ?Z.sub_diag,?Z.sub_0_r,?n_u64_repr,?n_partial_zero in *.
+ all:try rewrite n_partial_finished by lia.
+ all:entailer_with ltac:(assumption || lia).
+ all:try(c10_restore_any_window;try c10_read_window;entailer_with ltac:(assumption || lia)).
+ all:try ring.
+ all:rewrite ?Z.add_0_r in *.
+ all:try reflexivity.
+all: try (assert (Esmall:Z.rem channels 8=channels) by (apply Z.rem_small;lia);rewrite Esmall in *).
+all: try (assert (Ebit4:rd_bit4 channels=0) by (unfold rd_bit4;assumption);rewrite Ebit4,?Z.add_0_r in *).
+all: try (assert (Ebit2:rd_bit2 channels=0) by (unfold rd_bit2;assumption);rewrite Ebit2,?Z.add_0_r in *).
+all: try reflexivity.
+all: try lia.
+all: try (unfold rd_bit2, rd_bit4 in *).
+all: try match goal with |- UIntArray.full ?p ?n (rd_partial ?M ?b ?r ?n ?s ?k ?Init) |-- UIntArray.full ?p ?n _ =>
+ replace k with n by lia;rewrite n_partial_finished by lia;reflexivity end.
+all: try (unfold rd_ptr_gate;left;lia).
+all: try (cbn;lia).
+
+Qed.

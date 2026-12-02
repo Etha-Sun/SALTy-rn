@@ -1,0 +1,27 @@
+From CvtRvv Require Import cvt_array_strategy_goal cvt_array_strategy_proof.
+
+Module Checked : cvt_array_Strategy_Correct.
+  Include cvt_array_strategy_proof.
+End Checked.
+
+Print Assumptions Checked.cvt_array_strategy1_correctness.
+Print Assumptions Checked.cvt_array_strategy3_correctness.
+Print Assumptions Checked.cvt_array_strategy4_correctness.
+Print Assumptions Checked.cvt_array_strategy6_correctness.
+Print Assumptions Checked.cvt_array_strategy10_correctness.
+Print Assumptions Checked.cvt_array_strategy2_correctness.
+Print Assumptions Checked.cvt_array_strategy5_correctness.
+Print Assumptions Checked.cvt_array_strategy9_correctness.
+Print Assumptions Checked.cvt_array_strategy7_correctness.
+Print Assumptions Checked.cvt_array_strategy8_correctness.
+Print Assumptions Checked.cvt_array_strategy21_correctness.
+Print Assumptions Checked.cvt_array_strategy23_correctness.
+Print Assumptions Checked.cvt_array_strategy24_correctness.
+Print Assumptions Checked.cvt_array_strategy26_correctness.
+Print Assumptions Checked.cvt_array_strategy30_correctness.
+Print Assumptions Checked.cvt_array_strategy22_correctness.
+Print Assumptions Checked.cvt_array_strategy25_correctness.
+Print Assumptions Checked.cvt_array_strategy29_correctness.
+Print Assumptions Checked.cvt_array_strategy27_correctness.
+Print Assumptions Checked.cvt_array_strategy28_correctness.
+Print Assumptions Checked.cvt_array_strategy11_correctness.

@@ -1,0 +1,224 @@
+{
+ "tool": "rvv_ptr_lower 1.14.0",
+ "input": "f32-ibilinear-rvv-u4v.c",
+ "input_sha256": "2b856d3244b07411c79797cf768f5708f08b15013233d12762fb6c31901a16dc",
+ "parse_profile": "xnn",
+ "functions": [
+  "xnn_f32_ibilinear_ukernel__rvv_u4v"
+ ],
+ "rejections": [],
+ "rewrites": [
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R15",
+   "line": 74,
+   "original": "--output_pixels",
+   "rewritten": "output_pixels"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R15",
+   "line": 74,
+   "original": "",
+   "rewritten": "    output_pixels -= 1;  /* R15: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R1",
+   "line": 45,
+   "original": "const vfloat32m4_t vtl = __riscv_vle32_v_f32m4(i0, vl);",
+   "rewritten": "vfloat32m4_t vtl;\n      qcp_p_vle32_v_f32m4(&vtl, i0, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R1",
+   "line": 46,
+   "original": "const vfloat32m4_t vtr = __riscv_vle32_v_f32m4(i1, vl);",
+   "rewritten": "vfloat32m4_t vtr;\n      qcp_p_vle32_v_f32m4(&vtr, i1, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R1",
+   "line": 47,
+   "original": "const vfloat32m4_t vbl = __riscv_vle32_v_f32m4(i2, vl);",
+   "rewritten": "vfloat32m4_t vbl;\n      qcp_p_vle32_v_f32m4(&vbl, i2, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R1",
+   "line": 48,
+   "original": "const vfloat32m4_t vbr = __riscv_vle32_v_f32m4(i3, vl);",
+   "rewritten": "vfloat32m4_t vbr;\n      qcp_p_vle32_v_f32m4(&vbr, i3, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R1",
+   "line": 54,
+   "original": "const vfloat32m4_t vtd = __riscv_vfsub_vv_f32m4(vtr, vtl, vl);",
+   "rewritten": "vfloat32m4_t vtd;\n      qcp_p_vfsub_vv_f32m4(&vtd, &vtr, &vtl, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R1",
+   "line": 55,
+   "original": "const vfloat32m4_t vbd = __riscv_vfsub_vv_f32m4(vbr, vbl, vl);",
+   "rewritten": "vfloat32m4_t vbd;\n      qcp_p_vfsub_vv_f32m4(&vbd, &vbr, &vbl, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R1",
+   "line": 57,
+   "original": "const vfloat32m4_t vtdh = __riscv_vfmul_vf_f32m4(vtd, valphah, vl);",
+   "rewritten": "vfloat32m4_t vtdh;\n      qcp_p_vfmul_vf_f32m4(&vtdh, &vtd, valphah, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R1",
+   "line": 58,
+   "original": "const vfloat32m4_t vbdh = __riscv_vfmul_vf_f32m4(vbd, valphah, vl);",
+   "rewritten": "vfloat32m4_t vbdh;\n      qcp_p_vfmul_vf_f32m4(&vbdh, &vbd, valphah, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R1",
+   "line": 60,
+   "original": "const vfloat32m4_t vt = __riscv_vfadd_vv_f32m4(vtl, vtdh, vl);",
+   "rewritten": "vfloat32m4_t vt;\n      qcp_p_vfadd_vv_f32m4(&vt, &vtl, &vtdh, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R1",
+   "line": 61,
+   "original": "const vfloat32m4_t vb = __riscv_vfadd_vv_f32m4(vbl, vbdh, vl);",
+   "rewritten": "vfloat32m4_t vb;\n      qcp_p_vfadd_vv_f32m4(&vb, &vbl, &vbdh, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R1",
+   "line": 63,
+   "original": "const vfloat32m4_t vd = __riscv_vfsub_vv_f32m4(vb, vt, vl);",
+   "rewritten": "vfloat32m4_t vd;\n      qcp_p_vfsub_vv_f32m4(&vd, &vb, &vt, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R1",
+   "line": 65,
+   "original": "const vfloat32m4_t vdv = __riscv_vfmul_vf_f32m4(vd, valphav, vl);",
+   "rewritten": "vfloat32m4_t vdv;\n      qcp_p_vfmul_vf_f32m4(&vdv, &vd, valphav, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R1",
+   "line": 67,
+   "original": "const vfloat32m4_t vo = __riscv_vfadd_vv_f32m4(vt, vdv, vl);",
+   "rewritten": "vfloat32m4_t vo;\n      qcp_p_vfadd_vv_f32m4(&vo, &vt, &vdv, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_ibilinear_ukernel__rvv_u4v",
+   "rule": "R6/R8",
+   "line": 69,
+   "original": "__riscv_vse32_v_f32m4(output, vo, vl);",
+   "rewritten": "qcp_p_vse32_v_f32m4(output, &vo, vl);"
+  }
+ ],
+ "rule_counts": {
+  "R15": 2,
+  "R1": 13,
+  "R6/R8": 1
+ },
+ "ptr_ops": [
+  {
+   "intrinsic": "__riscv_vfadd_vv_f32m4",
+   "ptr_op": "qcp_p_vfadd_vv_f32m4",
+   "return_type": "vfloat32m4_t",
+   "params": [
+    "vfloat32m4_t",
+    "vfloat32m4_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    true,
+    true,
+    false
+   ],
+   "out_param": "vfloat32m4_t"
+  },
+  {
+   "intrinsic": "__riscv_vfmul_vf_f32m4",
+   "ptr_op": "qcp_p_vfmul_vf_f32m4",
+   "return_type": "vfloat32m4_t",
+   "params": [
+    "vfloat32m4_t",
+    "float",
+    "unsigned long"
+   ],
+   "vector_params": [
+    true,
+    false,
+    false
+   ],
+   "out_param": "vfloat32m4_t"
+  },
+  {
+   "intrinsic": "__riscv_vfsub_vv_f32m4",
+   "ptr_op": "qcp_p_vfsub_vv_f32m4",
+   "return_type": "vfloat32m4_t",
+   "params": [
+    "vfloat32m4_t",
+    "vfloat32m4_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    true,
+    true,
+    false
+   ],
+   "out_param": "vfloat32m4_t"
+  },
+  {
+   "intrinsic": "__riscv_vle32_v_f32m4",
+   "ptr_op": "qcp_p_vle32_v_f32m4",
+   "return_type": "vfloat32m4_t",
+   "params": [
+    "const float *",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    false
+   ],
+   "out_param": "vfloat32m4_t"
+  },
+  {
+   "intrinsic": "__riscv_vse32_v_f32m4",
+   "ptr_op": "qcp_p_vse32_v_f32m4",
+   "return_type": "void",
+   "params": [
+    "float *",
+    "vfloat32m4_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    true,
+    false
+   ],
+   "out_param": null
+  }
+ ],
+ "copy_types": [],
+ "output_sha256": "d64740e78f3e7df511a4efcbad6eae088aa98b34e3adfabd08e2c19f25e7b1f7"
+}

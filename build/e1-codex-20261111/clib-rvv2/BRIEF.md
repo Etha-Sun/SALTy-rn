@@ -1,0 +1,4 @@
+# 统一库 v1.6.6：vsse32 的稀疏（可未初始化）存储规格（监督者 11-12）
+你是统一库 RVV 部分的维护者，工作目录是以前维护者 W32 的目录。先读 `REPORT-v163.md`（vsse32 的现有实现）、`lib/rvv/README-ustride.md`、`/srv/home/yuechunsun/tools/lean/build/e2e3-workers-20261106/INTRINSICS-COMMON.zh-CN.md`、`INTRINSICS-RULINGS.zh-CN.md`。当前发布版 v1.6.5 在 `/srv/home/yuechunsun/tools/lean/build/e2e3-workers-20261106/intrinsics-v1.6.5/`。
+需求（c17 x32-packw，详见 `/srv/home/yuechunsun/tools/lean/build/e1-codex-20261111/c17-x32-packw/work/REQUEST-INTRINSIC.md`）：现有 `qcp_p_vsse32_v_u32m2` 唯一规格要求整个连续窗口 `UIntArray::full(b,n,L)` 已初始化。c17 的输出缓冲在调用前未初始化，stride=8 写奇数位置，中间的间隔位置必须保持原状态（可能未初始化，也可能已初始化）。
+请为该 provider（及 `_ustride` 版本）增加一个具名规格（用 `where(...)` 选择，参照 NEON `same` 规格的做法），要求：活动 lane 的目标位置只需"可写"资源（可未初始化），写后为对应值；所有未写位置（含间隔）的资源、初始化状态和值全部 frame 保留；不增加输出预初始化或清零前提。覆盖三种 VLEN、stride=8、vl=0 边界；活动位置互不重叠由调用者证明。Coq 模型与证明、逐比特差分（含未初始化间隔和非零初值保留）、不加公理、旧规格逐字保留、完整门禁 rc=0、交付 REPORT-v166.md 后停。精简完成。

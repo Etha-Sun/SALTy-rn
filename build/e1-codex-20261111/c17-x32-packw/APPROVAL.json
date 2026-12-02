@@ -1,0 +1,15 @@
+{
+ "status": "approved (E1): x32-packw original NEON A vs original Bopt RVV NOT equivalent (main result, C/QEMU counterexample reproduced); A == Bopt_fixed (two direct vsse32 changes and NULL-header vl2 fix, pre-approved) proved at VLEN 128/256/512",
+ "time": "2026-11-13",
+ "worker": "Codex gpt-6.1-sol (c17)",
+ "package": "build/e1-codex-20261111/c17-x32-packw/work/pkg",
+ "recheck": "build/e2e3-workers-20261106/rechecks/e1c17-v166/run",
+ "result": "supervisor relocated clean-dir check.py --jobs 32 rc=0, partial=false, passed=true",
+ "conditions": [
+  "C-018",
+  "extra_bytes % 4 == 0 (see L1; plain f32 FC uses extra_bytes=0) - number to be assigned"
+ ],
+ "library": "intrinsics v1.6.6 (where(sparse) vsse32)",
+ "tool": "rvv_ptr_lower v1.21.0",
+ "notes": "no NaN condition needed (bit-pattern copy); partial correctness; termination and compiler-to-ISA not proved"
+}

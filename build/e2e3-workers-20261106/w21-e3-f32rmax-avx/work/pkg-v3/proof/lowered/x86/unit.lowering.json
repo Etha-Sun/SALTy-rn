@@ -1,0 +1,1250 @@
+{
+ "tool": "rvv_ptr_lower 1.12.1",
+ "isa": "x86",
+ "input": "unit.i",
+ "input_sha256": "45672b74293e3f94a6bb93cb72d534abecacdaf75d341be4e195b40dae3b6bc5",
+ "parse_profile": "preprocessed",
+ "rewrites": [
+  {
+   "function": "xnn_abs_f32",
+   "rule": "R20",
+   "line": 131,
+   "original": "static inline xnn_simd_f32_t xnn_abs_f32(xnn_simd_f32_t a) {\n  const xnn_simd_f32_t vnonsign_mask = _mm256_castsi256_ps(_mm256_set1_epi32(0x7FFFFFFFUL));;\n  return _mm256_and_ps(a, vnonsign_mask);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_add_f32",
+   "rule": "R20",
+   "line": 107,
+   "original": "static inline xnn_simd_f32_t xnn_add_f32(xnn_simd_f32_t a,\n                                             xnn_simd_f32_t b) {\n  return _mm256_add_ps(a, b);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_and_f32",
+   "rule": "R20",
+   "line": 160,
+   "original": "static inline xnn_simd_f32_t xnn_and_f32(xnn_simd_f32_t a,\n                                             xnn_simd_f32_t b) {\n  return _mm256_and_ps(a, b);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_andnot_f32",
+   "rule": "R20",
+   "line": 172,
+   "original": "static inline xnn_simd_f32_t xnn_andnot_f32(xnn_simd_f32_t a,\n                                                xnn_simd_f32_t b) {\n  return _mm256_andnot_ps(a, b);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_cmpeq_f32",
+   "rule": "R20",
+   "line": 280,
+   "original": "static inline xnn_simd_f32_t xnn_cmpeq_f32(xnn_simd_f32_t a,\n                                               xnn_simd_f32_t b) {\n  return _mm256_cmp_ps(a, b, 0x00);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_cmpneq_f32",
+   "rule": "R20",
+   "line": 284,
+   "original": "static inline xnn_simd_f32_t xnn_cmpneq_f32(xnn_simd_f32_t a,\n  xnn_simd_f32_t b) {\nreturn _mm256_cmp_ps(a, b, 0x0C);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_div_f32",
+   "rule": "R20",
+   "line": 119,
+   "original": "static inline xnn_simd_f32_t xnn_div_f32(xnn_simd_f32_t a,\n                                             xnn_simd_f32_t b) {\n  return _mm256_div_ps(a, b);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_fmadd_f32",
+   "rule": "R20",
+   "line": 235,
+   "original": "static inline xnn_simd_f32_t xnn_fmadd_f32(xnn_simd_f32_t a,\n                                               xnn_simd_f32_t b,\n                                               xnn_simd_f32_t c) {\n  return _mm256_add_ps(_mm256_mul_ps(a, b), c);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_fmsub_f32",
+   "rule": "R20",
+   "line": 245,
+   "original": "static inline xnn_simd_f32_t xnn_fmsub_f32(xnn_simd_f32_t a,\n                                               xnn_simd_f32_t b,\n                                               xnn_simd_f32_t c) {\n  return _mm256_sub_ps(_mm256_mul_ps(a, b), c);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_fnmadd_f32",
+   "rule": "R20",
+   "line": 240,
+   "original": "static inline xnn_simd_f32_t xnn_fnmadd_f32(xnn_simd_f32_t a,\n                                                xnn_simd_f32_t b,\n                                                xnn_simd_f32_t c) {\n  return _mm256_sub_ps(c, _mm256_mul_ps(a, b));\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_load_f32",
+   "rule": "R20",
+   "line": 190,
+   "original": "static inline xnn_simd_f32_t xnn_load_f32(const float* ptr) {\n  return _mm256_load_ps(ptr);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_load_tail_safe_f32",
+   "rule": "R20",
+   "line": 211,
+   "original": "static inline xnn_simd_f32_t xnn_load_tail_safe_f32(const float* input,\n                                                        size_t num_elements) {\n  return xnn_load_tail_f32(input, num_elements);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_min_f32",
+   "rule": "R20",
+   "line": 127,
+   "original": "static inline xnn_simd_f32_t xnn_min_f32(xnn_simd_f32_t a,\n                                             xnn_simd_f32_t b) {\n  return _mm256_min_ps(a, b);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_mul_f32",
+   "rule": "R20",
+   "line": 111,
+   "original": "static inline xnn_simd_f32_t xnn_mul_f32(xnn_simd_f32_t a,\n                                             xnn_simd_f32_t b) {\n  return _mm256_mul_ps(a, b);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_neg_f32",
+   "rule": "R20",
+   "line": 135,
+   "original": "static inline xnn_simd_f32_t xnn_neg_f32(xnn_simd_f32_t a) {\n  return xnn_sub_f32(xnn_zero_f32(), a);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_or_f32",
+   "rule": "R20",
+   "line": 164,
+   "original": "static inline xnn_simd_f32_t xnn_or_f32(xnn_simd_f32_t a,\n                                            xnn_simd_f32_t b) {\n  return _mm256_or_ps(a, b);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_rcp_f32",
+   "rule": "R20",
+   "line": 177,
+   "original": "static inline xnn_simd_f32_t xnn_rcp_f32(xnn_simd_f32_t a) {\n  return _mm256_rcp_ps(a);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_reduce_add_f32",
+   "rule": "R20",
+   "line": 141,
+   "original": "static inline float xnn_reduce_add_f32(xnn_simd_f32_t a) {\n  __m128 a128 = _mm_add_ps(_mm256_castps256_ps128(a), _mm256_extractf128_ps(a, 1));\n  a128 = _mm_add_ps(a128, _mm_movehl_ps(a128, a128));\n  a128 = _mm_add_ss(a128, _mm_movehdup_ps(a128));\n  return _mm_cvtss_f32(a128);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_reduce_min_f32",
+   "rule": "R20",
+   "line": 147,
+   "original": "static inline float xnn_reduce_min_f32(xnn_simd_f32_t a) {\n  __m128 a128 = _mm_min_ps(_mm256_castps256_ps128(a), _mm256_extractf128_ps(a, 1));\n  a128 = _mm_min_ps(a128, _mm_movehl_ps(a128, a128));\n  a128 = _mm_min_ss(a128, _mm_movehdup_ps(a128));\n  return _mm_cvtss_f32(a128);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_round_f32",
+   "rule": "R20",
+   "line": 138,
+   "original": "static inline xnn_simd_f32_t xnn_round_f32(xnn_simd_f32_t a) {\n  return _mm256_round_ps(a, 0x00 | 0x08);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_rsqrt_f32",
+   "rule": "R20",
+   "line": 180,
+   "original": "static inline xnn_simd_f32_t xnn_rsqrt_f32(xnn_simd_f32_t a) {\n  return _mm256_rsqrt_ps(a);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_sll_f32",
+   "rule": "R20",
+   "line": 252,
+   "original": "static inline xnn_simd_f32_t xnn_sll_f32(xnn_simd_f32_t a, uint8_t bits) {\n  __m128i a_lo = _mm256_castsi256_si128(_mm256_castps_si256(a));\n  __m128i a_hi = _mm256_extractf128_si256(_mm256_castps_si256(a), 1);\n  __m128i res_lo = _mm_slli_epi32(a_lo, bits);\n  __m128i res_hi = _mm_slli_epi32(a_hi, bits);\n  return _mm256_castsi256_ps(\n      _mm256_insertf128_si256(_mm256_castsi128_si256(res_lo), res_hi, 1));\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_sqrt_f32",
+   "rule": "R20",
+   "line": 183,
+   "original": "static inline xnn_simd_f32_t xnn_sqrt_f32(xnn_simd_f32_t a) {\n  return _mm256_sqrt_ps(a);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_sra_f32",
+   "rule": "R20",
+   "line": 272,
+   "original": "static inline xnn_simd_f32_t xnn_sra_f32(xnn_simd_f32_t a, uint8_t bits) {\n  __m128i a_lo = _mm256_castsi256_si128(_mm256_castps_si256(a));\n  __m128i a_hi = _mm256_extractf128_si256(_mm256_castps_si256(a), 1);\n  __m128i res_lo = _mm_srai_epi32(a_lo, bits);\n  __m128i res_hi = _mm_srai_epi32(a_hi, bits);\n  return _mm256_castsi256_ps(\n      _mm256_insertf128_si256(_mm256_castsi128_si256(res_lo), res_hi, 1));\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_srl_f32",
+   "rule": "R20",
+   "line": 262,
+   "original": "static inline xnn_simd_f32_t xnn_srl_f32(xnn_simd_f32_t a, uint8_t bits) {\n  __m128i a_lo = _mm256_castsi256_si128(_mm256_castps_si256(a));\n  __m128i a_hi = _mm256_extractf128_si256(_mm256_castps_si256(a), 1);\n  __m128i res_lo = _mm_srli_epi32(a_lo, bits);\n  __m128i res_hi = _mm_srli_epi32(a_hi, bits);\n  return _mm256_castsi256_ps(\n      _mm256_insertf128_si256(_mm256_castsi128_si256(res_lo), res_hi, 1));\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_store_f32",
+   "rule": "R20",
+   "line": 196,
+   "original": "static inline void xnn_store_f32(float* ptr, xnn_simd_f32_t v) {\n  _mm256_store_ps(ptr, v);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_store_tail_f32",
+   "rule": "R20",
+   "line": 215,
+   "original": "static inline void xnn_store_tail_f32(float* output, xnn_simd_f32_t v,\n                                          size_t num_elements) {\n  qcp_assert(num_elements > 0);\n  qcp_assert(num_elements < 8);\n  __m128 v_lo = _mm256_castps256_ps128(v);\n  if (num_elements & 4) {\n    _mm_storeu_ps(output, v_lo);\n    v_lo = _mm256_extractf128_ps(v, 1);\n    output += 4;\n  }\n  if (num_elements & 2) {\n    _mm_storel_pi((__m64*)output, v_lo);\n    v_lo = _mm_movehl_ps(v_lo, v_lo);\n    output += 2;\n  }\n  if (num_elements & 1) {\n    _mm_store_ss(output, v_lo);\n  }\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_storeu_f32",
+   "rule": "R20",
+   "line": 193,
+   "original": "static inline void xnn_storeu_f32(float* ptr, xnn_simd_f32_t v) {\n  _mm256_storeu_ps(ptr, v);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_xor_f32",
+   "rule": "R20",
+   "line": 168,
+   "original": "static inline xnn_simd_f32_t xnn_xor_f32(xnn_simd_f32_t a,\n                                             xnn_simd_f32_t b) {\n  return _mm256_xor_ps(a, b);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_add_ps",
+   "rule": "R20",
+   "line": 73,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_add_ps(__m256 a0, __m256 a1) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_and_ps",
+   "rule": "R20",
+   "line": 68,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_and_ps(__m256 a0, __m256 a1) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_andnot_ps",
+   "rule": "R20",
+   "line": 71,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_andnot_ps(__m256 a0, __m256 a1) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_castps_si256",
+   "rule": "R20",
+   "line": 92,
+   "original": "static inline __attribute__((__always_inline__)) __m256i _mm256_castps_si256(__m256 a0) { __m256i r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_castsi128_si256",
+   "rule": "R20",
+   "line": 93,
+   "original": "static inline __attribute__((__always_inline__)) __m256i _mm256_castsi128_si256(__m128i a0) { __m256i r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_castsi256_ps",
+   "rule": "R20",
+   "line": 90,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_castsi256_ps(__m256i a0) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_castsi256_si128",
+   "rule": "R20",
+   "line": 94,
+   "original": "static inline __attribute__((__always_inline__)) __m128i _mm256_castsi256_si128(__m256i a0) { __m128i r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_cmp_ps",
+   "rule": "R20",
+   "line": 91,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_cmp_ps(__m256 a0, __m256 a1, int a2) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_div_ps",
+   "rule": "R20",
+   "line": 75,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_div_ps(__m256 a0, __m256 a1) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_extractf128_si256",
+   "rule": "R20",
+   "line": 95,
+   "original": "static inline __attribute__((__always_inline__)) __m128i _mm256_extractf128_si256(__m256i a0, int a1) { __m128i r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_insertf128_si256",
+   "rule": "R20",
+   "line": 96,
+   "original": "static inline __attribute__((__always_inline__)) __m256i _mm256_insertf128_si256(__m256i a0, __m128i a1, int a2) { __m256i r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_load_ps",
+   "rule": "R20",
+   "line": 89,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_load_ps(const float* a0) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_min_ps",
+   "rule": "R20",
+   "line": 76,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_min_ps(__m256 a0, __m256 a1) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_mul_ps",
+   "rule": "R20",
+   "line": 74,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_mul_ps(__m256 a0, __m256 a1) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_or_ps",
+   "rule": "R20",
+   "line": 70,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_or_ps(__m256 a0, __m256 a1) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_rcp_ps",
+   "rule": "R20",
+   "line": 85,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_rcp_ps(__m256 a0) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_round_ps",
+   "rule": "R20",
+   "line": 84,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_round_ps(__m256 a0, int a1) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_rsqrt_ps",
+   "rule": "R20",
+   "line": 83,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_rsqrt_ps(__m256 a0) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_set1_epi32",
+   "rule": "R20",
+   "line": 82,
+   "original": "static inline __attribute__((__always_inline__)) __m256i _mm256_set1_epi32(int a0) { __m256i r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_sqrt_ps",
+   "rule": "R20",
+   "line": 80,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_sqrt_ps(__m256 a0) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_store_ps",
+   "rule": "R20",
+   "line": 79,
+   "original": "static inline __attribute__((__always_inline__)) void _mm256_store_ps(float* a0, __m256 a1) { }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_storeu_ps",
+   "rule": "R20",
+   "line": 78,
+   "original": "static inline __attribute__((__always_inline__)) void _mm256_storeu_ps(float* a0, __m256 a1) { }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_xor_ps",
+   "rule": "R20",
+   "line": 69,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_xor_ps(__m256 a0, __m256 a1) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_add_ps",
+   "rule": "R20",
+   "line": 60,
+   "original": "static inline __attribute__((__always_inline__)) __m128 _mm_add_ps(__m128 a0, __m128 a1) { __m128 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_add_ss",
+   "rule": "R20",
+   "line": 63,
+   "original": "static inline __attribute__((__always_inline__)) __m128 _mm_add_ss(__m128 a0, __m128 a1) { __m128 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_min_ps",
+   "rule": "R20",
+   "line": 58,
+   "original": "static inline __attribute__((__always_inline__)) __m128 _mm_min_ps(__m128 a0, __m128 a1) { __m128 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_min_ss",
+   "rule": "R20",
+   "line": 61,
+   "original": "static inline __attribute__((__always_inline__)) __m128 _mm_min_ss(__m128 a0, __m128 a1) { __m128 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_slli_epi32",
+   "rule": "R20",
+   "line": 97,
+   "original": "static inline __attribute__((__always_inline__)) __m128i _mm_slli_epi32(__m128i a0, int a1) { __m128i r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_srai_epi32",
+   "rule": "R20",
+   "line": 98,
+   "original": "static inline __attribute__((__always_inline__)) __m128i _mm_srai_epi32(__m128i a0, int a1) { __m128i r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_srli_epi32",
+   "rule": "R20",
+   "line": 99,
+   "original": "static inline __attribute__((__always_inline__)) __m128i _mm_srli_epi32(__m128i a0, int a1) { __m128i r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_store_ss",
+   "rule": "R20",
+   "line": 65,
+   "original": "static inline __attribute__((__always_inline__)) void _mm_store_ss(float* a0, __m128 a1) { }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_storel_pi",
+   "rule": "R20",
+   "line": 66,
+   "original": "static inline __attribute__((__always_inline__)) void _mm_storel_pi(__m64* a0, __m128 a1) { }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_storeu_ps",
+   "rule": "R20",
+   "line": 64,
+   "original": "static inline __attribute__((__always_inline__)) void _mm_storeu_ps(float* a0, __m128 a1) { }",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_load_tail_f32",
+   "rule": "R20",
+   "line": 203,
+   "original": "static inline xnn_simd_f32_t xnn_load_tail_f32(const float* input,\n                                                   size_t num_elements) {\n  qcp_assert(num_elements > 0);\n  qcp_assert(num_elements < 8);\n  const __m256i vmask = _mm256_loadu_si256(\n      (const __m256i*)(&mask_table_avx_f32[7] - num_elements));\n  return _mm256_maskload_ps(input, vmask);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_sub_f32",
+   "rule": "R20",
+   "line": 115,
+   "original": "static inline xnn_simd_f32_t xnn_sub_f32(xnn_simd_f32_t a,\n                                             xnn_simd_f32_t b) {\n  return _mm256_sub_ps(a, b);\n}",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_zero_f32",
+   "rule": "R20",
+   "line": 106,
+   "original": "static inline xnn_simd_f32_t xnn_zero_f32() { return _mm256_setzero_ps(); }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_loadu_si256",
+   "rule": "R20",
+   "line": 87,
+   "original": "static inline __attribute__((__always_inline__)) __m256i _mm256_loadu_si256(const __m256i* a0) { __m256i r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_maskload_ps",
+   "rule": "R20",
+   "line": 86,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_maskload_ps(const float* a0, __m256i a1) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_setzero_ps",
+   "rule": "R20",
+   "line": 81,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_setzero_ps(void) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_sub_ps",
+   "rule": "R20",
+   "line": 72,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_sub_ps(__m256 a0, __m256 a1) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R29",
+   "line": 122,
+   "original": "",
+   "rewritten": "const __m128 qcpv_h1 = _mm256_castps256_ps128(a);\n  const __m128 qcpv_h2 = _mm256_extractf128_ps(a, 1);\n  "
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R29",
+   "line": 122,
+   "original": "_mm256_castps256_ps128(a)",
+   "rewritten": "qcpv_h1"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R29",
+   "line": 122,
+   "original": "_mm256_extractf128_ps(a, 1)",
+   "rewritten": "qcpv_h2"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R29",
+   "line": 123,
+   "original": "",
+   "rewritten": "const __m128 qcpv_h3 = _mm_movehl_ps(a128, a128);\n  "
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R29",
+   "line": 123,
+   "original": "_mm_movehl_ps(a128, a128)",
+   "rewritten": "qcpv_h3"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R29",
+   "line": 124,
+   "original": "",
+   "rewritten": "const __m128 qcpv_h4 = _mm_movehdup_ps(a128);\n  "
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R29",
+   "line": 124,
+   "original": "_mm_movehdup_ps(a128)",
+   "rewritten": "qcpv_h4"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R21",
+   "line": 125,
+   "original": "a128",
+   "rewritten": "qcpv_dup1"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R21",
+   "line": 125,
+   "original": "",
+   "rewritten": "__m128 qcpv_dup1 = a128;\n  "
+  },
+  {
+   "function": "load_tail_reduce_minmax_f32",
+   "rule": "R24",
+   "line": 171,
+   "original": "xnn_simd_f32_t vmax",
+   "rewritten": "const xnn_simd_f32_t *qcpp_vmax"
+  },
+  {
+   "function": "xnn_loadu_f32",
+   "rule": "R24",
+   "line": 142,
+   "original": "xnn_simd_f32_t",
+   "rewritten": "void"
+  },
+  {
+   "function": "xnn_loadu_f32",
+   "rule": "R24",
+   "line": 142,
+   "original": "",
+   "rewritten": "xnn_simd_f32_t *qcp_r, "
+  },
+  {
+   "function": "xnn_max_f32",
+   "rule": "R24",
+   "line": 111,
+   "original": "xnn_simd_f32_t",
+   "rewritten": "void"
+  },
+  {
+   "function": "xnn_max_f32",
+   "rule": "R24",
+   "line": 111,
+   "original": "xnn_simd_f32_t a",
+   "rewritten": "const xnn_simd_f32_t *qcpp_a"
+  },
+  {
+   "function": "xnn_max_f32",
+   "rule": "R24",
+   "line": 112,
+   "original": "xnn_simd_f32_t b",
+   "rewritten": "const xnn_simd_f32_t *qcpp_b"
+  },
+  {
+   "function": "xnn_max_f32",
+   "rule": "R24",
+   "line": 111,
+   "original": "",
+   "rewritten": "xnn_simd_f32_t *qcp_r, "
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R24",
+   "line": 121,
+   "original": "xnn_simd_f32_t a",
+   "rewritten": "const xnn_simd_f32_t *qcpp_a"
+  },
+  {
+   "function": "xnn_set1_f32",
+   "rule": "R24",
+   "line": 148,
+   "original": "xnn_simd_f32_t",
+   "rewritten": "void"
+  },
+  {
+   "function": "xnn_set1_f32",
+   "rule": "R24",
+   "line": 148,
+   "original": "",
+   "rewritten": "xnn_simd_f32_t *qcp_r, "
+  },
+  {
+   "function": "_mm256_castps256_ps128",
+   "rule": "R33",
+   "line": 54,
+   "original": "static inline __attribute__((__always_inline__)) __m128 _mm256_castps256_ps128(__m256 a0) { __m128 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_extractf128_ps",
+   "rule": "R33",
+   "line": 55,
+   "original": "static inline __attribute__((__always_inline__)) __m128 _mm256_extractf128_ps(__m256 a0, int a1) { __m128 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_loadu_ps",
+   "rule": "R33",
+   "line": 88,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_loadu_ps(const float* a0) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_max_ps",
+   "rule": "R33",
+   "line": 77,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_max_ps(__m256 a0, __m256 a1) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm256_set1_ps",
+   "rule": "R33",
+   "line": 67,
+   "original": "static inline __attribute__((__always_inline__)) __m256 _mm256_set1_ps(float a0) { __m256 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_cvtss_f32",
+   "rule": "R33",
+   "line": 57,
+   "original": "static inline __attribute__((__always_inline__)) float _mm_cvtss_f32(__m128 a0) { return 0.0f; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_max_ps",
+   "rule": "R33",
+   "line": 59,
+   "original": "static inline __attribute__((__always_inline__)) __m128 _mm_max_ps(__m128 a0, __m128 a1) { __m128 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_max_ss",
+   "rule": "R33",
+   "line": 62,
+   "original": "static inline __attribute__((__always_inline__)) __m128 _mm_max_ss(__m128 a0, __m128 a1) { __m128 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_movehdup_ps",
+   "rule": "R33",
+   "line": 56,
+   "original": "static inline __attribute__((__always_inline__)) __m128 _mm_movehdup_ps(__m128 a0) { __m128 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "_mm_movehl_ps",
+   "rule": "R33",
+   "line": 53,
+   "original": "static inline __attribute__((__always_inline__)) __m128 _mm_movehl_ps(__m128 a0, __m128 a1) { __m128 r; return r; }",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_max_f32",
+   "rule": "R31",
+   "line": 113,
+   "original": "return _mm256_max_ps(a, b);",
+   "rewritten": "{\n    qcpo__mm256_max_ps(qcp_r, qcpp_a, qcpp_b);\n    return;\n  }"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R31",
+   "line": 122,
+   "original": "const __m128 qcpv_h1 = _mm256_castps256_ps128(a);",
+   "rewritten": "__m128 qcpv_h1;\n  qcpo__mm256_castps256_ps128(&qcpv_h1, qcpp_a);"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R31",
+   "line": 123,
+   "original": "const __m128 qcpv_h2 = _mm256_extractf128_ps(a, 1);",
+   "rewritten": "__m128 qcpv_h2;\n  qcpo__mm256_extractf128_ps(&qcpv_h2, qcpp_a, 1);"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R31",
+   "line": 124,
+   "original": "__m128 a128 = _mm_max_ps(qcpv_h1, qcpv_h2);",
+   "rewritten": "__m128 a128;\n  qcpo__mm_max_ps(&a128, &qcpv_h1, &qcpv_h2);"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R32",
+   "line": 125,
+   "original": "__m128 qcpv_dup1 = a128;",
+   "rewritten": "__m128 qcpv_dup1;\n  qcp_copy___m128(&qcpv_dup1, &a128);"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R31",
+   "line": 126,
+   "original": "const __m128 qcpv_h3 = _mm_movehl_ps(a128, qcpv_dup1);",
+   "rewritten": "__m128 qcpv_h3;\n  qcpo__mm_movehl_ps(&qcpv_h3, &a128, &qcpv_dup1);"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R31",
+   "line": 127,
+   "original": "a128 = _mm_max_ps(a128, qcpv_h3);",
+   "rewritten": "{\n    __m128 qcpv_t1;\n    qcpo__mm_max_ps(&qcpv_t1, &a128, &qcpv_h3);\n    qcp_copy___m128(&a128, &qcpv_t1);\n  }"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R31",
+   "line": 128,
+   "original": "const __m128 qcpv_h4 = _mm_movehdup_ps(a128);",
+   "rewritten": "__m128 qcpv_h4;\n  qcpo__mm_movehdup_ps(&qcpv_h4, &a128);"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R31",
+   "line": 129,
+   "original": "a128 = _mm_max_ss(a128, qcpv_h4);",
+   "rewritten": "{\n    __m128 qcpv_t2;\n    qcpo__mm_max_ss(&qcpv_t2, &a128, &qcpv_h4);\n    qcp_copy___m128(&a128, &qcpv_t2);\n  }"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R31",
+   "line": 130,
+   "original": "_mm_cvtss_f32",
+   "rewritten": "qcpo__mm_cvtss_f32"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R31",
+   "line": 130,
+   "original": "a128",
+   "rewritten": "&a128"
+  },
+  {
+   "function": "xnn_loadu_f32",
+   "rule": "R31",
+   "line": 143,
+   "original": "return _mm256_loadu_ps(ptr);",
+   "rewritten": "{\n    qcpo__mm256_loadu_ps(qcp_r, ptr);\n    return;\n  }"
+  },
+  {
+   "function": "xnn_set1_f32",
+   "rule": "R31",
+   "line": 149,
+   "original": "return _mm256_set1_ps(v);",
+   "rewritten": "{\n    qcpo__mm256_set1_ps(qcp_r, v);\n    return;\n  }"
+  },
+  {
+   "function": "load_tail_reduce_minmax_f32",
+   "rule": "R24",
+   "line": 173,
+   "original": "",
+   "rewritten": "\n  xnn_simd_f32_t vmax;\n  qcp_copy___m256(&vmax, qcpp_vmax);"
+  },
+  {
+   "function": "load_tail_reduce_minmax_f32",
+   "rule": "R31",
+   "line": 180,
+   "original": "xnn_reduce_max_f32",
+   "rewritten": "xnn_reduce_max_f32"
+  },
+  {
+   "function": "load_tail_reduce_minmax_f32",
+   "rule": "R31",
+   "line": 180,
+   "original": "vmax",
+   "rewritten": "&vmax"
+  },
+  {
+   "function": "load_tail_reduce_minmax_f32",
+   "rule": "R31",
+   "line": 176,
+   "original": "const xnn_simd_f32_t vt = xnn_set1_f32(input[0]);",
+   "rewritten": "xnn_simd_f32_t vt;\n    xnn_set1_f32(&vt, input[0]);"
+  },
+  {
+   "function": "load_tail_reduce_minmax_f32",
+   "rule": "R31",
+   "line": 178,
+   "original": "vmax = xnn_max_f32(vmax, vt);",
+   "rewritten": "{\n      xnn_simd_f32_t qcpv_t3;\n      xnn_max_f32(&qcpv_t3, &vmax, &vt);\n      qcp_copy___m256(&vmax, &qcpv_t3);\n    }"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 192,
+   "original": "xnn_simd_f32_t vmax0 = xnn_set1_f32(output[0]);",
+   "rewritten": "xnn_simd_f32_t vmax0;\n  xnn_set1_f32(&vmax0, output[0]);"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R32",
+   "line": 193,
+   "original": "xnn_simd_f32_t vmax1 = vmax0;",
+   "rewritten": "xnn_simd_f32_t vmax1;\n  qcp_copy___m256(&vmax1, &vmax0);"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R32",
+   "line": 194,
+   "original": "xnn_simd_f32_t vmax2 = vmax0;",
+   "rewritten": "xnn_simd_f32_t vmax2;\n  qcp_copy___m256(&vmax2, &vmax0);"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R32",
+   "line": 195,
+   "original": "xnn_simd_f32_t vmax3 = vmax0;",
+   "rewritten": "xnn_simd_f32_t vmax3;\n  qcp_copy___m256(&vmax3, &vmax0);"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 207,
+   "original": "vmax0 = xnn_max_f32(vmax0, vmax1);",
+   "rewritten": "{\n    xnn_simd_f32_t qcpv_t4;\n    xnn_max_f32(&qcpv_t4, &vmax0, &vmax1);\n    qcp_copy___m256(&vmax0, &qcpv_t4);\n  }"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 208,
+   "original": "vmax2 = xnn_max_f32(vmax2, vmax3);",
+   "rewritten": "{\n    xnn_simd_f32_t qcpv_t5;\n    xnn_max_f32(&qcpv_t5, &vmax2, &vmax3);\n    qcp_copy___m256(&vmax2, &qcpv_t5);\n  }"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 209,
+   "original": "vmax0 = xnn_max_f32(vmax0, vmax2);",
+   "rewritten": "{\n    xnn_simd_f32_t qcpv_t6;\n    xnn_max_f32(&qcpv_t6, &vmax0, &vmax2);\n    qcp_copy___m256(&vmax0, &qcpv_t6);\n  }"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 215,
+   "original": "load_tail_reduce_minmax_f32",
+   "rewritten": "load_tail_reduce_minmax_f32"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 216,
+   "original": "vmax0",
+   "rewritten": "&vmax0"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 197,
+   "original": "const xnn_simd_f32_t vt0 = xnn_loadu_f32(input + 0);",
+   "rewritten": "xnn_simd_f32_t vt0;\n    xnn_loadu_f32(&vt0, input + 0);"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 198,
+   "original": "const xnn_simd_f32_t vt1 = xnn_loadu_f32(input + 8);",
+   "rewritten": "xnn_simd_f32_t vt1;\n    xnn_loadu_f32(&vt1, input + 8);"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 199,
+   "original": "const xnn_simd_f32_t vt2 = xnn_loadu_f32(input + 16);",
+   "rewritten": "xnn_simd_f32_t vt2;\n    xnn_loadu_f32(&vt2, input + 16);"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 200,
+   "original": "const xnn_simd_f32_t vt3 = xnn_loadu_f32(input + 24);",
+   "rewritten": "xnn_simd_f32_t vt3;\n    xnn_loadu_f32(&vt3, input + 24);"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 202,
+   "original": "vmax0 = xnn_max_f32(vmax0, vt0);",
+   "rewritten": "{\n      xnn_simd_f32_t qcpv_t7;\n      xnn_max_f32(&qcpv_t7, &vmax0, &vt0);\n      qcp_copy___m256(&vmax0, &qcpv_t7);\n    }"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 203,
+   "original": "vmax1 = xnn_max_f32(vmax1, vt1);",
+   "rewritten": "{\n      xnn_simd_f32_t qcpv_t8;\n      xnn_max_f32(&qcpv_t8, &vmax1, &vt1);\n      qcp_copy___m256(&vmax1, &qcpv_t8);\n    }"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 204,
+   "original": "vmax2 = xnn_max_f32(vmax2, vt2);",
+   "rewritten": "{\n      xnn_simd_f32_t qcpv_t9;\n      xnn_max_f32(&qcpv_t9, &vmax2, &vt2);\n      qcp_copy___m256(&vmax2, &qcpv_t9);\n    }"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 205,
+   "original": "vmax3 = xnn_max_f32(vmax3, vt3);",
+   "rewritten": "{\n      xnn_simd_f32_t qcpv_t10;\n      xnn_max_f32(&qcpv_t10, &vmax3, &vt3);\n      qcp_copy___m256(&vmax3, &qcpv_t10);\n    }"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 211,
+   "original": "const xnn_simd_f32_t vt = xnn_loadu_f32(input);",
+   "rewritten": "xnn_simd_f32_t vt;\n    xnn_loadu_f32(&vt, input);"
+  },
+  {
+   "function": "xnn_f32_rmax_ukernel__avx_u32_acc4",
+   "rule": "R31",
+   "line": 213,
+   "original": "vmax0 = xnn_max_f32(vmax0, vt);",
+   "rewritten": "{\n      xnn_simd_f32_t qcpv_t11;\n      xnn_max_f32(&qcpv_t11, &vmax0, &vt);\n      qcp_copy___m256(&vmax0, &qcpv_t11);\n    }"
+  }
+ ],
+ "rejections": [],
+ "output_sha256": "42c22b5eecb5ba420aa3975a5963262468cb9890ae4c3ac589633451804b1a1c",
+ "r20_retained": [
+  {
+   "function": "load_tail_reduce_minmax_f32",
+   "rule": "R20",
+   "reason": "referenced by FunctionDecl xnn_f32_rmax_ukernel__avx_u32_acc4"
+  },
+  {
+   "function": "xnn_loadu_f32",
+   "rule": "R20",
+   "reason": "referenced by FunctionDecl xnn_f32_rmax_ukernel__avx_u32_acc4"
+  },
+  {
+   "function": "xnn_max_f32",
+   "rule": "R20",
+   "reason": "referenced by FunctionDecl xnn_f32_rmax_ukernel__avx_u32_acc4; referenced by static inline load_tail_reduce_minmax_f32"
+  },
+  {
+   "function": "xnn_reduce_max_f32",
+   "rule": "R20",
+   "reason": "referenced by static inline load_tail_reduce_minmax_f32"
+  },
+  {
+   "function": "xnn_set1_f32",
+   "rule": "R20",
+   "reason": "referenced by FunctionDecl xnn_f32_rmax_ukernel__avx_u32_acc4; referenced by static inline load_tail_reduce_minmax_f32"
+  }
+ ],
+ "xc": {
+  "ops": [
+   {
+    "name": "qcpo__mm256_castps256_ps128",
+    "original": "_mm256_castps256_ps128",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     }
+    ],
+    "origin": "in-unit definition (dropped by R33)",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm256_extractf128_ps",
+    "original": "_mm256_extractf128_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     },
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "in-unit definition (dropped by R33)",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm256_loadu_ps",
+    "original": "_mm256_loadu_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "const float *"
+     }
+    ],
+    "origin": "in-unit definition (dropped by R33)",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm256_max_ps",
+    "original": "_mm256_max_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m256"
+     }
+    ],
+    "origin": "in-unit definition (dropped by R33)",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm256_set1_ps",
+    "original": "_mm256_set1_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m256",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "float"
+     }
+    ],
+    "origin": "in-unit definition (dropped by R33)",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm_cvtss_f32",
+    "original": "_mm_cvtss_f32",
+    "macro": false,
+    "result": "scalar",
+    "result_type": "float",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     }
+    ],
+    "origin": "in-unit definition (dropped by R33)",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm_max_ps",
+    "original": "_mm_max_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     }
+    ],
+    "origin": "in-unit definition (dropped by R33)",
+    "sites": 2
+   },
+   {
+    "name": "qcpo__mm_max_ss",
+    "original": "_mm_max_ss",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     }
+    ],
+    "origin": "in-unit definition (dropped by R33)",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm_movehdup_ps",
+    "original": "_mm_movehdup_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     }
+    ],
+    "origin": "in-unit definition (dropped by R33)",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm_movehl_ps",
+    "original": "_mm_movehl_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     }
+    ],
+    "origin": "in-unit definition (dropped by R33)",
+    "sites": 1
+   }
+  ],
+  "converted_functions": [
+   {
+    "function": "load_tail_reduce_minmax_f32",
+    "vector_result": null,
+    "params": [
+     {
+      "name": "max",
+      "role": "unchanged",
+      "type": "float *"
+     },
+     {
+      "name": "vmax",
+      "role": "const-ptr-copy-in",
+      "type": "__m256"
+     },
+     {
+      "name": "input",
+      "role": "unchanged",
+      "type": "const float *"
+     },
+     {
+      "name": "num_elements",
+      "role": "unchanged",
+      "type": "size_t"
+     }
+    ]
+   },
+   {
+    "function": "xnn_loadu_f32",
+    "vector_result": "__m256",
+    "params": [
+     {
+      "name": "ptr",
+      "role": "unchanged",
+      "type": "const float *"
+     }
+    ]
+   },
+   {
+    "function": "xnn_max_f32",
+    "vector_result": "__m256",
+    "params": [
+     {
+      "name": "a",
+      "role": "const-ptr",
+      "type": "__m256"
+     },
+     {
+      "name": "b",
+      "role": "const-ptr",
+      "type": "__m256"
+     }
+    ]
+   },
+   {
+    "function": "xnn_reduce_max_f32",
+    "vector_result": null,
+    "params": [
+     {
+      "name": "a",
+      "role": "const-ptr",
+      "type": "__m256"
+     }
+    ]
+   },
+   {
+    "function": "xnn_set1_f32",
+    "vector_result": "__m256",
+    "params": [
+     {
+      "name": "v",
+      "role": "unchanged",
+      "type": "float"
+     }
+    ]
+   }
+  ],
+  "copies": [
+   "__m128",
+   "__m256"
+  ],
+  "r33_dropped": [
+   "_mm256_castps256_ps128",
+   "_mm256_extractf128_ps",
+   "_mm256_loadu_ps",
+   "_mm256_max_ps",
+   "_mm256_set1_ps",
+   "_mm_cvtss_f32",
+   "_mm_max_ps",
+   "_mm_max_ss",
+   "_mm_movehdup_ps",
+   "_mm_movehl_ps"
+  ]
+ }
+}

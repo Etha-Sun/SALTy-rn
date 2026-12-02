@@ -1,0 +1,30 @@
+From CvtNeon Require Import cvt_neon_strategy_goal cvt_neon_strategy_proof.
+
+Module Checked : cvt_neon_Strategy_Correct.
+  Include cvt_neon_strategy_proof.
+End Checked.
+
+Print Assumptions Checked.cvt_neon_strategy1_correctness.
+Print Assumptions Checked.cvt_neon_strategy3_correctness.
+Print Assumptions Checked.cvt_neon_strategy4_correctness.
+Print Assumptions Checked.cvt_neon_strategy6_correctness.
+Print Assumptions Checked.cvt_neon_strategy10_correctness.
+Print Assumptions Checked.cvt_neon_strategy21_correctness.
+Print Assumptions Checked.cvt_neon_strategy23_correctness.
+Print Assumptions Checked.cvt_neon_strategy24_correctness.
+Print Assumptions Checked.cvt_neon_strategy26_correctness.
+Print Assumptions Checked.cvt_neon_strategy30_correctness.
+Print Assumptions Checked.cvt_neon_strategy11_correctness.
+Print Assumptions Checked.cvt_neon_strategy13_correctness.
+Print Assumptions Checked.cvt_neon_strategy14_correctness.
+Print Assumptions Checked.cvt_neon_strategy31_correctness.
+Print Assumptions Checked.cvt_neon_strategy2_correctness.
+Print Assumptions Checked.cvt_neon_strategy5_correctness.
+Print Assumptions Checked.cvt_neon_strategy9_correctness.
+Print Assumptions Checked.cvt_neon_strategy22_correctness.
+Print Assumptions Checked.cvt_neon_strategy25_correctness.
+Print Assumptions Checked.cvt_neon_strategy29_correctness.
+Print Assumptions Checked.cvt_neon_strategy7_correctness.
+Print Assumptions Checked.cvt_neon_strategy8_correctness.
+Print Assumptions Checked.cvt_neon_strategy27_correctness.
+Print Assumptions Checked.cvt_neon_strategy28_correctness.

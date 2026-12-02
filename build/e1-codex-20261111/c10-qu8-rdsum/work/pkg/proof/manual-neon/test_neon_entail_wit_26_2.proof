@@ -1,0 +1,20 @@
+Proof.
+ unfold test_neon_entail_wit_26_2;left;intros;pre_process;subst.
+ all:try n_init_range.
+ all:try(unfold UndefStructPredfloat32x4_t, UndefStructPredfloat32x2_t, UndefStructPredint32x4_t, UndefStructPreduint32x4_t, UndefStructPredint32x2_t, UndefStructPreduint16x8_t, UndefStructPreduint32x2x2_t, UndefStructPreduint32x2_t, UndefStructPredint16x8_t, UndefStructPredint16x4_t, UndefStructPreduint16x4_t, UndefStructPredint8x16_t, UndefStructPreduint8x16_t, UndefStructPredint8x8_t, UndefStructPreduint8x8_t, UndefStructPreduint8x16x4_t).
+ all:csimpl.
+ all:try c10_read_window.
+ all:repeat c10_full_to_undef.
+ all:rewrite ?Z.sub_diag,?Z.sub_0_r,?n_u64_repr,?n_partial_zero in *.
+ all:try rewrite n_partial_finished by lia.
+ all:entailer_with ltac:(assumption || lia).
+ all:try(c10_restore_any_window;try c10_read_window;entailer_with ltac:(assumption || lia)).
+ all:try ring.
+all: try solve [unfold Qu8Rdsum.ControlModel.rd_min252 in *; rewrite ?Z.min_glb_iff in *; lia].
+all: try solve [match goal with |- context [rd_ceil252 ?r] => pose proof (NeonReuse.ControlFacts.rd_ceil252_bounds r ltac:(lia)) end; lia].
+all: repeat first [rewrite NeonReuse.SelectFacts.rd_select_zero by lia | rewrite NeonReuse.SelectFacts.rd_select_live by lia].
+all: try reflexivity.
+all: rewrite ?sizeof_uchar, ?sizeof_uint in *.
+all: try solve [unfold rd_inner_gate, rd_ptr_gate in *; intuition lia].
+
+Qed.

@@ -1,0 +1,339 @@
+{
+ "tool": "rvv_ptr_lower 1.22.0",
+ "input": "f32-vmulcaddc-c4-minmax-rvv-2x.c",
+ "input_sha256": "363bdd7122168b61e9ba11d4d6703373cafb8c4a2cca0341392ed7d5b4ddb16b",
+ "parse_profile": "xnn",
+ "functions": [
+  "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x"
+ ],
+ "rejections": [],
+ "rewrites": [
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R58",
+   "line": 42,
+   "original": "do ",
+   "rewritten": "while (1) "
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R58",
+   "line": 115,
+   "original": "",
+   "rewritten": "    if (!(rows != 0)) break;  /* R58: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R58",
+   "line": 115,
+   "original": " while (rows != 0);",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R1",
+   "line": 53,
+   "original": "const vfloat32m1_t vscale0123 = __riscv_vle32_v_f32m1(w, vl);",
+   "rewritten": "vfloat32m1_t vscale0123;\n      qcp_p_vle32_v_f32m1(&vscale0123, w, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R1",
+   "line": 55,
+   "original": "vfloat32m1_t vacc0x0123 = __riscv_vle32_v_f32m1(i0, vl);",
+   "rewritten": "vfloat32m1_t vacc0x0123;\n      qcp_p_vle32_v_f32m1(&vacc0x0123, i0, vl);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R1",
+   "line": 57,
+   "original": "vfloat32m1_t vacc1x0123 = __riscv_vle32_v_f32m1(i1, vl);",
+   "rewritten": "vfloat32m1_t vacc1x0123;\n      qcp_p_vle32_v_f32m1(&vacc1x0123, i1, vl);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 60,
+   "original": "vacc0x0123 = __riscv_vfmul_vv_f32m1(vacc0x0123, vscale0123, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t1;\n      qcp_p_vfmul_vv_f32m1(&qcpv_t1, &vacc0x0123, &vscale0123, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc0x0123, &qcpv_t1);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 61,
+   "original": "vacc1x0123 = __riscv_vfmul_vv_f32m1(vacc1x0123, vscale0123, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t2;\n      qcp_p_vfmul_vv_f32m1(&qcpv_t2, &vacc1x0123, &vscale0123, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc1x0123, &qcpv_t2);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R1",
+   "line": 63,
+   "original": "const vfloat32m1_t vbias0123 = __riscv_vle32_v_f32m1(w + 4, vl);",
+   "rewritten": "vfloat32m1_t vbias0123;\n      qcp_p_vle32_v_f32m1(&vbias0123, w + 4, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 65,
+   "original": "vacc0x0123 = __riscv_vfadd_vv_f32m1(vacc0x0123, vbias0123, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t3;\n      qcp_p_vfadd_vv_f32m1(&qcpv_t3, &vacc0x0123, &vbias0123, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc0x0123, &qcpv_t3);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 66,
+   "original": "vacc1x0123 = __riscv_vfadd_vv_f32m1(vacc1x0123, vbias0123, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t4;\n      qcp_p_vfadd_vv_f32m1(&qcpv_t4, &vacc1x0123, &vbias0123, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc1x0123, &qcpv_t4);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 68,
+   "original": "vacc0x0123 = __riscv_vfmax_vf_f32m1(vacc0x0123, vmin, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t5;\n      qcp_p_vfmax_vf_f32m1(&qcpv_t5, &vacc0x0123, vmin, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc0x0123, &qcpv_t5);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 69,
+   "original": "vacc1x0123 = __riscv_vfmax_vf_f32m1(vacc1x0123, vmin, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t6;\n      qcp_p_vfmax_vf_f32m1(&qcpv_t6, &vacc1x0123, vmin, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc1x0123, &qcpv_t6);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 71,
+   "original": "vacc0x0123 = __riscv_vfmin_vf_f32m1(vacc0x0123, vmax, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t7;\n      qcp_p_vfmin_vf_f32m1(&qcpv_t7, &vacc0x0123, vmax, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc0x0123, &qcpv_t7);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 72,
+   "original": "vacc1x0123 = __riscv_vfmin_vf_f32m1(vacc1x0123, vmax, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t8;\n      qcp_p_vfmin_vf_f32m1(&qcpv_t8, &vacc1x0123, vmax, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc1x0123, &qcpv_t8);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R6/R8",
+   "line": 74,
+   "original": "__riscv_vse32_v_f32m1(o0, vacc0x0123, vl);",
+   "rewritten": "qcp_p_vse32_v_f32m1(o0, &vacc0x0123, vl);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R6/R8",
+   "line": 76,
+   "original": "__riscv_vse32_v_f32m1(o1, vacc1x0123, vl);",
+   "rewritten": "qcp_p_vse32_v_f32m1(o1, &vacc1x0123, vl);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R1",
+   "line": 84,
+   "original": "const vfloat32m1_t vscale0123 = __riscv_vle32_v_f32m1(w, vl);",
+   "rewritten": "vfloat32m1_t vscale0123;\n      qcp_p_vle32_v_f32m1(&vscale0123, w, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R1",
+   "line": 86,
+   "original": "vfloat32m1_t vacc0x0123 = __riscv_vle32_v_f32m1(i0, vl);",
+   "rewritten": "vfloat32m1_t vacc0x0123;\n      qcp_p_vle32_v_f32m1(&vacc0x0123, i0, vl);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R1",
+   "line": 88,
+   "original": "vfloat32m1_t vacc1x0123 = __riscv_vle32_v_f32m1(i1, vl);",
+   "rewritten": "vfloat32m1_t vacc1x0123;\n      qcp_p_vle32_v_f32m1(&vacc1x0123, i1, vl);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 91,
+   "original": "vacc0x0123 = __riscv_vfmul_vv_f32m1(vacc0x0123, vscale0123, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t9;\n      qcp_p_vfmul_vv_f32m1(&qcpv_t9, &vacc0x0123, &vscale0123, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc0x0123, &qcpv_t9);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 92,
+   "original": "vacc1x0123 = __riscv_vfmul_vv_f32m1(vacc1x0123, vscale0123, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t10;\n      qcp_p_vfmul_vv_f32m1(&qcpv_t10, &vacc1x0123, &vscale0123, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc1x0123, &qcpv_t10);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R1",
+   "line": 94,
+   "original": "const vfloat32m1_t vbias0123 = __riscv_vle32_v_f32m1(w + 4, vl);",
+   "rewritten": "vfloat32m1_t vbias0123;\n      qcp_p_vle32_v_f32m1(&vbias0123, w + 4, vl);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 96,
+   "original": "vacc0x0123 = __riscv_vfadd_vv_f32m1(vacc0x0123, vbias0123, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t11;\n      qcp_p_vfadd_vv_f32m1(&qcpv_t11, &vacc0x0123, &vbias0123, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc0x0123, &qcpv_t11);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 97,
+   "original": "vacc1x0123 = __riscv_vfadd_vv_f32m1(vacc1x0123, vbias0123, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t12;\n      qcp_p_vfadd_vv_f32m1(&qcpv_t12, &vacc1x0123, &vbias0123, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc1x0123, &qcpv_t12);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 99,
+   "original": "vacc0x0123 = __riscv_vfmax_vf_f32m1(vacc0x0123, vmin, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t13;\n      qcp_p_vfmax_vf_f32m1(&qcpv_t13, &vacc0x0123, vmin, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc0x0123, &qcpv_t13);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 100,
+   "original": "vacc1x0123 = __riscv_vfmax_vf_f32m1(vacc1x0123, vmin, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t14;\n      qcp_p_vfmax_vf_f32m1(&qcpv_t14, &vacc1x0123, vmin, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc1x0123, &qcpv_t14);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 102,
+   "original": "vacc0x0123 = __riscv_vfmin_vf_f32m1(vacc0x0123, vmax, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t15;\n      qcp_p_vfmin_vf_f32m1(&qcpv_t15, &vacc0x0123, vmax, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc0x0123, &qcpv_t15);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R4",
+   "line": 103,
+   "original": "vacc1x0123 = __riscv_vfmin_vf_f32m1(vacc1x0123, vmax, vl);",
+   "rewritten": "vfloat32m1_t qcpv_t16;\n      qcp_p_vfmin_vf_f32m1(&qcpv_t16, &vacc1x0123, vmax, vl);\n      qcp_p_copy_vfloat32m1_t(&vacc1x0123, &qcpv_t16);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R6/R8",
+   "line": 105,
+   "original": "__riscv_vse32_v_f32m1(o0, vacc0x0123, vl);",
+   "rewritten": "qcp_p_vse32_v_f32m1(o0, &vacc0x0123, vl);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__rvv_2x",
+   "rule": "R6/R8",
+   "line": 107,
+   "original": "__riscv_vse32_v_f32m1(o1, vacc1x0123, vl);",
+   "rewritten": "qcp_p_vse32_v_f32m1(o1, &vacc1x0123, vl);"
+  }
+ ],
+ "rule_counts": {
+  "R58": 3,
+  "R1": 8,
+  "R4": 16,
+  "R6/R8": 4
+ },
+ "ptr_ops": [
+  {
+   "intrinsic": "__riscv_vfadd_vv_f32m1",
+   "ptr_op": "qcp_p_vfadd_vv_f32m1",
+   "return_type": "vfloat32m1_t",
+   "params": [
+    "vfloat32m1_t",
+    "vfloat32m1_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    true,
+    true,
+    false
+   ],
+   "out_param": "vfloat32m1_t"
+  },
+  {
+   "intrinsic": "__riscv_vfmax_vf_f32m1",
+   "ptr_op": "qcp_p_vfmax_vf_f32m1",
+   "return_type": "vfloat32m1_t",
+   "params": [
+    "vfloat32m1_t",
+    "float",
+    "unsigned long"
+   ],
+   "vector_params": [
+    true,
+    false,
+    false
+   ],
+   "out_param": "vfloat32m1_t"
+  },
+  {
+   "intrinsic": "__riscv_vfmin_vf_f32m1",
+   "ptr_op": "qcp_p_vfmin_vf_f32m1",
+   "return_type": "vfloat32m1_t",
+   "params": [
+    "vfloat32m1_t",
+    "float",
+    "unsigned long"
+   ],
+   "vector_params": [
+    true,
+    false,
+    false
+   ],
+   "out_param": "vfloat32m1_t"
+  },
+  {
+   "intrinsic": "__riscv_vfmul_vv_f32m1",
+   "ptr_op": "qcp_p_vfmul_vv_f32m1",
+   "return_type": "vfloat32m1_t",
+   "params": [
+    "vfloat32m1_t",
+    "vfloat32m1_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    true,
+    true,
+    false
+   ],
+   "out_param": "vfloat32m1_t"
+  },
+  {
+   "intrinsic": "__riscv_vle32_v_f32m1",
+   "ptr_op": "qcp_p_vle32_v_f32m1",
+   "return_type": "vfloat32m1_t",
+   "params": [
+    "const float *",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    false
+   ],
+   "out_param": "vfloat32m1_t"
+  },
+  {
+   "intrinsic": "__riscv_vse32_v_f32m1",
+   "ptr_op": "qcp_p_vse32_v_f32m1",
+   "return_type": "void",
+   "params": [
+    "float *",
+    "vfloat32m1_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    true,
+    false
+   ],
+   "out_param": null
+  }
+ ],
+ "copy_types": [
+  "vfloat32m1_t"
+ ],
+ "output_sha256": "c241a46d01dbef5bc5e9bec71c61bb14214d23ed1f5932da6dc5378c23879d69"
+}

@@ -1,0 +1,22 @@
+{
+ "status": "approved (E2): xx-pad x86 SSE2 source == new HVX target (128-byte vectors, vstu_variable tail; one migration: xx-pad -> HVX)",
+ "time": "2026-11-16",
+ "worker": "Claude Sonnet 5.5 (w34)",
+ "package": "build/e2e3-workers-20261106/w34-e2-xxpad/work/xx-pad-hvx",
+ "recheck": "build/e2e3-workers-20261106/rechecks/e2-w34h-v170/run",
+ "result": "supervisor relocated clean-dir check.py --jobs 32 rc=0 (10 gates)",
+ "library": "intrinsics v1.7.0",
+ "tool": "rvv_ptr_lower v1.22.0",
+ "conditions": [
+  "C-xp-1",
+  "C-xp-2",
+  "C-xp-3 (Hexagon XNN_EXTRA_BYTES=128 over-read)",
+  "C-xp-4 (user signature pending)",
+  "M-xp-1"
+ ],
+ "observation": "whole output buffer byte-equal including row gaps",
+ "notes": "HVX differential tests on QEMU v67/v73; partial correctness",
+ "premises_added_2026-11-22": [
+  "[VEKTO-M-ilp32] (user-signed 11-22): HVX target modelled as LP64 in QCP; Hexagon is ILP32. Not covered by proof: 32-bit wraparound behaviour; pointer-array layout modelled with 8-byte pointers. Previously implicit and unregistered (supervisor omission). See research/project-plan-20261102/CONDITIONS.zh-CN.md."
+ ]
+}

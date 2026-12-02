@@ -1,0 +1,10 @@
+Require PtrProof.read_pointer_goal PtrProof.PtrChecked.
+Module Actual : PtrProof.read_pointer_goal.VC_Correct := PtrProof.PtrChecked.Checked.
+Print Assumptions Actual.proof_of_read_first_return_wit_1.
+Print Assumptions Actual.proof_of_read_first_partial_solve_wit_1.
+Print Assumptions Actual.ptr_array_strategy1_correctness.
+Print Assumptions Actual.ptr_array_strategy2_correctness.
+Print Assumptions Actual.ptr_array_strategy4_correctness.
+Print Assumptions Actual.ptr_array_strategy5_correctness.
+Print Assumptions Actual.ptr_array_strategy6_correctness.
+Print Assumptions Actual.ptr_array_strategy7_correctness.

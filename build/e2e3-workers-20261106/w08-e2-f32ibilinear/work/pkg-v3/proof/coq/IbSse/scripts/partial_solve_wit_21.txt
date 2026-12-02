@@ -1,0 +1,15 @@
+struct_prep.
+rewrite ?sizeof_float in *.
+unfold two62, two64 in *.
+name_hyps Out.
+pose proof (ib_geom_facts _ _ _ _ HGeom) as (Hn & Hinc & HP & Hbound & Hnt & Hmul).
+match goal with H : i0 = ib_addr ?T ?off ?q + (channels_pre - ?c) |- _ =>
+  pose proof (HRows q ltac:(lia)) as (Ra & Rb & Rc);
+  set (A := ib_addr T off q) in *;
+  assert (Hnc : channels_pre = 4 * (channels_pre ÷ 4)) by (qr_facts; lia);
+  assert (Hc4 : c = 4 * (c ÷ 4)) by (qr_facts; lia);
+  assert (Hd : A - fb = 4 * ((A - fb) / 4)) by (pose proof (Z.div_mod (A - fb) 4 ltac:(lia)); lia);
+  assert (Hi : i0 + 4 * 4 - fb = 4 * ((A - fb) / 4 + channels_pre ÷ 4 - c ÷ 4 + 4)) by lia;
+  entailer_with ltac:(lia)
+end.
+all: first [ (rewrite Hi, Z.mul_comm; apply Z.rem_mul; lia) | (rewrite Hi, Z.mul_comm, Z.quot_mul by lia; lia) ].

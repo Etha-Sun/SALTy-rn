@@ -1,0 +1,13 @@
+From Coq Require Import ZArith List Lia String.
+From SimpleC.SL Require Import Mem SeparationLogic.
+From Qs8Rdsum Require Import RvvState.
+Require Import KernelFacts KernelMemoryFacts.
+From RdsumRvv128 Require Import flat_goal.
+Import Snaive_C_Rules64.
+Local Open Scope string_scope. Local Open Scope Z_scope. Local Open Scope sac.
+Local Opaque rd_mem e1_v16 e1_v32 e1_prefix.
+Lemma proof_of_test_rvv_entail_wit_22_1 : test_rvv_entail_wit_22_1.
+Proof. unfold test_rvv_entail_wit_22_1;left;intros. cbn [sizeof_front_end_type sizeof_front_end_type_of_ptr_size] in *. rexists TN. rexists TW_2.
+andp_assoc_change. repeat(eapply coq_prop_andp_right;[|first[assumption|lia]]). sepcon_assoc_change;cancel.
+Qed.
+Print Assumptions proof_of_test_rvv_entail_wit_22_1.

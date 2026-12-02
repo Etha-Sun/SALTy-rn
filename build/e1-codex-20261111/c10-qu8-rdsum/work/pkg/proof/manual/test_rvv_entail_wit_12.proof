@@ -1,0 +1,18 @@
+Proof.
+ unfold test_rvv_entail_wit_12;left;intros;pre_process;subst.
+ rewrite ?Z.sub_diag in *;cbn [Z.quot] in *.
+ rewrite b_output_vector by lia.
+ replace(output_pre+(channels_pre-channels)*sizeof(UINT)+vsl_app vf channels*sizeof(UINT)) with(output_pre+(channels_pre-channels+vsl_app vf channels)*sizeof(UINT)) by ring.
+ replace(channels-vsl_app vf channels) with(channels_pre-(channels_pre-channels)-vsl_app vf channels) by ring.
+ match goal with |- context [UIntArray.full ?p ?n (sublist 0 ?col (b_partial ?m ?base ?rows ?chn ?str ?col ?init))] =>
+ sep_apply (b_uint_join3 p col (vsl_app vf channels) chn
+   (sublist 0 col (b_partial m base rows chn str col init))
+   (sublist col (col+vsl_app vf channels) (rd_results m base rows chn str init))
+   (sublist (col+vsl_app vf channels) chn(b_partial m base rows chn str col init)) ltac:(lia) ltac:(lia) ltac:(lia)) end.
+ rewrite b_partial_splice by lia.
+ replace(channels_pre-(channels-vsl_app vf channels)) with(channels_pre-channels+vsl_app vf channels) by ring.
+ csimpl;entailer_with ltac:(assumption || lia).
+ all:try ring.
+ all:replace (channels_pre-(channels_pre-(channels_pre-channels)-vsl_app vf channels)) with(channels_pre-channels+vsl_app vf channels) by ring.
+ all:apply derivable1_refl.
+Qed.

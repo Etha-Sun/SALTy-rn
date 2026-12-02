@@ -1,0 +1,157 @@
+[
+ {
+  "label": "control: all init conditions hold",
+  "relaxed": "-",
+  "params": {
+   "a_zero_point": 13,
+   "b_zero_point": 26,
+   "bias": 185648835,
+   "a_multiplier": -897453,
+   "b_multiplier": -1529393,
+   "shift": 28,
+   "output_zero_point": 163,
+   "output_min": -128,
+   "output_max": 127
+  },
+  "first_diff": null,
+  "tries": 60
+ },
+ {
+  "label": "shift in 1..11 only relaxed (|mult| <= 2^21)",
+  "relaxed": "shift<12",
+  "params": {
+   "a_zero_point": 94,
+   "b_zero_point": -106,
+   "bias": 264010968,
+   "a_multiplier": -805949,
+   "b_multiplier": 1775960,
+   "shift": 2,
+   "output_zero_point": 276,
+   "output_min": -128,
+   "output_max": 127
+  },
+  "first_diff": null,
+  "tries": 60
+ },
+ {
+  "label": "shift = 31 only relaxed (|mult| <= 2^21)",
+  "relaxed": "shift>30",
+  "params": {
+   "a_zero_point": 93,
+   "b_zero_point": 34,
+   "bias": 1166100857,
+   "a_multiplier": -718563,
+   "b_multiplier": -750961,
+   "shift": 31,
+   "output_zero_point": -72,
+   "output_min": -128,
+   "output_max": 127
+  },
+  "first_diff": null,
+  "tries": 60
+ },
+ {
+  "label": "|multiplier| in (2^21, 2^31) only relaxed",
+  "relaxed": "|mult|>2^21",
+  "params": {
+   "a_zero_point": -9,
+   "b_zero_point": -25,
+   "bias": 1593254592,
+   "a_multiplier": -333134636,
+   "b_multiplier": -504878292,
+   "shift": 26,
+   "output_zero_point": -125,
+   "output_min": -128,
+   "output_max": 127
+  },
+  "first_diff": {
+   "offset_in_dump": 37,
+   "avx2": -128,
+   "neon": -93,
+   "in_group1": true,
+   "pair_a_b": [
+    37,
+    0
+   ]
+  },
+  "tries": 1
+ },
+ {
+  "label": "bias without the rounding term 2^(shift-1) only relaxed",
+  "relaxed": "bias",
+  "params": {
+   "a_zero_point": 94,
+   "b_zero_point": -69,
+   "bias": 72041001,
+   "a_multiplier": -716823,
+   "b_multiplier": 67531,
+   "shift": 24,
+   "output_zero_point": -24,
+   "output_min": -128,
+   "output_max": 127
+  },
+  "first_diff": {
+   "offset_in_dump": 7,
+   "avx2": -21,
+   "neon": -20,
+   "in_group1": true,
+   "pair_a_b": [
+    7,
+    0
+   ]
+  },
+  "tries": 1
+ },
+ {
+  "label": "bias = 0 only relaxed",
+  "relaxed": "bias",
+  "params": {
+   "a_zero_point": -100,
+   "b_zero_point": -52,
+   "bias": 0,
+   "a_multiplier": 170106,
+   "b_multiplier": -885617,
+   "shift": 17,
+   "output_zero_point": -73,
+   "output_min": -128,
+   "output_max": 127
+  },
+  "first_diff": {
+   "offset_in_dump": 0,
+   "avx2": -73,
+   "neon": -128,
+   "in_group1": true,
+   "pair_a_b": [
+    0,
+    0
+   ]
+  },
+  "tries": 1
+ },
+ {
+  "label": "shift = 0 (bias formula undefined, bias=0)",
+  "relaxed": "shift=0",
+  "params": {
+   "a_zero_point": 22,
+   "b_zero_point": 105,
+   "bias": 0,
+   "a_multiplier": -3163,
+   "b_multiplier": -487551,
+   "shift": 0,
+   "output_zero_point": -143,
+   "output_min": -128,
+   "output_max": 127
+  },
+  "first_diff": {
+   "offset_in_dump": 0,
+   "avx2": -128,
+   "neon": 127,
+   "in_group1": true,
+   "pair_a_b": [
+    0,
+    0
+   ]
+  },
+  "tries": 1
+ }
+]

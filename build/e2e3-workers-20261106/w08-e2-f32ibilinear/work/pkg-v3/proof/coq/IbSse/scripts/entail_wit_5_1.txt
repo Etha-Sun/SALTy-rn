@@ -1,0 +1,33 @@
+right. intros.
+name_hyps Out.
+rewrite ?sizeof_float in *.
+unfold two62, two64 in *.
+pose proof (ib_geom_facts _ _ _ _ HGeom) as (Hn & Hinc & HP & Hbound & Hnt & Hmul).
+assert (Hk0 : 0 <= output_pixels_pre - output_pixels) by lia.
+assert (Hk1 : output_pixels_pre - output_pixels < output_pixels_pre) by lia.
+assert (S0 : Znth 0 (sublist (4 * (output_pixels_pre - output_pixels)) (4 * output_pixels_pre) T) 0 = Znth (4 * (output_pixels_pre - output_pixels) + 0) T 0) by (rewrite Znth_sublist by lia; f_equal; lia).
+assert (S1 : Znth 1 (sublist (4 * (output_pixels_pre - output_pixels)) (4 * output_pixels_pre) T) 0 = Znth (4 * (output_pixels_pre - output_pixels) + 1) T 0) by (rewrite Znth_sublist by lia; f_equal; lia).
+assert (S2 : Znth 2 (sublist (4 * (output_pixels_pre - output_pixels)) (4 * output_pixels_pre) T) 0 = Znth (4 * (output_pixels_pre - output_pixels) + 2) T 0) by (rewrite Znth_sublist by lia; f_equal; lia).
+assert (S3 : Znth 3 (sublist (4 * (output_pixels_pre - output_pixels)) (4 * output_pixels_pre) T) 0 = Znth (4 * (output_pixels_pre - output_pixels) + 3) T 0) by (rewrite Znth_sublist by lia; f_equal; lia).
+assert (SW0 : Znth 0 (sublist (2 * (output_pixels_pre - output_pixels)) (2 * output_pixels_pre) W) fz = Znth (2 * (output_pixels_pre - output_pixels)) W fz) by (rewrite Znth_sublist by lia; f_equal; lia).
+assert (SW1 : Znth 1 (sublist (2 * (output_pixels_pre - output_pixels)) (2 * output_pixels_pre) W) fz = Znth (2 * (output_pixels_pre - output_pixels) + 1) W fz) by (rewrite Znth_sublist by lia; f_equal; lia).
+assert (Hah : Znth (2 * (output_pixels_pre - output_pixels)) W __default_fp32 = Znth (2 * (output_pixels_pre - output_pixels)) W fz) by (apply Znth_indep; lia).
+assert (Hav : Znth (2 * (output_pixels_pre - output_pixels) + 1) W __default_fp32 = Znth (2 * (output_pixels_pre - output_pixels) + 1) W fz) by (apply Znth_indep; lia).
+pose proof (ib_run_len T F W Out input_offset_pre fb (channels_pre ÷ 4) (output_increment_pre ÷ 4) output_pixels_pre (output_pixels_pre - output_pixels) HGeom Hk0 Hk1) as Hrl.
+assert (Hknn : 0 <= (output_pixels_pre - output_pixels) * (channels_pre ÷ 4 + output_increment_pre ÷ 4)) by (apply Z.mul_nonneg_nonneg; lia).
+assert (Hmono : (output_pixels_pre - output_pixels) * (channels_pre ÷ 4 + output_increment_pre ÷ 4) <= (output_pixels_pre - 1) * (channels_pre ÷ 4 + output_increment_pre ÷ 4)) by (apply Z.mul_le_mono_nonneg_r; lia).
+assert (Hout : output = output_pre + ((output_pixels_pre - output_pixels) * (channels_pre ÷ 4 + output_increment_pre ÷ 4) + 0) * 4).
+{ unfold wrap64 in PreH7. rewrite PreH7. unfold unsigned_last_nbits. rewrite Z.mod_small by (change (2 ^ 64) with 18446744073709551616; lia). lia. }
+entailer_with ltac:(lia).
+1: (apply sub_step1; lia).
+1: (apply sub_step2; lia).
+1: (apply sub_step1; lia).
+1: (apply sub_step2; lia).
+1: (rewrite sse_alpha_h, SW0, Hah; reflexivity).
+1: (rewrite sse_alpha_v, SW1, Hav; reflexivity).
+1: (replace ((channels_pre - channels_pre) ÷ 4) with 0 by (rewrite Z.sub_diag; reflexivity); rewrite ib_state_0 by (split; lia); reflexivity).
+1: (rewrite S0; unfold ib_addr; rewrite Z.sub_diag, ?Z.add_0_r; reflexivity).
+1: (rewrite S1; unfold ib_addr; rewrite Z.sub_diag, ?Z.add_0_r; reflexivity).
+1: (rewrite S2; unfold ib_addr; rewrite Z.sub_diag, ?Z.add_0_r; reflexivity).
+1: (rewrite S3; unfold ib_addr; rewrite Z.sub_diag, ?Z.add_0_r; reflexivity).
+1: (replace ((channels_pre - channels_pre) ÷ 4) with 0 by (rewrite Z.sub_diag; reflexivity); lia).

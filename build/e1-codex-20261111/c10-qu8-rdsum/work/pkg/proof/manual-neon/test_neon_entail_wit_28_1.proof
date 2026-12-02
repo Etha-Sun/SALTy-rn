@@ -1,0 +1,58 @@
+Proof.
+ unfold test_neon_entail_wit_28_1;left;intros;pre_process;subst.
+ all:try n_init_range.
+ all:try(unfold UndefStructPredfloat32x4_t, UndefStructPredfloat32x2_t, UndefStructPredint32x4_t, UndefStructPreduint32x4_t, UndefStructPredint32x2_t, UndefStructPreduint16x8_t, UndefStructPreduint32x2x2_t, UndefStructPreduint32x2_t, UndefStructPredint16x8_t, UndefStructPredint16x4_t, UndefStructPreduint16x4_t, UndefStructPredint8x16_t, UndefStructPreduint8x16_t, UndefStructPredint8x8_t, UndefStructPreduint8x8_t, UndefStructPreduint8x16x4_t).
+ all:csimpl.
+all: try match goal with |- ?P |-- ?Q =>
+ match P with context [rd_mem ?M] =>
+  prop_apply (NeonReuse.RvvFacts.rd_mem_addresses M);
+  let HA := fresh "Haddresses" in Intros_p HA
+ end end.
+
+ all:try c10_read_window.
+ all:repeat c10_full_to_undef.
+ all:rewrite ?Z.sub_diag,?Z.sub_0_r,?n_u64_repr,?n_partial_zero in *.
+ all:try rewrite n_partial_finished by lia.
+ all:entailer_with ltac:(assumption || lia).
+ all:try(c10_restore_any_window;try c10_read_window;entailer_with ltac:(assumption || lia)).
+ all:try ring.
+all: rewrite ?sizeof_uchar, ?Z.mul_1_r in *.
+all: try solve [repeat first [rewrite NeonReuse.SelectFacts.rd_select_zero by lia | rewrite NeonReuse.SelectFacts.rd_select_live by lia]; reflexivity].
+all: try solve [unfold rd_inner_gate, rd_ptr_gate in *; intuition lia].
+Ltac c10_zero_size :=
+ match goal with |- context [rd_zero_size ?c] =>
+ unfold rd_zero_size;destruct (Z.leb_spec 32 c);
+ pose proof (Z.le_max_l 8 c);lia
+ end.
+Ltac c10_window_finish := try eassumption;try lia;try c10_zero_size.
+Ltac c10_selected_window :=
+ match goal with
+ | HA : forall p:Z, rd_present ?M p -> 0<=p<=18446744073709551615,
+   HI : rd_inputs ?M ?base ?rows ?chs ?stride,
+   HZ : rd_zero_condition ?M ?zero ?rows ?chs,
+   HC : ?c <= ?chs,
+   HCB : ?cb <= rd_min252 ?r
+   |- rd_window ?M ?ptr ?width =>
+ let col := constr:(chs-c) in
+ first [
+  solve [lazymatch ptr with
+   | zero + ?off =>
+    eapply (NeonReuse.NeonWindowFacts.rd_zero_window_needed M zero rows chs r cb off width);
+    c10_window_finish
+   end]
+ |solve [lazymatch ptr with
+   | rd_select_ptr cb ?j ?normal zero + ?off =>
+    eapply (NeonReuse.NeonWindowFacts.rd_selected_window M base rows chs stride col r cb j zero off width);
+    c10_window_finish
+   end]
+ |solve [lazymatch ptr with
+   | rd_u64 ?normal + ?off =>
+    replace (rows-r+(rd_min252 r-cb)+0) with (rows-r+(rd_min252 r-cb)) by lia;
+    eapply (NeonReuse.NeonWindowFacts.rd_first_window M base rows chs stride col r cb zero off width);
+    c10_window_finish
+   end]
+ ]
+ end.
+all: try c10_selected_window.
+
+Qed.

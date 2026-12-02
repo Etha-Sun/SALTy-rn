@@ -1,0 +1,6 @@
+Proof.
+ unfold test_rvv_entail_wit_8;left;intros;pre_process;subst.
+ match goal with |- context [UIntArray.full _ _ (app (b_reg32 _ _ _ _ _ _) ?tail)] => Exists tail end.
+ rewrite ?sizeof_uchar,?Z.mul_1_r,?Z.add_0_r in *.
+ csimpl;entailer_with ltac:(assumption || lia).
+Qed.

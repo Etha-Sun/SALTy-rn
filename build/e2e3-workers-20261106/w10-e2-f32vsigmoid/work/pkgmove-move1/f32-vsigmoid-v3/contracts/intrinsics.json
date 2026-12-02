@@ -1,0 +1,265 @@
+{
+ "schema": "vekto-intrinsic-contracts-v1",
+ "note": "Each intrinsic maps to a named Coq function (per-lane in AvxLanes/RvvLanes.v, list-level in AvxLists.v) differential-tested against the real instruction (difftest/). The list-level functions are what the QCP contracts in contracts/*/decls.h.in mention.",
+ "avx": {
+  "_mm256_add_ps": {
+   "coq": "avx_add_ps",
+   "difftest": "add_ps"
+  },
+  "_mm256_sub_ps": {
+   "coq": "avx_sub_ps",
+   "difftest": "sub_ps"
+  },
+  "_mm256_mul_ps": {
+   "coq": "avx_mul_ps",
+   "difftest": "mul_ps"
+  },
+  "_mm256_div_ps": {
+   "coq": "avx_div_ps",
+   "difftest": "div_ps"
+  },
+  "_mm256_or_ps": {
+   "coq": "avx_or_ps",
+   "difftest": "or_ps"
+  },
+  "_mm256_andnot_ps": {
+   "coq": "avx_andnot_ps",
+   "difftest": "andnot_ps"
+  },
+  "_mm256_cmp_ps": {
+   "coq": "avx_cmp_lt_os",
+   "difftest": "cmp_lt_os",
+   "note": "only imm _CMP_LT_OS is used and modelled"
+  },
+  "_mm256_blendv_ps": {
+   "coq": "avx_blendv_ps",
+   "difftest": "blendv_ps"
+  },
+  "_mm_slli_epi32": {
+   "coq": "avx_slli_epi32",
+   "difftest": "slli_epi32",
+   "note": "tested for immediates 0,1,23,31,32,255; kernels use 23"
+  },
+  "_mm_castps_si128": {
+   "coq": "avx_castps_si",
+   "difftest": "castps_si"
+  },
+  "_mm_castsi128_ps": {
+   "coq": "avx_castsi_ps",
+   "difftest": "castsi_ps"
+  },
+  "_mm256_castps256_ps128": {
+   "coq_list": "avx_cast256_128_list",
+   "difftest_list": [
+    "cast256_128",
+    "cast_roundtrip"
+   ],
+   "file": "proof/bridge/Lanes/AvxLists.v",
+   "evidence": "proof/bridge/Lanes/DiffListCheck.v"
+  },
+  "_mm256_extractf128_ps": {
+   "coq_list": "avx_extractf128_hi_list",
+   "difftest_list": [
+    "extractf128_hi"
+   ],
+   "file": "proof/bridge/Lanes/AvxLists.v",
+   "evidence": "proof/bridge/Lanes/DiffListCheck.v"
+  },
+  "_mm256_castps128_ps256": {
+   "coq_list": "avx_cast128_256_lo_list",
+   "difftest_list": [
+    "cast128_256_lo",
+    "cast_roundtrip"
+   ],
+   "file": "proof/bridge/Lanes/AvxLists.v",
+   "evidence": "proof/bridge/Lanes/DiffListCheck.v"
+  },
+  "_mm256_insertf128_ps": {
+   "coq_list": "avx_insertf128_hi_list",
+   "difftest_list": [
+    "insertf128_hi_list"
+   ],
+   "file": "proof/bridge/Lanes/AvxLists.v",
+   "evidence": "proof/bridge/Lanes/DiffListCheck.v"
+  },
+  "_mm256_set1_ps": {
+   "coq_list": "avx_set1_list",
+   "difftest_list": [
+    "set1"
+   ],
+   "file": "proof/bridge/Lanes/AvxLists.v",
+   "evidence": "proof/bridge/Lanes/DiffListCheck.v"
+  },
+  "_mm256_loadu_ps": {
+   "coq_list": "avx_loadu256_list",
+   "difftest_list": [
+    "loadu256"
+   ],
+   "file": "proof/bridge/Lanes/AvxLists.v",
+   "evidence": "proof/bridge/Lanes/DiffListCheck.v"
+  },
+  "_mm256_storeu_ps": {
+   "coq_list": "avx_storeu256_list",
+   "difftest_list": [
+    "storeu256"
+   ],
+   "file": "proof/bridge/Lanes/AvxLists.v",
+   "evidence": "proof/bridge/Lanes/DiffListCheck.v"
+  },
+  "_mm256_loadu_si256": {
+   "coq_list": "avx_loadu_i256_list",
+   "difftest_list": [
+    "loadu_si256_table",
+    "loadu_si256_rand"
+   ],
+   "file": "proof/bridge/Lanes/AvxLists.v",
+   "evidence": "proof/bridge/Lanes/DiffListCheck.v"
+  },
+  "_mm256_maskload_ps": {
+   "coq_list": "avx_maskload_list",
+   "difftest_list": [
+    "maskload_rand",
+    "maskload_prefix"
+   ],
+   "file": "proof/bridge/Lanes/AvxLists.v",
+   "evidence": "proof/bridge/Lanes/DiffListCheck.v"
+  },
+  "_mm_storeu_ps": {
+   "coq_list": "avx_storeu128_list",
+   "difftest_list": [
+    "storeu128"
+   ],
+   "file": "proof/bridge/Lanes/AvxLists.v",
+   "evidence": "proof/bridge/Lanes/DiffListCheck.v"
+  },
+  "_mm_storel_pi": {
+   "coq_list": "avx_storel_pi_list",
+   "difftest_list": [
+    "storel_pi"
+   ],
+   "file": "proof/bridge/Lanes/AvxLists.v",
+   "evidence": "proof/bridge/Lanes/DiffListCheck.v"
+  },
+  "_mm_movehl_ps": {
+   "coq_list": "avx_movehl_list",
+   "difftest_list": [
+    "movehl"
+   ],
+   "file": "proof/bridge/Lanes/AvxLists.v",
+   "evidence": "proof/bridge/Lanes/DiffListCheck.v"
+  },
+  "_mm_store_ss": {
+   "coq_list": "avx_store_ss_list",
+   "difftest_list": [
+    "store_ss"
+   ],
+   "file": "proof/bridge/Lanes/AvxLists.v",
+   "evidence": "proof/bridge/Lanes/DiffListCheck.v"
+  }
+ },
+ "rvv": {
+  "__riscv_vfadd_vv_f32m2": {
+   "coq": "rvv_vfadd_vv",
+   "difftest": "vfadd_vv"
+  },
+  "__riscv_vfadd_vf_f32m2": {
+   "coq": "rvv_vfadd_vf",
+   "difftest": "vfadd_vf"
+  },
+  "__riscv_vfsub_vf_f32m2": {
+   "coq": "rvv_vfsub_vf",
+   "difftest": "vfsub_vf"
+  },
+  "__riscv_vfrsub_vf_f32m2": {
+   "coq": "rvv_vfrsub_vf",
+   "difftest": "vfrsub_vf"
+  },
+  "__riscv_vfmul_vv_f32m2": {
+   "coq": "rvv_vfmul_vv",
+   "difftest": "vfmul_vv"
+  },
+  "__riscv_vfmul_vf_f32m2": {
+   "coq": "rvv_vfmul_vf",
+   "difftest": "vfmul_vf"
+  },
+  "__riscv_vfdiv_vv_f32m2": {
+   "coq": "rvv_vfdiv_vv",
+   "difftest": "vfdiv_vv"
+  },
+  "__riscv_vor_vx_u32m2": {
+   "coq": "rvv_vor_vx",
+   "difftest": "vor_vx"
+  },
+  "__riscv_vsll_vx_u32m2": {
+   "coq": "rvv_vsll_vx",
+   "difftest": "vsll_vx"
+  },
+  "__riscv_vmflt_vf_f32m2_b16": {
+   "coq": "rvv_vmflt_vf",
+   "difftest": "vmflt_vf"
+  },
+  "__riscv_vmslt_vx_i32m2_b16": {
+   "coq": "rvv_vmslt_vx",
+   "difftest": "vmslt_vx"
+  },
+  "__riscv_vfmerge_vfm_f32m2": {
+   "coq": "rvv_vfmerge_vfm",
+   "difftest": "vfmerge_vfm"
+  },
+  "__riscv_vmerge_vvm_f32m2": {
+   "coq": "rvv_vmerge_vvm",
+   "difftest": "vmerge_vvm"
+  },
+  "__riscv_vreinterpret_v_f32m2_u32m2": {
+   "coq": "rvv_reinterpret_f32_u32",
+   "difftest": "reinterpret_f32_u32"
+  },
+  "__riscv_vreinterpret_v_u32m2_f32m2": {
+   "coq": "rvv_reinterpret_u32_f32",
+   "difftest": "reinterpret_u32_f32"
+  },
+  "__riscv_vreinterpret_v_f32m2_i32m2": {
+   "coq": "rvv_reinterpret_f32_i32",
+   "difftest": "reinterpret_f32_i32"
+  },
+  "__riscv_vsetvl_e32m2": {
+   "coq_list": "vsetvl_rel",
+   "difftest_list": [
+    "vsetvl"
+   ],
+   "file": "proof/bridge/Lanes/Vsetvl.v",
+   "evidence": "proof/bridge/Lanes/DiffRvvMemCheck.v",
+   "summary": "proof/bridge/Lanes/difftest-rvv-mem-summary.json",
+   "note": "relation (RVV 1.0 non-deterministic three-section model), not a function; the test shows observed vl satisfy it"
+  },
+  "__riscv_vle32_v_f32m2": {
+   "coq_list": "vle32_list",
+   "difftest_list": [
+    "vle32"
+   ],
+   "file": "proof/bridge/Lanes/RvvLists.v",
+   "evidence": "proof/bridge/Lanes/DiffRvvMemCheck.v",
+   "summary": "proof/bridge/Lanes/difftest-rvv-mem-summary.json"
+  },
+  "__riscv_vse32_v_f32m2": {
+   "coq_list": "vse32_list",
+   "difftest_list": [
+    "vse32",
+    "vse32g"
+   ],
+   "file": "proof/bridge/Lanes/RvvLists.v",
+   "evidence": "proof/bridge/Lanes/DiffRvvMemCheck.v",
+   "summary": "proof/bridge/Lanes/difftest-rvv-mem-summary.json"
+  }
+ },
+ "spec_primitives": {
+  "qcp_bits32": {
+   "c": "unsigned int qcp_bits32(float x)",
+   "contract": "Ensure __return == bits_of_fp32(x) && emp",
+   "coq": "bits_of_fp32 (SimpleC.SL.FloatLib; the binary32 reinterpretation of the QCP float model; lane library name bits32)",
+   "meaning": "type-punning read of the 32 bits of a float (memcpy / union), used only by the comparator of spec.c to decide the observation relation",
+   "evidence_file": "proof/witness/witness.c",
+   "evidence": "G8 of proof/check.py: witness.c prints the bits of the kernels' float outputs with the same reinterpretation (memcpy) and the result equals the Coq values computed with bits32 (WitnessList.v WOUT, 21 values incl. +-0, +-large); the comparator body itself is proved in proof/c/VsigCmp/comparator.c"
+  }
+ }
+}

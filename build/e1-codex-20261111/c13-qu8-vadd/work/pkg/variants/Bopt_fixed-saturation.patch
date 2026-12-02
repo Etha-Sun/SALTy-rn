@@ -1,0 +1,64 @@
+--- impl/qu8-vadd-minmax.Bopt-rvv.c
++++ variants/qu8-vadd-minmax.Bopt_fixed-rvv.c
+@@ -33,7 +33,7 @@
+   // This reduces the number of 3-cycle MulPipe instructions per loop by 50%.
+   if (shift >= 0) {
+     const int32_t rounding_const = (shift > 0) ? (1 << (shift - 1)) : 0;
+-    const int32_t fused_bias = bias + rounding_const + (out_zp << shift);
++    const int32_t fused_bias = bias + rounding_const;
+     
+     const size_t vlmax = __riscv_vsetvlmax_e32m8();
+     vint32m8_t vfbias = __riscv_vmv_v_x_i32m8(fused_bias, vlmax);
+@@ -55,7 +55,9 @@
+         // Single multiplication: vacc = (vsum32 * a_mult) + fused_bias (MulPipe, 3 cycles)
+         vint32m8_t vacc = __riscv_vmadd_vx_i32m8(vsum32, a_mult, vfbias, vl);
+ 
+-        vint16m4_t vacc16 = __riscv_vnsra_wx_i16m4(vacc, (size_t)shift, vl);
++        vint16m4_t vacc16 = __riscv_vnclip_wx_i16m4(vacc, (size_t)shift, __RISCV_VXRM_RDN, vl);
++        vacc16 = __riscv_vsadd_vx_i16m4(vacc16, (int16_t)out_zp, vl);
++        vacc16 = __riscv_vmax_vx_i16m4(vacc16, 0, vl);
+         vuint16m4_t vacc16_u = __riscv_vreinterpret_v_i16m4_u16m4(vacc16);
+         vuint8m2_t vout = __riscv_vnclipu_wx_u8m2(vacc16_u, 0, __RISCV_VXRM_RDN, vl);
+ 
+@@ -84,7 +86,9 @@
+         vint32m8_t vb32 = __riscv_vreinterpret_v_u32m8_i32m8(vb32_u);
+         vacc = __riscv_vmacc_vx_i32m8(vacc, b_mult, vb32, vl);
+ 
+-        vint16m4_t vacc16 = __riscv_vnsra_wx_i16m4(vacc, (size_t)shift, vl);
++        vint16m4_t vacc16 = __riscv_vnclip_wx_i16m4(vacc, (size_t)shift, __RISCV_VXRM_RDN, vl);
++        vacc16 = __riscv_vsadd_vx_i16m4(vacc16, (int16_t)out_zp, vl);
++        vacc16 = __riscv_vmax_vx_i16m4(vacc16, 0, vl);
+         vuint16m4_t vacc16_u = __riscv_vreinterpret_v_i16m4_u16m4(vacc16);
+         vuint8m2_t vout = __riscv_vnclipu_wx_u8m2(vacc16_u, 0, __RISCV_VXRM_RDN, vl);
+ 
+@@ -104,7 +108,7 @@
+     const int32_t s = (int32_t)-(uint32_t)shift;
+     const int32_t fused_a_mult = a_mult << s;
+     const int32_t fused_b_mult = b_mult << s;
+-    const int32_t fused_bias = (bias << s) + out_zp;
++    const int32_t fused_bias = (bias << s);
+ 
+     const size_t vlmax = __riscv_vsetvlmax_e32m8();
+     vint32m8_t vfbias = __riscv_vmv_v_x_i32m8(fused_bias, vlmax);
+@@ -121,7 +125,9 @@
+ 
+         vint32m8_t vacc = __riscv_vmadd_vx_i32m8(vsum32, fused_a_mult, vfbias, vl);
+ 
+-        vint16m4_t vacc16 = __riscv_vnsra_wx_i16m4(vacc, 0, vl);
++        vint16m4_t vacc16 = __riscv_vnclip_wx_i16m4(vacc, 0, __RISCV_VXRM_RDN, vl);
++        vacc16 = __riscv_vsadd_vx_i16m4(vacc16, (int16_t)out_zp, vl);
++        vacc16 = __riscv_vmax_vx_i16m4(vacc16, 0, vl);
+         vuint16m4_t vacc16_u = __riscv_vreinterpret_v_i16m4_u16m4(vacc16);
+         vuint8m2_t vout = __riscv_vnclipu_wx_u8m2(vacc16_u, 0, __RISCV_VXRM_RDN, vl);
+ 
+@@ -149,7 +155,9 @@
+         vint32m8_t vb32 = __riscv_vreinterpret_v_u32m8_i32m8(vb32_u);
+         vacc = __riscv_vmacc_vx_i32m8(vacc, fused_b_mult, vb32, vl);
+ 
+-        vint16m4_t vacc16 = __riscv_vnsra_wx_i16m4(vacc, 0, vl);
++        vint16m4_t vacc16 = __riscv_vnclip_wx_i16m4(vacc, 0, __RISCV_VXRM_RDN, vl);
++        vacc16 = __riscv_vsadd_vx_i16m4(vacc16, (int16_t)out_zp, vl);
++        vacc16 = __riscv_vmax_vx_i16m4(vacc16, 0, vl);
+         vuint16m4_t vacc16_u = __riscv_vreinterpret_v_i16m4_u16m4(vacc16);
+         vuint8m2_t vout = __riscv_vnclipu_wx_u8m2(vacc16_u, 0, __RISCV_VXRM_RDN, vl);
+ 

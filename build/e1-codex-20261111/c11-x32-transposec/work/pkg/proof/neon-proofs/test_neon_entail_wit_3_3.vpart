@@ -1,0 +1,7 @@
+unfold test_neon_entail_wit_3_3. left. intros.
+xt_drop_duplicates. csimpl. xt_store_bounds BW BH OS block_width bh PO 1 2.
+split_rhs.
+all:first [solve [match goal with |- _ |-- coq_prop _ =>
+ unfold derivable1,coq_prop;let m:=fresh "memory" in let Hm:=fresh "Hmemory" in
+ intros m Hm;clear Hm m;first [solve [assumption] | solve [reflexivity] | solve [xt_pointer_ring] | solve [lia]] end]
+ | solve [xt_extract_store BW BH OS block_width bh PO o1 1 2]].

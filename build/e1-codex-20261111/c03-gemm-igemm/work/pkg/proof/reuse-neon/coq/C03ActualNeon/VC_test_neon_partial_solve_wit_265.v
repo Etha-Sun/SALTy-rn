@@ -1,0 +1,3 @@
+Require Import C03ActualNeon.unit_goal.
+Require C03SnapshotComplete.Complete.
+Definition proof_of_test_neon_partial_solve_wit_265 : C03ActualNeon.unit_goal.test_neon_partial_solve_wit_265 := C03SnapshotComplete.Complete.VC_Correctness.proof_of_test_neon_partial_solve_wit_257.

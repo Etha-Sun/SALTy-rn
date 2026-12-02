@@ -1,0 +1,6 @@
+unfold test_neon_entail_wit_12_7. left. intros.
+xt_drop_duplicates. csimpl. vc_quot.
+assert(Hbh:bh=0) by (first [assumption |
+ match goal with Hb:Z.land bh 1=0 |- _ =>
+ rewrite (xt_land1 bh ltac:(lia)) in Hb;rewrite Z.mod_small in Hb by lia;lia end]).
+exfalso;lia.

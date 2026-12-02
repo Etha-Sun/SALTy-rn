@@ -1,0 +1,86 @@
+#include "float_array_def.h"
+
+id : 1
+priority : core(1)
+left : FloatArray::full(?p, ?n, ?l) at 0
+right : store(pointer_offset(?q, ?i, float), float, ?v) at 1
+check : infer(q == p);
+        infer(0 <= i);
+        infer(i < n);
+action : right_erase(1);
+         left_erase(0);
+         left_add(FloatArray::missing_i(p, i, 0, n, l));
+         right_add(v == l[i]);
+
+id : 2
+priority : post(1)
+left : FloatArray::missing_i(?p, ?i, 0, ?n, ?l) at 0
+       store(pointer_offset(?q, ?j, float), float, l[i]) at 1
+check : infer(q == p);
+        infer(i == j);
+        infer(0 <= i);
+        infer(i < n);
+action : left_erase(1);
+         left_erase(0);
+         left_add(FloatArray::full(p, n, l));
+
+id : 3
+priority : core(1)
+left : FloatArray::full(?p, ?n1, ?l1) at 0
+right : FloatArray::full(?q, ?n2, ?l2) at 1
+check : infer(q == p);
+        infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);
+         right_add(l1 == l2);
+
+id : 4
+priority : core(1)
+left : InFloatArray::full(?p, ?n1, ?l1) at 0
+right : InFloatArray::full(?q, ?n2, ?l2) at 1
+check : infer(q == p);
+        infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);
+         right_add(l1 == l2);
+
+id : 5
+priority : core(1)
+left : OutFloatArray::full(?p, ?n1, ?l1) at 0
+right : OutFloatArray::full(?q, ?n2, ?l2) at 1
+check : infer(q == p);
+        infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);
+         right_add(l1 == l2);
+
+id : 6
+priority : core(2)
+left : FloatArray::full(?p, ?n, ?l) at 0
+right : FloatArray::full(?q, ?m, ?l2) at 1
+check : infer(0 <= m);
+        infer(m < n);
+        infer(q == pointer_offset(p, n - m, float));
+action : left_erase(0);
+         left_add(FloatArray::full(p, n - m, sublist{fp32}(0, n - m, l)));
+         left_add(FloatArray::full(q, m, sublist{fp32}(n - m, n, l)));
+
+id : 7
+priority : core(2)
+left : FloatArray::full(?p, ?n1, ?l1) at 0
+       FloatArray::full(?q, ?n2, ?l2) at 1
+right : FloatArray::full(p, ?n, ?l) at 2
+check : infer(0 <= n1);
+        infer(n1 <= n);
+        infer(q == pointer_offset(p, n1, float));
+        infer(n == n1 + n2);
+action : left_erase(0);
+         left_erase(1);
+         left_add(FloatArray::full(p, n, app{fp32}(l1, l2)));
+
+id : 8
+priority : core(1)
+right : FloatArray::full(?p, ?n, ?l) at 0
+check : infer(n == 0);
+action : right_add(l == nil{fp32});
+         right_erase(0);

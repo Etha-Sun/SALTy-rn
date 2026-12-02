@@ -1,0 +1,258 @@
+{
+ "package": "E2-15 x24-transposec: SSSE3 4x4 (source) versus RVV vlx1 strided 3-segment (target), VLEN 128/256/512",
+ "development_ledger": false,
+ "xnnpack_commit": "867d5a34",
+ "sources": {
+  "x86": {
+   "path": "impl/x24-transposec-4x4-ssse3.c",
+   "sha256": "675fb1e67eb0bf077d235781af9e9aab6adea6b2b4b55b99df6b30a7652506dc",
+   "xnnpack_path": "src/x24-transposec/x24-transposec-4x4-ssse3.c"
+  }
+ },
+ "targets": {
+  "rvv": {
+   "path": "impl/x24-transposec-vl-rvv.c",
+   "sha256": "02117694397179b3b70ef08bfa4288e9047593dfba0f60049d59a529ea0cb3ce",
+   "note": "new code written for this experiment, frozen; algorithm: strided 3-segment load (vlsseg3e8) + interleaving segment store, one column per pass, strip-mined with vl; registered V-class deviation (VLEN-agnostic, NF = 3)"
+  }
+ },
+ "trees": {
+  "shim": {
+   "path": "x24/shim",
+   "tree_sha256": "361168b6d1299e66985709a74759de307114ef2b9781eff7d50f4715535d77cd"
+  }
+ },
+ "tool": {
+  "version": "1.23.9",
+  "rvv_ptr_lower_py_sha256": "33da0926ffaf1cfb12ed9ded3c4f80454a364680131a57a4a41c06eef01e0443",
+  "config_json_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+  "flags": {
+   "x86": "--isa x86 --preprocessed --trust-intrinsic-vocabulary --do-while-normalise --local-aligned-sidefile --entry xnn_x24_transposec_ukernel__4x4_ssse3",
+   "rvv": "--isa rvv"
+  },
+  "x86_lowering_is_flow_A": true,
+  "location": "proof/tool (copy of tools/rvv_ptr_lower at the repository version named here; the repository tool may move on)"
+ },
+ "library": {
+  "path": "/srv/home/yuechunsun/tools/lean/build/e2e3-workers-20261106/intrinsics-v1.7.3",
+  "SHA256SUMS_sha256": "a4239041ac2172c40b6f48813915e94e7c91bb394a49f37ce1b7968032e4bc48",
+  "files": {
+   "rvv/rvv_contracts_vlen128.h": "c4fb5b1f4a6cc514175a69ec058c378a701c43e4a5bde5e175aa64dbdd45f7d0",
+   "rvv/rvv_contracts_vlen256.h": "ab1f9c5578a0fbee16cc7ad235eed9166acd6e858fb818759cd9b3401790daca",
+   "rvv/rvv_contracts_vlen512.h": "2e551c38b130255dea23b0e9636508086624d620eedf6fe25eaea0065e06e012",
+   "rvv/rvv_e2_aliases.h": "06ef0f43aca5050160c212fdfd0d82a35a2e520495860a9fb369ca218648f7ac",
+   "x86/x86_contracts.h": "f2bc204cec7ce114cd6836e9a185fa2a42d4522bc6e9ee4e02e042ff35838d3e",
+   "common/common_contracts.h": "489cc9a88f91b5ce780c3e172b8f3d69bbb8a1b704afaa6a0e1a35144cedf04b",
+   "x86/X86Base.v": "b65ada9fc0222d53aa5b80f7469a8af12ec1a64be055ef56118748ffb51f0887",
+   "x86/X86Lib.v": "632ac52c393263045fe8d4ebd80b08a46ee3da1f8e11cf2628ed659b3ee2f85d",
+   "x86/X86Range.v": "5685e7df55cf8f6796f6b5e619911a8bef77066ae6d9639140b2d61384d2ea44",
+   "common/CommonLib.v": "b9098ea81a34af1c9e88e9cc37c85ed3c84a98371f5cbebf3ec1a4b86d592bcc",
+   "common/FloorModel.v": "898e1faaf69ee359799bd46a74c12ec206fd385afed76bd3537786238b26805b",
+   "common/CommonLibV170.v": "862d25c7b270e19650271ea18972a4394b8e6817e18d527fcea5be0b561b960d",
+   "rvv/RvvModel.v": "f2e5b8559e5dc0807491a9ef3ae67c72c49359ea1b7e4747f9744070a8529acf"
+  }
+ },
+ "difftest_expected": {
+  "domain_cases": 26192,
+  "domain_digest": "d94472e20b59c85bab1579d9e97f499fb5b42b59fe0dd319dc4769757e54deb0",
+  "note": "digest of the per-case lines of dtx24.c (SSSE3 -O0); the SSSE3 source (gcc -O0/-O2) and the RVV target (zig cc -O0/-O2, QEMU 7.2, VLEN 128/256/512) must all print it"
+ },
+ "coq_copies": {
+  "CommonLib/CommonLib.v": "b9098ea81a34af1c9e88e9cc37c85ed3c84a98371f5cbebf3ec1a4b86d592bcc",
+  "CommonLib/CommonLibV170.v": "862d25c7b270e19650271ea18972a4394b8e6817e18d527fcea5be0b561b960d",
+  "CommonLib/FloorModel.v": "898e1faaf69ee359799bd46a74c12ec206fd385afed76bd3537786238b26805b",
+  "VektoRvv/RvvModel.v": "f2e5b8559e5dc0807491a9ef3ae67c72c49359ea1b7e4747f9744070a8529acf",
+  "VektoSpec/Observation.v": "5b50a86f85834f2734d4a3c08a1b79cd4d0ecee9cb84b57b820f2104562b4592",
+  "X86Lib/X86Base.v": "b65ada9fc0222d53aa5b80f7469a8af12ec1a64be055ef56118748ffb51f0887",
+  "X86Lib/X86Lib.v": "632ac52c393263045fe8d4ebd80b08a46ee3da1f8e11cf2628ed659b3ee2f85d",
+  "X86Lib/X86Range.v": "5685e7df55cf8f6796f6b5e619911a8bef77066ae6d9639140b2d61384d2ea44",
+  "XtLib/XtBaseE.v": "f84f60c182df6a170d236aca994d01b9324f0af42a7359f6f9b86bacf50f7ae0",
+  "XtLib/XtDefs.v": "f9efa48fbc6522afdf1aeeef17eb9e6d8f69ebed4e7efb984c2f42c18d5bdb67",
+  "XtLib/XtEq.v": "e173da30e8d7b3f25c9fbdff37b829aa74440411611f121092536bebea64a2ec",
+  "XtLib/XtLemmas.v": "06fcfacbddf593f6670d941f112644ec8154774eb59ad7436e1886f83662e846",
+  "XtLib/XtMemB.v": "0b25ac1fb8ca12a4f3419b674b44db41c20ac227a99412b9a11c226f73a663b1",
+  "XtLib/XtMemE.v": "2a20e8199433536120d435c1ba49a06bd6821d0170fad9f25787a28a0b9fd273",
+  "XtLib/XtOuter.v": "d518ca2d3a23715f78b3fa188edc68798d9600bea8af6c22f0a8318408fbfe82",
+  "XtLib/XtPhase.v": "01b01a6297c2b19bbfa1354cd70995993867a0c8b2842a01ed82949b4af96fbb",
+  "XtLib/XtRvvAlt.v": "4c86792ce6021d8bf5defb44f2602be74588cdb3b09e7542eeb074d7ddd173e0",
+  "XtLib/XtRvvAuto.v": "0af8cf7029b36f30b9d0747a4d689bd97c864e58617a3c65e869748dc5f71a8c",
+  "XtLib/XtRvvAuto2.v": "7325d72ab55d1c855acb209ba6880331436ff666a1a20f8a186c7ead7a7be86f",
+  "XtLib/XtRvvAuto3.v": "c4bd0a297c05361b420cf9e8be0f52371a9b6a5fd1ca2a07a780bdddda72c7dc",
+  "XtLib/XtRvvLane.v": "c8608c1f4e2823083873948ca56a03aa2351f997b699996e0c090d35ab5ed02c",
+  "XtLib/XtRvvMin.v": "cd2e77a4bf35254201c4c0faa3c767abdd124aa94fd10e6afa2342f2cf693b99",
+  "XtLib/XtRvvStride.v": "98d254a8120f7453a678b52042fef477fe38b2be7620f82d06a9fe2950729518",
+  "XtLib/XtRvvUl.v": "fb8b03be459b65022f4c43ef3b04d72e8daba91fd116a48e50926d889a6def9f",
+  "XtLib/XtStrip.v": "b29581531bd3d048b6b8eef5e431777ecb43dd794d8fe28abd95d725688438eb",
+  "XtLib/XtStrip2.v": "f4c4a5c115b913902043c1178716b44b95c1c097846edc0297408f08005bb67c",
+  "XtLib/XtX86.v": "d10c471867a878ea1bd0c220f5909c8db53c2f6ca4616fa5aed0b535671ff636",
+  "XtLib/XtX86Aux.v": "c0ecaa9dfdaa2c114bdc09f6956508c61c6fd700eccc14e488854fed7a2d4398",
+  "XtLib/XtX86Aux2.v": "1603b80a872ebe7d5d17aead836bf03af2b4dc7d11cfc3788c1d26338b6064c9",
+  "XtLib/XtX86Bits.v": "f4f0828f1f06aa67745441558f5a26204111e5f0e47da8e017b9c0415017b37c",
+  "XtLib/XtX86Chain.v": "7a19a3df8623d0bac8404c45bf5ed8b96a760ecbf95cf839888b28686c7c3a81",
+  "XtLib/XtX86Chain2.v": "b36d133e0fa535a51304ae2ac55f5d9a0e5151e9153de5d6059c7dc69122c547",
+  "XtLib/XtX86Col.v": "05b165ebad19d1295f3bdccafc4e09883de49c021fc22120e79789700ae97510",
+  "XtLib/XtX86Col2.v": "f9e7cfa6b525b84ce40004c250d04201bc79c09028b40d1dbdbc0acacef45f15",
+  "XtLib/XtX86Col3.v": "a636266b78c30cf8872b1b455563d560a391ffb545e69f06e4f7561efe75ef7d",
+  "XtLib/XtX86Col4.v": "f31a04c81dd7ea71eee60ee408b40301185a9f9071ede9709508d642b0086355",
+  "XtLib/XtX86Col5.v": "a93a99aa13d555dcfc219fe62cf72afe28044198b16a7258cb24f94b6d6fed28",
+  "XtLib/XtX86Net.v": "48de1c7392b004628e29143990f37aac363c07bbe1c9b3416edda0e2c66c7240",
+  "XtLib/XtX86Prof.v": "ebc31cf738b5008300ac1669045368847a0e61ed74b55d65040dc29ad75b0088",
+  "XtLib/XtX86Rd.v": "9aced02609996d53ed3b32124025e489803393a556a85364e710f6835fe95e19"
+ },
+ "coq_copy_sources": {
+  "X86Lib/X86Base.v": "x86/X86Base.v",
+  "X86Lib/X86Lib.v": "x86/X86Lib.v",
+  "X86Lib/X86Range.v": "x86/X86Range.v",
+  "CommonLib/CommonLib.v": "common/CommonLib.v",
+  "CommonLib/FloorModel.v": "common/FloorModel.v",
+  "CommonLib/CommonLibV170.v": "common/CommonLibV170.v",
+  "VektoRvv/RvvModel.v": "rvv/RvvModel.v"
+ },
+ "xtlibg": {
+  "XtAvx.v": "08e9bcaf9d5b547e7bdad04b5cef039faa5989bee979ccf0292d0a7b1ae9357f",
+  "XtAvxAuto.v": "816d7ee2d84d680482a298b7982f6aebbd1f37590556a9c5abfbfaa92d16b99b",
+  "XtAvxBits.v": "3d94a28271be931d8ed78b4d534c84a17834abeba26afc204c51e6d3108bd4bf",
+  "XtAvxChain.v": "3b022a0d8bde56a34d8e514aacad77f589535ce483eba49c7be2cf3d20c41e66",
+  "XtAvxCol.v": "48b2286f11ff7409e40fdf295f53e1cad616b200a8faacb7b56f423188f714d9",
+  "XtAvxMask.v": "5f38971f215ef2c06759bef054550f065790df893ebabd8d00e4211e02a2ec48",
+  "XtAvxStore.v": "f5756d8737da5c772c66384eb9b0438a68b4531e80f204994bdd6be0660633be",
+  "XtI64Mask.v": "5273e240ae2759b5076f5d6e4607ffd8590ceab122479d881905c06e65ed5026",
+  "XtRvvLaneG.v": "826c558f5fd408a5a20f70400f7dbe3bb3c6cd3bf5b5229d90617471234f4212",
+  "XtStripG.v": "6a34bb93c07c11f78d8ebfa9bae425721821bf5a758123cdb1a329d415823dbd",
+  "XtU8.v": "7382ca58cc6bf90dc64570e380f41cd046bb64c0f3ac2c36e19b4872e66c3da1",
+  "XtVsseg3.v": "44393df1c5400ae97ca39f63d4fe51e75bab3ba235886a64df8f054e2ed6dd8e",
+  "XtVsseg3Auto.v": "f9a05d8738435515813cfaa44c241eb63f019c53b0d0fc4c7d17e72be9216cc4"
+ },
+ "xtlibg8": {
+  "XtX8Auto.v": "f0b674d7076be3b4903108173c315440dbfe39e4842a639f60fbd7efb85a9f93",
+  "XtX8Cl.v": "8041ed7812a152b4eeba634780a4051a63b48afbe76446a2a72d1b15a97ad039",
+  "XtX8Cut.v": "ab4a9720eb989633fdb9da4ab7ebbe2cd4602d0b2c7cbbcbfbd5f6d2982b80eb",
+  "XtX8Eq.v": "6a15e1d4f21f35d1e76020872343b654e8e19b963298ae404db07d9a57a4cdb5",
+  "XtX8Fp.v": "a8247a661e5554d2612fdb436eb2d4e7677e8e9bc7149c507a0642a5c73dc767",
+  "XtX8Net.v": "0cb2b867e5e1d078f744a1c3a1c52f590deae47e1b605fbd4532c765ccd309e5",
+  "XtX8To.v": "29dca7807e7a23f5aa234c38867374980eb1849cd6d8128446984967815e85fd"
+ },
+ "xtlibg24": {
+  "XtX24Aux.v": "e06e28610b222a570199f395fb064210ac6ea1acd10ae24e85050f8bf182aff8",
+  "XtX24Chain.v": "5557d0dfa32554e98fb7aed0c6fa9027d211252edecd43479ec1738ba4b8274e",
+  "XtX24Col.v": "657ed9fb86cebd566cba420557902b4d0d529426ffcb450c48cf2a16323d3823",
+  "XtX24Cut.v": "18857ed457c774e5f596f06bc5f735ff06412f75b29a9d24d26ea41da45bb2f7",
+  "XtX24Defs.v": "7e04f6dea98d6b59886e2cd14816ae7898426272fd7ad064137b6951117a3ecd",
+  "XtX24Eq.v": "d9921032714d0a9251cf301e5aa2d75c40de9c22db9c59fcb195476d540c7040",
+  "XtX24Geo.v": "182236bfbd4fe3909de6af59897fd50ea74ead6054f4d42670ea3af6aa486c6c",
+  "XtX24Geo2.v": "af4f8f6e81652e74cab18ee372a876b04cfb69558161a4fed855693b548a9bed",
+  "XtX24Net.v": "cdb590709ac59bf4f63e45995e68710b9049b6b47de1e35c3f6e96cd8c2c29b9"
+ },
+ "local_aligned": {
+  "tag": "[VEKTO-M-local-aligned]",
+  "status": "user-signed 11-20; tool v1.23.9 R64b writes the records (unit-ssse3.alignments.json); gen_unit24.py inserts one call per record; g11 checks the calls against the records and the XNN_ALIGN declarations of impl/",
+  "statement": "an array declared XNN_ALIGN(N) / aligned(N) is N-byte aligned; one qcp_assume_aligned(&arr[0], N) per record",
+  "contract_decl": "void qcp_assume_aligned(void *p, unsigned long long n)\n/*@ Require emp\n    Ensure p@pre % n@pre == 0 && emp */;\n",
+  "records": [
+   {
+    "array": "pos0",
+    "alignment": 16
+   },
+   {
+    "array": "pos1",
+    "alignment": 16
+   },
+   {
+    "array": "pos2",
+    "alignment": 16
+   },
+   {
+    "array": "pos3",
+    "alignment": 16
+   },
+   {
+    "array": "pos4",
+    "alignment": 16
+   },
+   {
+    "array": "pos5",
+    "alignment": 16
+   }
+  ]
+ },
+ "scripts": {
+  "x24/coq/libs.json": "d619c314c5d80b08416f9dbf1cf8464a91a448d37264f4bc7f5b889bf4172084",
+  "x24/cqe24.sh": "64981cb15216c00c83a24ea93b2b5e1e915526e32d95dc09c646ad20148924d0",
+  "x24/cqg24.sh": "ee96d8f3dd497f645d2b76df386527581c6e936208421cc060729d8049bb3d7f",
+  "x24/cqp24.sh": "67619ccd7adbd7d13fe5fec03974ca718cab3f0e801cbcc6dd475e071838b4fb",
+  "x24/dev/rvv24/gen_unit.py": "ef31d0e4e449e56bdbbd4f27938a8f07150da7d17e61a3a4d5dfb76a3fdb50a1",
+  "x24/dev/rvv24/run_qcp.sh": "b84a406875fc5ba5ce8fe03b0bb83160dd6f6b970cc37df1fd1fc6511c865386",
+  "x24/dev/ssse3/build_goal.py": "b485c17f0ddb754d88416065a563494a9a1628221aa0d89f2d6add842ef37f26",
+  "x24/dev/ssse3/common24.py": "12141edf54d8f446b67e6ea56350cb4c8a25eeddb2c4b1ec50140122dfb9f510",
+  "x24/dev/ssse3/gen_proofs24s.py": "6cb9300176db31598c3c6e2a83bb0a4c98a080a2a50c790ec0300bd0d1eab19c",
+  "x24/dev/ssse3/gen_unit24.py": "b0d6527354b3a277b6cc278863186ffba573307bb3baab51e7c9cf8bf1671f16",
+  "x24/dev/ssse3/run_qcp.sh": "2131f75829bbc8654bf114bba3d36b31992ec5def597d3b3784a3f9a09400d63",
+  "x24/dev/ssse3/strat/xt_def.h": "e63cf0339a1fca4fa84bcaef6238b9721da93d57807d472d1856e7e48223f255",
+  "x24/dev/ssse3/strat/xt_x86.strategies": "70f27ca2f6ec824313c335a430e37b3742e7182603026cf2c19a7cb1a0828ede",
+  "x24/dev/ssse3/strat/xt_x86_strategy_proof.v": "fd49c7d558f1a1f6e4404fdc02d8548253b13c3f22b4c3ae7d3338d22719936b",
+  "x24/dev/ssse3/tacs24.py": "05a1a2af859a9f1c3b86caaee9449890a0d3f40c986c49cc6329bc6f81644472",
+  "x24/dev/ssse3/tacs24b.py": "5889728de6b463a06fd02f4ea1b5679c938734296eb493f4d9e9503a470dc894",
+  "x24/dev/ssse3/tacs24c.py": "12f04223c415b7a2adbe4f06be14ec20597cb61b4b6d3da8f4957c660d2314ba",
+  "x24/eq/build_eq24.py": "5189df8225e06d447f1aca720403c840748834fe97c4ae2100107741f0436040",
+  "x24/eq/gen_equiv_x24.py": "e9f7f51da8fa5a3229c5e8e97e2d966ccca8dff1f24a5721f9fbfd6bd8f3e53a",
+  "x24/eq/spec.c": "fca15b200dc0d42aa1f65f36e3d4ed7859c2425a28013193d896a5819809483e",
+  "x24/eq/t_A.tac": "ac23caf6a1065f82ff9ac8c2b9ec1f48b200cea424d99263c8ca0be1f7dca504",
+  "x24/eq/t_Aaux.tac": "210da7876e74cf31238c584c1b2732f627f899ab7674d2d6fb1d3de72502bf79",
+  "x24/eq/t_ent1.tac": "a7d928277ec2f1e2cdbb23f2255bd98a1cd5388a68b51d4abe0938d4b653b837",
+  "x24/eq/t_ret1.tac": "ed31286c06ad95031ab71be2f10ee2885cf58ae519e93d4e5bb38dc934436133",
+  "x24/gen_profile8.py": "d2821e1bd96ca414b569269fe6bbc6c9776dcb9f78dbc01f11c3370f87fa96e3",
+  "x24/gen_proofs24.py": "60a7d756874a050e9bd6daca19882379ef9f65a1f9e8273d3e02dc5de61ec11e",
+  "x24/shim/include-x86/assert.h": "dc01ec686bf1e6e0abf53a16a50c12b924820e51c3e3dcbd25e82fc8f026a17a",
+  "x24/shim/include-x86/immintrin.h": "233f5195128f67a07f2d552db5ce4c9a507cb114d8fbb4f595168945761ceed8",
+  "x24/shim/include-x86/src/xnnpack/common.h": "3caed2f56163455e64d2d49ce4f74cc9b7f4aa9bb55339478782bc5db90eacbb",
+  "x24/shim/include-x86/src/xnnpack/math.h": "5f9cc2e735cb8b44c18b6f1ac008b6cc858a6beb1e81141cc97e088a152af99a",
+  "x24/shim/include-x86/src/xnnpack/transpose.h": "585d56aecda95d9a9e8c42ad6b6de1791d02df97db69a0b81a4f98b3befe62e9",
+  "x24/shim/include-x86/src/xnnpack/unaligned.h": "02a9d2034c1303670c9303db4b386a595c51248177d731626e3199803ec0e7a6",
+  "x24/shim/include-x86/stdbool.h": "ad839d8331b2a6582f1f285986daddcb72a33ba0329c01702c6110628f122942",
+  "x24/shim/include-x86/stddef.h": "6f335a2c3400f9e242688602ff2ff6d5d5521558980a3f8f12a18e4bea4b5419",
+  "x24/shim/include-x86/stdint.h": "9daacdd61a9aabbd15769503044189a29cf7557ca8edc336dd8fd4bd4b162801",
+  "x24/shim/include-x86/tmmintrin.h": "df2b2f30a50bcc16c0e52c05506fb0d6ecb40b5e08920d8c49b9ca21ef795cbe",
+  "x24/tacs24.py": "5b9192aed20794552a920451e65f2434f6c287efb6bdd2e640331dac086e548f",
+  "proof/x24/callclosure.py": "d49f70fc6a4d83b7fc5e871804ab11f31fc2cf2e2c1d6e7a606d520e7a568431",
+  "proof/x24/common.py": "5380b66fa9c24397ccb314f9da2660f4fabd0853586a6580768aba51ea658e8d",
+  "proof/x24/difftest/dtx24.c": "0df29a8647e826cb6fb7852e472847039d438dc62d3584b7c0d1bc961aaf30c3",
+  "proof/x24/difftest/libws.py": "3cf71c48d339d68aee2d40ff16cf15dcba2f76c37acfbc9c995bc9fc74dfdee7",
+  "proof/x24/difftest/run_kernels.py": "64896510bfae443e77be07782a80d2ed97c538c70442347aa7ac02540c00557d",
+  "proof/x24/scan_goal.py": "618456bdf0efd018482eaf4b691e9a98bad4f650d67285262b4da4c0fc7234d5",
+  "proof/x24/witness.py": "12a2c1bdae63cbd7458cc0fd452f0d0f84ce6cb89660a4433ca7fa4cd19a677f",
+  "proof/units/unit-ssse3.c": "8e7e74ab3a71670e94ab73b667c97e9a83d31ecd96528cc759c3cefce24032ff",
+  "proof/witness/NonEmpty.v": "334fc5ea5de7f532baabd5831c6414aed61695fd1ba485f227040da983e86b32",
+  "proof/lowered/rvv/qcp_rvv_ptr_ops.h": "c0da1e87a14922136f32be9e1e32964de4ec290615cc03ebb740d399c80fff5b",
+  "proof/lowered/rvv/qcp_rvv_ptr_ops.proto.h": "33d986d70bebfd221f5bded2520f203374567fc33cd1684610e72125be9236ed",
+  "proof/lowered/rvv/x24-transposec-vl-rvv.lowered.c": "0b5b319ae1ab30321fe9ebdbdc2bdbbd1eb31c03bfdc97439e9b9cce890a2c04",
+  "proof/lowered/rvv/x24-transposec-vl-rvv.lowering.json": "57af1c26a91c23f80d21ac459bb8d70f46ce15c431c9e03129bd71d88c56ab61",
+  "proof/lowered/x86/qcp_x86_ptr_ops.h": "ecc59324ee29be79d9b0b9646fb3192a0ee3db386c387701b113db1bfe136f6f",
+  "proof/lowered/x86/qcp_x86_ptr_ops.proto.h": "aecf91781ec20d18611d634fe827618f644644e8566dc3d90f2497f8c2723263",
+  "proof/lowered/x86/unit-ssse3.alignments.json": "57e59985ff5df0512cad083ebcc8999de809941b376d3f1fae6b85a0d8b9399c",
+  "proof/lowered/x86/unit-ssse3.lowering.json": "697a8ae7488aabe36f2af95fbe4b3840bf0442b4ffb7b846b8c9e084c2b913d2",
+  "proof/lowered/x86/unit-ssse3.normalization.json": "697a8ae7488aabe36f2af95fbe4b3840bf0442b4ffb7b846b8c9e084c2b913d2",
+  "proof/lowered/x86/unit-ssse3.normalized.c": "90884220e0a9430aae9340390a0859e6521e04a0e746ef120bedd39f4f5e067f",
+  "proof/tool/config.json": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+  "proof/tool/rvv_ptr_lower.py": "33da0926ffaf1cfb12ed9ded3c4f80454a364680131a57a4a41c06eef01e0443",
+  "scratch/cq.sh": "7fa386ec36e0b7bf8001d10ef7dd39a6e34bbbb68b5f9f96792592d4bb37cf9a",
+  "spec.c": "fca15b200dc0d42aa1f65f36e3d4ed7859c2425a28013193d896a5819809483e",
+  "proof/assumptions-allowlist.txt": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc",
+  "proof/bridge/contracts.json": "506dc60b47a60be0fe60e9794a77bd2dbc375083d40ff89fd1f86d797a672725"
+ },
+ "environment": {
+  "x86": "x86-64 little endian, SSSE3; the kernel only moves bytes (pshufb / unpack / byte shifts of integer lanes, 64/32/16/8-bit stores): MXCSR irrelevant",
+  "rvv": "RVV 1.0, SEW=8, LMUL=1, VLEN in {128, 256, 512}; vsetvl non-deterministic three-segment model; frm irrelevant (data movement)",
+  "qcp": "QCP 2.1.4, Coq 8.20.1"
+ },
+ "conditions": {
+  "C-022": "block_width >= 1 and block_height >= 1",
+  "asserts": "both kernels assert output_stride >= 3*block_height and input_stride >= 3*block_width unconditionally (xt_strideok_all)",
+  "C-024": "one-past-the-end addresses of input and outputs are representable (no address wrap)",
+  "C-032-like [VEKTO-C-\u5019\u9009 XNN_OOB_READS]": "the input is readable for nin16 = (block_height-1)*input_stride + xt_last24(block_width) bytes, xt_last24(bw) = 12*((bw-1)/4)+16 (whole 16-byte row loads at byte offset 12*g; XNN_EXTRA_BYTES = 16); the RVV target reads exactly the prefix (block_height-1)*input_stride + 3*block_width",
+  "C-031": "nin16 <= INT64_MAX",
+  "VEKTO-M-local-aligned": "the six XNN_ALIGN(16) static const tables pos0..pos5 are 16-byte aligned (required by _mm_load_si128); R17 turns them into automatic arrays, qcp_assume_aligned(&posK[0], 16) records the alignment",
+  "VEKTO-M assert": "assert() compiled out in both units (NDEBUG build); the asserted conditions are in the input domain xt_strideok",
+  "R58": "--do-while-normalise applied to the x86 unit (do-while loops normalised)",
+  "unaligned_store": "unaligned_store_u16 / u32 are XNNPACK helpers (memcpy of the value); library contracts of common/common_contracts.h (VEKTO_COMMON_BYTES_UCHAR), original bodies differentially tested in g12"
+ }
+}

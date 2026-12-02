@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+import argparse,json,subprocess,time,shutil
+from pathlib import Path
+from environment import repo_root
+P=Path(__file__).resolve().parents[1];R=repo_root(P)
+a=argparse.ArgumentParser();a.add_argument('--jobs',type=int,default=32);a.add_argument('--support',required=True);a.add_argument('--run-dir',required=True);args=a.parse_args();assert args.jobs==32;D=Path(args.run_dir).resolve();D.mkdir(parents=True,exist_ok=False);S=Path(args.support).resolve();shutil.copy2(P/'proof/coq/KernelOutputFacts.v',D/'KernelOutputFacts.v');flags=json.load(open(R/'.local/qcp/runtime/coq-flags.json'))['flags']+['-Q',str(S),'','-Q',str(S/'spec'),'Qs8Rdsum','-Q',str(S/'rvv'),'VektoRvv','-Q',str(D),''];cmd=['timeout','--kill-after=5s','300','prlimit','--as=17179869184','--',str(R/'.local/qcp/env-exec.sh'),*flags,'KernelOutputFacts.v'];t=time.monotonic();r=subprocess.run(cmd,cwd=D,capture_output=True,text=True);(D/'KernelOutputFacts.log').write_text(r.stdout+r.stderr);(D/'status.json').write_text(json.dumps(dict(jobs=args.jobs,passed=r.returncode==0,whole_kernel_verified=False,records=[dict(file='KernelOutputFacts.v',command=cmd,rc=r.returncode,seconds=time.monotonic()-t)]),indent=2)+'\n');print(r.returncode);raise SystemExit(r.returncode)

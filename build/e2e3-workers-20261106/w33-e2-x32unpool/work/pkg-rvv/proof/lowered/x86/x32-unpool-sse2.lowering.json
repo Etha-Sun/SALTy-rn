@@ -1,0 +1,246 @@
+{
+ "tool": "rvv_ptr_lower 1.22.0",
+ "isa": "x86",
+ "input": "x32-unpool-sse2.c",
+ "input_sha256": "1a2146f26dd9a9fd89f9b6a6c1a3b5cb57e06aee5d60fbc34f3510759fb80b9e",
+ "parse_profile": "xnn",
+ "rewrites": [
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R23",
+   "line": 25,
+   "original": "os++",
+   "rewritten": "os"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R23",
+   "line": 25,
+   "original": "",
+   "rewritten": " os += 1;"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R23",
+   "line": 45,
+   "original": "index++",
+   "rewritten": "index"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R23",
+   "line": 45,
+   "original": "",
+   "rewritten": " index += 1;"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R23",
+   "line": 46,
+   "original": "input++",
+   "rewritten": "input"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R23",
+   "line": 46,
+   "original": "",
+   "rewritten": " input += 1;"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R15",
+   "line": 40,
+   "original": "--kernel_elements",
+   "rewritten": "kernel_elements"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R15",
+   "line": 40,
+   "original": "",
+   "rewritten": "    kernel_elements -= 1;  /* R15: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R15",
+   "line": 48,
+   "original": "--channels",
+   "rewritten": "channels"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R15",
+   "line": 48,
+   "original": "",
+   "rewritten": "    channels -= 1;  /* R15: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R58",
+   "line": 24,
+   "original": "do ",
+   "rewritten": "while (1) "
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R58",
+   "line": 41,
+   "original": "",
+   "rewritten": "    if (!(kernel_elements != 0)) break;  /* R58: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R58",
+   "line": 41,
+   "original": " while (kernel_elements != 0);",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R58",
+   "line": 45,
+   "original": "do ",
+   "rewritten": "while (1) "
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R58",
+   "line": 50,
+   "original": "",
+   "rewritten": "    if (!(channels != 0)) break;  /* R58: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R58",
+   "line": 50,
+   "original": " while (channels != 0);",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R31",
+   "line": 22,
+   "original": "const __m128i vfill = _mm_set1_epi32((int) fill);",
+   "rewritten": "__m128i vfill;\n  qcpo__mm_set1_epi32(&vfill, (int) fill);"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R31",
+   "line": 28,
+   "original": "_mm_storeu_si128",
+   "rewritten": "qcpo__mm_storeu_si128"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R31",
+   "line": 28,
+   "original": "vfill",
+   "rewritten": "&vfill"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R31",
+   "line": 33,
+   "original": "_mm_storel_epi64",
+   "rewritten": "qcpo__mm_storel_epi64"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R31",
+   "line": 33,
+   "original": "vfill",
+   "rewritten": "&vfill"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R31",
+   "line": 37,
+   "original": "_mm_cvtsi128_si32",
+   "rewritten": "qcpo__mm_cvtsi128_si32"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__sse2",
+   "rule": "R31",
+   "line": 37,
+   "original": "vfill",
+   "rewritten": "&vfill"
+  }
+ ],
+ "rejections": [],
+ "output_sha256": "02e1072b5d8a71dec1e066927560c273d192c2811f289a52fd59b205f66daf9f",
+ "xc": {
+  "ops": [
+   {
+    "name": "qcpo__mm_cvtsi128_si32",
+    "original": "_mm_cvtsi128_si32",
+    "macro": false,
+    "result": "scalar",
+    "result_type": "int",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm_set1_epi32",
+    "original": "_mm_set1_epi32",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128i",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "int"
+     }
+    ],
+    "origin": "system header",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm_storel_epi64",
+    "original": "_mm_storel_epi64",
+    "macro": false,
+    "result": "void",
+    "result_type": "void",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "__m128i_u *"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 1
+   },
+   {
+    "name": "qcpo__mm_storeu_si128",
+    "original": "_mm_storeu_si128",
+    "macro": false,
+    "result": "void",
+    "result_type": "void",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "__m128i_u *"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128i"
+     }
+    ],
+    "origin": "system header",
+    "sites": 1
+   }
+  ],
+  "converted_functions": [],
+  "copies": []
+ }
+}

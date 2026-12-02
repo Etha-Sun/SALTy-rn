@@ -1,0 +1,573 @@
+{
+ "tool": "rvv_ptr_lower 1.22.0",
+ "isa": "x86",
+ "input": "f32-vmulcaddc-c4-minmax-sse-2x.c",
+ "input_sha256": "2524d85746ef4c37028a8bedadf6bc3a2a409ca808f5727a2d22065d8ae6fae2",
+ "parse_profile": "xnn",
+ "rewrites": [
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R27",
+   "line": 47,
+   "original": "XNN_FORCE_REALIZATION(vmin)",
+   "rewritten": "/* R27: empty asm removed (macro XNN_FORCE_REALIZATION) */;"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R27",
+   "line": 48,
+   "original": "XNN_FORCE_REALIZATION(vmax)",
+   "rewritten": "/* R27: empty asm removed (macro XNN_FORCE_REALIZATION) */;"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R58",
+   "line": 49,
+   "original": "do ",
+   "rewritten": "while (1) "
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R58",
+   "line": 131,
+   "original": "",
+   "rewritten": "    if (!(rows != 0)) break;  /* R58: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R58",
+   "line": 131,
+   "original": " while (rows != 0);",
+   "rewritten": ""
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R21",
+   "line": 112,
+   "original": "vacc0x0123",
+   "rewritten": "qcpv_dup1"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R21",
+   "line": 112,
+   "original": "",
+   "rewritten": "__m128 qcpv_dup1 = vacc0x0123;\n        "
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R21",
+   "line": 113,
+   "original": "vacc1x0123",
+   "rewritten": "qcpv_dup2"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R21",
+   "line": 113,
+   "original": "",
+   "rewritten": "__m128 qcpv_dup2 = vacc1x0123;\n        "
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 45,
+   "original": "const __m128 vmin = _mm_set1_ps(params->scalar.min);",
+   "rewritten": "__m128 vmin;\n  qcpo__mm_set1_ps(&vmin, params->scalar.min);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 46,
+   "original": "const __m128 vmax = _mm_set1_ps(params->scalar.max);",
+   "rewritten": "__m128 vmax;\n  qcpo__mm_set1_ps(&vmax, params->scalar.max);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 58,
+   "original": "const __m128 vscale0123 = _mm_load_ps(w);",
+   "rewritten": "__m128 vscale0123;\n      qcpo__mm_load_ps(&vscale0123, w);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 60,
+   "original": "__m128 vacc0x0123 = _mm_loadu_ps(i0);",
+   "rewritten": "__m128 vacc0x0123;\n      qcpo__mm_loadu_ps(&vacc0x0123, i0);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 62,
+   "original": "__m128 vacc1x0123 = _mm_loadu_ps(i1);",
+   "rewritten": "__m128 vacc1x0123;\n      qcpo__mm_loadu_ps(&vacc1x0123, i1);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 65,
+   "original": "vacc0x0123 = _mm_mul_ps(vacc0x0123, vscale0123);",
+   "rewritten": "{\n        __m128 qcpv_t1;\n        qcpo__mm_mul_ps(&qcpv_t1, &vacc0x0123, &vscale0123);\n        qcp_copy___m128(&vacc0x0123, &qcpv_t1);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 66,
+   "original": "vacc1x0123 = _mm_mul_ps(vacc1x0123, vscale0123);",
+   "rewritten": "{\n        __m128 qcpv_t2;\n        qcpo__mm_mul_ps(&qcpv_t2, &vacc1x0123, &vscale0123);\n        qcp_copy___m128(&vacc1x0123, &qcpv_t2);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 68,
+   "original": "const __m128 vbias0123 = _mm_load_ps(w + 4);",
+   "rewritten": "__m128 vbias0123;\n      qcpo__mm_load_ps(&vbias0123, w + 4);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 70,
+   "original": "vacc0x0123 = _mm_add_ps(vacc0x0123, vbias0123);",
+   "rewritten": "{\n        __m128 qcpv_t3;\n        qcpo__mm_add_ps(&qcpv_t3, &vacc0x0123, &vbias0123);\n        qcp_copy___m128(&vacc0x0123, &qcpv_t3);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 71,
+   "original": "vacc1x0123 = _mm_add_ps(vacc1x0123, vbias0123);",
+   "rewritten": "{\n        __m128 qcpv_t4;\n        qcpo__mm_add_ps(&qcpv_t4, &vacc1x0123, &vbias0123);\n        qcp_copy___m128(&vacc1x0123, &qcpv_t4);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 73,
+   "original": "vacc0x0123 = _mm_max_ps(vacc0x0123, vmin);",
+   "rewritten": "{\n        __m128 qcpv_t5;\n        qcpo__mm_max_ps(&qcpv_t5, &vacc0x0123, &vmin);\n        qcp_copy___m128(&vacc0x0123, &qcpv_t5);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 74,
+   "original": "vacc1x0123 = _mm_max_ps(vacc1x0123, vmin);",
+   "rewritten": "{\n        __m128 qcpv_t6;\n        qcpo__mm_max_ps(&qcpv_t6, &vacc1x0123, &vmin);\n        qcp_copy___m128(&vacc1x0123, &qcpv_t6);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 76,
+   "original": "vacc0x0123 = _mm_min_ps(vacc0x0123, vmax);",
+   "rewritten": "{\n        __m128 qcpv_t7;\n        qcpo__mm_min_ps(&qcpv_t7, &vacc0x0123, &vmax);\n        qcp_copy___m128(&vacc0x0123, &qcpv_t7);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 77,
+   "original": "vacc1x0123 = _mm_min_ps(vacc1x0123, vmax);",
+   "rewritten": "{\n        __m128 qcpv_t8;\n        qcpo__mm_min_ps(&qcpv_t8, &vacc1x0123, &vmax);\n        qcp_copy___m128(&vacc1x0123, &qcpv_t8);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 79,
+   "original": "_mm_storeu_ps",
+   "rewritten": "qcpo__mm_storeu_ps"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 79,
+   "original": "vacc0x0123",
+   "rewritten": "&vacc0x0123"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 81,
+   "original": "_mm_storeu_ps",
+   "rewritten": "qcpo__mm_storeu_ps"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 81,
+   "original": "vacc1x0123",
+   "rewritten": "&vacc1x0123"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 87,
+   "original": "const __m128 vscale0123 = _mm_load_ps(w);",
+   "rewritten": "__m128 vscale0123;\n      qcpo__mm_load_ps(&vscale0123, w);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 89,
+   "original": "__m128 vacc0x0123 = _mm_loadu_ps(i0);",
+   "rewritten": "__m128 vacc0x0123;\n      qcpo__mm_loadu_ps(&vacc0x0123, i0);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 91,
+   "original": "__m128 vacc1x0123 = _mm_loadu_ps(i1);",
+   "rewritten": "__m128 vacc1x0123;\n      qcpo__mm_loadu_ps(&vacc1x0123, i1);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 94,
+   "original": "vacc0x0123 = _mm_mul_ps(vacc0x0123, vscale0123);",
+   "rewritten": "{\n        __m128 qcpv_t9;\n        qcpo__mm_mul_ps(&qcpv_t9, &vacc0x0123, &vscale0123);\n        qcp_copy___m128(&vacc0x0123, &qcpv_t9);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 95,
+   "original": "vacc1x0123 = _mm_mul_ps(vacc1x0123, vscale0123);",
+   "rewritten": "{\n        __m128 qcpv_t10;\n        qcpo__mm_mul_ps(&qcpv_t10, &vacc1x0123, &vscale0123);\n        qcp_copy___m128(&vacc1x0123, &qcpv_t10);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 97,
+   "original": "const __m128 vbias0123 = _mm_load_ps(w + 4);",
+   "rewritten": "__m128 vbias0123;\n      qcpo__mm_load_ps(&vbias0123, w + 4);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 99,
+   "original": "vacc0x0123 = _mm_add_ps(vacc0x0123, vbias0123);",
+   "rewritten": "{\n        __m128 qcpv_t11;\n        qcpo__mm_add_ps(&qcpv_t11, &vacc0x0123, &vbias0123);\n        qcp_copy___m128(&vacc0x0123, &qcpv_t11);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 100,
+   "original": "vacc1x0123 = _mm_add_ps(vacc1x0123, vbias0123);",
+   "rewritten": "{\n        __m128 qcpv_t12;\n        qcpo__mm_add_ps(&qcpv_t12, &vacc1x0123, &vbias0123);\n        qcp_copy___m128(&vacc1x0123, &qcpv_t12);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 102,
+   "original": "vacc0x0123 = _mm_max_ps(vacc0x0123, vmin);",
+   "rewritten": "{\n        __m128 qcpv_t13;\n        qcpo__mm_max_ps(&qcpv_t13, &vacc0x0123, &vmin);\n        qcp_copy___m128(&vacc0x0123, &qcpv_t13);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 103,
+   "original": "vacc1x0123 = _mm_max_ps(vacc1x0123, vmin);",
+   "rewritten": "{\n        __m128 qcpv_t14;\n        qcpo__mm_max_ps(&qcpv_t14, &vacc1x0123, &vmin);\n        qcp_copy___m128(&vacc1x0123, &qcpv_t14);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 105,
+   "original": "vacc0x0123 = _mm_min_ps(vacc0x0123, vmax);",
+   "rewritten": "{\n        __m128 qcpv_t15;\n        qcpo__mm_min_ps(&qcpv_t15, &vacc0x0123, &vmax);\n        qcp_copy___m128(&vacc0x0123, &qcpv_t15);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 106,
+   "original": "vacc1x0123 = _mm_min_ps(vacc1x0123, vmax);",
+   "rewritten": "{\n        __m128 qcpv_t16;\n        qcpo__mm_min_ps(&qcpv_t16, &vacc1x0123, &vmax);\n        qcp_copy___m128(&vacc1x0123, &qcpv_t16);\n      }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 109,
+   "original": "_mm_storel_pi",
+   "rewritten": "qcpo__mm_storel_pi"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 109,
+   "original": "vacc0x0123",
+   "rewritten": "&vacc0x0123"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 110,
+   "original": "_mm_storel_pi",
+   "rewritten": "qcpo__mm_storel_pi"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 110,
+   "original": "vacc1x0123",
+   "rewritten": "&vacc1x0123"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R32",
+   "line": 112,
+   "original": "__m128 qcpv_dup1 = vacc0x0123;",
+   "rewritten": "__m128 qcpv_dup1;\n        qcp_copy___m128(&qcpv_dup1, &vacc0x0123);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 113,
+   "original": "vacc0x0123 = _mm_movehl_ps(vacc0x0123, qcpv_dup1);",
+   "rewritten": "{\n          __m128 qcpv_t17;\n          qcpo__mm_movehl_ps(&qcpv_t17, &vacc0x0123, &qcpv_dup1);\n          qcp_copy___m128(&vacc0x0123, &qcpv_t17);\n        }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R32",
+   "line": 114,
+   "original": "__m128 qcpv_dup2 = vacc1x0123;",
+   "rewritten": "__m128 qcpv_dup2;\n        qcp_copy___m128(&qcpv_dup2, &vacc1x0123);"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 115,
+   "original": "vacc1x0123 = _mm_movehl_ps(vacc1x0123, qcpv_dup2);",
+   "rewritten": "{\n          __m128 qcpv_t18;\n          qcpo__mm_movehl_ps(&qcpv_t18, &vacc1x0123, &qcpv_dup2);\n          qcp_copy___m128(&vacc1x0123, &qcpv_t18);\n        }"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 121,
+   "original": "_mm_store_ss",
+   "rewritten": "qcpo__mm_store_ss"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 121,
+   "original": "vacc0x0123",
+   "rewritten": "&vacc0x0123"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 122,
+   "original": "_mm_store_ss",
+   "rewritten": "qcpo__mm_store_ss"
+  },
+  {
+   "function": "xnn_f32_vmulcaddc_minmax_ukernel_c4__sse_2x",
+   "rule": "R31",
+   "line": 122,
+   "original": "vacc1x0123",
+   "rewritten": "&vacc1x0123"
+  }
+ ],
+ "rejections": [],
+ "output_sha256": "fee65bfe9080869bf8669d55404d421d924a0e55208cbaf13d06c108960675b0",
+ "xc": {
+  "ops": [
+   {
+    "name": "qcpo__mm_add_ps",
+    "original": "_mm_add_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm_load_ps",
+    "original": "_mm_load_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "const float *"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm_loadu_ps",
+    "original": "_mm_loadu_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "const float *"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm_max_ps",
+    "original": "_mm_max_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm_min_ps",
+    "original": "_mm_min_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm_movehl_ps",
+    "original": "_mm_movehl_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     }
+    ],
+    "origin": "system header",
+    "sites": 2
+   },
+   {
+    "name": "qcpo__mm_mul_ps",
+    "original": "_mm_mul_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128",
+    "params": [
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     }
+    ],
+    "origin": "system header",
+    "sites": 4
+   },
+   {
+    "name": "qcpo__mm_set1_ps",
+    "original": "_mm_set1_ps",
+    "macro": false,
+    "result": "vec",
+    "result_type": "__m128",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "float"
+     }
+    ],
+    "origin": "system header",
+    "sites": 2
+   },
+   {
+    "name": "qcpo__mm_store_ss",
+    "original": "_mm_store_ss",
+    "macro": false,
+    "result": "void",
+    "result_type": "void",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "float *"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     }
+    ],
+    "origin": "system header",
+    "sites": 2
+   },
+   {
+    "name": "qcpo__mm_storel_pi",
+    "original": "_mm_storel_pi",
+    "macro": false,
+    "result": "void",
+    "result_type": "void",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "__m64 *"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     }
+    ],
+    "origin": "system header",
+    "sites": 2
+   },
+   {
+    "name": "qcpo__mm_storeu_ps",
+    "original": "_mm_storeu_ps",
+    "macro": false,
+    "result": "void",
+    "result_type": "void",
+    "params": [
+     {
+      "role": "scalar",
+      "type": "float *"
+     },
+     {
+      "role": "vec-in",
+      "type": "__m128"
+     }
+    ],
+    "origin": "system header",
+    "sites": 2
+   }
+  ],
+  "converted_functions": [],
+  "copies": [
+   "__m128"
+  ]
+ }
+}

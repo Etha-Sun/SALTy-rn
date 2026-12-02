@@ -1,0 +1,11 @@
+intros.
+assert (Hcase : ghostP (batch <= 12) \/ ghostP (16 <= batch)) by (unfold ghostP; lia).
+destruct Hcase as [Hq|Hq].
+1: Left. 2: Right.
+all: Exists (Z.land (Z.shiftr batch 2) 1) (Z.land (Z.shiftr batch 3) 1).
+all: Exists k_3.
+all: entailer!.
+all: first [ kst | (unfold ghostP in Hq;
+  assert (Hq7 : batch = 4 \/ batch = 8 \/ batch = 12 \/ batch = 16 \/ batch = 20 \/ batch = 24 \/ batch = 28)
+    by (try rewrite sizeof_float in *; Z.to_euclidean_division_equations; lia);
+  destruct Hq7 as [Hq7|[Hq7|[Hq7|[Hq7|[Hq7|[Hq7|Hq7]]]]]]; subst batch; try rewrite sizeof_float in *; vm_compute; first [ reflexivity | (intro Hd; discriminate Hd) | lia ]) ].

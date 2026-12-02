@@ -1,0 +1,152 @@
+id : 1
+priority : core(1)
+left : CharArray::undef_full(?p, ?n) at 0
+right : CharArray::undef_full(pointer_offset(p, ?k, char), ?m) at 1
+check : infer(k == 0); infer(m == n);
+action : left_erase(0); right_erase(1);
+
+id : 2
+priority : core(1)
+left : CharArray::full(?p, ?n, ?l) at 0
+right : CharArray::undef_full(?q, ?m) at 1
+check : infer(q == p); infer(m == n);
+action : left_erase(0); right_erase(1);
+
+id : 3
+priority : core(1)
+left : UCharArray::undef_full(?p, ?n) at 0
+right : UCharArray::undef_full(pointer_offset(p, ?k, char), ?m) at 1
+check : infer(k == 0); infer(m == n);
+action : left_erase(0); right_erase(1);
+
+id : 4
+priority : core(1)
+left : UCharArray::full(?p, ?n, ?l) at 0
+right : UCharArray::undef_full(p, n) at 1
+action : left_erase(0); right_erase(1);
+
+id : 5
+priority : core(1)
+left : UShortArray::undef_full(?p, ?n) at 0
+right : UShortArray::undef_full(pointer_offset(p, ?k, char), ?m) at 1
+check : infer(k == 0); infer(m == n);
+action : left_erase(0); right_erase(1);
+
+id : 6
+priority : core(1)
+left : UShortArray::full(?p, ?n, ?l) at 0
+right : UShortArray::undef_full(p, n) at 1
+action : left_erase(0); right_erase(1);
+
+id : 7
+priority : core(1)
+left : UIntArray::undef_full(?p, ?n) at 0
+right : UIntArray::undef_full(pointer_offset(p, ?k, char), ?m) at 1
+check : infer(k == 0); infer(m == n);
+action : left_erase(0); right_erase(1);
+
+id : 8
+priority : core(1)
+left : UIntArray::full(?p, ?n, ?l) at 0
+right : UIntArray::undef_full(p, n) at 1
+action : left_erase(0); right_erase(1);
+
+id : 9
+priority : core(1)
+left : CharArray::undef_full(?p, ?n) at 0
+right : UCharArray::undef_full(?q, ?m) at 1
+check : infer(q == p); infer(m == n);
+action : left_erase(0); right_erase(1);
+
+id : 10
+priority : core(1)
+left : UCharArray::undef_full(?p, ?n) at 0
+right : CharArray::undef_full(?q, ?m) at 1
+check : infer(q == p); infer(m == n);
+action : left_erase(0); right_erase(1);
+
+id : 11
+priority : core(1)
+left : CharArray::undef_full(pointer_offset(?p, ?i, unsigned char), ?n) at 0
+action : left_erase(0); left_add(CharArray::undef_full(pointer_offset(p, i, char), n));
+
+id : 12
+priority : core(2)
+left : CharArray::undef_full(?p, ?n) at 0
+right : CharArray::undef_full(?q, ?m) at 1
+check : infer(q == p); infer(0 <= m); infer(m < n);
+action : left_erase(0); right_erase(1);
+         left_add(CharArray::undef_full(pointer_offset(p, m, char), n-m));
+
+id : 13
+priority : core(1)
+left : UCharArray::undef_full(pointer_offset(?p, ?i, unsigned char), ?n) at 0
+action : left_erase(0); left_add(UCharArray::undef_full(pointer_offset(p, i, char), n));
+
+id : 14
+priority : core(2)
+left : UCharArray::undef_full(?p, ?n) at 0
+right : UCharArray::undef_full(?q, ?m) at 1
+check : infer(q == p); infer(0 <= m); infer(m < n);
+action : left_erase(0); right_erase(1);
+         left_add(UCharArray::undef_full(pointer_offset(p, m, char), n-m));
+
+id : 15
+priority : core(1)
+left : CharArray::undef_full(pointer_offset(?p, ?i, char), ?n) at 0
+right : CharArray::undef_full(pointer_offset(?q, ?j, char), ?m) at 1
+check : infer(p == q); infer(i == j); infer(0 <= m); infer(m <= n);
+action : left_erase(0); right_erase(1);
+         left_add(CharArray::undef_full(pointer_offset(pointer_offset(q, j, char), m, char), n-m));
+
+id : 16
+priority : core(1)
+left : UCharArray::undef_full(pointer_offset(?p, ?i, char), ?n) at 0
+right : UCharArray::undef_full(pointer_offset(?q, ?j, char), ?m) at 1
+check : infer(p == q); infer(i == j); infer(0 <= m); infer(m <= n);
+action : left_erase(0); right_erase(1);
+         left_add(UCharArray::undef_full(pointer_offset(pointer_offset(q, j, char), m, char), n-m));
+
+id : 17
+priority : core(1)
+left : CharArray::undef_full(pointer_offset(?p, ?i, char), ?n) at 0
+right : UCharArray::undef_full(pointer_offset(?q, ?j, char), ?m) at 1
+check : infer(p == q); infer(i == j); infer(0 <= m); infer(m <= n);
+action : left_erase(0); right_erase(1);
+         left_add(CharArray::undef_full(pointer_offset(pointer_offset(q, j, char), m, char), n-m));
+
+id : 18
+priority : core(1)
+left : UCharArray::undef_full(pointer_offset(?p, ?i, char), ?n) at 0
+right : CharArray::undef_full(pointer_offset(?q, ?j, char), ?m) at 1
+check : infer(p == q); infer(i == j); infer(0 <= m); infer(m <= n);
+action : left_erase(0); right_erase(1);
+         left_add(UCharArray::undef_full(pointer_offset(pointer_offset(q, j, char), m, char), n-m));
+id : 19
+priority : core(2)
+left : CharArray::undef_full(?p, ?n) at 0
+right : UCharArray::undef_full(?q, ?m) at 1
+check : infer(q == p); infer(0 <= m); infer(m < n);
+action : left_erase(0); right_erase(1);
+         left_add(CharArray::undef_full(pointer_offset(p, m, char), n-m));
+
+id : 20
+priority : core(2)
+left : UCharArray::undef_full(?p, ?n) at 0
+right : CharArray::undef_full(?q, ?m) at 1
+check : infer(q == p); infer(0 <= m); infer(m < n);
+action : left_erase(0); right_erase(1);
+         left_add(UCharArray::undef_full(pointer_offset(p, m, char), n-m));
+id : 21
+priority : core(1)
+left : CharArray::undef_full(?p, ?n) at 0
+right : CharArray::undef_full(?q, ?m) at 1
+check : infer(q == p); infer(m == n);
+action : left_erase(0); right_erase(1);
+
+id : 22
+priority : core(1)
+left : UCharArray::undef_full(?p, ?n) at 0
+right : UCharArray::undef_full(?q, ?m) at 1
+check : infer(q == p); infer(m == n);
+action : left_erase(0); right_erase(1);

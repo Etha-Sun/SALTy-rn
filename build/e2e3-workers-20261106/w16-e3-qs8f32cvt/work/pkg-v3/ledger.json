@@ -1,0 +1,423 @@
+{
+ "package": "qs8-f32-vcvt-neon-u32-vs-avx2-u16",
+ "schema": "vekto-package-v2",
+ "kernel": "XNNPACK qs8-f32-vcvt: A = qs8-f32-vcvt-neon-u32.c (AArch64 NEON), B = qs8-f32-vcvt-avx2-u16.c (x86 AVX2); benchmark/XNNPACK @ 867d5a34; computation (x - zero_point) * scale",
+ "xnnpack_commit": "867d5a34",
+ "sources": {
+  "impl/src/qs8-f32-vcvt/gen/qs8-f32-vcvt-neon-u32.c": {
+   "path": "impl/src/qs8-f32-vcvt/gen/qs8-f32-vcvt-neon-u32.c",
+   "sha256": "24d6ab2d0a0f229094c1b704d95ac7e5087b38035e4709512e7766b23a01f010",
+   "origin": "benchmark/XNNPACK/src/qs8-f32-vcvt/gen/qs8-f32-vcvt-neon-u32.c (A), byte-identical",
+   "xnnpack": "src/qs8-f32-vcvt/gen/qs8-f32-vcvt-neon-u32.c"
+  },
+  "impl/src/qs8-f32-vcvt/gen/qs8-f32-vcvt-avx2-u16.c": {
+   "path": "impl/src/qs8-f32-vcvt/gen/qs8-f32-vcvt-avx2-u16.c",
+   "sha256": "1f2e59ba1d02bf2516efa021eea1de38ff7a83a7afd7cd697c4e4e2843f07f62",
+   "origin": "benchmark/XNNPACK/src/qs8-f32-vcvt/gen/qs8-f32-vcvt-avx2-u16.c (B), byte-identical",
+   "xnnpack": "src/qs8-f32-vcvt/gen/qs8-f32-vcvt-avx2-u16.c"
+  }
+ },
+ "trees": {
+  "rule-tool-v1.14.0": {
+   "path": "tools-vendor/root/tools/rvv_ptr_lower",
+   "tree_sha256": "b65b83d70727d982d7df00af22d51392b9075ef32cb24668bc735ce2d2897d9c",
+   "origin": "repository tools/rvv_ptr_lower (v1.14.0, rvv_ptr_lower.py sha256 6c77a19e...) vendored verbatim; used for both kernels"
+  }
+ },
+ "tools": {
+  "tools/rvv_ptr_lower": {
+   "version": "rvv_ptr_lower 1.14.0 (repository)",
+   "rvv_ptr_lower_sha256": "6c77a19e228a2aa81c48b4f7a8b389049a0a22391b25d9390ef63ff90e5fedd3",
+   "config_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69"
+  }
+ },
+ "lowering": [
+  {
+   "name": "x86",
+   "input": "impl/src/qs8-f32-vcvt/gen/qs8-f32-vcvt-avx2-u16.c",
+   "isa": "x86",
+   "tool_dir": "tools/rvv_ptr_lower",
+   "lowered_dir": "proof/lowered/x86"
+  },
+  {
+   "name": "neon",
+   "input": "impl/src/qs8-f32-vcvt/gen/qs8-f32-vcvt-neon-u32.c",
+   "isa": "neon",
+   "tool_dir": "tools/rvv_ptr_lower",
+   "lowered_dir": "proof/lowered/neon"
+  }
+ ],
+ "environment_premises": {
+  "NEON": "AArch64 (little-endian); FPCR.RMode = RN (round to nearest even), FPCR.FZ = 0, FPCR.DN = 0 (default NaN off); no FPSR flag observed",
+  "x86": "x86-64 AVX2; MXCSR rounding mode RNE, DAZ = 0, FTZ = 0; no exception flag observed",
+  "RVV": "not used",
+  "HVX": "not used"
+ },
+ "conditions": [
+  {
+   "id": "C-007",
+   "where": "spec.c Require: -128 <= zero_point <= 127",
+   "basis": "XNNPACK init functions take int8_t zero points (L1 step 1); the original kernels differ outside [-32640, 32640] and, on hardware, NaN payloads only differ inside the int8 range",
+   "status": "registered in CONDITIONS; pairing result is re-proved here for NEON vs AVX2"
+  },
+  {
+   "id": "W16-local-1",
+   "where": "spec.c Require: Zlength(X) == batch + 7 (input holds batch + 7 readable bytes)",
+   "basis": "both kernels are XNN_OOB_READS (last vector load reads up to 7 bytes past input[batch)); XNNPACK callers provide XNN_EXTRA_BYTES (same type as C-015)",
+   "status": "candidate, needs supervisor review"
+  },
+  {
+   "id": "W16-local-2",
+   "where": "spec.c Require: batch <= 2^61 - 1",
+   "basis": "object-size bound: the 4*batch bytes of one output buffer are representable (ptrdiff_t)",
+   "status": "candidate, needs supervisor review"
+  },
+  {
+   "id": "W16-local-3",
+   "where": "spec.c Require: 0 < batch",
+   "basis": "both kernels begin with assert(batch != 0)",
+   "status": "candidate, needs supervisor review"
+  }
+ ],
+ "counterexample_original_not_equivalent": {
+  "summary": "A != B on the original input domain: NEON computes vdupq_n_s16(-zero_point) and vaddw_s8 in 16 bits (wraps for |zero_point| > 32640 and for zero_point = -32768), AVX2 subtracts in 32 bits",
+  "agree_range": "zero_point in [-32640, 32640] (value-wise; NaN payload bits differ on hardware)",
+  "evidence": "gate original_inequivalence_c_level (proof/lib/cexrun.py, proof/cex/); REPORT.md"
+ },
+ "observation": "spec/observation.v: outputs_related L R := Forall2 same_value L R; same_value a b := fp32_eq a b \\/ (isNaN a /\\ isNaN b) (numerically equal or both NaN; NaN sign/payload not observed)",
+ "intrinsic_contract_libraries": {
+  "policy": "user decision 11-07: intrinsics need no C body and no body proof; one shared contract library per ISA; functional contracts (return value / written lane = named Coq function of the input lanes, resources before/after correspond); every named Coq function is differential-tested against the real instruction (check.py gate intrinsic_difftest, summary in run/difftest/summary.json)",
+  "neon": {
+   "isa": "AArch64 NEON (qemu-aarch64-static)",
+   "files": [
+    {
+     "path": "contracts/neon/frontend.h",
+     "sha256": "f4f0e3b34d7f3bd7d0480c0dba1eea4b8431b2ef01aa04947ecaa9282a9d7220"
+    },
+    {
+     "path": "contracts/neon/vcvt_array_def.h",
+     "sha256": "dacf077df9edf91daace38f2816bba4e37067d48944d84df7cdf3792b47f67bd"
+    },
+    {
+     "path": "contracts/neon/vcvt_neon_arrays.strategies",
+     "sha256": "dbd5d02564dca5d253d8f53a4e2494cb5bd296cbb9b0da336d288b254b843311"
+    },
+    {
+     "path": "contracts/neon/vcvt_neon_arrays_strategy_proof.v",
+     "sha256": "1925602957246741a783833cc67458cec4e24bf5d0aa7c861f8fdd667962685c"
+    },
+    {
+     "path": "proof/bridge/lanes/NeonLanes.v",
+     "sha256": "6637f2bc654590d5b78958e2bc78ea821a5738fd86b4f7f73679f4ef581c2b29"
+    },
+    {
+     "path": "proof/bridge/lanes/NeonModel.v",
+     "sha256": "7a1329ff515756ad2a769b5e9b247812baea635701895f9b2e5ba664676d055f"
+    }
+   ],
+   "intrinsics": [
+    "qcp_assert",
+    "qcp_vaddw_s8",
+    "qcp_vcvtq_f32_s32",
+    "qcp_vget_high_f32",
+    "qcp_vget_high_s16",
+    "qcp_vget_low_f32",
+    "qcp_vget_low_s16",
+    "qcp_vmovl_s16",
+    "qcp_vmulq_f32",
+    "qcp_vst1_f32",
+    "qcp_vst1_lane_f32",
+    "qcp_vst1q_f32",
+    "vdupq_n_f32",
+    "vdupq_n_s16",
+    "vld1_s8"
+   ],
+   "map": {
+    "vdupq_n_s16": {
+     "instruction": "DUP Vd.8H",
+     "coq": "eight copies of v (contract formula)",
+     "difftest": "neon_dt.c VDUP16"
+    },
+    "vdupq_n_f32": {
+     "instruction": "DUP Vd.4S",
+     "coq": "four copies of v (contract formula)",
+     "difftest": "neon_dt.c VDUPF"
+    },
+    "vld1_s8": {
+     "instruction": "LD1 {Vt.8B}",
+     "coq": "Znth (i+j) T (contract formula)",
+     "difftest": "neon_dt.c VLD1"
+    },
+    "qcp_vget_low_s16": {
+     "instruction": "low half of int16x8",
+     "coq": "lanes a0..a3 (contract formula)",
+     "difftest": "neon_dt.c GETLO16"
+    },
+    "qcp_vget_high_s16": {
+     "instruction": "high half of int16x8",
+     "coq": "lanes a4..a7 (contract formula)",
+     "difftest": "neon_dt.c GETHI16"
+    },
+    "qcp_vmovl_s16": {
+     "instruction": "SXTL Vd.4S",
+     "coq": "int32 lane j = int16 lane j (contract formula; sign extension is the identity on signed values)",
+     "difftest": "neon_dt.c MOVL"
+    },
+    "qcp_vaddw_s8": {
+     "instruction": "SADDW Vd.8H",
+     "coq": "n_addw16 (16-bit wrap-around add of the sign-extended byte)",
+     "difftest": "neon_dt.c ADDW"
+    },
+    "qcp_vcvtq_f32_s32": {
+     "instruction": "SCVTF Vd.4S",
+     "coq": "n_cvt_s32_f32 (= fp32_of_Z_c, round to nearest even)",
+     "difftest": "neon_dt.c CVTF"
+    },
+    "qcp_vget_low_f32": {
+     "instruction": "low half of float32x4",
+     "coq": "lanes a0..a1 (contract formula)",
+     "difftest": "neon_dt.c GETLOF"
+    },
+    "qcp_vget_high_f32": {
+     "instruction": "high half of float32x4",
+     "coq": "lanes a2..a3 (contract formula)",
+     "difftest": "neon_dt.c GETHIF"
+    },
+    "qcp_vmulq_f32": {
+     "instruction": "FMUL Vd.4S",
+     "coq": "n_mul_ok (relation: exactly the IEEE product when the product is not a NaN; any NaN when it is a NaN)",
+     "difftest": "neon_dt.c MULF"
+    },
+    "qcp_vst1q_f32": {
+     "instruction": "ST1 {Vt.4S}",
+     "coq": "n_l4 (four float cells; neighbours untouched)",
+     "difftest": "neon_dt.c ST4"
+    },
+    "qcp_vst1_f32": {
+     "instruction": "ST1 {Vt.2S}",
+     "coq": "n_l2 (two float cells; neighbours untouched)",
+     "difftest": "neon_dt.c ST2"
+    },
+    "qcp_vst1_lane_f32": {
+     "instruction": "ST1 {Vt.S}[lane]",
+     "coq": "n_l1 (n_sel2 lane); one float cell",
+     "difftest": "neon_dt.c ST1L"
+    },
+    "qcp_assert": {
+     "instruction": "assert(c) of the kernel source (assert -> qcp_assert rewrite by the rule tool)",
+     "coq": "proof obligation: the condition must hold (not an assumption)",
+     "difftest": "not an instruction"
+    }
+   }
+  },
+  "x86": {
+   "isa": "x86-64 AVX2 (native, gcc -mavx2)",
+   "files": [
+    {
+     "path": "contracts/x86/frontend.h",
+     "sha256": "7288df9b7c023975826ea1c4a8b1ce7ea82d2a7c861748e0e395747c86774753"
+    },
+    {
+     "path": "contracts/x86/vcvt_array_def.h",
+     "sha256": "cad1463414b3b325f91a01a99a0f0653db0755c34e91d57b889ae8f5eb61220a"
+    },
+    {
+     "path": "contracts/x86/vcvt_x86_arrays.strategies",
+     "sha256": "dbd5d02564dca5d253d8f53a4e2494cb5bd296cbb9b0da336d288b254b843311"
+    },
+    {
+     "path": "contracts/x86/vcvt_x86_arrays_strategy_proof.v",
+     "sha256": "bff4369eec73d36092f54fa8b3b7c0d4110fbd643441c4e5bb24efdc2c64308d"
+    },
+    {
+     "path": "proof/bridge/lanes/AvxLanes.v",
+     "sha256": "7b4ea6978dc2cd545242fc4a4f1062eb928f72f54ef70a0e95c3e7c182340967"
+    },
+    {
+     "path": "proof/bridge/lanes/X86Model.v",
+     "sha256": "9bd52261e0b82b2440a8f0ba78824deab301b8b351f96c4bca6397bd5a7de448"
+    }
+   ],
+   "intrinsics": [
+    "qcp_assert",
+    "qcp_copy___m128",
+    "qcp_copy___m256",
+    "qcp_copy___m256i",
+    "qcpo__mm256_castps256_ps128",
+    "qcpo__mm256_cvtepi32_ps",
+    "qcpo__mm256_cvtepi8_epi32",
+    "qcpo__mm256_extractf128_ps",
+    "qcpo__mm256_mul_ps",
+    "qcpo__mm256_set1_epi32",
+    "qcpo__mm256_set1_ps",
+    "qcpo__mm256_storeu_ps",
+    "qcpo__mm256_sub_epi32",
+    "qcpo__mm_loadl_epi64",
+    "qcpo__mm_movehl_ps",
+    "qcpo__mm_store_ss",
+    "qcpo__mm_storel_pi",
+    "qcpo__mm_storeu_ps"
+   ],
+   "map": {
+    "qcpo__mm256_set1_epi32": {
+     "instruction": "_mm256_set1_epi32",
+     "coq": "avx_set1_epi32_list",
+     "difftest": "x86_dt.c SET1E"
+    },
+    "qcpo__mm256_set1_ps": {
+     "instruction": "_mm256_set1_ps",
+     "coq": "avx_set1_list",
+     "difftest": "x86_dt.c SET1P"
+    },
+    "qcpo__mm_loadl_epi64": {
+     "instruction": "_mm_loadl_epi64",
+     "coq": "avx_loadl_epi64_list",
+     "difftest": "x86_dt.c LOADL"
+    },
+    "qcpo__mm256_cvtepi8_epi32": {
+     "instruction": "_mm256_cvtepi8_epi32",
+     "coq": "avx_cvtepi8_epi32_list",
+     "difftest": "x86_dt.c CVT8"
+    },
+    "qcpo__mm256_cvtepi32_ps": {
+     "instruction": "_mm256_cvtepi32_ps",
+     "coq": "avx_cvtepi32_ps_list (= fp32_of_Z_c per lane)",
+     "difftest": "x86_dt.c CVTPS"
+    },
+    "qcpo__mm256_sub_epi32": {
+     "instruction": "_mm256_sub_epi32",
+     "coq": "avx_sub_epi32_list",
+     "difftest": "x86_dt.c SUB"
+    },
+    "qcpo__mm256_mul_ps": {
+     "instruction": "_mm256_mul_ps",
+     "coq": "avx_mul_ok (relation per lane, x_mul_ok: exactly the IEEE product when the product is not a NaN; any NaN when it is a NaN)",
+     "difftest": "x86_dt.c MUL"
+    },
+    "qcpo__mm256_castps256_ps128": {
+     "instruction": "_mm256_castps256_ps128",
+     "coq": "avx_cast256_128_list",
+     "difftest": "x86_dt.c CAST"
+    },
+    "qcpo__mm256_extractf128_ps": {
+     "instruction": "_mm256_extractf128_ps(.,1)",
+     "coq": "avx_extractf128_hi_list",
+     "difftest": "x86_dt.c EXTR"
+    },
+    "qcpo__mm256_storeu_ps": {
+     "instruction": "_mm256_storeu_ps",
+     "coq": "avx_storeu256_list",
+     "difftest": "x86_dt.c ST256"
+    },
+    "qcpo__mm_movehl_ps": {
+     "instruction": "_mm_movehl_ps",
+     "coq": "avx_movehl_list",
+     "difftest": "x86_dt.c MOVEHL"
+    },
+    "qcpo__mm_storeu_ps": {
+     "instruction": "_mm_storeu_ps",
+     "coq": "avx_storeu128_list",
+     "difftest": "x86_dt.c ST128"
+    },
+    "qcpo__mm_storel_pi": {
+     "instruction": "_mm_storel_pi",
+     "coq": "avx_storel_pi_list",
+     "difftest": "x86_dt.c STL"
+    },
+    "qcpo__mm_store_ss": {
+     "instruction": "_mm_store_ss",
+     "coq": "avx_store_ss_list",
+     "difftest": "x86_dt.c STSS"
+    },
+    "qcp_assert": {
+     "instruction": "assert(c) of the kernel source",
+     "coq": "proof obligation: the condition must hold (not an assumption)",
+     "difftest": "not an instruction"
+    },
+    "qcp_copy___m256": {
+     "instruction": "tool-synthesised struct assignment of __m256 (rule tool, qcp_x86_ptr_ops.h)",
+     "coq": "dst lanes = src lanes (contract formula)",
+     "difftest": "not an instruction; PENDING SUPERVISOR REVIEW as a library class"
+    },
+    "qcp_copy___m256i": {
+     "instruction": "tool-synthesised struct assignment of __m256i",
+     "coq": "dst lanes = src lanes (contract formula)",
+     "difftest": "not an instruction; PENDING SUPERVISOR REVIEW as a library class"
+    },
+    "qcp_copy___m128": {
+     "instruction": "tool-synthesised struct assignment of __m128",
+     "coq": "dst lanes = src lanes (contract formula)",
+     "difftest": "not an instruction; PENDING SUPERVISOR REVIEW as a library class"
+    }
+   }
+  },
+  "shared_files": [
+   {
+    "path": "proof/bridge/lanes/LaneBase.v",
+    "sha256": "8146a640eda1f81494fe17f6417bf3e633b9d12a6d33f4a999aad900ac10b5e9"
+   },
+   {
+    "path": "proof/bridge/lanes/FpCompute.v",
+    "sha256": "4805aab2b565edc64ca905e7011a19a10fd21e17c99b9be6ca11dca145f7e9a1"
+   },
+   {
+    "path": "proof/bridge/lanes/LaneLists.v",
+    "sha256": "c470ba19548640cf71aa34b618a802b6dc6916d65620af141afd1491b77fcbee"
+   }
+  ],
+  "difftest_harness": [
+   {
+    "path": "proof/difftest/neon_dt.c",
+    "sha256": "3820a5b08a417c6332fb633ecdcc7199881aaada7b5b51a83106cd78d555b13d"
+   },
+   {
+    "path": "proof/difftest/x86_dt.c",
+    "sha256": "e17b87f3f538f4a53ea41d05815d410361fedf19a1ceddd7e4e112e338e4d083"
+   },
+   {
+    "path": "proof/lib/difftest.py",
+    "sha256": "f3c06105258deee6ad1783eb74617004dce7f4c305078f7c1b55ac470afa926b"
+   }
+  ],
+  "forwarding_wrappers": "none: neither kernel calls an xnn_* wrapper or static inline helper; the intrinsics are called directly",
+  "qcp_copy_note": "qcp_copy___m* are struct assignments synthesised by the rule tool (qcp_x86_ptr_ops.h macros *(d) = *(s)); here they are contract-library entries (dst lanes = src lanes). Supervisor to decide whether this class is acceptable."
+ },
+ "cex_c_level": {
+  "policy": "COMMON-RULES gate 3 (audit 11-09): the main result \"original A != B\" is re-run by the gate on the unmodified impl/ kernels (byte-identical to benchmark/XNNPACK @ 867d5a34, checked by the identity gate): A compiled for aarch64 (zig cc) and run on qemu-aarch64, B compiled natively (gcc -mavx2); witnesses (zero_point, x=-128/0, scale 1.0, batch 1) -2147483647: A=c3010000 B=4effffff; 32641: A=46fffe00 B=c7000100; -32768 with x=0: A=c7000000 B=47000000; every zero_point outside [-32640, 32640] has an unrelated lane (whole int8 range as input); every zero_point inside has all lanes related (incl. Inf/NaN/subnormal scales, tails); results compared byte for byte with the shipped expected_results.json",
+  "files": [
+   {
+    "path": "proof/cex/harness.c",
+    "sha256": "2a94ac1c52227fa0b70ed75ce8dbb4831d262a63dafbf13b3f27ad5cd94fde93"
+   },
+   {
+    "path": "proof/cex/expected_results.json",
+    "sha256": "e4b50819ad0a302a6c2d72cedf40f07b01184dbe49a73c892de449908dab10ac"
+   },
+   {
+    "path": "proof/lib/cexrun.py",
+    "sha256": "db96c5ee3a48d505fe9e2fb5c2abab61b5a8c272b005daca296ea8239c1ffa20"
+   }
+  ]
+ },
+ "assumptions_allowlist": {
+  "path": "proof/assumptions-allowlist.txt",
+  "sha256": "46d3357cfc5b57e3930508c27fbf91e900fe3b801e89a777cf4d7201c8281cb9",
+  "origin": "build/e2e3-workers-20261106/assumptions-allowlist.STANDARD.txt"
+ },
+ "proof_chunks": {
+  "neon": 32,
+  "x86": 32
+ },
+ "witness": {
+  "file": "proof/witness/NonEmpty.v",
+  "sha256": "cb05764b8523ed6572806f264058cbc95efcebdd4bad7d4199fbbb2420ebf877",
+  "statement": "generated by proof/lib/gates.py from the QCP goal equivalent_partial_solve_wit_1_aux (= the Require of spec.c::equivalent)",
+  "instance": "batch = 1; input = 8 zero bytes; out_neon, out_avx = uninitialised float cells"
+ },
+ "limits": [
+  "Partial correctness (QCP VC soundness), no termination theorem.",
+  "The proof is for the original sources under condition C-007 (int8 zero point) plus the candidate conditions of the spec.c Require; the unconditional original A != B is documented in REPORT.md.",
+  "Intrinsic contracts are the trusted ISA model (one shared library per ISA); faithfulness evidence is the differential test (not proof). The vmulq_f32 / _mm256_mul_ps contracts are relations (exact IEEE product unless the product is a NaN, then any NaN); NaN sign/payload are not modelled (observation does not see them).",
+  "qcp_copy___m* struct-copy primitives are library entries pending supervisor review."
+ ]
+}

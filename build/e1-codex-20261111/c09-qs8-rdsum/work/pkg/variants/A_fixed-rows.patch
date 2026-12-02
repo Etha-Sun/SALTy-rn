@@ -1,0 +1,22 @@
+--- a/qs8-rdsum.A-neon.c
++++ b/qs8-rdsum.A-neon.c
+@@ -36,7 +36,7 @@
+     // 256 int8s may be summed into an int16 before overflowing
+     // To prevent handling the tails of the inner 256 loop, we round 256 down to
+     // the nearest integer multiple of ACCUMULATORS.
+-    int r = rows;
++    size_t r = rows;
+     while (r > 0) {
+       int16x8_t vacc16_0 = vmovq_n_s16(0);
+       int16x8_t vacc16_8 = vmovq_n_s16(0);
+@@ -124,8 +124,8 @@
+     input_increment = 7 * input_stride;
+     // 256 int8s may be summed into an int16 before overflowing.
+     do {
+-      int num_batches = floor((rows + 251) / 252);
+-      int r = rows;
++      size_t num_batches = rows / 252 + (rows % 252 != 0);
++      size_t r = rows;
+       const int8_t* i0 = input;
+       const int8_t* i1 = (const int8_t*) ((uintptr_t) input + 1 * input_stride);
+       const int8_t* i2 = (const int8_t*) ((uintptr_t) input + 2 * input_stride);

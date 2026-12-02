@@ -1,0 +1,11 @@
+(* Per-VLEN model of the RVV f32 contract library: undefined-struct predicates of the register types
+   (a register is a struct with one unsigned-int array field "s": N = VLEN/4 lanes for m8, N1 = VLEN/32 for m1). *)
+From Coq Require Import ZArith String List.
+From SimpleC.SL Require Export Mem SeparationLogic.
+Import Snaive_C_Rules64.
+Local Open Scope string_scope.
+Local Open Scope sac.
+Definition UndefStructPredvfloat32m8_t (p : Z) : Assertion :=
+  UIntArray.undef_full &(p # "vfloat32m8_t" ->ₛ "s") @N@.
+Definition UndefStructPredvfloat32m1_t (p : Z) : Assertion :=
+  UIntArray.undef_full &(p # "vfloat32m1_t" ->ₛ "s") @N1@.

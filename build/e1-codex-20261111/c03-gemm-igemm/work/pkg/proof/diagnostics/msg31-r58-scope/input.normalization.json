@@ -1,0 +1,40 @@
+{
+ "tool": "rvv_ptr_lower 1.23.2",
+ "isa": "neon",
+ "input": "input.c",
+ "input_sha256": "0c38de07c8f8dd9f6413be072a4065b195f3f82dedaf838cf6caad9eeba87906",
+ "parse_profile": "preprocessed",
+ "rewrites": [
+  {
+   "function": "merge_scope_probe",
+   "rule": "R58",
+   "line": 4,
+   "original": "do ",
+   "rewritten": "while (1) "
+  },
+  {
+   "function": "merge_scope_probe",
+   "rule": "R58",
+   "line": 8,
+   "original": "",
+   "rewritten": "  if (!(i!=0)) break;  /* R58: moved from the do-while condition */\n"
+  },
+  {
+   "function": "merge_scope_probe",
+   "rule": "R58",
+   "line": 8,
+   "original": "\n\nwhile(i!=0);",
+   "rewritten": ""
+  }
+ ],
+ "rejections": [],
+ "output_sha256": "df4b9c4fb59cae9c76b1bb60551603177761e32a0001a39da92a8a53d951a759",
+ "r20_retained": [],
+ "r25_retained": [
+  {
+   "function": "merge_scope_probe",
+   "rule": "R25",
+   "reason": "entry"
+  }
+ ]
+}

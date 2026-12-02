@@ -1,0 +1,58 @@
+[
+ {
+  "label": "control: all init conditions hold",
+  "relaxed": "-",
+  "avx2_sha256": "3dc50874dc4cc4d686673887c96927036197a72f57924d6e9397decc4a003629",
+  "neon_sha256": "3dc50874dc4cc4d686673887c96927036197a72f57924d6e9397decc4a003629",
+  "dump_len": 639103,
+  "must_differ": false
+ },
+ {
+  "label": "shift in 1..11 only relaxed (|mult| <= 2^21)",
+  "relaxed": "shift<12",
+  "avx2_sha256": "5f06ceae054e5bf9a9ab255b15e72bc67c96ca4f8f1f95c3c8260e7c346b92e9",
+  "neon_sha256": "5f06ceae054e5bf9a9ab255b15e72bc67c96ca4f8f1f95c3c8260e7c346b92e9",
+  "dump_len": 639103,
+  "must_differ": false
+ },
+ {
+  "label": "shift = 31 only relaxed (|mult| <= 2^21)",
+  "relaxed": "shift>30",
+  "avx2_sha256": "053ed4266ce07e9ad14780361a2221f594ac8208b21c4f8f975e2c4f3aa3dfe5",
+  "neon_sha256": "053ed4266ce07e9ad14780361a2221f594ac8208b21c4f8f975e2c4f3aa3dfe5",
+  "dump_len": 639103,
+  "must_differ": false
+ },
+ {
+  "label": "|multiplier| in (2^21, 2^31) only relaxed",
+  "relaxed": "|mult|>2^21",
+  "avx2_sha256": "996893244e10e0a838a55b10ff99414c24897a77c6c40b0a13f0cda0f541d714",
+  "neon_sha256": "1f3344485b8c5554be81ae9e41e5ca4fd388e87884bb18bcae7b688b94494767",
+  "dump_len": 639103,
+  "must_differ": true
+ },
+ {
+  "label": "bias without the rounding term 2^(shift-1) only relaxed",
+  "relaxed": "bias",
+  "avx2_sha256": "26ad55d560b9b936a8cf3f4ab4cde5211464a860ccee724ac2ae455571201d41",
+  "neon_sha256": "9c444a97fa1bc5f5455ccf93a23d95485b4f6d649ba8233638a2a2a2d659aedd",
+  "dump_len": 639103,
+  "must_differ": true
+ },
+ {
+  "label": "bias = 0 only relaxed",
+  "relaxed": "bias",
+  "avx2_sha256": "0bc249da630990bd132ff2b59dcda09894a20cdf9a2a497846fe8ba9c76fda4a",
+  "neon_sha256": "e6c9c785eeca3a078bedceafc22679ddb0d141e6e2612786c267b8313f9796e4",
+  "dump_len": 639103,
+  "must_differ": true
+ },
+ {
+  "label": "shift = 0 (bias formula undefined, bias=0)",
+  "relaxed": "shift=0",
+  "avx2_sha256": "4677a54ad01dd85538e1e51502854b456fe2883b8b711b432c0aa87e4ea79ff8",
+  "neon_sha256": "1332fb25d9c3715a50fec8a471b94d442390cd3fa0b8f693095823c5fdec8ef4",
+  "dump_len": 639103,
+  "must_differ": true
+ }
+]

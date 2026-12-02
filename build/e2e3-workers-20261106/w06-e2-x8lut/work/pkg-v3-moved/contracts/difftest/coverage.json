@@ -1,0 +1,190 @@
+{
+ "_note": "Coverage of the reviewed contract libraries by the instruction-level difftests re-run by proof/check.py. function_groups: Coq function in an Ensure -> difftest result groups that exercise it. A contract with no instruction semantics (struct value copy) is listed with a reason.",
+ "avx": {
+  "function_groups": {
+   "av_load16_l": [
+    "ldw"
+   ],
+   "av_load32_l": [
+    "ldw"
+   ],
+   "av_wbytes": [
+    "w2",
+    "w4"
+   ],
+   "av_storel_l": [
+    "bytes"
+   ],
+   "av_bcast_l": [
+    "bcast"
+   ],
+   "av_cast_l": [
+    "cast"
+   ],
+   "av_set1_l": [
+    "set1_l"
+   ],
+   "av_xor_l": [
+    "xor_l256",
+    "xor_l128"
+   ],
+   "av_sub8_l": [
+    "sub8_l256",
+    "sub8_l128"
+   ],
+   "av_subs8_l": [
+    "subs8_l256",
+    "subs8_l128"
+   ],
+   "av_shuf256_l": [
+    "pshufb256"
+   ],
+   "av_shuf128_l": [
+    "pshufb128"
+   ],
+   "av_unpackhi_l": [
+    "unpackhi"
+   ],
+   "av_srli64_l": [
+    "srli64_l"
+   ],
+   "av_srli32_l": [
+    "srli32_l"
+   ],
+   "av_ext8": [
+    "ext8"
+   ],
+   "sublist": [
+    "bytes"
+   ]
+  },
+  "required_groups": [
+   "xor",
+   "sub8",
+   "subs8",
+   "set1_8",
+   "srli64",
+   "srli32x2",
+   "ext8",
+   "pshufb128",
+   "pshufb256",
+   "ldw",
+   "bytes",
+   "w2",
+   "w4",
+   "bcast",
+   "cast",
+   "unpackhi"
+  ],
+  "contracts": {
+   "qcpo__mm_load_si128": {},
+   "qcpo__mm_loadu_si128": {},
+   "qcpo__mm256_loadu_si256": {},
+   "qcpo__mm256_storeu_si256": {},
+   "qcpo__mm_storeu_si128": {},
+   "qcpo__mm_storel_epi64": {},
+   "qcpo__mm_storeu_si32": {},
+   "qcpo__mm_storeu_si16": {},
+   "qcpo__mm256_broadcastsi128_si256": {},
+   "qcpo__mm256_castsi256_si128": {},
+   "qcpo__mm256_set1_epi8": {},
+   "qcpo__mm256_xor_si256": {},
+   "qcpo__mm256_sub_epi8": {},
+   "qcpo__mm256_subs_epi8": {},
+   "qcpo__mm_xor_si128": {},
+   "qcpo__mm_sub_epi8": {},
+   "qcpo__mm_subs_epi8": {},
+   "qcpo__mm256_shuffle_epi8": {},
+   "qcpo__mm_shuffle_epi8": {},
+   "qcpo__mm_unpackhi_epi64": {},
+   "qcpo__mm_srli_epi64": {},
+   "qcpo__mm_srli_epi32": {},
+   "qcpo__mm_extract_epi8": {},
+   "qcp_copy___m256i": {
+    "no_instruction": "value copy of a vector variable (struct assignment, no x86 instruction)"
+   },
+   "qcp_copy___m128i": {
+    "no_instruction": "value copy of a vector variable (struct assignment, no x86 instruction)"
+   }
+  }
+ },
+ "rvv": {
+  "function_groups": {
+   "vsetvl_rel": [
+    "vsetvl_rel"
+   ],
+   "lut_list": [
+    "vluxei8"
+   ],
+   "sublist": [
+    "vle8",
+    "vse8"
+   ]
+  },
+  "required_groups": [
+   "vsetvl_rel",
+   "vluxei8",
+   "vle8",
+   "vse8"
+  ],
+  "contracts": {
+   "__riscv_vsetvl_e8m8": {},
+   "qcp_p_vle8_v_u8m8": {},
+   "qcp_p_vluxei8_v_u8m8": {},
+   "qcp_p_vse8_v_u8m8": {}
+  }
+ },
+ "hvx": {
+  "function_groups": {
+   "hvx_vloadu": [
+    "vloadu"
+   ],
+   "hvx_vror": [
+    "vror"
+   ],
+   "hvx_vshuffW": [
+    "vshuff"
+   ],
+   "hvx_loW": [
+    "vshuff"
+   ],
+   "hvx_vlut32": [
+    "vlut32"
+   ],
+   "hvx_vlut32or": [
+    "vlut32or"
+   ]
+  },
+  "required_groups": [
+   "vror",
+   "vshuff",
+   "vlut32",
+   "vlut32or",
+   "vloadu",
+   "vstore",
+   "lut_vtable",
+   "lut_block"
+  ],
+  "contracts": {
+   "qcp_p_load_HVX_UVector_uint8_t": {},
+   "qcp_p_Q6_V_vror_VR": {},
+   "qcp_p_Q6_W_vshuff_VVR": {},
+   "qcp_p_Q6_V_lo_W": {},
+   "qcp_p_Q6_Vb_vlut32_VbVbR": {},
+   "qcp_p_Q6_Vb_vlut32or_VbVbVbR": {},
+   "qcp_p_store_HVX_UVector_uint8_t": {
+    "extra_groups": [
+     "vstore"
+    ]
+   },
+   "qcp_p_store_HVX_Vector_uint8_t": {
+    "extra_groups": [
+     "vstore"
+    ]
+   },
+   "qcp_p_copy_HVX_Vector": {
+    "no_instruction": "value copy of a vector variable (struct assignment, no HVX instruction)"
+   }
+  }
+ }
+}

@@ -1,0 +1,405 @@
+Theorem char_full1_undef : forall p l, Zlength l = 1 -> CharArray.full p 1 l |-- p # Char |->_.
+Proof.
+  intros p l Hl. destruct l as [|a l]; [rewrite Zlength_nil in Hl; lia|].
+  destruct l; [| rewrite Zlength_cons in Hl; rewrite Zlength_cons in Hl; pose proof (Zlength_nonneg l); lia].
+  rewrite CharArray.full_unfold.
+  replace (p + 0 * sizeof ( CHAR )) with p by lia.
+  rewrite CharArray.seg_empty. Intros. normalize.
+  eapply derivable1_trans; [|apply store_char_undef_store_char]. apply derivable1_refl.
+Qed.
+
+Theorem char_split_undef : forall p n q l, p <= q -> q + 1 <= p + n ->
+  CharArray.full p n l |--
+  q # Char |->_ **
+  (CharArray.full (q + 1) (p + n - (q + 1)) (sublist ((q - p) + 1) n l) **
+   CharArray.full p (q - p) (sublist 0 (q - p) l)).
+Proof.
+  intros p n q l H1 H2.
+  prop_apply (CharArray.full_Zlength p n l). Intros.
+  assert (Hs : Zlength (sublist (q - p) ((q - p) + 1) l) = 1) by (rewrite Zlength_sublist by lia; lia).
+  sep_apply (char_split3 p n q 1 l); try lia.
+  sep_apply (char_full1_undef q (sublist (q - p) ((q - p) + 1) l) Hs).
+  cancel.
+Qed.
+
+
+Ltac rw_defs :=
+  repeat match goal with
+  | H : ?x = _ |- _ => is_var x; match type of x with list Z => rewrite H end
+  end.
+
+
+Ltac subst_all := repeat match goal with H : ?x = _ |- _ => is_var x; subst x end.
+
+Ltac subst_Z := repeat match goal with H : ?x = ?r |- _ => is_var x; let T := type of x in constr_eq T Z; subst x end.
+
+Ltac zero_heap :=
+  match goal with |- CharArray.full ?p ?n ?l |-- emp =>
+    let H := fresh "Hz" in assert (H : n = 0) by lia; rewrite H; rewrite ?sublist_00; rewrite CharArray.full_empty; entailer! end.
+
+Ltac mkev E zpa zpb zpo pm nm mn mx A B a b VO :=
+  assert (E : VO = x_pipe_k zpa zpb zpo pm nm mn mx
+        (x86_cvtepi8_epi32_list (x86_loadu_si64_list (sublist a b A)))
+        (x86_cvtepi8_epi32_list (x86_loadu_si64_list (sublist a b B))))
+    by (subst_all; reflexivity).
+
+Ltac blk_try A B E :=
+  refine (blk64v _ _ _ _ _ _ _ A B _ _ _ _ _ _ _ _ _ _ _ _ _ E); first [ assumption | lia ].
+
+Ltac blk_close A B :=
+  first [ match goal with
+          | E : _ = x_pipe_k _ _ _ _ _ _ _ _ _ |- x86_storeu_si64_list _ = prelu_list _ _ _ _ _ _ _ _ _ =>
+              blk_try A B E
+          end
+        | match goal with
+          | E : ?V = x_pipe_k _ _ _ _ _ _ _ _ _, D : ?V = _ |- x86_storeu_si64_list _ = prelu_list _ _ _ _ _ _ _ _ _ =>
+              rewrite D in E; blk_try A B E
+          end
+        | lia ].
+
+
+
+Ltac nilify := repeat match goal with |- context [sublist ?lo ?hi ?X] => rewrite (sublist_nil_z X lo hi) by lia end.
+
+Ltac ret_heap :=
+  match goal with |- _ |-- _ => idtac end;
+  nilify; rewrite ?CharArray.full_empty; entailer!; try lia.
+
+Ltac subst_Zr := repeat match goal with H : ?x = ?r |- _ => is_var x; let T := type of x in constr_eq T Z;
+  lazymatch r with x86_extract_epi8_val _ _ => fail | _ => subst x end end.
+
+Ltac ret_ev zpa zpb zpo pm nm mn mx A B k VO :=
+  assert (EV : VO = x_pipe_k zpa zpb zpo pm nm mn mx
+        (x86_cvtepi8_epi32_list (x86_loadu_si128_list (sublist (k + 0) (k + 16) A)))
+        (x86_cvtepi8_epi32_list (x86_loadu_si128_list (sublist (k + 0) (k + 16) B))))
+    by (subst_all; reflexivity).
+
+Ltac ret_pure_pre zpa zpb zpo pm nm mn mx A B k VO tt :=
+  match goal with |- _ = prelu_list _ _ _ _ _ _ _ _ _ => idtac end;
+  ret_ev zpa zpb zpo pm nm mn mx A B k VO; subst_Zr;
+  nilify; rewrite ?app_nil_l, ?app_nil_r; rewrite <- ?app_assoc;
+  eapply (ret_gen_bp _ _ _ _ _ _ _ _ _ _ _ _ _ _ tt); [ assumption | assumption | assumption | lia | lia | lia | lia | ].
+
+Ltac ret_rv := match goal with H : _ = x86_extract_epi8_val _ _ |- _ => exact H end.
+
+
+Ltac w9_joinA ap bpre ia A bat :=
+  eapply derivable1_trans; [ | apply derivable1_sepcon_mono; [ apply (char_join3h ap (bpre + 16) ia 16 A
+        (bpre - bat) (bpre - bat + 16) (ap + (bpre + 16) - (ia + 16)) (bpre - bat)
+        ltac:(lia) ltac:(lia) ltac:(lia) ltac:(assumption) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia))
+      | apply derivable1_refl ] ].
+
+Ltac w9_joinB bp bpre ib B bat :=
+  eapply derivable1_trans; [ | apply derivable1_sepcon_mono; [ apply derivable1_refl | apply derivable1_sepcon_mono; [ apply (char_join3h bp (bpre + 16) ib 16 B
+        (bpre - bat) (bpre - bat + 16) (bp + (bpre + 16) - (ib + 16)) (bpre - bat)
+        ltac:(lia) ltac:(lia) ltac:(lia) ltac:(assumption) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia))
+      | apply derivable1_refl ] ] ].
+
+Ltac w9_leaf ap bp bpre ia ib A B bat HB :=
+  solve [ repeat eExists; rewrite ?Z.add_0_r; entailer!;
+          try (rewrite HB; reflexivity);
+          try (w9_joinA ap bpre ia A bat; w9_joinB bp bpre ib B bat; entailer!);
+          try (first [ lia | (rewrite HB; reflexivity) ]) ].
+
+Ltac w9_pick ap bp bpre ia ib A B bat HB :=
+  first [ (apply orp_r1; w9_pick ap bp bpre ia ib A B bat HB) | (apply orp_r2; w9_pick ap bp bpre ia ib A B bat HB) | w9_leaf ap bp bpre ia ib A B bat HB ].
+
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_1 : xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_1.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_1; right; intros.
+  entailer!.
+  replace (batch_pre - batch_pre) with 0 by lia.
+  assert (E0A : sublist 0 0 A = nil) by reflexivity.
+  assert (E0B : sublist 0 0 B = nil) by reflexivity.
+  rewrite E0A, E0B. cbn [prelu_list app].
+  rewrite sublist_self by (symmetry; assumption). reflexivity.
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_2 : xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_2.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_2; right; intros.
+  entailer!.
+  all: rewrite ?sizeof_char in *.
+  1: { replace (input_b + 8 * 1 - (input_b + 8)) with 0 by lia.
+       replace (input_a + 8 * 1 - (input_a + 8)) with 0 by lia.
+       rewrite !sublist_00, !CharArray.full_empty. entailer!. }
+  all: replace (input_a - input_a_pre) with (batch_pre - batch) by lia.
+  all: replace (input_b - input_b_pre) with (batch_pre - batch) by lia.
+  all: replace (input_a + 8 * 1 - (input_a + 8)) with 0 by lia.
+  all: replace (input_b + 8 * 1 - (input_b + 8)) with 0 by lia.
+  all: repeat (rewrite sublist_sublist_gen by lia).
+  all: first [ (apply join4; lia) | sl_eq ].
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_5 : xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_5.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_5; right; intros.
+  mkev EV0 zpa zpb zpo pm nm mn mx A B (k_2 + 0) (k_2 + 8) X_vout0.
+  mkev EV1 zpa zpb zpo pm nm mn mx A B (k_2 + 8) (k_2 + 16) X_vout1.
+  all: rewrite ?sizeof_char in *.
+  repeat eExists.
+  entailer!.
+  all: try assumption.
+  all: try zero_heap.
+  all: try (subst_Z; rewrite ?Z.add_0_r in *;
+            eapply (adv16 zpa zpb zpo pm nm mn mx A B W batch_pre); try assumption; blk_close A B).
+Qed.
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_8 : xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_8.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_8; right; intros.
+  mkev EV0 zpa zpb zpo pm nm mn mx A B (k_3 + 0) (k_3 + 8) X_vout.
+  all: rewrite ?sizeof_char in *.
+  repeat eExists.
+  match goal with |- context [ (?b < 16 * 1)%Z ] => is_evar b; unify b 0 end.
+  entailer!.
+  all: try assumption.
+  all: try zero_heap.
+  all: try (subst_Z; rewrite ?Z.add_0_r in *;
+            eapply (adv8 zpa zpb zpo pm nm mn mx A B W (Zlength W)); try assumption; blk_close A B).
+  all: try apply Z.rem_1_r.
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_1 : xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_1.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_1; first [ (right; intros) | intros ].
+  all: rewrite ?sizeof_char in *.
+  repeat eExists.
+  entailer!.
+  all: rewrite ?sizeof_char in *.
+  all: try assumption.
+  all: try ret_heap.
+  all: (ret_pure_pre zpa zpb zpo pm nm mn mx A B k X_vout 7; refine (ret7 zpa zpb zpo pm nm mn mx A B _ X_vout _ _ _ _ _ EV _ _); first [ assumption | lia | ret_rv ]).
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_2 : xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_2.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_2; first [ (right; intros) | intros ].
+  all: rewrite ?sizeof_char in *.
+  repeat eExists.
+  entailer!.
+  all: rewrite ?sizeof_char in *.
+  all: try assumption.
+  all: try ret_heap.
+  all: (ret_pure_pre zpa zpb zpo pm nm mn mx A B k X_vout 3; refine (ret3 zpa zpb zpo pm nm mn mx A B _ X_vout _ _ _ _ _ EV _ _); first [ assumption | lia | ret_rv ]).
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_3 : xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_3.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_3; first [ (right; intros) | intros ].
+  all: rewrite ?sizeof_char in *.
+  repeat eExists.
+  entailer!.
+  all: rewrite ?sizeof_char in *.
+  all: try assumption.
+  all: try ret_heap.
+  all: (ret_pure_pre zpa zpb zpo pm nm mn mx A B k X_vout 5; refine (ret5 zpa zpb zpo pm nm mn mx A B _ X_vout _ _ _ _ _ EV _ _); first [ assumption | lia | ret_rv ]).
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_4 : xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_4.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_4; first [ (right; intros) | intros ].
+  all: rewrite ?sizeof_char in *.
+  repeat eExists.
+  entailer!.
+  all: rewrite ?sizeof_char in *.
+  all: try assumption.
+  all: try ret_heap.
+  all: (ret_pure_pre zpa zpb zpo pm nm mn mx A B k X_vout 1; refine (ret1 zpa zpb zpo pm nm mn mx A B _ X_vout _ _ _ _ _ EV _ _); first [ assumption | lia | ret_rv ]).
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_5 : xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_5.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_5; first [ (right; intros) | intros ].
+  all: rewrite ?sizeof_char in *.
+  repeat eExists.
+  entailer!.
+  all: rewrite ?sizeof_char in *.
+  all: try assumption.
+  all: try ret_heap.
+  all: (ret_pure_pre zpa zpb zpo pm nm mn mx A B k X_vout 6; refine (ret6 zpa zpb zpo pm nm mn mx A B _ X_vout _ _ _ _ _ EV); first [ assumption | lia ]).
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_6 : xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_6.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_6; first [ (right; intros) | intros ].
+  all: rewrite ?sizeof_char in *.
+  repeat eExists.
+  entailer!.
+  all: rewrite ?sizeof_char in *.
+  all: try assumption.
+  all: try ret_heap.
+  all: (ret_pure_pre zpa zpb zpo pm nm mn mx A B k X_vout 2; refine (ret2 zpa zpb zpo pm nm mn mx A B _ X_vout _ _ _ _ _ EV); first [ assumption | lia ]).
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_7 : xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_7.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_7; first [ (right; intros) | intros ].
+  all: rewrite ?sizeof_char in *.
+  repeat eExists.
+  entailer!.
+  all: rewrite ?sizeof_char in *.
+  all: try assumption.
+  all: try ret_heap.
+  all: (ret_pure_pre zpa zpb zpo pm nm mn mx A B k X_vout 4; refine (ret4 zpa zpb zpo pm nm mn mx A B _ X_vout _ _ _ _ _ EV); first [ assumption | lia ]).
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_8 : xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_8.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_return_wit_8; first [ (right; intros) | intros ].
+  all: rewrite ?sizeof_char in *.
+  repeat eExists.
+  entailer!.
+  all: rewrite ?sizeof_char in *.
+  all: try assumption.
+  all: try ret_heap.
+  all: (subst_Zr; rewrite ?Z.sub_0_r; nilify; rewrite ?app_nil_r; reflexivity).
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_4 : xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_4.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_4; right; intros.
+  all: rewrite ?sizeof_char in *.
+  subst k_2.
+  rw_defs.
+  entailer!.
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_7 : xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_7.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_7; right; intros.
+  all: rewrite ?sizeof_char in *.
+  assert (Ha : input_a - input_a_pre = batch_pre - batch) by lia.
+  assert (Hb : input_b - input_b_pre = batch_pre - batch) by lia.
+  rewrite ?Ha, ?Hb, ?Z.add_0_r.
+  entailer!.
+  all: try (first [ (apply join4; lia) | sl_eq ]).
+  all: try (rewrite <- sublist_split by lia; rewrite <- sublist_split by lia; apply sublist_self; lia).
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_partial_solve_wit_170 : xnn_qs8_vprelu_ukernel__avx2_u16_partial_solve_wit_170.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_partial_solve_wit_170; intros;
+  try (prop_apply (char_full_range input_a_pre (batch_pre + 16) A); Intros);
+  try (prop_apply (char_full_range input_b_pre (batch_pre + 16) B); Intros);
+  try (match goal with |- context [CharArray.full ?o ?n ?L] => constr_eq o output_pre; prop_apply (char_full_range o n L); Intros end);
+  entailer!.
+  all: try (rewrite ?sizeof_char in *).
+  all: try assumption.
+  all: try (apply int8_prelu_app; assumption).
+  all: try apply int8_storeu_si64.
+  all: try apply int8_storeu_si32.
+  all: try apply int8_storeu_si16.
+  all: try apply Z.rem_1_r.
+  all: try (rewrite sizeof_char; apply Z.rem_1_r).
+  all: try (unfold Model.UndefStructPred__m256, Model.UndefStructPred__m256i, Model.UndefStructPred__m128i; csimpl; entailer!).
+  all: try (apply char_split3; rewrite ?sizeof_char; lia).
+  all: try (apply int8_list_sublist; assumption).
+  all: try (rewrite Zlength_plapp2 by lia; lia).
+  all: try (rewrite Zlength_plapp1 by lia; lia).
+  all: try (rewrite ?sizeof_char; rewrite Zlength_sublist by ((try rewrite Zlength_sublist by lia); lia); lia).
+  all: try (rewrite ?sizeof_char; lia).
+  all: try apply UIntArray.full_to_undef_full.
+  all: try (rewrite ?sizeof_char, ?Z.mul_1_r in *; first [ lia | congruence ]).
+  all: try (apply char_split_undef; lia).
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_partial_solve_wit_172 : xnn_qs8_vprelu_ukernel__avx2_u16_partial_solve_wit_172.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_partial_solve_wit_172; intros;
+  try (prop_apply (char_full_range input_a_pre (batch_pre + 16) A); Intros);
+  try (prop_apply (char_full_range input_b_pre (batch_pre + 16) B); Intros);
+  try (match goal with |- context [CharArray.full ?o ?n ?L] => constr_eq o output_pre; prop_apply (char_full_range o n L); Intros end);
+  entailer!.
+  all: try (rewrite ?sizeof_char in *).
+  all: try assumption.
+  all: try (apply int8_prelu_app; assumption).
+  all: try apply int8_storeu_si64.
+  all: try apply int8_storeu_si32.
+  all: try apply int8_storeu_si16.
+  all: try apply Z.rem_1_r.
+  all: try (rewrite sizeof_char; apply Z.rem_1_r).
+  all: try (unfold Model.UndefStructPred__m256, Model.UndefStructPred__m256i, Model.UndefStructPred__m128i; csimpl; entailer!).
+  all: try (apply char_split3; rewrite ?sizeof_char; lia).
+  all: try (apply int8_list_sublist; assumption).
+  all: try (rewrite Zlength_plapp2 by lia; lia).
+  all: try (rewrite Zlength_plapp1 by lia; lia).
+  all: try (rewrite ?sizeof_char; rewrite Zlength_sublist by ((try rewrite Zlength_sublist by lia); lia); lia).
+  all: try (rewrite ?sizeof_char; lia).
+  all: try apply UIntArray.full_to_undef_full.
+  all: try (rewrite ?sizeof_char, ?Z.mul_1_r in *; first [ lia | congruence ]).
+  all: try (apply char_split_undef; lia).
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_partial_solve_wit_174 : xnn_qs8_vprelu_ukernel__avx2_u16_partial_solve_wit_174.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_partial_solve_wit_174; intros;
+  try (prop_apply (char_full_range input_a_pre (batch_pre + 16) A); Intros);
+  try (prop_apply (char_full_range input_b_pre (batch_pre + 16) B); Intros);
+  try (match goal with |- context [CharArray.full ?o ?n ?L] => constr_eq o output_pre; prop_apply (char_full_range o n L); Intros end);
+  entailer!.
+  all: try (rewrite ?sizeof_char in *).
+  all: try assumption.
+  all: try (apply int8_prelu_app; assumption).
+  all: try apply int8_storeu_si64.
+  all: try apply int8_storeu_si32.
+  all: try apply int8_storeu_si16.
+  all: try apply Z.rem_1_r.
+  all: try (rewrite sizeof_char; apply Z.rem_1_r).
+  all: try (unfold Model.UndefStructPred__m256, Model.UndefStructPred__m256i, Model.UndefStructPred__m128i; csimpl; entailer!).
+  all: try (apply char_split3; rewrite ?sizeof_char; lia).
+  all: try (apply int8_list_sublist; assumption).
+  all: try (rewrite Zlength_plapp2 by lia; lia).
+  all: try (rewrite Zlength_plapp1 by lia; lia).
+  all: try (rewrite ?sizeof_char; rewrite Zlength_sublist by ((try rewrite Zlength_sublist by lia); lia); lia).
+  all: try (rewrite ?sizeof_char; lia).
+  all: try apply UIntArray.full_to_undef_full.
+  all: try (rewrite ?sizeof_char, ?Z.mul_1_r in *; first [ lia | congruence ]).
+  all: try (apply char_split_undef; lia).
+Qed.
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_partial_solve_wit_176 : xnn_qs8_vprelu_ukernel__avx2_u16_partial_solve_wit_176.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_partial_solve_wit_176; intros;
+  try (prop_apply (char_full_range input_a_pre (batch_pre + 16) A); Intros);
+  try (prop_apply (char_full_range input_b_pre (batch_pre + 16) B); Intros);
+  try (match goal with |- context [CharArray.full ?o ?n ?L] => constr_eq o output_pre; prop_apply (char_full_range o n L); Intros end);
+  entailer!.
+  all: try (rewrite ?sizeof_char in *).
+  all: try assumption.
+  all: try (apply int8_prelu_app; assumption).
+  all: try apply int8_storeu_si64.
+  all: try apply int8_storeu_si32.
+  all: try apply int8_storeu_si16.
+  all: try apply Z.rem_1_r.
+  all: try (rewrite sizeof_char; apply Z.rem_1_r).
+  all: try (unfold Model.UndefStructPred__m256, Model.UndefStructPred__m256i, Model.UndefStructPred__m128i; csimpl; entailer!).
+  all: try (apply char_split3; rewrite ?sizeof_char; lia).
+  all: try (apply int8_list_sublist; assumption).
+  all: try (rewrite Zlength_plapp2 by lia; lia).
+  all: try (rewrite Zlength_plapp1 by lia; lia).
+  all: try (rewrite ?sizeof_char; rewrite Zlength_sublist by ((try rewrite Zlength_sublist by lia); lia); lia).
+  all: try (rewrite ?sizeof_char; lia).
+  all: try apply UIntArray.full_to_undef_full.
+  all: try (rewrite ?sizeof_char, ?Z.mul_1_r in *; first [ lia | congruence ]).
+  all: try (apply char_split_undef; lia).
+Qed.
+
+
+Lemma proof_of_xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_9 : xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_9.
+Proof.
+  unfold xnn_qs8_vprelu_ukernel__avx2_u16_entail_wit_9; intros; rewrite ?sizeof_char, ?Z.mul_1_r in *.
+  assert (HIA : input_a - input_a_pre = k_3) by lia.
+  assert (HIB : input_b - input_b_pre = k_3) by lia.
+  rewrite HIA, HIB in *.
+  subst k_3.
+  assert (HC : batch = 1 \/ batch = 2 \/ batch = 3 \/ batch = 4 \/ batch = 5 \/ batch = 6 \/ batch = 7) by lia.
+  destruct HC as [HB|[HB|[HB|[HB|[HB|[HB|HB]]]]]].
+  - do 6 apply orp_r1; w9_leaf input_a_pre input_b_pre batch_pre input_a input_b A B batch HB.
+  - do 5 apply orp_r1; apply orp_r2; w9_leaf input_a_pre input_b_pre batch_pre input_a input_b A B batch HB.
+  - do 4 apply orp_r1; apply orp_r2; w9_leaf input_a_pre input_b_pre batch_pre input_a input_b A B batch HB.
+  - do 3 apply orp_r1; apply orp_r2; w9_leaf input_a_pre input_b_pre batch_pre input_a input_b A B batch HB.
+  - do 2 apply orp_r1; apply orp_r2; w9_leaf input_a_pre input_b_pre batch_pre input_a input_b A B batch HB.
+  - do 1 apply orp_r1; apply orp_r2; w9_leaf input_a_pre input_b_pre batch_pre input_a input_b A B batch HB.
+  - do 0 apply orp_r1; apply orp_r2; w9_leaf input_a_pre input_b_pre batch_pre input_a input_b A B batch HB.
+Qed.

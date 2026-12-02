@@ -1,0 +1,18 @@
+{
+ "status": "approved (E2): qu8-vprelu x86 AVX2 source == new RVV target, VLEN 128/256/512 (one migration: qu8-vprelu -> RVV)",
+ "time": "2026-11-16",
+ "worker": "Claude Sonnet 5.5 (w39)",
+ "package": "build/e2e3-workers-20261106/w39-e2-qu8vprelu/work/pkg-vprelu",
+ "recheck": "build/e2e3-workers-20261106/rechecks/e2-w39a-v170/run",
+ "result": "supervisor relocated clean-dir check.py --jobs 32 rc=0 (12 stages incl. intrinsic_difftest and b1_scan)",
+ "library": "intrinsics v1.7.0",
+ "tool": "rvv_ptr_lower v1.22.0 (pinned in package)",
+ "conditions": [
+  "C-018 output buffers disjoint",
+  "C-010 zero-point arithmetic within int32",
+  "M-001 input readable batch+16 bytes (XNN_OOB_READS)",
+  "0<batch<=INT64_MAX"
+ ],
+ "annotation_review": "supervisor reviewed REPORT manual-annotation list: loop invariants keep exact list relations (bits32 equality for floats), AVX2 tail Assert is a 7-way case split proved by hand; no weakening found",
+ "notes": "no counterexample; no manual compatibility patch; HVX not attempted (float, QEMU qf32 limits)"
+}

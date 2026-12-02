@@ -1,0 +1,18 @@
+unfold test_neon_entail_wit_14. left. intros.
+xt_drop_duplicates. vc_sz. vc_quot.
+match goal with E:retval=xt_doz block_width tile_width,Hw:tile_width=2 |- _ =>rewrite Hw in E;rewrite E;rewrite Hw end.
+assert(Hnew:0<=xt_doz block_width 2 /\ xt_doz block_width 2<=block_width /\ block_width<=xt_doz block_width 2+2)
+ by (unfold xt_doz;destruct(Z.ltb_spec 2 block_width);lia).
+vc_quot.
+assert(Hcol:block_width=BW-2*((BW+1)/2-(block_width+1)/2))
+ by (apply xt_remaining_columns;assumption).
+pose proof(xt_doz2_column_step BW block_width ltac:(lia)) as Hstep.
+assert(Hceil:(BW+1)/2-(xt_doz block_width 2+1)/2=(BW+1)/2-(block_width+1)/2+1) by lia.
+pose proof(xt_columns_nonneg BW block_width ltac:(lia)) as Hcols.
+assert(Hprev:BW-2*((BW+1)/2-(xt_doz block_width 2+1)/2-1)=block_width) by lia.
+rewrite Hprev.
+rewrite xt_doz2_column_step by lia.
+rewrite Hceil.
+destruct Hnew as [Hnew [Hcap Hcover]].
+entailer!;first [solve [assumption] | solve [reflexivity] | solve [congruence]
+ | solve [xt_pointer_ring] | solve [apply xt_doz2_product;assumption] | solve [lia]].

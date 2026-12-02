@@ -1,0 +1,15 @@
+Require PreviousTail.uint_mixed_goal PreviousTail.TailChecked.
+Module Actual : PreviousTail.uint_mixed_goal.VC_Correct := PreviousTail.TailChecked.Checked.
+Print Assumptions Actual.proof_of_uint_mixed_return_wit_1.
+Print Assumptions Actual.proof_of_uint_mixed_partial_solve_wit_1_pure.
+Print Assumptions Actual.proof_of_uint_mixed_partial_solve_wit_1.
+Print Assumptions Actual.neon_array_strategy1_correctness.
+Print Assumptions Actual.neon_array_strategy2_correctness.
+Print Assumptions Actual.neon_array_strategy3_correctness.
+Print Assumptions Actual.neon_array_strategy4_correctness.
+Print Assumptions Actual.neon_array_strategy5_correctness.
+Print Assumptions Actual.neon_array_strategy6_correctness.
+Print Assumptions Actual.neon_array_strategy7_correctness.
+Print Assumptions Actual.neon_array_strategy8_correctness.
+Print Assumptions Actual.neon_array_strategy9_correctness.
+Print Assumptions Actual.neon_array_strategy10_correctness.

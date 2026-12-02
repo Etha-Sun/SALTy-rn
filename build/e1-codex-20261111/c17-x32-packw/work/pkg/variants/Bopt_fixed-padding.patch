@@ -1,0 +1,35 @@
+--- a/x32-packw-gemm-goi.Bopt-rvv.c
++++ b/x32-packw-gemm-goi.Bopt-rvv.c
+@@ -141,10 +141,7 @@ void test_rvv(
+           
+           vuint32m2_t vw0 = __riscv_vle32_v_u32m2(w0, vl); w0 += vl;
+           
+-          vuint32m2x2_t vws0 = __riscv_vundefined_u32m2x2();
+-          vws0 = __riscv_vset_v_u32m2_u32m2x2(vws0, 0, vw0);
+-          vws0 = __riscv_vset_v_u32m2_u32m2x2(vws0, 1, vzero_m2);
+-          __riscv_vsseg2e32_v_u32m2x2(p0w, vws0, vl);
++          __riscv_vsse32_v_u32m2(p0w, 2 * sizeof(uint32_t), vw0, vl);
+           p0w += 2 * vl;
+           
+           k -= vl;
+@@ -233,7 +230,7 @@ void test_rvv(
+       if XNN_UNLIKELY(n != 0) {
+         uint32_t* p0 = packed_weights;
+         
+-        __riscv_vse32_v_u32m1(p0, vzero_m1, 1);
++        __riscv_vse32_v_u32m1(p0, vzero_m1, vl2);
+ 
+         uint32_t* p0w = p0 + 2;
+         size_t k = kc;
+@@ -242,10 +239,7 @@ void test_rvv(
+           
+           vuint32m2_t vw0 = __riscv_vle32_v_u32m2(w0, vl); w0 += vl;
+           
+-          vuint32m2x2_t vws0 = __riscv_vundefined_u32m2x2();
+-          vws0 = __riscv_vset_v_u32m2_u32m2x2(vws0, 0, vw0);
+-          vws0 = __riscv_vset_v_u32m2_u32m2x2(vws0, 1, vzero_m2);
+-          __riscv_vsseg2e32_v_u32m2x2(p0w, vws0, vl);
++          __riscv_vsse32_v_u32m2(p0w, 2 * sizeof(uint32_t), vw0, vl);
+           p0w += 2 * vl;
+           
+           k -= vl;

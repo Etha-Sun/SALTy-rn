@@ -1,0 +1,75 @@
+Proof.
+ unfold test_neon_entail_wit_36_3;left;intros;pre_process;subst.
+ all:try n_init_range.
+ all:try(unfold UndefStructPredfloat32x4_t, UndefStructPredfloat32x2_t, UndefStructPredint32x4_t, UndefStructPreduint32x4_t, UndefStructPredint32x2_t, UndefStructPreduint16x8_t, UndefStructPreduint32x2x2_t, UndefStructPreduint32x2_t, UndefStructPredint16x8_t, UndefStructPredint16x4_t, UndefStructPreduint16x4_t, UndefStructPredint8x16_t, UndefStructPreduint8x16_t, UndefStructPredint8x8_t, UndefStructPreduint8x8_t, UndefStructPreduint8x16x4_t).
+ all:csimpl.
+ all:try c10_read_window.
+ all:repeat c10_full_to_undef.
+ all:rewrite ?Z.sub_diag,?Z.sub_0_r,?n_u64_repr,?n_partial_zero in *.
+ all:try rewrite n_partial_finished by lia.
+ all:entailer_with ltac:(assumption || lia).
+ all:try(c10_restore_any_window;try c10_read_window;entailer_with ltac:(assumption || lia)).
+ all:try ring.
+ all:rewrite ?Z.add_0_r in *.
+ all:try reflexivity.
+all: rewrite ?UIntArray.undef_full_empty,?n_list_a32,?n_rotate2 in *.
+all: repeat match goal with |- context[n_vst1_u32(n_vadd_u32(n_vld1_u32(win_get ?k 2(rd_partial ?M ?b ?r ?n ?s ?k ?Init)))(n_vget_low_u32(n_a32 ?M ?b ?s ?k ?r)))] =>
+ rewrite(n_output2 M b r n s k Init) by lia
+end.
+all: try (assert (Ebit2:rd_bit2 channels=0) by (unfold rd_bit2;assumption);rewrite Ebit2 in *).
+all: unfold rd_tail_lane.
+all: repeat match goal with H:rd_bit2 ?c=2 |- _ => rewrite H in * end.
+all: try (rewrite ?Z.add_0_r in *;cbn [Z.modulo Z.div_eucl Z.div2 Z.even] in *).
+all: entailer_with ltac:(assumption || lia).
+Ltac c10_store_progress2 :=
+ match goal with |- ?P |-- ?Q =>
+ lazymatch P with context[UIntArray.full ?p ?k (sublist 0 ?k (rd_partial ?M ?b ?r ?n ?s ?k ?Init))] =>
+ rewrite(n_result_chunk2 M b r n s k Init ltac:(lia) ltac:(lia));
+ match goal with |- ?P0 |-- _ =>
+ lazymatch P0 with context[UIntArray.full ?q 2 (sublist k(k+2)(rd_results M b r n s Init))] =>
+ replace q with(p+k*sizeof(UINT)) by ring end;
+ lazymatch P0 with context[UIntArray.full ?q ?len (sublist(k+2)n(rd_partial M b r n s k Init))] =>
+ replace q with(p+(k+2)*sizeof(UINT)) by ring;replace len with(n-k-2) by lia end
+ end;
+ sep_apply(n_store_progress2 M b r n s k Init p ltac:(lia) ltac:(lia) ltac:(lia));
+ entailer_with ltac:(assumption || lia)
+ end end.
+all: try c10_store_progress2.
+all: try match goal with |- UIntArray.full ?p ?n ?A |-- ?Q =>
+ lazymatch Q with context[UIntArray.missing_i p ?i 0 n A] =>
+ sep_apply(UIntArray.full_split_to_missing_i p i n A 0 ltac:(lia));
+ entailer_with ltac:(assumption || lia)
+ end end.
+all: try (cbn;lia).
+all: try (unfold rd_ptr_gate;left;lia).
+
+all: unfold n_a32;rewrite ?n_gen4,?n_rotate2 in *.
+all: repeat match goal with H:rd_bit2 ?c=0 |- _ => rewrite H in *;clear H end.
+all: repeat match goal with H:rd_bit2 ?c=2 |- _ => rewrite H in *;clear H end.
+all: try change ((0+0) mod 4) with 0 in *.
+all: try change ((0+2) mod 4) with 2 in *.
+all: try change ((1+0) mod 4) with 1 in *.
+all: try change ((1+2) mod 4) with 3 in *.
+all: try change ((2+0) mod 4) with 2 in *.
+all: try change ((2+2) mod 4) with 0 in *.
+all: try change ((3+0) mod 4) with 3 in *.
+all: try change ((3+2) mod 4) with 1 in *.
+all: entailer_with ltac:(assumption || lia).
+all: try match goal with |- ?P |-- ?Q =>
+ match P with context[UIntArray.full ?p ?n ?A] =>
+ lazymatch Q with context[UIntArray.missing_i p ?i 0 n A] =>
+ sep_apply(UIntArray.full_split_to_missing_i p i n A 0 ltac:(lia));
+ entailer_with ltac:(assumption || lia)
+ end end end.
+all: try (assert (Esmall:Z.rem channels 8=channels) by (apply Z.rem_small;lia);rewrite Esmall in *).
+all: try (assert (Ebit4:rd_bit4 channels=0) by (unfold rd_bit4;assumption);rewrite Ebit4,?Z.add_0_r in *).
+all: try (assert (Ebit2:rd_bit2 channels=0) by (unfold rd_bit2;assumption);rewrite Ebit2,?Z.add_0_r in *).
+all: try reflexivity.
+all: try lia.
+all: try (unfold rd_bit2, rd_bit4 in *).
+all: try match goal with |- UIntArray.full ?p ?n (rd_partial ?M ?b ?r ?n ?s ?k ?Init) |-- UIntArray.full ?p ?n _ =>
+ replace k with n by lia;rewrite n_partial_finished by lia;reflexivity end.
+all: try (unfold rd_ptr_gate;left;lia).
+all: try (cbn;lia).
+
+Qed.

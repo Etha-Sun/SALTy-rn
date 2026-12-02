@@ -1,0 +1,10 @@
+{
+  "source": "benchmark/XNNPACK/src/xnnpack/math.h",
+  "source_sha256": "66fec6f2ba93cf3c132f9c111a0befe6d993b703b233dc427cd7f93c50249d17",
+  "bodies": {
+    "doz": "XNN_INLINE static size_t doz(size_t a, size_t b) {\n  return XNN_UNPREDICTABLE(b < a) ? a - b : 0;\n}",
+    "is_po2": "XNN_INLINE static bool is_po2(size_t n) {\n  return (n != 0) && ((n & (n - 1)) == 0);\n}",
+    "round_down_po2": "XNN_INLINE static size_t round_down_po2(size_t n, size_t q) {\n  assert(is_po2(q));\n  return n & -q;\n}"
+  },
+  "round_down_specialization": "q=4 at every original A call site; helper public contract is matched at actual calls"
+}

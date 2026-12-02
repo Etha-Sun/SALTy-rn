@@ -1,0 +1,17 @@
+From VsigRvv Require Import vsig_array_strategy_goal vsig_array_strategy_proof.
+
+Module Checked : vsig_array_Strategy_Correct.
+  Include vsig_array_strategy_proof.
+End Checked.
+
+Print Assumptions Checked.vsig_array_strategy1_correctness.
+Print Assumptions Checked.vsig_array_strategy3_correctness.
+Print Assumptions Checked.vsig_array_strategy4_correctness.
+Print Assumptions Checked.vsig_array_strategy6_correctness.
+Print Assumptions Checked.vsig_array_strategy10_correctness.
+Print Assumptions Checked.vsig_array_strategy11_correctness.
+Print Assumptions Checked.vsig_array_strategy2_correctness.
+Print Assumptions Checked.vsig_array_strategy5_correctness.
+Print Assumptions Checked.vsig_array_strategy9_correctness.
+Print Assumptions Checked.vsig_array_strategy7_correctness.
+Print Assumptions Checked.vsig_array_strategy8_correctness.

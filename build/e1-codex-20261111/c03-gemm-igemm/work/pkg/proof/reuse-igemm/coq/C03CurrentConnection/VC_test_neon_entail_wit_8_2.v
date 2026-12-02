@@ -1,0 +1,5 @@
+Require Import C03IgemmNew.unit_goal.
+Require C03IgemmPass2.VC_test_neon_entail_wit_8_2.
+Definition proof_of_test_neon_entail_wit_8_2 : C03IgemmNew.unit_goal.test_neon_entail_wit_8_2 := C03IgemmPass2.VC_test_neon_entail_wit_8_2.proof_of_test_neon_entail_wit_8_2.
+Set Printing All.
+Print Assumptions proof_of_test_neon_entail_wit_8_2.

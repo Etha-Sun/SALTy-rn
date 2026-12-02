@@ -1,0 +1,15 @@
+right. intros.
+name_hyps Out. name_out output_2.
+rewrite ?sizeof_float in *.
+unfold two62, two64 in *.
+pose proof (ib_geom_facts _ _ _ _ HGeom) as (Hn & Hinc & HP & Hbound & Hnt & Hmul).
+subst c_2.
+rewrite Z.sub_0_r in *.
+assert (Hnc : channels_pre = 4 * (channels_pre ÷ 4)) by (qr_facts; lia).
+assert (Hic : output_increment_pre = 4 * (output_increment_pre ÷ 4)) by (qr_facts; lia).
+assert (Hprod : (output_pixels_pre - (output_pixels_2 - 1)) * (channels_pre ÷ 4 + output_increment_pre ÷ 4) = (output_pixels_pre - output_pixels_2) * (channels_pre ÷ 4 + output_increment_pre ÷ 4) + (channels_pre ÷ 4 + output_increment_pre ÷ 4)) by ring.
+assert (Hptr : output_2 = output_pre + ((output_pixels_pre - output_pixels_2) * (channels_pre ÷ 4 + output_increment_pre ÷ 4) + channels_pre ÷ 4) * 4) by (rewrite HOut; reflexivity).
+replace (output_pixels_pre - (output_pixels_2 - 1)) with ((output_pixels_pre - output_pixels_2) + 1) by lia.
+rewrite ib_run_succ by lia.
+entailer_with ltac:(lia).
+rewrite wrap_add_l; unfold wrap64; f_equal; lia.

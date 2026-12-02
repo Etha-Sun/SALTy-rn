@@ -1,0 +1,55 @@
+#include "memory_decl.h"
+id : 1
+priority : core(2)
+left : present(?F,?p) at 0
+       ro_data(F) at 1
+right : FloatArray::full(p,1,?L) at 2
+action : left_erase(1); right_erase(2);
+         left_add(loan_frame(F,p,1));
+         right_add(L == snapshot(F,p,1));
+id : 2
+priority : core(3)
+left : loan_frame(?F,?p,?n) at 0
+       FloatArray::full(?q,?m,?L) at 1
+check : infer(q == p); infer(m == n); infer(L == snapshot(F,p,n));
+action : left_erase(0); left_erase(1); left_add(ro_data(F));
+id : 3
+priority : core(2)
+left : input_domain(?F,?input,?zero,?weights,?params,?H,?N,?top,?start,?finish,?channels) at 0
+       ro_data(F) at 1
+right : FloatArray::full(weights,112*((channels+3)/4),?L) at 2
+action : left_erase(1); right_erase(2);
+         left_add(loan_frame(F,weights,112*((channels+3)/4)));
+         right_add(L == snapshot(F,weights,112*((channels+3)/4)));
+id : 4
+priority : core(2)
+left : input_domain(?F,?input,?zero,?weights,?params,?H,?N,?top,?start,?finish,?channels) at 0
+       ro_data(F) at 1
+right : FloatArray::full(row_base(input,zero,H,N,?row),3*N+3,?L) at 2
+action : left_erase(1); right_erase(2);
+         left_add(loan_frame(F,row_base(input,zero,H,N,row),3*N+3));
+         right_add(L == snapshot(F,row_base(input,zero,H,N,row),3*N+3));
+id : 5
+priority : core(2)
+left : loan_frame(?F,?p,?n) at 0
+       FloatArray::full(?q,?m,?L) at 1
+right : FloatArray::full(?target,?count,?K) at 2
+check : infer(q == p); infer(m == n); infer(L == snapshot(F,p,n));
+action : left_erase(0); left_erase(1); left_add(ro_data(F));
+id : 6
+priority : core(2)
+left : UIntArray::full(?p,?n,?L) at 0
+right : UIntArray::undef_full(p,n) at 1
+action : left_erase(0); right_erase(1);
+id : 7
+priority : core(2)
+left : output_window(?W,?p,?n) at 0
+       out_data(W,?O) at 1
+right : FloatArray::undef_full(p,2) at 2
+check : infer(2 <= n);
+action : left_erase(1); right_erase(2); left_add(out_loan_two(W,O,p));
+id : 8
+priority : core(3)
+left : out_loan_two(?W,?O,?p) at 0
+       FloatArray::full(p,2,n_vst1_f32(?V)) at 1
+action : left_erase(0); left_erase(1); left_add(out_data(W,put_store_two(O,p,V)));

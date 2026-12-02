@@ -1,0 +1,45 @@
+--- a/impl/qs8-vlrelu.Bopt-rvv.c
++++ b/variants/qs8-vlrelu.Bopt_fixed-rvv.c
+@@ -29,8 +29,8 @@
+ 
+   // Extract scalar parameters
+   const int8_t izp8 = (int8_t) params->scalar.input_zero_point;
+-  const int16_t positive_multiplier = (int16_t) params->scalar.positive_multiplier;
+-  const int16_t negative_multiplier = (int16_t) params->scalar.negative_multiplier;
++  const int16_t positive_multiplier = (int16_t) (-params->scalar.positive_multiplier);
++  const int16_t negative_multiplier = (int16_t) (-params->scalar.negative_multiplier);
+   const int16_t output_zero_point = (int16_t) params->scalar.output_zero_point;
+ 
+   // Hoist vector constants. Using LMUL=8 for 16-bit intermediate values
+@@ -59,6 +59,7 @@
+     vbool2_t vmask_c = __riscv_vmsgt_vx_i8m4_b2(vx_c, izp8, vl_c);
+     vint16m8_t vacc_c = __riscv_vwsub_vx_i16m8(vx_c, izp8, vl_c);
+     vint16m8_t vmult_c = __riscv_vmerge_vxm_i16m8(vneg_mult, positive_multiplier, vmask_c, vl_c);
++    vacc_c = __riscv_vrsub_vx_i16m8(vacc_c, 0, vl_c);
+     vacc_c = __riscv_vsll_vx_i16m8(vacc_c, 7, vl_c);
+     vacc_c = __riscv_vsmul_vv_i16m8(vacc_c, vmult_c, __RISCV_VXRM_RNU, vl_c);
+     vacc_c = __riscv_vsadd_vx_i16m8(vacc_c, output_zero_point, vl_c);
+@@ -82,6 +83,7 @@
+ 
+       // 4. VXS: Finish Compute Chunk i
+       vint16m8_t vmult_n = __riscv_vmerge_vxm_i16m8(vneg_mult, positive_multiplier, vmask_n, vl_n);
++      vacc_n = __riscv_vrsub_vx_i16m8(vacc_n, 0, vl_n);
+       vacc_n = __riscv_vsll_vx_i16m8(vacc_n, 7, vl_n);
+       vacc_n = __riscv_vsmul_vv_i16m8(vacc_n, vmult_n, __RISCV_VXRM_RNU, vl_n);
+       vacc_n = __riscv_vsadd_vx_i16m8(vacc_n, output_zero_point, vl_n);
+@@ -103,6 +105,7 @@
+     vbool2_t vmask_f = __riscv_vmsgt_vx_i8m4_b2(vx_n, izp8, vl_n);
+     vint16m8_t vacc_f = __riscv_vwsub_vx_i16m8(vx_n, izp8, vl_n);
+     vint16m8_t vmult_f = __riscv_vmerge_vxm_i16m8(vneg_mult, positive_multiplier, vmask_f, vl_n);
++    vacc_f = __riscv_vrsub_vx_i16m8(vacc_f, 0, vl_n);
+     vacc_f = __riscv_vsll_vx_i16m8(vacc_f, 7, vl_n);
+     vacc_f = __riscv_vsmul_vv_i16m8(vacc_f, vmult_f, __RISCV_VXRM_RNU, vl_n);
+     vacc_f = __riscv_vsadd_vx_i16m8(vacc_f, output_zero_point, vl_n);
+@@ -114,6 +117,7 @@
+     vbool2_t vmask_c = __riscv_vmsgt_vx_i8m4_b2(vx_c, izp8, vl_c);
+     vint16m8_t vacc_c = __riscv_vwsub_vx_i16m8(vx_c, izp8, vl_c);
+     vint16m8_t vmult_c = __riscv_vmerge_vxm_i16m8(vneg_mult, positive_multiplier, vmask_c, vl_c);
++    vacc_c = __riscv_vrsub_vx_i16m8(vacc_c, 0, vl_c);
+     vacc_c = __riscv_vsll_vx_i16m8(vacc_c, 7, vl_c);
+     vacc_c = __riscv_vsmul_vv_i16m8(vacc_c, vmult_c, __RISCV_VXRM_RNU, vl_c);
+     vacc_c = __riscv_vsadd_vx_i16m8(vacc_c, output_zero_point, vl_c);

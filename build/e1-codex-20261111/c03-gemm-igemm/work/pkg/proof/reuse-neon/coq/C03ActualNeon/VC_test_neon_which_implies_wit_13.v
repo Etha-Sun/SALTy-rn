@@ -1,0 +1,3 @@
+Require Import C03ActualNeon.unit_goal.
+Require C03SnapshotComplete.Complete.
+Definition proof_of_test_neon_which_implies_wit_13 : C03ActualNeon.unit_goal.test_neon_which_implies_wit_13 := C03SnapshotComplete.Complete.VC_Correctness.proof_of_test_neon_which_implies_wit_11.

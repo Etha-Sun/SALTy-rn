@@ -1,0 +1,190 @@
+{
+ "package": "maxpool-s8-rvv",
+ "variant": "s8",
+ "schema": "vekto-package-ledger-v1",
+ "summary": "XNNPACK s8-maxpool-9p-minmax sse41-u16 (x86) vs a new RVV u2v target (e8m2), RVV VLEN 128/256/512; QCP partial-correctness proofs of the two kernels against contracts that agree on every observable byte (spec.c::equivalent, spec/observation.v).",
+ "xnnpack": {
+  "commit": "867d5a34"
+ },
+ "sources": {
+  "x86": {
+   "path": "impl/x86/s8-maxpool-9p-minmax-sse41-u16.c",
+   "sha256": "6b8af70f1c3a21ad84f6e024b6cca0d48f5b35fb0b3ccb926f8f0eaf4a28b1dc",
+   "xnnpack_original": "src/s8-maxpool/gen/s8-maxpool-9p-minmax-sse41-u16.c"
+  },
+  "rvv": {
+   "path": "impl/rvv/s8-maxpool-9p-minmax-rvv-u2v.c",
+   "sha256": "1aa2353780c7d7a72ee81c502b10ec9ba1b4dc75e428e659c5484e6d8cda5a27",
+   "origin": "new target written for this migration: same algorithm as the x86 source (nine-pointer first pass, then nine more pointers per pass; running max per channel, min/max clamp), e8m2 vectors with vsetvl-controlled tails; u8 derived from s8 by targets/derive_u8.sh"
+  }
+ },
+ "tools": {
+  "rule_tool_dir": "tools/rvv_ptr_lower",
+  "rule_tool": {
+   "version": "rvv_ptr_lower 1.23.5",
+   "rvv_ptr_lower.py_sha256": "2d1a2ef91e6f29c96d3ff274312cd124c661b19ed92d6824c5ba7c653b815e38",
+   "config.json_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69"
+  },
+  "stub_pthreadpool_h_sha256": "f117dc824d973c549a64a2156e5b1750d8a75c2e7120c6b7bb28aef8ee36d4c1"
+ },
+ "library": {
+  "version": "v1.7.2",
+  "dir": "lib/intrinsics-v1.7.2",
+  "sha256sums_sha256": "7160ae45ffbe72c078db414d3b4ec270341a1e2221cec042391159487f6251f8"
+ },
+ "lowering": {
+  "x86": {
+   "flags": [
+    "--preprocessed",
+    "--alpha-rename-shadowed",
+    "--brace-case-body",
+    "--drop-vector-self-assign",
+    "--drop-always-inline",
+    "--drop-fallthrough-attr",
+    "--local-aligned-sidefile",
+    "--u64-conv-provider"
+   ],
+   "shim_tree_sha256": "eaaabc55c0e4d7585ecbe62535fd2d8ece81a1198618f1e9029ee2273b648dda",
+   "normalized_sha256": "040e6a09413bca842e3314254a82277a0cd97e860d8d2b5e9fe431d2ee1bb989"
+  },
+  "rvv": {
+   "flags": [
+    "--u64-conv-provider"
+   ],
+   "lowered_sha256": "fc8dba8fa151c822219acb81e8da3bbe97e6866e2257743f1865811e6a215f44"
+  }
+ },
+ "units": {
+  "x86-wrappers": {
+   "goal_sha256": "ebb9e2504e5e848c51e4a8b6d2fd999b78380df957ab4ab224a30db7eb80a783",
+   "qcp_input_sha256": "7f14bfbca7b7fdf8c12e5b8f90f75f1afb0c5f965dfa9500d9cf2b01cf429799",
+   "logic_path": "MpX86s8"
+  },
+  "x86-kernel": {
+   "goal_sha256": "d2b9a587bb1434ec0bb4840ca45fed0f0efdfff49e5c6b683651d39fbe470b41",
+   "qcp_input_sha256": "8ff6c3ed00f227994572c040a4f249435c9c5f2ec0c61fa32b03c906161d4c44",
+   "logic_path": "MpX86s8k"
+  },
+  "rvv-vlen128": {
+   "goal_sha256": "cb9107bc8881895c082f40fc44859e8d9b5ce3c03d7c45ee923f172921923ce3",
+   "qcp_input_sha256": "62e2ffbf7e9d918f82711918de8c81f2970be4d5b8278d44385614b98b78325c",
+   "logic_path": "Rvv128"
+  },
+  "rvv-vlen256": {
+   "goal_sha256": "8cf87697bf60e9921aacdfe582aada24f038319afad97fc577f454e5cea78b56",
+   "qcp_input_sha256": "0fbb8c41841e058acfd56416c079c025980e669f21a1a9141b9cf2042b50b315",
+   "logic_path": "Rvv256"
+  },
+  "rvv-vlen512": {
+   "goal_sha256": "6e8264c1dc9fe410b1d5c23590f5b3c26fb1578f4fb414cb98d6861116591a7b",
+   "qcp_input_sha256": "f1ae3757769e8431f98bf09b368643f86289b3780fb585e714639b2c78b276ce",
+   "logic_path": "Rvv512"
+  },
+  "spec-vlen128": {
+   "goal_sha256": "9a5ff0997b1e6781170f7ae9359e1917b59a0392a3ca59f931b72d76c5287990"
+  },
+  "spec-vlen256": {
+   "goal_sha256": "5a23cc6846fb09eabf1b8ea7eab65738cda053a8f1c31c7246c66743ed42ab28"
+  },
+  "spec-vlen512": {
+   "goal_sha256": "7069ff54349fc86e103b8c1e56605e7cdf594d3b379b163cb601f7a6a9e327c1"
+  }
+ },
+ "pinned_files": {
+  "spec.c": "f504d33a31160ab630398909d77558dc1d19a91bfb852274cff9f35956bc4f70",
+  "spec/observation.v": "1a92ea91e35924bc6db10d8d40a5310bde0f9dc5c4595474499d3d95548d12b3",
+  "proof/bridge/bridge.c": "0de7faef4a161055736d37a58f91dd2cc1abc6b6c594ecefc2e8f9c4a9621b0b",
+  "proof/assumptions-allowlist.txt": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc",
+  "proof/lib/contract_eq.py": "da7a63700b32c52a0f71fd92375874d1c2ea3351628adff6a470cad67f4710cd",
+  "proof/lib/scan_goal.py": "618456bdf0efd018482eaf4b691e9a98bad4f650d67285262b4da4c0fc7234d5",
+  "proof/lib/witness_gen.py": "6b2ddf67e57553a3cb07e5db34d381a0fa80b16954a040a335de91d13dfc3c62",
+  "proof/witness/NonEmpty.v": "b6adc76152a8afe79b4e995c0706a48ffadb26073a2f5d3c5b3264034b24bc57",
+  "proof/strat/rvv/mp_arrays.strategies": "9a172631b17f1ab3826c0a079b189652667f6c86b3284f57c4da7d79b44c58f8",
+  "proof/strat/x86/mp_arrays.strategies": "0870608f219b3efbbc999174912dcb94d87b6821aa43ecd38fe1f3edad442aa7",
+  "difftest/maxpool_dt.c": "58a8eefec39f1d031025161465067b13f58a5203325d315cecc37cc28ad1c9e5",
+  "proof/coq/Mp/MpArr.v": "c325f060de67d4a21f100053b19ae74fd88c4b30b31bb480a66627be5f4ad080",
+  "proof/coq/Mp/MpChunk.v": "66bd541956ee7a89edd7617fba55af0ef3f2a295672f75409300950a163af113",
+  "proof/coq/Mp/MpChunk2.v": "aed6ff40bc4a2b41887f5f55db52b397e2f387df2ed81f15b920132003463b89",
+  "proof/coq/Mp/MpChunk3.v": "fe7270b2179ae7336911cc0b0812c64fcc348dcbb0e963fbf20d350fd22b5274",
+  "proof/coq/Mp/MpChunk4.v": "abdf4a9341898e880e55f53146fab7d86d40e38508e1b76f3fced73fbb6be061",
+  "proof/coq/Mp/MpChunkU.v": "5ce04c96f57e51ba65ade0b9f80e8e7e2bd0ab60a4d92afdc91ce20dc90212bb",
+  "proof/coq/Mp/MpChunkU2.v": "b68559034954a611e661953866e6435b5c3c1fa086beb950f6eab2b4c8a440c1",
+  "proof/coq/Mp/MpChunkU3.v": "57de086237cb4073f72327e254ae8c7167b21af08df29b412fd7fe549b6075cc",
+  "proof/coq/Mp/MpLemmas.v": "d6b72a1c8c28b3c485c5cd26107857cb1c832731b7e990b9c84208f7b3958d6f",
+  "proof/coq/Mp/MpLemmas2.v": "18aaf49330d1af927772eca3513a9ad44a437d78422998e92d50331bbaeee1d6",
+  "proof/coq/Mp/MpModel.v": "66c5876d0fcbfac02c3c83ef1a2665e87d266796ae424f8660f70844fe6a48bc",
+  "proof/coq/Mp/MpModel2.v": "0a550c843fe15bcc2fb106c1f6176cf9ee95ae7ef2ad0459539660c2e4755b8b",
+  "proof/coq/Mp/MpObs.v": "92a2c2b204d884894ecfba99a42cfe58e15c17e423f6a87ed3aa15ff0871cfd8",
+  "proof/coq/Mp/MpPix.v": "1a0902807ba736ad57a4c5438db4743981619abb33781bbacf2d1fa0bbcd6fed",
+  "proof/coq/Mp/MpPtr.v": "c089747389b9ad04e77c4a2362caa44112a2204bd52f94613f9e928a669a8870",
+  "proof/coq/Mp/MpTac.v": "2407ec31e19e133458bee61a5d319cad6eccb2b89d2d04cb46a872c5f273ae13",
+  "proof/coq/Mp/MpTac2.v": "e7903ff28d016dff09c66212e8a4fcb2afa0eb428101ad1642ee20b20e689184",
+  "proof/coq/Mp/MpTac3.v": "56ce9840540eb16e71535fbf72bd2c58099d1624d826fb4275b51e67a0e99329",
+  "proof/coq/Mp/MpX86.v": "1240098879a3bdb5a59b1b0374f8711fad3f83ca28cc1d4a763635197e0d9eba",
+  "proof/coq/Mp/MpX86Byte.v": "e06a78223915c8cc0c2fb26a003e25bfb1522db75471213f242b2bc66b9e49ee",
+  "proof/coq/Mp/MpX86Cell.v": "feb915995e2e357219997fdaf6e6c756d970f93dc6718d69ca951683cdfa76da",
+  "proof/coq/Mp/MpX86Chunk.v": "b9f25f260cb9c2c378d7cc9983db529fa5f5c3f800f6cf687ad1fe23d27c5c27",
+  "proof/coq/Mp/MpX86Ctx.v": "0b97c9eb5a36f8a41b0c914af7eddfc4f87beefb4aa6fd5b3baceefa0e1f4e83",
+  "proof/coq/Mp/MpX86End.v": "8ee39ed3b7671d128f8d89058f7a30dcbca4af87e2b71e1507127446e93cf184",
+  "proof/coq/Mp/MpX86EndU.v": "aa859a8a2f5d8470d7bd23df5ad50ef6b73087032451820565164484c382d6c3",
+  "proof/coq/Mp/MpX86K.v": "b8b3a17c6620deec3caa68ae79a7f3d5edde80ed9aa7e9d22f91b0437bfe59c1",
+  "proof/coq/Mp/MpX86Rel.v": "c3fe7a84c306bd5c2c14c4995d56470bcfe9c866f4db9a2541f36d26c1b67ec3",
+  "proof/coq/Mp/MpX86St.v": "c090ba771696374758d65ed3264b266401e4b470c69a2ae6a0b4574618b61da9",
+  "proof/coq/Mp/MpX86StU.v": "49985a9fabe11b2280716f5dd99ee4194db966d5ae1206d156e9348497c15d2f",
+  "proof/coq/Mp/MpX86Tac.v": "6c851ede95251861764dbbfcf546f9b70644d92e1c4ec77c605c7c2b1f7fb836"
+ },
+ "witness": {
+  "n_conjuncts": 15,
+  "n_statement_conjuncts": 25
+ },
+ "environment": {
+  "x86": "x86-64 with SSE4.1; integer kernel (no floating point, MXCSR irrelevant); little endian; sizeof(void*) = 8",
+  "rvv": "RV64 with the V extension, VLEN 128 / 256 / 512 checked separately, SEW 8, LMUL 2; vsetvl modelled by the RVV 1.0 three-segment rule (vsl_ok, non-deterministic vl, tail elements undefined); integer kernel (frm, fcsr irrelevant)",
+  "both": "two's complement conversion unsigned long long -> long long (qcp_conv_u64_s64, library v1.7.1/1.7.2, gcc/clang/all targets); little endian; byte-addressable memory",
+  "compiler": "the proofs are about the C text (QCP 2.1.4 semantics), not about a compiler output"
+ },
+ "conditions": [
+  {
+   "id": "VEKTO-C-018",
+   "kind": "C",
+   "text": "pointer table, source buffer and the two output arrays are pairwise disjoint (in-place calls not covered)",
+   "source": "our own modelling choice",
+   "excludes": "aliasing between output and input"
+  },
+  {
+   "id": "X86-over-read",
+   "kind": "C",
+   "text": "the x86 kernel reads whole 16-byte vectors: every source row is readable for channels + 15 bytes (mp_ctx w = 15)",
+   "source": "XNNPACK runtime guarantee (XNN_OOB_READS, XNN_EXTRA_BYTES in include/xnnpack.h)",
+   "excludes": "out-of-bounds reads past the last row (undefined behaviour of the original)"
+  },
+  {
+   "id": "VEKTO-M-local-aligned",
+   "kind": "M",
+   "text": "the local array `padded` of xnn_load_tail_safe is declared aligned(16); the proof uses one explicit qcp_assume_aligned call per rule-tool alignment record",
+   "source": "rule tool R64 side file (pre.alignments.json); the compiler honours the attribute",
+   "excludes": "-",
+   "user_signature": "signed by the user 2026-11-20 (CONDITIONS.zh-CN.md; supervisor notice 11-20 02:20): arrays declared with XNN_ALIGN(N) / GNU aligned(N) are N-byte aligned"
+  },
+  {
+   "id": "VEKTO-C-sizes",
+   "kind": "C",
+   "text": "all sizes (output_pixels, channels, kernel_elements, strides, offsets, array lengths) are at most 2^62 and address sums stay below 2^62 (mp_ctx)",
+   "source": "practical bound; the pointer arithmetic of the kernels cannot wrap inside this range except after the last pixel, where the loop invariant does not state pointer values (loop invariant with a ghost disjunction, see REPORT)",
+   "excludes": "sizes close to 2^64"
+  },
+  {
+   "id": "VEKTO-C-outputs",
+   "kind": "C",
+   "text": "the two output arrays have the same length; initial contents are arbitrary; only the bytes written by the kernels (channel c of pixel p at p * output_increment + c) are observed",
+   "source": "our own modelling choice (observation relation, spec/observation.v)",
+   "excludes": "bytes of the output stride padding"
+  }
+ ],
+ "limitations": [
+  "partial correctness (no termination)",
+  "QCP 2.1.4 soundness and its C-semantics parameters are in the trusted base (allowlist)",
+  "RVV target is new code written for the migration: its equivalence to the x86 source is exactly what spec.c states",
+  "HVX is not part of this package"
+ ]
+}

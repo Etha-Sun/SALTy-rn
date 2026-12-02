@@ -1,0 +1,13 @@
+unfold test_neon_entail_wit_12_1. left. intros.
+replace (BH-bh) with (BH-1) by lia.
+xt_tail_data BW BH IS OS PI IN OLD block_width.
+vc_sz. vc_quot.
+assert(Hrd:xt_rd BH 2=BH-1) by
+ (unfold xt_rd;match goal with H:bh=1,Hm:bh mod 2=BH mod 2 |- _ =>rewrite H in Hm;change(1=BH mod 2) in Hm;lia end).
+rewrite Hrd in *.
+subst bh.
+split_rhs.
+all:first [solve [match goal with |- _ |-- coq_prop _ =>
+ unfold derivable1,coq_prop;let m:=fresh "memory" in let Hm:=fresh "Hmemory" in
+ intros m Hm;clear Hm m;first [assumption | reflexivity | xt_pointer_ring | lia] end]
+ | solve [apply derivable1_refl]].

@@ -1,0 +1,46 @@
+From C03Msg35Alias04 Require Import Layouts.
+Require Import Coq.ZArith.ZArith.
+Require Import Coq.Bool.Bool.
+Require Import Coq.Strings.String.
+Require Import Coq.Strings.Ascii.
+Require Import Coq.Lists.List.
+Require Import Coq.Classes.RelationClasses.
+Require Import Coq.Classes.Morphisms.
+Require Import Coq.micromega.Psatz.
+Require Import Coq.Sorting.Permutation.
+From AUXLib Require Import int_auto Axioms Feq Idents ListLib VMap.
+Require Import SetsClass.SetsClass. Import SetsNotation.
+From SimpleC.SL Require Import Mem SeparationLogic.
+Require Import Logic.LogicGenerator.demo932.Interface.
+Local Open Scope Z_scope.
+Local Open Scope sets.
+Local Open Scope string_scope.
+Local Open Scope list.
+Import Snaive_C_Rules64.
+Require Import NeonLib.NeonLib.
+Require Import C03Gemm.OutputState.
+Require Import NeonLib.NeonLib.
+Require Import FloatIndirect.InputMapping C03Gemm.RowsHeap IgemmCursor.
+Require Import C03Gemm.KernelSpec C03Gemm.OutputState C03Gemm.OutputFinish C03Gemm.VectorModel C03Gemm.PackedFacts C03Gemm.Progress IgemmModel.
+Local Open Scope sac.
+From C03Memory Require Import exact_array_strategy_goal.
+From C03Memory Require Import exact_array_strategy_proof.
+From neon_array Require Import neon_array_strategy_goal.
+From neon_array Require Import neon_array_strategy_proof.
+
+
+Require Import C03IgemmActual.Tactics C03Msg35Alias04.unit_goal.
+Require C03CurrentProof.VC_test_neon_safety_wit_27.
+Lemma proof_of_test_neon_safety_wit_27:C03Msg35Alias04.unit_goal.test_neon_safety_wit_27.
+Proof. unfold C03Msg35Alias04.unit_goal.test_neon_safety_wit_27.
+pose proof(C03CurrentProof.VC_test_neon_safety_wit_27.proof_of_test_neon_safety_wit_27 : C03IgemmNew.unit_goal.test_neon_safety_wit_27) as HOld.
+unfold C03IgemmNew.unit_goal.test_neon_safety_wit_27 in HOld.
+intros v_params_pre v_zero_pre v_a_offset_pre v_cn_stride_pre v_cm_stride_pre v_c_pre v_w_pre v_a_pre v_ks_pre v_kc_pre v_nc_pre v_mr_pre v_hi v_lo v_M v_W v_Blocks v_Refs v_Entries v_BP v_ZE v_OF v_CN v_SC v_BC v_BW v_BA v_KS v_KC v_N v_MR v_R v_R_2 v_PreH1 v_PreH2 v_PreH3 v_PreH4 v_PreH5 v_PreH6 v_PreH7 v_PreH8 v_PreH9 v_PreH10 v_PreH11 v_PreH12 v_PreH13 v_PreH14 v_PreH15 v_PreH16 v_PreH17 v_PreH18 v_PreH19 v_PreH20 v_PreH21 v_PreH22 v_PreH23 v_PreH24 v_PreH25 v_PreH26 v_PreH27 v_PreH28 v_PreH29 v_PreH30 v_PreH31 v_PreH32 v_PreH33 v_PreH34 v_PreH35 v_PreH36 v_PreH37 v_PreH38 v_PreH39 v_PreH40 v_PreH41 v_PreH42 v_PreH43 v_PreH44 v_PreH45 v_PreH46 v_PreH47 v_PreH48 v_PreH49 v_PreH50 v_PreH51 v_PreH52 v_PreH53 v_PreH54 v_PreH55 v_PreH56 v_PreH57 v_PreH58 v_PreH59 v_PreH60 v_PreH61 v_PreH62 v_PreH63 v_PreH64 v_PreH65 v_PreH66 v_PreH67 v_PreH68 v_PreH69 v_PreH70.
+pose proof(HOld v_params_pre v_zero_pre v_a_offset_pre v_cn_stride_pre v_cm_stride_pre v_c_pre v_w_pre v_a_pre v_ks_pre v_kc_pre v_nc_pre v_mr_pre v_hi v_lo v_M v_W v_Blocks v_Refs v_Entries v_BP v_ZE v_OF v_CN v_SC v_BC v_BW v_BA v_KS v_KC v_N v_MR v_R v_R_2 v_PreH30 v_PreH8 v_PreH9 v_PreH4 v_PreH5 v_PreH6 v_PreH30 v_PreH8 v_PreH9 v_PreH10 v_PreH11 v_PreH54 v_PreH13 v_PreH14 v_PreH15 v_PreH16 v_PreH54 v_PreH18 v_PreH19 v_PreH20 v_PreH21 v_PreH22 v_PreH23 v_PreH24 v_PreH25 v_PreH26 v_PreH27 v_PreH28 v_PreH29 v_PreH30 v_PreH43 v_PreH32 v_PreH45 v_PreH46 v_PreH35 v_PreH36 v_PreH47 v_PreH48 v_PreH49 v_PreH51 v_PreH52 v_PreH53 v_PreH43 v_PreH44 v_PreH45 v_PreH46 v_PreH47 v_PreH48 v_PreH49 v_PreH50 v_PreH51 v_PreH52 v_PreH53 v_PreH54 v_PreH55 v_PreH56 v_PreH57 v_PreH58 v_PreH59 v_PreH60 v_PreH61 v_PreH62 v_PreH63 v_PreH64 v_PreH65 v_PreH66 v_PreH67 v_PreH68 v_PreH69 v_PreH70)as HApplied.
+first[solve[exact HApplied]|eapply derivable1_trans;[exact HApplied|];
+repeat match goal with|-(@exp ?T ?L)|--(@exp ?T ?R)=>let x:=fresh "witness"in apply derivable1s_exp_l;intro x;refine(@derivable1s_exp_r T _ _ x _)end;
+repeat rewrite logic_equiv_andp_assoc;
+repeat match goal with|-andp(coq_prop ?A)?Rest|--_=>apply coq_prop_andp_left;intro end;
+repeat match goal with|-_|--andp(coq_prop ?A)?Rest=>apply coq_prop_andp_right;[|first[assumption|reflexivity]]end;
+apply derivable1_refl].
+Qed.

@@ -1,0 +1,5 @@
+Require Import C03IgemmNew.unit_goal.
+Require C03WhichRepair.VC_test_neon_which_implies_wit_26.
+Definition proof_of_test_neon_which_implies_wit_26 : C03IgemmNew.unit_goal.test_neon_which_implies_wit_26 := C03WhichRepair.VC_test_neon_which_implies_wit_26.proof_of_test_neon_which_implies_wit_26.
+Set Printing All.
+Print Assumptions proof_of_test_neon_which_implies_wit_26.

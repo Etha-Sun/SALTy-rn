@@ -1,0 +1,14 @@
+unfold test_neon_entail_wit_7. intros.
+xt_row_data BW BH IS OS PI PO IN OLD block_width bh.
+vc_sz.
+pose proof(xt_strideok_iff BH BW IS PreH10) as Hstride_i.
+assert(Hsi:4*BW<=IS) by (destruct Hstride_i;lia).
+pose proof(xt_strideok_iff BW BH OS PreH9) as Hstride_o.
+rewrite xt_sub2_mod.
+destruct (Z.eq_dec BW 1) as [EW|EW]; [xt_root_left;xt_root_right | assert(Hso:4*BH<=OS) by (destruct Hstride_o;lia);xt_root_right];
+Exists (xt_rd BH 2);Exists (xt_rd BH 2);
+split_rhs.
+all: first [solve [match goal with |- _ |-- coq_prop _ =>
+  unfold derivable1,coq_prop;let m:=fresh "memory" in let Hm:=fresh "Hmemory" in
+  intros m Hm;clear Hm m;first [assumption | reflexivity | xt_pointer_ring | lia] end]
+ | solve [apply derivable1_refl]].

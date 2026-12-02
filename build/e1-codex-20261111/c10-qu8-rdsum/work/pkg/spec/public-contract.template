@@ -1,0 +1,7 @@
+/*@ With (M:RDMap) (Init:list Z) (vf:Z -> Z)
+ Require 0 < rows && rows <= 16777216 &&
+ 0 < channels && channels <= 4611686018427387903 && 0 < input && 0 < output &&
+ 0 <= input_stride && input_stride <= 18446744073709551615 &&
+ rd_inputs(M,input,rows,channels,input_stride) && rd_zero_condition(M,zero,rows,channels) &&
+ vsl_ok(@N@,vf) && rd_mem(M) * UIntArray::full(output,channels,Init)
+ Ensure rd_mem(M) * UIntArray::full(output@pre,channels@pre,rd_results(M,input@pre,rows@pre,channels@pre,input_stride@pre,Init)) */

@@ -1,0 +1,21 @@
+/*@ Inv exists r k,
+        r == (batch >> 2) && batch - 4 * r == 0 && k == (batch@pre >> 2) - r && 0 <= r && 0 <= k &&
+        batch@pre % 4 == 0 && Zlength(A) == (batch@pre >> 2) &&
+        input == input@pre + k * sizeof(float) && output == output@pre + k * sizeof(float) &&
+        FloatArray::full(input@pre, k, sublist(0, k, A)) *
+        FloatArray::full(input, r, sublist(k, (batch@pre >> 2), A)) *
+        FloatArray::full(output@pre, k, sigm_avx(sublist(0, k, A))) *
+        FloatArray::undef_full(output, r) *
+        IntArray::full(mask_table, 14, avx_mask_table) *
+        UIntArray::full(vsign_mask.s, 8, avx_set1_list(c_sign)) *
+        UIntArray::full(vmagic_bias.s, 8, avx_set1_list(c_magic)) *
+        UIntArray::full(vlog2e.s, 8, avx_set1_list(c_log2e)) *
+        UIntArray::full(vminus_ln2_hi.s, 8, avx_set1_list(c_ln2_hi)) *
+        UIntArray::full(vminus_ln2_lo.s, 8, avx_set1_list(c_ln2_lo)) *
+        UIntArray::full(vc5.s, 8, avx_set1_list(c_c5)) *
+        UIntArray::full(vc4.s, 8, avx_set1_list(c_c4)) *
+        UIntArray::full(vc3.s, 8, avx_set1_list(c_c3)) *
+        UIntArray::full(vc2.s, 8, avx_set1_list(c_c2)) *
+        UIntArray::full(vc1.s, 8, avx_set1_list(c_c1)) *
+        UIntArray::full(vone.s, 8, avx_set1_list(c_one)) *
+        UIntArray::full(vdenorm_cutoff.s, 8, avx_set1_list(c_cutoff)) */

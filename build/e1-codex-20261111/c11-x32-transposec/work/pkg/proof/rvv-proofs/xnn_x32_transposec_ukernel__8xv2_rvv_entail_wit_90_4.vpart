@@ -1,0 +1,8 @@
+unfold xnn_x32_transposec_ukernel__8xv2_rvv_entail_wit_90_4. left. intros.
+csimpl. xt_rvv_prepare.
+refine(derivable1_trans _ _ _ (xt_rvv_normalized_frame PI (xt_nin BW BH IS) IN _) _). Intros.
+repeat xt_rvv_phase_step BW BH IS OS PI PO vf IN OLD.
+match goal with |- context[xt_rpart IN OLD BW BH IS OS bh vl ?c] =>
+ replace c with BW by lia
+end.
+entailer!;first[lia|ring].

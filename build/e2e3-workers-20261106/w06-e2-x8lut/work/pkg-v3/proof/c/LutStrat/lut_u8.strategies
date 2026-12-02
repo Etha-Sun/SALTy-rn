@@ -1,0 +1,159 @@
+//max rule id:30
+
+
+
+
+
+id : 1
+priority : core(1)
+left : UCharArray::full(?p, ?n, ?l) at 0
+right : store(?p + (?i * sizeof(U8)), U8, ?v) at 1
+check : infer(0 <= i);
+        infer(i < n);
+action : right_erase(1);
+         left_erase(0);
+         left_add(UCharArray::missing_i(p, i, 0, n, l));
+         right_add(v == l[i]);
+
+id : 2
+priority : post(1)
+left : UCharArray::missing_i(?p, ?i, 0, ?n, ?l) at 0
+       store(p + i * sizeof(U8), U8, l[i]) at 1
+check : infer(0 <= i);
+        infer(i < n);
+action : left_erase(1);
+         left_erase(0);
+         left_add(UCharArray::full(p, n, l));
+
+id : 3
+priority : post(3)
+left : UCharArray::missing_i(?p, ?i, 0, ?n, ?l) at 0
+       store(p + i * sizeof(U8), U8, ?v) at 1
+check : infer(0 <= i);
+        infer(i < n);
+action : left_erase(1);
+         left_erase(0);
+         left_add(UCharArray::full(p, n, replace_Znth{Z}(i, v, l)));
+
+id : 4
+priority : core(1)
+left : UCharArray::full(?p, ?n, ?l1) at 0
+right : UCharArray::full(p, n, ?l2) at 1
+action : right_erase(1);
+         left_erase(0);
+         right_add(l1 == l2);
+
+id : 5
+priority : core(1)
+left : UCharArray::missing_i(?p, ?i, ?v, ?n, ?l) at 0
+right : UCharArray::missing_i(p, i, v, n, l) at 1
+action : left_erase(0);
+         right_erase(1); 
+
+id : 6
+priority : core(1)
+left : UCharArray::full(?p, ?n, ?l1) at 0
+check: absense(0 <= n);
+action : left_add(0 <= n);
+
+id : 7
+priority : core(1)
+right : UCharArray::full(?p, ?n, ?l) at 0
+check : infer(n == 0);
+action : right_add(l == nil{Z});
+         right_erase(0);
+      
+id : 8
+priority : core(1)
+right : UCharArray::undef_seg(?p, ?l, ?r) at 0
+check : infer(l == 0);
+action : right_erase(0);
+         right_add(UCharArray::undef_full(p, r));
+
+id : 9
+priority : core(1)
+left : UCharArray::undef_seg(?p, ?l, ?n) at 0
+right : undef_data_at(?p + (?i * sizeof(U8)), U8) at 1
+check : infer(l <= i);
+        infer(i < n);
+action : right_erase(1);
+         left_erase(0);
+         left_add(UCharArray::undef_missing_i(p, i, l, n));
+
+id : 10
+priority : post(4)
+left : UCharArray::full(?p, ?n, ?l) at 0
+       store(p + (?i * sizeof(U8)), U8, ?v) at 1
+check : infer(i == n);
+action : left_erase(0);
+         left_erase(1);
+         left_add(UCharArray::full(p, n + 1, app{Z}(l, cons{Z}(v, nil{Z}))));
+
+id : 11
+priority : post(1)
+left : UCharArray::undef_missing_i(?p, ?l, ?r, ?n) at 0
+check : infer(l == r);
+        infer(r < n);
+action : left_erase(0);
+         left_add(UCharArray::undef_seg(p, (l + 1), n));
+
+id : 12
+priority : core(2)
+left : UCharArray::full(?p, ?n, ?l) at 0
+right : UCharArray::full(?q, ?m, ?l2) at 1
+check : infer(0 <= m);
+        infer(m < n);
+        infer(q == p + ((n - m) * sizeof(U8)));
+action : left_erase(0);
+         left_add(UCharArray::full(p, n - m, sublist{Z}(0, n - m, l)));
+         left_add(UCharArray::full(q, m, sublist{Z}(n - m, n, l)));
+
+id : 13
+priority : core(2)
+left : UCharArray::full(?p, ?n1, ?l1) at 0
+       UCharArray::full(?q, ?n2, ?l2) at 1
+right : UCharArray::full(p, ?n, ?l) at 2
+check : infer(0 <= n1);
+        infer(n1 <= n);
+        infer(q == p + (n1 * sizeof(U8)));
+        infer(n == n1 + n2);
+action : left_erase(0);
+         left_erase(1);
+         left_add(UCharArray::full(p, n, app{Z}(l1, l2)));
+
+id : 14
+priority : core(2)
+left : store(?p, U8, ?v) at 0
+right : store(p + (?i * sizeof(U8)), U8, ?w) at 1
+check : infer(i == 0);
+action : left_erase(0);
+         left_add(store(p + (i * sizeof(U8)), U8, v));
+
+id : 15
+priority : core(2)
+left : UCharArray::full(?p, ?n, ?l1) at 0
+right : UCharArray::full(p, ?m, ?l2) at 1
+check : infer(n == m);
+action : right_erase(1);
+         left_erase(0);
+         right_add(n == m);
+         right_add(l1 == l2);
+
+id : 16
+priority : core(2)
+left : UCharArray::undef_full(?p, ?n) at 0
+right : UCharArray::undef_full(?q, ?m) at 1
+check : infer(p == q);
+        infer(n == m);
+action : right_erase(1);
+         left_erase(0);
+
+id : 17
+priority : core(3)
+left : UCharArray::full(?p, ?n, ?l) at 0
+right : UCharArray::full(p, ?k, ?l2) at 1
+check : infer(0 <= k);
+        infer(k <= n);
+action : left_erase(0);
+         left_add(UCharArray::full(p, k, sublist{Z}(0, k, l)));
+         left_add(UCharArray::full(p + (k * sizeof(U8)), n - k, sublist{Z}(k, n, l)));

@@ -1,0 +1,371 @@
+#include "rdsum_def.h"
+id : 1
+priority : core(2)
+left : rd_mem(?M) at 0
+right : CharArray::full(?p, ?n, ?L) at 1
+check : infer(0<=n); infer(rd_window(M,p,n));
+action : left_erase(0);
+         right_erase(1);
+         left_add(rd_rest(M,p,n));
+         right_add(0<=n);
+         right_add(rd_window(M,p,n));
+         right_add(L==rd_read(M,p,n));
+
+id : 2
+priority : core(0)
+left : rd_rest(?M,?p,?n) at 0
+       CharArray::full(p,n,rd_read(M,p,n)) at 1
+action : left_erase(1);
+         left_erase(0);
+         left_add(rd_mem(M));
+
+id : 10
+priority : core(1)
+left : IntArray::full(?p,?n,?l1) at 0
+right : IntArray::full(?q,?m,?l2) at 1
+check : infer(q==p); infer(n==m);
+action : left_erase(0); right_erase(1); right_add(l1==l2);
+
+id : 11
+priority : core(1)
+left : IntArray::undef_full(?p,?n) at 0
+right : IntArray::undef_full(?q,?m) at 1
+check : infer(q==p); infer(n==m);
+action : left_erase(0); right_erase(1);
+
+id : 12
+priority : core(2)
+left : IntArray::full(?p,?n,?l) at 0
+right : IntArray::undef_full(?q,?m) at 1
+check : infer(q==p); infer(0<=m); infer(m<=n);
+action : left_erase(0); left_add(IntArray::undef_full(p,m)); left_add(IntArray::full(pointer_offset(p,m,int),n-m,sublist{Z}(m,n,l)));
+
+id : 13
+priority : core(2)
+left : IntArray::full(?p,?n1,?l1) at 0
+       IntArray::full(?q,?n2,?l2) at 1
+right : IntArray::full(p,?n,?l) at 2
+check : infer(0<=n1); infer(n1<=n); infer(q==pointer_offset(p,n1,int)); infer(n==n1+n2);
+action : left_erase(1); left_erase(0); left_add(IntArray::full(p,n,app{Z}(l1,l2)));
+
+id : 14
+priority : core(1)
+right : IntArray::full(?p,?n,?l) at 0
+check : infer(n==0);
+action : right_erase(0); right_add(l==nil{Z});
+
+id : 15
+priority : core(1)
+right : IntArray::undef_full(?p,?n) at 0
+check : infer(n==0);
+action : right_erase(0);
+
+id : 16
+priority : core(2)
+left : IntArray::full(?p,?n,?l) at 0
+right : IntArray::full(?q,?m,?l2) at 1
+check : infer(q==p); infer(0<=m); infer(m<n);
+action : left_erase(0); left_add(IntArray::full(p,m,sublist{Z}(0,m,l))); left_add(IntArray::full(pointer_offset(p,m,int),n-m,sublist{Z}(m,n,l)));
+
+id : 17
+priority : core(1)
+left : IntArray::full(?p,?n,?l) at 0
+check : absense(Zlength{Z}(l)==n);
+action : left_add(Zlength{Z}(l)==n);
+
+id : 18
+priority : core(0)
+left : IntArray::full(?p,?n,?l) at 0
+check : infer(n==0);
+action : left_erase(0); left_add(l==nil{Z});
+
+id : 19
+priority : core(0)
+left : IntArray::undef_full(?p,?n) at 0
+check : infer(n==0);
+action : left_erase(0);
+
+id : 20
+priority : core(1)
+left : UIntArray::full(?p,?n,?l1) at 0
+right : UIntArray::full(p,?m,?l2) at 1
+check : infer(n==m);
+action : left_erase(0); right_erase(1); right_add(l1==l2);
+
+id : 21
+priority : core(1)
+left : UIntArray::undef_full(?p,?n) at 0
+right : UIntArray::undef_full(p,?m) at 1
+check : infer(n==m);
+action : left_erase(0); right_erase(1);
+
+id : 22
+priority : core(2)
+left : UIntArray::full(?p,?n,?l) at 0
+right : UIntArray::undef_full(p,?m) at 1
+check : infer(0<=m); infer(m<=n);
+action : left_erase(0); left_add(UIntArray::undef_full(p,m)); left_add(UIntArray::full(pointer_offset(p,m,unsigned int),n-m,sublist{Z}(m,n,l)));
+
+id : 23
+priority : core(2)
+left : UIntArray::full(?p,?n1,?l1) at 0
+       UIntArray::full(?q,?n2,?l2) at 1
+right : UIntArray::full(p,?n,?l) at 2
+check : infer(0<=n1); infer(n1<=n); infer(q==pointer_offset(p,n1,unsigned int)); infer(n==n1+n2);
+action : left_erase(1); left_erase(0); left_add(UIntArray::full(p,n,app{Z}(l1,l2)));
+
+id : 24
+priority : core(1)
+right : UIntArray::full(?p,?n,?l) at 0
+check : infer(n==0);
+action : right_erase(0); right_add(l==nil{Z});
+
+id : 25
+priority : core(1)
+right : UIntArray::undef_full(?p,?n) at 0
+check : infer(n==0);
+action : right_erase(0);
+
+id : 26
+priority : core(2)
+left : UIntArray::full(?p,?n,?l) at 0
+right : UIntArray::full(p,?m,?l2) at 1
+check : infer(0<=m); infer(m<n);
+action : left_erase(0); left_add(UIntArray::full(p,m,sublist{Z}(0,m,l))); left_add(UIntArray::full(pointer_offset(p,m,unsigned int),n-m,sublist{Z}(m,n,l)));
+
+id : 27
+priority : core(1)
+left : UIntArray::full(?p,?n,?l) at 0
+check : absense(Zlength{Z}(l)==n);
+action : left_add(Zlength{Z}(l)==n);
+
+id : 28
+priority : core(0)
+left : UIntArray::full(?p,?n,?l) at 0
+check : infer(n==0);
+action : left_erase(0); left_add(l==nil{Z});
+
+id : 29
+priority : core(0)
+left : UIntArray::undef_full(?p,?n) at 0
+check : infer(n==0);
+action : left_erase(0);
+
+id : 30
+priority : core(1)
+left : UShortArray::full(?p,?n,?l1) at 0
+right : UShortArray::full(?q,?m,?l2) at 1
+check : infer(q==p); infer(n==m);
+action : left_erase(0); right_erase(1); right_add(l1==l2);
+
+id : 31
+priority : core(1)
+left : UShortArray::undef_full(?p,?n) at 0
+right : UShortArray::undef_full(?q,?m) at 1
+check : infer(q==p); infer(n==m);
+action : left_erase(0); right_erase(1);
+
+id : 32
+priority : core(2)
+left : UShortArray::full(?p,?n,?l) at 0
+right : UShortArray::undef_full(?q,?m) at 1
+check : infer(q==p); infer(0<=m); infer(m<=n);
+action : left_erase(0); left_add(UShortArray::undef_full(p,m)); left_add(UShortArray::full(pointer_offset(p,2*m,char),n-m,sublist{Z}(m,n,l)));
+
+id : 33
+priority : core(2)
+left : UShortArray::full(?p,?n1,?l1) at 0
+       UShortArray::full(?q,?n2,?l2) at 1
+right : UShortArray::full(p,?n,?l) at 2
+check : infer(0<=n1); infer(n1<=n); infer(q==pointer_offset(p,2*n1,char)); infer(n==n1+n2);
+action : left_erase(1); left_erase(0); left_add(UShortArray::full(p,n,app{Z}(l1,l2)));
+
+id : 34
+priority : core(1)
+right : UShortArray::full(?p,?n,?l) at 0
+check : infer(n==0);
+action : right_erase(0); right_add(l==nil{Z});
+
+id : 35
+priority : core(1)
+right : UShortArray::undef_full(?p,?n) at 0
+check : infer(n==0);
+action : right_erase(0);
+
+id : 36
+priority : core(2)
+left : UShortArray::full(?p,?n,?l) at 0
+right : UShortArray::full(?q,?m,?l2) at 1
+check : infer(q==p); infer(0<=m); infer(m<n);
+action : left_erase(0); left_add(UShortArray::full(p,m,sublist{Z}(0,m,l))); left_add(UShortArray::full(pointer_offset(p,2*m,char),n-m,sublist{Z}(m,n,l)));
+
+id : 37
+priority : core(1)
+left : UShortArray::full(?p,?n,?l) at 0
+check : absense(Zlength{Z}(l)==n);
+action : left_add(Zlength{Z}(l)==n);
+
+id : 38
+priority : core(0)
+left : UShortArray::full(?p,?n,?l) at 0
+check : infer(n==0);
+action : left_erase(0); left_add(l==nil{Z});
+
+id : 39
+priority : core(0)
+left : UShortArray::undef_full(?p,?n) at 0
+check : infer(n==0);
+action : left_erase(0);
+
+id : 40
+priority : core(1)
+left : UCharArray::full(?p,?n,?l1) at 0
+right : UCharArray::full(?q,?m,?l2) at 1
+check : infer(q==p); infer(n==m);
+action : left_erase(0); right_erase(1); right_add(l1==l2);
+
+id : 41
+priority : core(1)
+left : UCharArray::undef_full(?p,?n) at 0
+right : UCharArray::undef_full(?q,?m) at 1
+check : infer(q==p); infer(n==m);
+action : left_erase(0); right_erase(1);
+
+id : 42
+priority : core(2)
+left : UCharArray::full(?p,?n,?l) at 0
+right : UCharArray::undef_full(?q,?m) at 1
+check : infer(q==p); infer(0<=m); infer(m<=n);
+action : left_erase(0); left_add(UCharArray::undef_full(p,m)); left_add(UCharArray::full(pointer_offset(p,m,unsigned char),n-m,sublist{Z}(m,n,l)));
+
+id : 43
+priority : core(2)
+left : UCharArray::full(?p,?n1,?l1) at 0
+       UCharArray::full(?q,?n2,?l2) at 1
+right : UCharArray::full(p,?n,?l) at 2
+check : infer(0<=n1); infer(n1<=n); infer(q==pointer_offset(p,n1,unsigned char)); infer(n==n1+n2);
+action : left_erase(1); left_erase(0); left_add(UCharArray::full(p,n,app{Z}(l1,l2)));
+
+id : 44
+priority : core(1)
+right : UCharArray::full(?p,?n,?l) at 0
+check : infer(n==0);
+action : right_erase(0); right_add(l==nil{Z});
+
+id : 45
+priority : core(1)
+right : UCharArray::undef_full(?p,?n) at 0
+check : infer(n==0);
+action : right_erase(0);
+
+id : 46
+priority : core(2)
+left : UCharArray::full(?p,?n,?l) at 0
+right : UCharArray::full(?q,?m,?l2) at 1
+check : infer(q==p); infer(0<=m); infer(m<n);
+action : left_erase(0); left_add(UCharArray::full(p,m,sublist{Z}(0,m,l))); left_add(UCharArray::full(pointer_offset(p,m,unsigned char),n-m,sublist{Z}(m,n,l)));
+
+id : 47
+priority : core(1)
+left : UCharArray::full(?p,?n,?l) at 0
+check : absense(Zlength{Z}(l)==n);
+action : left_add(Zlength{Z}(l)==n);
+
+id : 48
+priority : core(0)
+left : UCharArray::full(?p,?n,?l) at 0
+check : infer(n==0);
+action : left_erase(0); left_add(l==nil{Z});
+
+id : 49
+priority : core(0)
+left : UCharArray::undef_full(?p,?n) at 0
+check : infer(n==0);
+action : left_erase(0);
+
+id : 50
+priority : core(1)
+left : CharArray::full(?p,?n,?l1) at 0
+right : CharArray::full(?q,?m,?l2) at 1
+check : infer(q==p); infer(n==m);
+action : left_erase(0); right_erase(1); right_add(l1==l2);
+
+id : 51
+priority : core(1)
+left : CharArray::undef_full(?p,?n) at 0
+right : CharArray::undef_full(?q,?m) at 1
+check : infer(q==p); infer(n==m);
+action : left_erase(0); right_erase(1);
+
+id : 52
+priority : core(2)
+left : CharArray::full(?p,?n,?l) at 0
+right : CharArray::undef_full(?q,?m) at 1
+check : infer(q==p); infer(0<=m); infer(m<=n);
+action : left_erase(0); left_add(CharArray::undef_full(p,m)); left_add(CharArray::full(pointer_offset(p,m,char),n-m,sublist{Z}(m,n,l)));
+
+id : 53
+priority : core(2)
+left : CharArray::full(?p,?n1,?l1) at 0
+       CharArray::full(?q,?n2,?l2) at 1
+right : CharArray::full(p,?n,?l) at 2
+check : infer(0<=n1); infer(n1<=n); infer(q==pointer_offset(p,n1,char)); infer(n==n1+n2);
+action : left_erase(1); left_erase(0); left_add(CharArray::full(p,n,app{Z}(l1,l2)));
+
+id : 54
+priority : core(1)
+right : CharArray::full(?p,?n,?l) at 0
+check : infer(n==0);
+action : right_erase(0); right_add(l==nil{Z});
+
+id : 55
+priority : core(1)
+right : CharArray::undef_full(?p,?n) at 0
+check : infer(n==0);
+action : right_erase(0);
+
+id : 56
+priority : core(2)
+left : CharArray::full(?p,?n,?l) at 0
+right : CharArray::full(?q,?m,?l2) at 1
+check : infer(q==p); infer(0<=m); infer(m<n);
+action : left_erase(0); left_add(CharArray::full(p,m,sublist{Z}(0,m,l))); left_add(CharArray::full(pointer_offset(p,m,char),n-m,sublist{Z}(m,n,l)));
+
+id : 57
+priority : core(1)
+left : CharArray::full(?p,?n,?l) at 0
+check : absense(Zlength{Z}(l)==n);
+action : left_add(Zlength{Z}(l)==n);
+
+id : 58
+priority : core(0)
+left : CharArray::full(?p,?n,?l) at 0
+check : infer(n==0);
+action : left_erase(0); left_add(l==nil{Z});
+
+id : 59
+priority : core(0)
+left : CharArray::undef_full(?p,?n) at 0
+check : infer(n==0);
+action : left_erase(0);
+
+id : 100
+priority : core(2)
+left : IntArray::full(?p,?n1,?l1) at 0
+       IntArray::full(?q,?n2,?l2) at 1
+right : IntArray::full(p,?n,?l) at 2
+check : infer(0<n1); infer(0<n2); infer(n1+n2<=n); infer(q==pointer_offset(p,n1,int));
+action : left_erase(1); left_erase(0); left_add(IntArray::full(p,n1+n2,app{Z}(l1,l2)));
+
+id : 101
+priority : core(1)
+left : IntArray::full(?p,?n,?l) at 0
+right : store(p,int,?v) at 1
+check : infer(0<n);
+action : right_erase(1); left_erase(0); left_add(IntArray::missing_i(p,0,0,n,l)); right_add(v==Znth{Z}(0,l,0));
+id : 102
+priority : post(3)
+left : IntArray::missing_i(?p,0,0,?n,?l) at 0
+       store(p,int,?v) at 1
+check : infer(0<n);
+action : left_erase(1); left_erase(0); left_add(IntArray::full(p,n,replace_Znth{Z}(0,v,l)));

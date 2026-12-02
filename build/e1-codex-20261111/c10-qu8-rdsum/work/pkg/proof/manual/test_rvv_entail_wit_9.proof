@@ -1,0 +1,10 @@
+Proof.
+ unfold test_rvv_entail_wit_9;left;intros;pre_process;subst.
+ match goal with |- context [UIntArray.full _ _ (app (b_reg32 _ _ _ _ _ _) ?tail)] => Exists tail end.
+ c10_live_gates;subst;csimpl.
+ assert (HW:rd_window M0 (input_pre+(channels_pre-channels)+(rows_pre-r)*input_stride_pre) (vsl_app vf channels)) by (eapply b_inputs_window;[eassumption|lia|lia|lia]).
+ rewrite ?sizeof_uchar,?Z.mul_1_r,?Z.add_0_r in *.
+ entailer!.
+ all:try (unfold b_gate;right;reflexivity).
+ all:match goal with |- rd_window ?m ?p ?n => replace p with (input_pre+(channels_pre-channels)+(rows_pre-r)*input_stride_pre) by ring;exact HW end.
+Qed.

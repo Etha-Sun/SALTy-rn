@@ -1,0 +1,39 @@
+{
+ "tool": "rvv_ptr_lower 1.14.0",
+ "isa": "neon",
+ "input": "u8-rmin-neon-u32-acc2.c",
+ "input_sha256": "7461c3706d7a35aa801d7734dfaf8a18d173970f58c22aeb6b5162a543cf3427",
+ "parse_profile": "xnn",
+ "rewrites": [
+  {
+   "function": "xnn_u8_rmin_ukernel__neon_u32_acc2",
+   "rule": "R23",
+   "line": 58,
+   "original": "input++",
+   "rewritten": "input"
+  },
+  {
+   "function": "xnn_u8_rmin_ukernel__neon_u32_acc2",
+   "rule": "R23",
+   "line": 58,
+   "original": "",
+   "rewritten": " input += 1;"
+  },
+  {
+   "function": "xnn_u8_rmin_ukernel__neon_u32_acc2",
+   "rule": "R15",
+   "line": 61,
+   "original": "--batch",
+   "rewritten": "batch"
+  },
+  {
+   "function": "xnn_u8_rmin_ukernel__neon_u32_acc2",
+   "rule": "R15",
+   "line": 61,
+   "original": "",
+   "rewritten": "      batch -= 1;  /* R15: moved from the do-while condition */\n"
+  }
+ ],
+ "rejections": [],
+ "output_sha256": "82e999b5caa0df0e4aa631a5d9528556175078eccfb7abd18b8027382965b700"
+}

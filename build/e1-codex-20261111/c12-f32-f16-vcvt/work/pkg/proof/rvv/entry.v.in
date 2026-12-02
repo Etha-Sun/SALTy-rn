@@ -1,0 +1,39 @@
+@HEADER@
+From C12KF Require Import KernelFacts.
+Lemma proof_of_test_rvv_entail_wit_1 : test_rvv_entail_wit_1.
+Proof.
+ unfold test_rvv_entail_wit_1;right;intros.
+ rewrite sizeof_float, sizeof_ushort in *.
+ replace (input_pre-input_pre) with 0 by lia.
+ rewrite Z.quot_0_l by lia.
+ rewrite Z.add_0_l, Z.sub_diag.
+ change (sublist 0 0 F) with (@nil fp32).
+ unfold c12_bmap at 1. cbn [map].
+ prop_apply (FloatArray.full_Zlength input_pre (batch_pre ÷ 4) F). Intros.
+ rewrite (sublist_self F (batch_pre ÷ 4)) by lia.
+ pose proof (c12_loaded_init retval F T ltac:(lia)).
+ try replace (0+retval+-retval) with 0 by lia.
+ try replace (output_pre+0*2) with output_pre by ring.
+ try replace (batch_pre ÷ 4 - (0+retval)+retval) with (batch_pre ÷ 4) by lia.
+ entailer!.
+ all: repeat rewrite Z.quot_div_nonneg in * by lia.
+ - replace (retval+-retval) with 0 by ring.
+   replace (output_pre+0*2) with output_pre by ring.
+   replace (batch_pre/4-retval+retval) with (batch_pre/4) by ring.
+   apply derivable1_refl.
+ - pose proof (Z.div_mod batch_pre 4 ltac:(lia)).
+   pose proof (Z.mod_pos_bound batch_pre 4 ltac:(lia)). lia.
+ - pose proof (Z.div_mod batch_pre 4 ltac:(lia)).
+   pose proof (Z.mod_pos_bound batch_pre 4 ltac:(lia)).
+   pose proof (Z.div_mod batch_pre 2 ltac:(lia)).
+   pose proof (Z.mod_pos_bound batch_pre 2 ltac:(lia)). lia.
+Qed.
+Lemma proof_of_test_rvv_return_wit_1 : test_rvv_return_wit_1.
+Proof.
+ unfold test_rvv_return_wit_1;right;intros. exfalso.
+ rewrite sizeof_float in *.
+ repeat rewrite Z.quot_div_nonneg in * by lia.
+ Z.to_euclidean_division_equations;lia.
+Qed.
+Print Assumptions proof_of_test_rvv_entail_wit_1.
+Print Assumptions proof_of_test_rvv_return_wit_1.

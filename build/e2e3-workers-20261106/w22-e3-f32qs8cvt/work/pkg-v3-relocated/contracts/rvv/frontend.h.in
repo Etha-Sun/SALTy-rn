@@ -1,0 +1,41 @@
+/*@ Import Coq Require Import CvtLanes.LaneBase */
+/*@ Import Coq Require Import CvtLanes.RvvLists */
+/*@ Import Coq Require Import CvtLanes.RvvSpec */
+/*@ Import Coq Require Import CvtLanes.Vsetvl */
+/*@ Import Coq Require Import CvtRvv@V@.Model */
+/*@ Extern Coq (FloatArray::full : Z -> Z -> list fp32 -> Assertion)
+               (FloatArray::undef_full: Z -> Z -> Assertion)
+               (CharArray::full : Z -> Z -> list Z -> Assertion)
+               (CharArray::undef_full: Z -> Z -> Assertion)
+               (UIntArray::full : Z -> Z -> list Z -> Assertion)
+               (UIntArray::undef_full: Z -> Z -> Assertion)
+               (Znth: {A} -> Z -> list A -> A -> A)
+               (replace_Znth: {A} -> Z -> A -> list A -> list A)
+               (repeat_Z: {A} -> A -> Z -> list A)
+               (Z_to_fp32 : Z -> fp32)
+               (vle32_list : Z -> list fp32 -> list Z)
+               (vfmul_vf_list : Z -> list Z -> fp32 -> list Z)
+               (vfmax_vf_list : Z -> list Z -> fp32 -> list Z)
+               (vfmin_vf_list : Z -> list Z -> fp32 -> list Z)
+               (vfcvt_x_f_list : Z -> list Z -> list Z)
+               (vadd_vx_list : Z -> list Z -> Z -> list Z)
+               (vncvt16_list : Z -> list Z -> list Z)
+               (vncvt8_list : Z -> list Z -> list Z)
+               (vse8_list : Z -> list Z -> list Z)
+               (vsetvl_rel : Z -> Z -> Z -> Prop)
+               (fbits_eq : fp32 -> fp32 -> Prop)
+               (cvt_rvv_list : Z -> fp32 -> list fp32 -> list Z) */
+/*@ include strategies "cvt_array.strategies" */
+typedef unsigned long long size_t;
+typedef signed char int8_t;
+typedef short int16_t;
+typedef int int32_t;
+typedef struct vfloat32m2_t { unsigned int s[@N@]; } vfloat32m2_t;
+typedef struct vint32m2_t { unsigned int s[@N@]; } vint32m2_t;
+typedef struct vint16m1_t { unsigned int s[@N@]; } vint16m1_t;
+typedef struct vint8mf2_t { unsigned int s[@N@]; } vint8mf2_t;
+struct xnn_f32_qs8_cvt_params { struct { float scale; int16_t output_zero_point; } scalar; };
+#define NULL 0
+#define restrict
+#define XNN_LOG2_SIZEOF_FLOAT 2
+#define assert(c) qcp_assert(c)

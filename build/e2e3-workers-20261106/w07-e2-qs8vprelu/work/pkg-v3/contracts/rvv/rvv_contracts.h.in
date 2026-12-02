@@ -1,0 +1,113 @@
+/* RVV intrinsic contract library (functional contracts, no bodies).  @L@ = VLEN/8 lanes (e8m1 / e16m2 / e32m4 / b8).
+   Result lane j < vl = named lane function (contracts/rvv/RvvLanes.v) of operand lane j; lanes >= vl arbitrary.
+   Float lanes are their signed 32-bit patterns (int s[]). */
+void qcp_p_copy_vfloat32m4_t(vfloat32m4_t *qcp_r, const vfloat32m4_t *qcp_a)
+/*@ With (V : list Z) (W : list Z)
+    Require IntArray::full(qcp_a->s, @L@, V) * IntArray::full(qcp_r->s, @L@, W)
+    Ensure IntArray::full(qcp_a@pre->s, @L@, V) * IntArray::full(qcp_r@pre->s, @L@, V) */;
+void qcp_p_copy_vint32m4_t(vint32m4_t *qcp_r, const vint32m4_t *qcp_a)
+/*@ With (V : list Z) (W : list Z)
+    Require IntArray::full(qcp_a->s, @L@, V) * IntArray::full(qcp_r->s, @L@, W)
+    Ensure IntArray::full(qcp_a@pre->s, @L@, V) * IntArray::full(qcp_r@pre->s, @L@, V) */;
+size_t __riscv_vsetvl_e8m1(size_t avl)
+/*@ Require 0 < avl && avl <= INT64_MAX && emp
+    Ensure vsetvl_rel(@L@, avl@pre, __return) && 1 <= __return && __return <= avl@pre && emp */;
+void qcp_p_vle8_v_i8m1(vint8m1_t *qcp_r, const int8_t *qcp_a0, size_t qcp_a1)
+/*@ With (m : Z) (A : list Z)
+    Require 0 <= qcp_a1 && qcp_a1 <= @L@ && qcp_a1 <= m &&
+            CharArray::full(qcp_a0, m, A) * CharArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vle8_rel(qcp_a1@pre, A, R) &&
+           CharArray::full(qcp_a0@pre, m, A) * CharArray::full(qcp_r@pre->s, @L@, R) */;
+void qcp_p_vse8_v_i8m1(int8_t *qcp_a0, const vint8m1_t *qcp_a1, size_t qcp_a2)
+/*@ With (m : Z) (V : list Z) (W : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @L@ && qcp_a2 <= m &&
+            CharArray::full(qcp_a1->s, @L@, V) * CharArray::full(qcp_a0, m, W)
+    Ensure CharArray::full(qcp_a1@pre->s, @L@, V) * CharArray::full(qcp_a0@pre, m, vse8_res(qcp_a2@pre, m, V, W)) */;
+void qcp_p_vsext_vf4_i32m4(vint32m4_t *qcp_r, const vint8m1_t *qcp_a0, size_t qcp_a1)
+/*@ With (A : list Z)
+    Require 0 <= qcp_a1 && qcp_a1 <= @L@ &&
+            CharArray::full(qcp_a0->s, @L@, A) * IntArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vsext_rel(qcp_a1@pre, A, R) &&
+           CharArray::full(qcp_a0@pre->s, @L@, A) * IntArray::full(qcp_r@pre->s, @L@, R) */;
+void qcp_p_vsub_vx_i32m4(vint32m4_t *qcp_r, const vint32m4_t *qcp_a0, int qcp_a1, size_t qcp_a2)
+/*@ With (A : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @L@ &&
+            IntArray::full(qcp_a0->s, @L@, A) * IntArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vsub_rel(qcp_a2@pre, A, qcp_a1@pre, R) &&
+           IntArray::full(qcp_a0@pre->s, @L@, A) * IntArray::full(qcp_r@pre->s, @L@, R) */;
+void qcp_p_vmslt_vx_i32m4_b8(vbool8_t *qcp_r, const vint32m4_t *qcp_a0, int qcp_a1, size_t qcp_a2)
+/*@ With (A : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @L@ &&
+            IntArray::full(qcp_a0->s, @L@, A) * CharArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vmslt_rel(qcp_a2@pre, A, qcp_a1@pre, R) &&
+           IntArray::full(qcp_a0@pre->s, @L@, A) * CharArray::full(qcp_r@pre->s, @L@, R) */;
+void qcp_p_vmul_vv_i32m4(vint32m4_t *qcp_r, const vint32m4_t *qcp_a0, const vint32m4_t *qcp_a1, size_t qcp_a2)
+/*@ With (A : list Z) (B : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @L@ &&
+            IntArray::full(qcp_a0->s, @L@, A) * IntArray::full(qcp_a1->s, @L@, B) * IntArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vmul_rel(qcp_a2@pre, A, B, R) &&
+           IntArray::full(qcp_a0@pre->s, @L@, A) * IntArray::full(qcp_a1@pre->s, @L@, B) * IntArray::full(qcp_r@pre->s, @L@, R) */;
+void qcp_p_vmerge_vvm_i32m4(vint32m4_t *qcp_r, const vint32m4_t *qcp_a0, const vint32m4_t *qcp_a1, const vbool8_t *qcp_a2, size_t qcp_a3)
+/*@ With (A0 : list Z) (A1 : list Z) (M : list Z)
+    Require 0 <= qcp_a3 && qcp_a3 <= @L@ &&
+            IntArray::full(qcp_a0->s, @L@, A0) * IntArray::full(qcp_a1->s, @L@, A1) * CharArray::full(qcp_a2->s, @L@, M) *
+            IntArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vmerge_rel(qcp_a3@pre, A0, A1, M, R) &&
+           IntArray::full(qcp_a0@pre->s, @L@, A0) * IntArray::full(qcp_a1@pre->s, @L@, A1) * CharArray::full(qcp_a2@pre->s, @L@, M) *
+           IntArray::full(qcp_r@pre->s, @L@, R) */;
+void qcp_p_vfmv_v_f_f32m4(vfloat32m4_t *qcp_r, float qcp_a0, size_t qcp_a1)
+/*@ Require 0 <= qcp_a1 && qcp_a1 <= @L@ && IntArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vfmv_rel(qcp_a1@pre, qcp_a0@pre, R) &&
+           IntArray::full(qcp_r@pre->s, @L@, R) */;
+void qcp_p_vfmerge_vfm_f32m4(vfloat32m4_t *qcp_r, const vfloat32m4_t *qcp_a0, float qcp_a1, const vbool8_t *qcp_a2, size_t qcp_a3)
+/*@ With (A0 : list Z) (M : list Z)
+    Require 0 <= qcp_a3 && qcp_a3 <= @L@ &&
+            IntArray::full(qcp_a0->s, @L@, A0) * CharArray::full(qcp_a2->s, @L@, M) * IntArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vfmerge_rel(qcp_a3@pre, A0, qcp_a1@pre, M, R) &&
+           IntArray::full(qcp_a0@pre->s, @L@, A0) * CharArray::full(qcp_a2@pre->s, @L@, M) * IntArray::full(qcp_r@pre->s, @L@, R) */;
+void qcp_p_vfcvt_f_x_v_f32m4(vfloat32m4_t *qcp_r, const vint32m4_t *qcp_a0, size_t qcp_a1)
+/*@ With (A : list Z)
+    Require 0 <= qcp_a1 && qcp_a1 <= @L@ &&
+            IntArray::full(qcp_a0->s, @L@, A) * IntArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vfcvt_rel(qcp_a1@pre, A, R) &&
+           IntArray::full(qcp_a0@pre->s, @L@, A) * IntArray::full(qcp_r@pre->s, @L@, R) */;
+void qcp_p_vfmul_vv_f32m4(vfloat32m4_t *qcp_r, const vfloat32m4_t *qcp_a0, const vfloat32m4_t *qcp_a1, size_t qcp_a2)
+/*@ With (A : list Z) (B : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @L@ &&
+            IntArray::full(qcp_a0->s, @L@, A) * IntArray::full(qcp_a1->s, @L@, B) * IntArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vfmul_rel(qcp_a2@pre, A, B, R) &&
+           IntArray::full(qcp_a0@pre->s, @L@, A) * IntArray::full(qcp_a1@pre->s, @L@, B) * IntArray::full(qcp_r@pre->s, @L@, R) */;
+void qcp_p_vfmax_vf_f32m4(vfloat32m4_t *qcp_r, const vfloat32m4_t *qcp_a0, float qcp_a1, size_t qcp_a2)
+/*@ With (A : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @L@ &&
+            IntArray::full(qcp_a0->s, @L@, A) * IntArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vfmax_rel(qcp_a2@pre, A, qcp_a1@pre, R) &&
+           IntArray::full(qcp_a0@pre->s, @L@, A) * IntArray::full(qcp_r@pre->s, @L@, R) */;
+void qcp_p_vfmin_vf_f32m4(vfloat32m4_t *qcp_r, const vfloat32m4_t *qcp_a0, float qcp_a1, size_t qcp_a2)
+/*@ With (A : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @L@ &&
+            IntArray::full(qcp_a0->s, @L@, A) * IntArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vfmin_rel(qcp_a2@pre, A, qcp_a1@pre, R) &&
+           IntArray::full(qcp_a0@pre->s, @L@, A) * IntArray::full(qcp_r@pre->s, @L@, R) */;
+void qcp_p_vfadd_vf_f32m4(vfloat32m4_t *qcp_r, const vfloat32m4_t *qcp_a0, float qcp_a1, size_t qcp_a2)
+/*@ With (A : list Z)
+    Require 0 <= qcp_a2 && qcp_a2 <= @L@ &&
+            IntArray::full(qcp_a0->s, @L@, A) * IntArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vfadd_rel(qcp_a2@pre, A, qcp_a1@pre, R) &&
+           IntArray::full(qcp_a0@pre->s, @L@, A) * IntArray::full(qcp_r@pre->s, @L@, R) */;
+void qcp_p_vreinterpret_v_f32m4_i32m4(vint32m4_t *qcp_r, const vfloat32m4_t *qcp_a0)
+/*@ With (A : list Z)
+    Require IntArray::full(qcp_a0->s, @L@, A) * IntArray::undef_full(qcp_r->s, @L@)
+    Ensure IntArray::full(qcp_a0@pre->s, @L@, A) * IntArray::full(qcp_r@pre->s, @L@, A) */;
+void qcp_p_vnclip_wx_i16m2(vint16m2_t *qcp_r, const vint32m4_t *qcp_a0, size_t qcp_a1, size_t qcp_a2, size_t qcp_a3)
+/*@ With (A : list Z)
+    Require qcp_a1 == 0 && 0 <= qcp_a2 && qcp_a2 <= 3 && 0 <= qcp_a3 && qcp_a3 <= @L@ &&
+            IntArray::full(qcp_a0->s, @L@, A) * ShortArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vnclip16_rel(qcp_a3@pre, A, R) &&
+           IntArray::full(qcp_a0@pre->s, @L@, A) * ShortArray::full(qcp_r@pre->s, @L@, R) */;
+void qcp_p_vnclip_wx_i8m1(vint8m1_t *qcp_r, const vint16m2_t *qcp_a0, size_t qcp_a1, size_t qcp_a2, size_t qcp_a3)
+/*@ With (A : list Z)
+    Require qcp_a1 == 0 && 0 <= qcp_a2 && qcp_a2 <= 3 && 0 <= qcp_a3 && qcp_a3 <= @L@ &&
+            ShortArray::full(qcp_a0->s, @L@, A) * CharArray::undef_full(qcp_r->s, @L@)
+    Ensure exists R, Zlength(R) == @L@ && vnclip8_rel(qcp_a3@pre, A, R) &&
+           ShortArray::full(qcp_a0@pre->s, @L@, A) * CharArray::full(qcp_r@pre->s, @L@, R) */;

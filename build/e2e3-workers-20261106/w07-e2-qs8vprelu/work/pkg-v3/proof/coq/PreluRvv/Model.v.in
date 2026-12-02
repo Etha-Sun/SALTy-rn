@@ -1,0 +1,17 @@
+(* Per-VLEN model for the PreluRvv@V@ units: undefined-struct predicates for the RVV register types
+   (a register is a struct with one array field "s" of @L@ lanes; float lanes are int bit patterns). *)
+From Coq Require Import ZArith String List.
+From SimpleC.SL Require Export Mem SeparationLogic.
+Import Snaive_C_Rules64.
+Local Open Scope string_scope.
+Local Open Scope sac.
+Definition UndefStructPredvint8m1_t (p : Z) : Assertion :=
+  CharArray.undef_full &(p # "vint8m1_t" ->ₛ "s") @L@.
+Definition UndefStructPredvint16m2_t (p : Z) : Assertion :=
+  ShortArray.undef_full &(p # "vint16m2_t" ->ₛ "s") @L@.
+Definition UndefStructPredvint32m4_t (p : Z) : Assertion :=
+  IntArray.undef_full &(p # "vint32m4_t" ->ₛ "s") @L@.
+Definition UndefStructPredvfloat32m4_t (p : Z) : Assertion :=
+  IntArray.undef_full &(p # "vfloat32m4_t" ->ₛ "s") @L@.
+Definition UndefStructPredvbool8_t (p : Z) : Assertion :=
+  CharArray.undef_full &(p # "vbool8_t" ->ₛ "s") @L@.

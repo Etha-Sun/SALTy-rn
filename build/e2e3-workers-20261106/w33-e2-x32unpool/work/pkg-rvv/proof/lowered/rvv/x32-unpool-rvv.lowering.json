@@ -1,0 +1,137 @@
+{
+ "tool": "rvv_ptr_lower 1.22.0",
+ "input": "x32-unpool-rvv.c",
+ "input_sha256": "fa95d6276d083b08db11f91c91404467cd90e757ef53c507a9f2d03190d9c31a",
+ "parse_profile": "xnn",
+ "functions": [
+  "xnn_x32_unpool_ukernel__rvv"
+ ],
+ "rejections": [],
+ "rewrites": [
+  {
+   "function": "xnn_x32_unpool_ukernel__rvv",
+   "rule": "R23",
+   "line": 28,
+   "original": "os++",
+   "rewritten": "os"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__rvv",
+   "rule": "R23",
+   "line": 28,
+   "original": "",
+   "rewritten": " os += 1;"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__rvv",
+   "rule": "R23",
+   "line": 41,
+   "original": "index++",
+   "rewritten": "index"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__rvv",
+   "rule": "R23",
+   "line": 41,
+   "original": "",
+   "rewritten": " index += 1;"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__rvv",
+   "rule": "R23",
+   "line": 42,
+   "original": "input++",
+   "rewritten": "input"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__rvv",
+   "rule": "R23",
+   "line": 42,
+   "original": "",
+   "rewritten": " input += 1;"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__rvv",
+   "rule": "R15",
+   "line": 36,
+   "original": "--kernel_elements",
+   "rewritten": "kernel_elements"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__rvv",
+   "rule": "R15",
+   "line": 36,
+   "original": "",
+   "rewritten": "    kernel_elements -= 1;  /* R15: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__rvv",
+   "rule": "R15",
+   "line": 44,
+   "original": "--channels",
+   "rewritten": "channels"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__rvv",
+   "rule": "R15",
+   "line": 44,
+   "original": "",
+   "rewritten": "    channels -= 1;  /* R15: moved from the do-while condition */\n"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__rvv",
+   "rule": "R1",
+   "line": 25,
+   "original": "const vuint32m8_t vfill = __riscv_vmv_v_x_u32m8(fill, vlmax);",
+   "rewritten": "vuint32m8_t vfill;\n  qcp_p_vmv_v_x_u32m8(&vfill, fill, vlmax);",
+   "note": "R11: dropped const"
+  },
+  {
+   "function": "xnn_x32_unpool_ukernel__rvv",
+   "rule": "R6/R8",
+   "line": 32,
+   "original": "__riscv_vse32_v_u32m8(o, vfill, n);",
+   "rewritten": "qcp_p_vse32_v_u32m8(o, &vfill, n);"
+  }
+ ],
+ "rule_counts": {
+  "R23": 6,
+  "R15": 4,
+  "R1": 1,
+  "R6/R8": 1
+ },
+ "ptr_ops": [
+  {
+   "intrinsic": "__riscv_vmv_v_x_u32m8",
+   "ptr_op": "qcp_p_vmv_v_x_u32m8",
+   "return_type": "vuint32m8_t",
+   "params": [
+    "unsigned int",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    false
+   ],
+   "out_param": "vuint32m8_t"
+  },
+  {
+   "intrinsic": "__riscv_vse32_v_u32m8",
+   "ptr_op": "qcp_p_vse32_v_u32m8",
+   "return_type": "void",
+   "params": [
+    "uint32_t *",
+    "vuint32m8_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    true,
+    false
+   ],
+   "out_param": null
+  }
+ ],
+ "copy_types": [],
+ "output_sha256": "6b5e04ec8b2dfbbcbea8f97f2846898710e15c0facef5e3d959a9d0341866cb4"
+}

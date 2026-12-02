@@ -1,0 +1,20 @@
+{
+ "status": "approved as REFUTED (E1): f32-conv-hwc2chw original NEON A vs original Bopt RVV NOT equivalent (summation order); finite-input counterexample (A=0x00000000, Bopt=0x3f800000) formally derived from proved C contracts of both sides at VLEN 128/256/512, under [VEKTO-M-field-distinct] (extended: valid float addresses, non-overlapping 4-byte regions, no concrete offset)",
+ "time": "2026-11-17T16:20-08:00",
+ "worker": "Codex (c04, thread 01a1e940-6a76-70f1-a6f0-8c4d51b9bc1b)",
+ "package": "build/e1-codex-20261111/c04-conv-hwc2chw/work/pkg",
+ "recheck": "two formal package gates run by the supervisor unit e1sup-c04-formal-gates (development/38a/run-formal-gates.py): first in work/runs/38a-formal-empty-01 (18300 s), second from a package-only copy relocated to /tmp/c04-MSG38-formal-pkg-only-01 into an empty run dir (19144 s); both rc=0. Second-run status.json and log preserved in build/e2e3-workers-20261106/rechecks/e1c04-38a-relocated",
+ "result": "6/6 gates PASS each run: package and external pins (11611 modules); pinned approved lowering; exact bodies, full contracts, mutants, ordinary call sites; actual scalar/copy bodies and original C/QEMU finite differences (28 cex configurations); fresh eight C units and exact frozen goals; fresh full source closure, exact VC_Correct, symbolic entry and STANDARD audits (11404 modules). whole_kernel_proved=true, formal_counterexample_from_C_contracts_proved=true, verdict ORIGINALS_NOT_EQUIVALENT_UNDER_RECORDED_WITNESS_MODEL_PREMISE",
+ "check_py_sha256": "f8b37e18fc929b4e640d1f39bca1922a5444b30137fe771739375c2b91ef8cfb",
+ "ledger_sha256": "578c2dc8fc65eaa222f29050a231ec89f51f2d1312bace833e990b4076669538",
+ "conditions": [
+  "C-018 (readonly inputs separate from output)",
+  "Bopt_readable_prefix (12 readable bytes before input, B contract only, MSG-fresh2)",
+  "[VEKTO-M-field-distinct] extended (user-approved, MSG-38; originals_differ witness only)"
+ ],
+ "notes": "the second relocated run replaces the separate supervisor pkg-only recheck planned earlier. Order-aligned Bopt variant awaits user decision",
+ "fp_premises": [
+  "AArch64 FPCR.RMode=RN,FZ=0,DN=0,AH=0",
+  "RVV frm=RNE"
+ ]
+}

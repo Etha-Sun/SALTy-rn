@@ -1,0 +1,9 @@
+right. intros.
+name_hyps Out. name_out output.
+rewrite sizeof_float in *.
+unfold two62, two64 in *.
+pose proof (ib_geom_facts _ _ _ _ HGeom) as (Hn & Hinc & HP & Hbound & Hnt & Hmul).
+pose proof (Z.quot_rem output_increment_pre 4 ltac:(lia)) as Hi4.
+entailer_with ltac:(lia).
+all: try solve [ replace (output_pixels_pre - (output_pixels - 1)) with ((output_pixels_pre - output_pixels) + 1) by lia; rewrite ib_run_succ by lia; replace (channels_pre ÷ 4 - 0) with (channels_pre ÷ 4) by lia; reflexivity ].
+all: try solve [ unfold wrap64; rewrite wrap_add_l; f_equal; rewrite HOut; lia ].

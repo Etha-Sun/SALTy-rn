@@ -1,0 +1,203 @@
+{
+ "package": "maxpool-u8-hvx",
+ "variant": "u8",
+ "schema": "vekto-package-ledger-v1",
+ "summary": "XNNPACK u8-maxpool-9p-minmax sse2-u16 (x86) vs the HVX instance of the XNNPACK template (hvx_u128, 128-byte vectors); QCP partial-correctness proofs of the two kernels against contracts that agree on every observable byte (spec.c::equivalent, spec/observation.v).",
+ "xnnpack": {
+  "commit": "867d5a34"
+ },
+ "sources": {
+  "x86": {
+   "path": "impl/x86/u8-maxpool-9p-minmax-sse2-u16.c",
+   "sha256": "3988a4e6b3621ebeb0608cf9c565eb8b41722275779b4596a562267e3d370eca",
+   "xnnpack_original": "src/u8-maxpool/gen/u8-maxpool-9p-minmax-sse2-u16.c"
+  },
+  "hvx": {
+   "path": "impl/hvx/u8-maxpool-9p-minmax-hvx-u128.c",
+   "sha256": "ca145a8925638190e38e739b07754e816f8a0202acd4915c53ce75c0f9b026a2",
+   "origin": "instance of the unchanged XNNPACK template src/f32-maxpool/maxpool.c.in (cd benchmark/XNNPACK && PYTHONDONTWRITEBYTECODE=1 python3 tools/xngen src/f32-maxpool/maxpool.c.in -D DATATYPE=u8 -D ARCH=hvx -D SIMD_SIZE=128 -o <file>), run once, no manual edit; it uses the XNNPACK HVX SIMD wrappers of src/xnnpack/simd/u8-hvx.h"
+  }
+ },
+ "tools": {
+  "rule_tool_dir": "tools/rvv_ptr_lower",
+  "rule_tool": {
+   "version": "rvv_ptr_lower 1.23.8",
+   "rvv_ptr_lower.py_sha256": "fad8f2d044572a3d1d8b3372173ffd55294203a9458c48a64aa275aa7945620c",
+   "config.json_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69"
+  },
+  "stub_pthreadpool_h_sha256": "f117dc824d973c549a64a2156e5b1750d8a75c2e7120c6b7bb28aef8ee36d4c1"
+ },
+ "library": {
+  "version": "v1.7.2",
+  "dir": "lib/intrinsics-v1.7.2",
+  "sha256sums_sha256": "7160ae45ffbe72c078db414d3b4ec270341a1e2221cec042391159487f6251f8"
+ },
+ "lowering": {
+  "x86": {
+   "flags": [
+    "--preprocessed",
+    "--alpha-rename-shadowed",
+    "--brace-case-body",
+    "--drop-vector-self-assign",
+    "--drop-always-inline",
+    "--drop-fallthrough-attr",
+    "--local-aligned-sidefile",
+    "--u64-conv-provider"
+   ],
+   "shim_tree_sha256": "eaaabc55c0e4d7585ecbe62535fd2d8ece81a1198618f1e9029ee2273b648dda",
+   "normalized_sha256": "eec52025de36d5bdd56a9b7fb97f67a30272b54a9a3f3b978953227c476fe2d9"
+  },
+  "hvx": {
+   "flags": [
+    "--alpha-rename-shadowed",
+    "--u64-conv-provider",
+    "--lp64-view"
+   ],
+   "lowered_sha256": "69bdcfbf394296af07c3a043111625bf269932b09fea7202b1383c7be65e0383"
+  }
+ },
+ "units": {
+  "x86-wrappers": {
+   "goal_sha256": "1bfb8187979bb061dc344ed996b55a283831e78047a61b9e722b8c8adaa1e83f",
+   "qcp_input_sha256": "6d828a5424601c6d2cd77ebe1963b32f287e546859cc76a402b1b78871a3c5a6",
+   "logic_path": "MpX86u8"
+  },
+  "x86-kernel": {
+   "goal_sha256": "03086f7a6a1a31ddde668073fa56d70cb03f5e8a8eb5838fca533c65027027c2",
+   "qcp_input_sha256": "3f6f4e400103437ab230cb39ecf69a7b53df70d68dea81cdd633c1a60d5a1259",
+   "logic_path": "MpX86u8k"
+  },
+  "hvx-kernel": {
+   "goal_sha256": "2f05dfde63f3830d9aa4c3b7afc343a07f95d980a31fff01f54012e2b521df39",
+   "qcp_input_sha256": "00f25e8975236ef76f43534af21965d7a5c2fa95e342fa20150873294c9d4bea",
+   "logic_path": "MpHvxU8k"
+  },
+  "spec": {
+   "goal_sha256": "7b1d4605f1b1a59ce6ee333ea441497fa444ab81a44dc7781acc83fd589832c0",
+   "logic_path": "MpEqHvxu8"
+  }
+ },
+ "pinned_files": {
+  "spec.c": "d20d5288b85a7cade9dce116ba30569d62f98dab6bf1087ba3057fda00036d38",
+  "spec/observation.v": "1a92ea91e35924bc6db10d8d40a5310bde0f9dc5c4595474499d3d95548d12b3",
+  "proof/bridge/bridge.c": "aa62aa6aa8c7052d0670df28c9c0969cf71c92fffaa31381290add5c10e49480",
+  "proof/assumptions-allowlist.txt": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc",
+  "proof/lib/contract_eq.py": "da7a63700b32c52a0f71fd92375874d1c2ea3351628adff6a470cad67f4710cd",
+  "proof/lib/scan_goal.py": "618456bdf0efd018482eaf4b691e9a98bad4f650d67285262b4da4c0fc7234d5",
+  "proof/lib/witness_gen.py": "6b2ddf67e57553a3cb07e5db34d381a0fa80b16954a040a335de91d13dfc3c62",
+  "proof/witness/NonEmpty.v": "13074aa25e545389f90b4ca898c6d8364c40cbff804b3b85bbd31e41ec7af51c",
+  "proof/strat/spec/mp_arrays.strategies": "9a172631b17f1ab3826c0a079b189652667f6c86b3284f57c4da7d79b44c58f8",
+  "proof/strat/x86/mp_arrays.strategies": "0870608f219b3efbbc999174912dcb94d87b6821aa43ecd38fe1f3edad442aa7",
+  "proof/strat/hvx/mp_arrays.strategies": "e354b1a6e4e1bd069544fc96d92961f3e2ebf5be6eb00cf33f178f0ab58c8a69",
+  "difftest/maxpool_dt.c": "55f14a34cf2c06f3c3045b117dee0dc610a9fb945f71d6cc76e1cb98ce0d57ed",
+  "proof/coq/Mp/MpArr.v": "c325f060de67d4a21f100053b19ae74fd88c4b30b31bb480a66627be5f4ad080",
+  "proof/coq/Mp/MpChunk.v": "66bd541956ee7a89edd7617fba55af0ef3f2a295672f75409300950a163af113",
+  "proof/coq/Mp/MpChunk2.v": "aed6ff40bc4a2b41887f5f55db52b397e2f387df2ed81f15b920132003463b89",
+  "proof/coq/Mp/MpChunk3.v": "fe7270b2179ae7336911cc0b0812c64fcc348dcbb0e963fbf20d350fd22b5274",
+  "proof/coq/Mp/MpChunk4.v": "abdf4a9341898e880e55f53146fab7d86d40e38508e1b76f3fced73fbb6be061",
+  "proof/coq/Mp/MpChunkU.v": "5ce04c96f57e51ba65ade0b9f80e8e7e2bd0ab60a4d92afdc91ce20dc90212bb",
+  "proof/coq/Mp/MpChunkU2.v": "b68559034954a611e661953866e6435b5c3c1fa086beb950f6eab2b4c8a440c1",
+  "proof/coq/Mp/MpChunkU3.v": "57de086237cb4073f72327e254ae8c7167b21af08df29b412fd7fe549b6075cc",
+  "proof/coq/Mp/MpHvxCtx.v": "40c0eb6c52092a2bfbf2c8b2d98f93cb6971526742f06d03af89c29e93371261",
+  "proof/coq/Mp/MpHvxEnd.v": "6cf1038db903bb3ab58a4f1af83a0dd9c4aaf485d6db00ca93384e782c59f314",
+  "proof/coq/Mp/MpHvxK.v": "b6bcf79ff4657be8496f42e9b68f26307c438c31da3a3b221834c418da7b08cd",
+  "proof/coq/Mp/MpHvxLane.v": "ca0a6152af3b9e9af8737cf91e2c3db5275f0efb5194b6b5788edd6da1642d03",
+  "proof/coq/Mp/MpLemmas.v": "d6b72a1c8c28b3c485c5cd26107857cb1c832731b7e990b9c84208f7b3958d6f",
+  "proof/coq/Mp/MpLemmas2.v": "18aaf49330d1af927772eca3513a9ad44a437d78422998e92d50331bbaeee1d6",
+  "proof/coq/Mp/MpModel.v": "66c5876d0fcbfac02c3c83ef1a2665e87d266796ae424f8660f70844fe6a48bc",
+  "proof/coq/Mp/MpModel2.v": "0a550c843fe15bcc2fb106c1f6176cf9ee95ae7ef2ad0459539660c2e4755b8b",
+  "proof/coq/Mp/MpObs.v": "92a2c2b204d884894ecfba99a42cfe58e15c17e423f6a87ed3aa15ff0871cfd8",
+  "proof/coq/Mp/MpPix.v": "1a0902807ba736ad57a4c5438db4743981619abb33781bbacf2d1fa0bbcd6fed",
+  "proof/coq/Mp/MpPtr.v": "c089747389b9ad04e77c4a2362caa44112a2204bd52f94613f9e928a669a8870",
+  "proof/coq/Mp/MpTac.v": "2407ec31e19e133458bee61a5d319cad6eccb2b89d2d04cb46a872c5f273ae13",
+  "proof/coq/Mp/MpTac2.v": "e7903ff28d016dff09c66212e8a4fcb2afa0eb428101ad1642ee20b20e689184",
+  "proof/coq/Mp/MpTac3.v": "56ce9840540eb16e71535fbf72bd2c58099d1624d826fb4275b51e67a0e99329",
+  "proof/coq/Mp/MpX86.v": "1240098879a3bdb5a59b1b0374f8711fad3f83ca28cc1d4a763635197e0d9eba",
+  "proof/coq/Mp/MpX86Byte.v": "e06a78223915c8cc0c2fb26a003e25bfb1522db75471213f242b2bc66b9e49ee",
+  "proof/coq/Mp/MpX86Cell.v": "feb915995e2e357219997fdaf6e6c756d970f93dc6718d69ca951683cdfa76da",
+  "proof/coq/Mp/MpX86Chunk.v": "b9f25f260cb9c2c378d7cc9983db529fa5f5c3f800f6cf687ad1fe23d27c5c27",
+  "proof/coq/Mp/MpX86Ctx.v": "0b97c9eb5a36f8a41b0c914af7eddfc4f87beefb4aa6fd5b3baceefa0e1f4e83",
+  "proof/coq/Mp/MpX86End.v": "8ee39ed3b7671d128f8d89058f7a30dcbca4af87e2b71e1507127446e93cf184",
+  "proof/coq/Mp/MpX86EndU.v": "aa859a8a2f5d8470d7bd23df5ad50ef6b73087032451820565164484c382d6c3",
+  "proof/coq/Mp/MpX86K.v": "b8b3a17c6620deec3caa68ae79a7f3d5edde80ed9aa7e9d22f91b0437bfe59c1",
+  "proof/coq/Mp/MpX86Rel.v": "c3fe7a84c306bd5c2c14c4995d56470bcfe9c866f4db9a2541f36d26c1b67ec3",
+  "proof/coq/Mp/MpX86St.v": "c090ba771696374758d65ed3264b266401e4b470c69a2ae6a0b4574618b61da9",
+  "proof/coq/Mp/MpX86StU.v": "49985a9fabe11b2280716f5dd99ee4194db966d5ae1206d156e9348497c15d2f",
+  "proof/coq/Mp/MpX86Tac.v": "6c851ede95251861764dbbfcf546f9b70644d92e1c4ec77c605c7c2b1f7fb836"
+ },
+ "witness": {
+  "n_conjuncts": 14,
+  "n_statement_conjuncts": 24
+ },
+ "environment": {
+  "x86": "x86-64 with SSE2; integer kernel (no floating point, MXCSR irrelevant); little endian; sizeof(void*) = 8",
+  "hvx": "Hexagon, little endian, HVX 128-byte vectors (__HVX_LENGTH__ 128); the kernel is built and run with hexagonv67+hvxv68 (__HVX_ARCH__ 68) under qemu-hexagon 7.2 (v67) and 11.1.3 (v68, v73); integer kernel (no rounding mode or denormal state); the HVX wrappers xnn_*_u8 are the library contracts of hvx/hvx_wrapper_contracts.h, whose faithfulness to src/xnnpack/simd/u8-hvx.h is difftest evidence (library gate g09), not proof",
+  "both": "two's complement conversion unsigned long long -> long long (qcp_conv_u64_s64, library v1.7.1/1.7.2, gcc/clang/all targets); little endian; byte-addressable memory",
+  "qcp_model": "QCP 2.1.4 has only the 64-bit (LP64) model: the proofs are about the C text with size_t, uintptr_t = unsigned long long, ptrdiff_t = long long and sizeof(void*) = 8 (hvx_types.h); the Hexagon target is ILP32 (see conditions: VEKTO-M-ilp32, signed 2026-11-22)",
+  "compiler": "the proofs are about the C text (QCP 2.1.4 semantics), not about a compiler output"
+ },
+ "conditions": [
+  {
+   "id": "VEKTO-C-018",
+   "kind": "C",
+   "text": "pointer table, source buffer and the two output arrays are pairwise disjoint (in-place calls not covered)",
+   "source": "our own modelling choice",
+   "excludes": "aliasing between output and input"
+  },
+  {
+   "id": "X86-over-read",
+   "kind": "C",
+   "text": "the x86 kernel reads whole 16-byte vectors: every source row is readable for channels + 15 bytes (mp_ctx w = 15)",
+   "source": "XNNPACK runtime guarantee (XNN_OOB_READS, XNN_EXTRA_BYTES = 16 in include/xnnpack.h)",
+   "excludes": "out-of-bounds reads past the last row (undefined behaviour of the original)"
+  },
+  {
+   "id": "HVX-over-read",
+   "kind": "C",
+   "text": "the HVX kernel reads whole 128-byte vectors (xnn_load_tail_*): every source row is readable for channels + 127 bytes (mp_ctx w = 127)",
+   "source": "XNNPACK runtime guarantee (XNN_OOB_READS; XNN_EXTRA_BYTES = 128 when XNN_ARCH_HEXAGON, include/xnnpack.h)",
+   "excludes": "out-of-bounds reads past the last row"
+  },
+  {
+   "id": "VEKTO-M-local-aligned",
+   "kind": "M",
+   "text": "the local array `padded` of xnn_load_tail_safe (x86 kernel) is declared aligned(16); the proof uses one explicit qcp_assume_aligned call per rule-tool alignment record",
+   "source": "rule tool R64 side file (pre.alignments.json); the compiler honours the attribute",
+   "excludes": "-",
+   "user_signature": "signed by the user 2026-11-20 (CONDITIONS.zh-CN.md; supervisor notice 11-20 02:20): arrays declared with XNN_ALIGN(N) / GNU aligned(N) are N-byte aligned"
+  },
+  {
+   "id": "VEKTO-C-sizes",
+   "kind": "C",
+   "text": "all sizes (output_pixels, channels, kernel_elements, strides, offsets, array lengths) are at most 2^62 and address sums stay below 2^62 (mp_ctx)",
+   "source": "practical bound; the pointer arithmetic of the kernels cannot wrap inside this range except after the last pixel, where the loop invariant does not state pointer values (loop invariant with a ghost disjunction, see REPORT)",
+   "excludes": "sizes close to 2^64"
+  },
+  {
+   "id": "VEKTO-C-outputs",
+   "kind": "C",
+   "text": "the two output arrays have the same length; initial contents are arbitrary; only the bytes written by the kernels (channel c of pixel p at p * output_increment + c) are observed",
+   "source": "our own modelling choice (observation relation, spec/observation.v)",
+   "excludes": "bytes of the output stride padding"
+  },
+  {
+   "id": "VEKTO-M-ilp32",
+   "kind": "M",
+   "status": "signed by the user 2026-11-22 (research/project-plan-20261102/CONDITIONS.zh-CN.md, marker [VEKTO-M-ilp32])",
+   "text": "Hexagon is ILP32 (pointers, size_t, long are 32 bits); QCP has only the LP64 model, so the HVX target code is modelled with LP64 semantics in the proofs (including rule R66 on the HVX unit, which writes `(ptrdiff_t) size_t` as `qcp_conv_u64_s64`, switch --lp64-view of rule tool v1.23.8). Basis: the proved input domain (sizes < 2^62) contains every call on Hexagon that does not wrap at 2^32; on a real Hexagon object sizes and addresses are < 2^32 and legal pointer arithmetic does not wrap; the proved kernels do not depend on the pointer width (no sizeof(void*), sizeof(long); address offsets are given by the caller in bytes); the gates of this package run the original kernel and the HVX target on qemu-hexagon (real ILP32) and compare them (measured evidence, not proof).",
+   "not_covered": [
+    "(1) the behaviour of 32-bit wrap-around itself (intermediate values above 2^32 wrap on ILP32 and do not wrap on LP64; not reachable by real inputs)",
+    "(2) the pointer array (the indirection array of maxpool and the caller-supplied byte stride input_increment) is modelled with 8-byte pointers in the proofs, 4 bytes on the machine; the code is written identically for both widths, but strictly the proof is about the LP64 layout instance"
+   ],
+   "source": "QCP 2.1.4 supports only --arch=64",
+   "excludes": "32-bit wrap-around of sizes and addresses; the 4-byte pointer layout of the indirection array"
+  }
+ ],
+ "limitations": [
+  "partial correctness (no termination)",
+  "QCP 2.1.4 soundness and its C-semantics parameters are in the trusted base (allowlist)",
+  "the HVX wrappers are library contracts (difftest evidence), not proved bodies",
+  "[VEKTO-M-ilp32] (signed 2026-11-22): the proofs are about the C text under the LP64 model of an ILP32 target; NOT covered: (1) the behaviour of 32-bit wrap-around itself, (2) the pointer array (maxpool indirection array and input_increment) is modelled with 8-byte pointers, the machine has 4-byte pointers",
+  "w41 limit of --lp64-view: an expression that is cast and then keeps taking part in arithmetic without an assignment in between (e.g. `(ptrdiff_t) n / 2`) can differ between the 64-bit and the 32-bit result for n >= 2^31; in these kernels the only such cast is `ptrdiff_t k = (ptrdiff_t) kernel_elements - 9` (for-loop initialiser, assigned to k at once, the loop then only decrements k by 9); this case is carried by [VEKTO-M-ilp32] (1)"
+ ]
+}

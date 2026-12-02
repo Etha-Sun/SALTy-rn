@@ -1,0 +1,261 @@
+{
+ "package": "x8-packw-gemm-goi (x8c8, nr=8, kr=8, sr=1): x86 AVX2 source == RVV target (VLEN 128, 256, 512)",
+ "format": "v2 (impl/, spec.c, spec/observation.v, proof/{coq,lowered,...}, ledger.json); the only final entry is proof/check.py",
+ "xnnpack": {
+  "repo": "benchmark/XNNPACK",
+  "commit_prefix": "867d5a34",
+  "x86_source": "src/x8-packw/gen/x8-packw-x8c8-gemm-goi-avx2.c"
+ },
+ "sources": {
+  "avx2": {
+   "path": "impl/x8-packw-x8c8-gemm-goi-avx2.c",
+   "sha256": "9d1bd7a84e6362510c7a2c23c204b5677d2d5d4d88947254b9333502b67e5dc3",
+   "note": "byte-identical to the pinned XNNPACK file (checked by proof/check.py)"
+  }
+ },
+ "frozen_target": {
+  "path": "impl/x8-packw-x8c8-gemm-goi-rvv.c",
+  "sha256": "ef86c8e34929f2efeaabef8dabce6dcc9865f540b8356c2b639a2780cc6c164c",
+  "copy": "target-gen/targets/x8-packw-x8c8-gemm-goi-rvv.c (identical)",
+  "note": "newly written RVV target (no XNNPACK RVV kernel of this layout exists); attempts 1-5, attempt 5 frozen: see target_generation"
+ },
+ "library": {
+  "name": "intrinsics-v1.7.2",
+  "origin": "build/e2e3-workers-20261106/intrinsics-v1.7.2 (copied verbatim to contracts/unified)",
+  "SHA256SUMS_sha256": "7160ae45ffbe72c078db414d3b4ec270341a1e2221cec042391159487f6251f8",
+  "contract_files": [
+   "contracts/unified/rvv/rvv_contracts_vlen128.h",
+   "contracts/unified/rvv/rvv_contracts_vlen256.h",
+   "contracts/unified/rvv/rvv_contracts_vlen512.h",
+   "contracts/unified/rvv/rvv_sliced_contracts_vlen128.h",
+   "contracts/unified/rvv/rvv_sliced_contracts_vlen256.h",
+   "contracts/unified/rvv/rvv_sliced_contracts_vlen512.h",
+   "contracts/unified/x86/x86_contracts.h",
+   "contracts/unified/x86/x86_named_contracts.h",
+   "contracts/unified/common/common_contracts.h",
+   "contracts/unified/common/common_contracts_v170.h",
+   "contracts/unified/common/common_contracts_v171.h",
+   "contracts/unified/rvv/RvvModel.v",
+   "contracts/unified/x86/X86Lib.v"
+  ]
+ },
+ "tool": {
+  "version": "rvv_ptr_lower 1.23.7",
+  "rvv_ptr_lower_sha256": "25a97efb2786b9cd8ceec8e3986cafa1881cb666f8a216732a20f3c80b00e355",
+  "config_sha256": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+  "flags": {
+   "rvv": "--isa rvv --do-while-normalise --unsigned-intptr-arith",
+   "x86": "--isa x86 --do-while-normalise --unsigned-intptr-arith --u64-conv-provider"
+  },
+  "rules_opt_in": [
+   "R58 (--do-while-normalise)",
+   "R65 (--unsigned-intptr-arith)",
+   "R66 (--u64-conv-provider)"
+  ],
+  "repository_copy": "tools/rvv_ptr_lower/rvv_ptr_lower.py (repository, same sha256)",
+  "commands": [
+   "python3 proof/vendor/rvv_ptr_lower/rvv_ptr_lower.py impl/x8-packw-x8c8-gemm-goi-avx2.c --isa x86 --do-while-normalise --unsigned-intptr-arith --u64-conv-provider --out-dir <run>/lowered/x86 --config proof/vendor/rvv_ptr_lower/config.json",
+   "python3 proof/vendor/rvv_ptr_lower/rvv_ptr_lower.py impl/x8-packw-x8c8-gemm-goi-rvv.c --isa rvv --do-while-normalise --unsigned-intptr-arith --out-dir <run>/lowered/rvv --config proof/vendor/rvv_ptr_lower/config.json"
+  ]
+ },
+ "allowlist": {
+  "path": "proof/assumptions-allowlist.txt",
+  "sha256": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc",
+  "note": "supervisor STANDARD allowlist (build/e2e3-workers-20261106/assumptions-allowlist.STANDARD.txt); addr_of_arrow_field_inv is not in it"
+ },
+ "intrinsics_used": {
+  "rvv": [
+   "__riscv_vsetvl_e8m1",
+   "qcp_p_vle32_v_u32m2",
+   "qcp_p_vle8_v_u8m1_tu",
+   "qcp_p_vlseg8e8_v_u8m1x8",
+   "qcp_p_vmv_v_x_u8m1",
+   "qcp_p_vmv_v_x_u8m2",
+   "qcp_p_vreinterpret_v_u32m2_u8m2",
+   "qcp_p_vse8_v_u8m1",
+   "qcp_p_vse8_v_u8m2",
+   "qcp_p_vssseg8e8_v_u8m1x8"
+  ],
+  "x86": [
+   "qcp_conv_u64_s64",
+   "qcp_copy___m256i",
+   "qcpo__mm256_blend_epi32",
+   "qcpo__mm256_loadu_si256",
+   "qcpo__mm256_permute2f128_si256",
+   "qcpo__mm256_set1_epi64x",
+   "qcpo__mm256_setzero_si256",
+   "qcpo__mm256_storeu_si256",
+   "qcpo__mm256_unpackhi_epi64",
+   "qcpo__mm256_unpacklo_epi64",
+   "unaligned_load_u64"
+  ]
+ },
+ "original_non_equivalence": "N/A: the target is newly written (no XNNPACK RVV kernel of this layout exists), so there is no original kernel pair whose inequivalence could be reproduced; proof/check.py runs the x86 source natively and the RVV target under QEMU at VLEN 128/256/512 on 4356 cases (harness argument 2328, seed 17) and requires byte-identical outputs (and the scalar qs8 reference on valid rows).",
+ "environment_premises": {
+  "x86": "x86-64 little endian, AVX2; integer kernel (MXCSR / DAZ / FTZ irrelevant)",
+  "rvv": "RV64 little endian, VLEN 128/256/512, vsetvl RVV 1.0 three-section model with arbitrary tail; frm irrelevant (integer kernel)"
+ },
+ "conditions": {
+  "C-013": "candidate: both packed buffers start with the same contents O0 (observation set-up); the layout leaves bytes unwritten (extra_bytes gaps, bias header words n..7 of an NC remainder block with bias)",
+  "C-018": "candidate: weights, bias and the two packed buffers are pairwise disjoint (separating conjunction); modelling limitation",
+  "C-024": "candidate (approved 11-17): ob + NT + extra_bytes < 2^64 and wb + g*nc*kc <= 2^64, bb + 4*g*nc <= 2^64 (C11 6.5.6p8, pointer arithmetic must not wrap; the source computes out + extra_bytes after the last block)",
+  "xpw-align": {
+   "marker": "[VEKTO-C-xpw-align]",
+   "status": "signed by the user 2026-11-20 (CONDITIONS.zh-CN.md)",
+   "statement": "packed_weights % 4 == 0 && extra_bytes % 4 == 0 (x86 source only; the RVV target does not need it)",
+   "class": "C-semantics restriction, not enforced by XNNPACK: the source stores ((uint32_t*) out)[nb] through an int8_t* (C11 6.3.2.3p7: misaligned uint32_t store is undefined behaviour)",
+   "evidence": "notes/align-evidence.md",
+   "where": "spec.c (Require of equivalent) and the contract of the x86 kernel"
+  },
+  "asserts": "the asserts of the source (g, nc, kc != 0; nr == 8, kr == 8, sr == 1; weights, packed_weights, params != NULL) are conjuncts of Require",
+  "ranges": "readable / writable ranges are exactly the touched bytes (the source has no XNN_OOB_READS): contract Require, not a relaxation",
+  "type_facts": "pointers and size_t values are non-negative integers (also inside bnd_ok)"
+ },
+ "qcp_strategies": [
+  {
+   "tag": "VEKTO-M strategy",
+   "id": 22,
+   "rule": "UIntArray::full(?p, ?n, ?l) |-- UIntArray::undef_full(?p, ?n)  (forget the contents of a register variable that is assigned again; target of qcp_copy___m256i)",
+   "files": {
+    "xt_x86.strategies": {
+     "path": "dev/x86/strat/xt_x86.strategies",
+     "sha256": "70f27ca2f6ec824313c335a430e37b3742e7182603026cf2c19a7cb1a0828ede"
+    },
+    "xt_def.h": {
+     "path": "dev/x86/strat/xt_def.h",
+     "sha256": "e63cf0339a1fca4fa84bcaef6238b9721da93d57807d472d1856e7e48223f255"
+    },
+    "xt_x86_strategy_proof.v": {
+     "path": "dev/x86/strat/xt_x86_strategy_proof.v",
+     "sha256": "fd49c7d558f1a1f6e4404fdc02d8548253b13c3f22b4c3ae7d3338d22719936b"
+    }
+   },
+   "soundness_proof": "xt_x86_strategy_proof.v (xt_x86_strategy1_correctness, via UIntArray.full_to_undef_full); check.py must run QCP StrategyCheck and compile the generated goal file and the proof",
+   "origin": "copied verbatim from W36 (build/e2e3-workers-20261106/w36-e2-transposec/work/dev/x16sse2/strat/); approved for E3 w26 (id 22); accepted by the supervisor for W37 on 11-19",
+   "used_in": "x86 unit (qcp_copy___m256i on live __m256i variables)"
+  }
+ ],
+ "qcp_strategies_files": {
+  "xt_x86.strategies": "70f27ca2f6ec824313c335a430e37b3742e7182603026cf2c19a7cb1a0828ede",
+  "xt_def.h": "e63cf0339a1fca4fa84bcaef6238b9721da93d57807d472d1856e7e48223f255",
+  "xt_x86_strategy_proof.v": "fd49c7d558f1a1f6e4404fdc02d8548253b13c3f22b4c3ae7d3338d22719936b"
+ },
+ "annotation_only_changes": "the QCP units add comments (Assert/Inv, With/Require/Ensure, Extern, where) to the tool output: proof/lib/gen_unit_rvv.py and gen_unit_x86.py; no C token of the lowered programs is changed",
+ "target_generation": [
+  {
+   "attempt": 1,
+   "sha256": "d6251d3a66bde36b406e94d39b10a7ca05ca6e917a683602066ce72be7ada11e",
+   "result": "difftest identical (2328 cases, VLEN 128/256/512); superseded",
+   "reason_superseded": "bias header read through (const uint8_t*) on a uint32_t array: byte-view contract cannot match a UIntArray resource in QCP"
+  },
+  {
+   "attempt": 2,
+   "sha256": "440e89cd733b88f842743f7959b18880a20b5db430018a9b41a95a51875918f7",
+   "result": "difftest identical",
+   "change": "bias words read with typed vle32_v_u32m2 + vreinterpret_v_u32m2_u8m2 + vse8_v_u8m2 (needs library item L2)",
+   "reason_superseded": "proof tractability (vector locals in the K loop body)"
+  },
+  {
+   "attempt": 3,
+   "result": "difftest identical (seed 17)",
+   "change": "vector registers only in 4 leaf functions (pack_row, pack_row_tail, copy_bias, zero_bias)",
+   "reason_superseded": "constant-AVL vsetvl"
+  },
+  {
+   "attempt": 4,
+   "result": "difftest identical (seed 19)",
+   "change": "vsetvl with a constant AVL <= VLMAX replaced by the value as vl (vsetvl returns exactly the AVL then, RVV 1.0 section 6.3)",
+   "reason_superseded": "advancing pointers in the K loop"
+  },
+  {
+   "attempt": 5,
+   "sha256": "ef86c8e34929f2efeaabef8dabce6dcc9865f540b8356c2b639a2780cc6c164c",
+   "result": "difftest identical (seed 23, 2328 cases, 3 VLENs, 0 BAD); tool v1.22.0 rewrites=12 rejections=0",
+   "change": "K loop by index d (w_i + 8*d, out + 64*d + 8*i), local pointer o for the remainder",
+   "status": "FROZEN"
+  }
+ ],
+ "registration": "source not registered by any config (test/bench only): src/x8-packw/x8-packw.inc:24, test/x8-packw.cc:31-37, bench/x8-packw.cc:15-22. Counted separately: RVV and HVX are 2 migrations under this label.",
+ "closest_real_fallback": "xnn_x8_packw_gemm_goi_ukernel_x4__scalar_u2 (src/configs/gemm-config.c:2135-2140, kr=1, a DIFFERENT layout). Same-layout scalar reference: xnn_qs8_packw_gemm_goi_ukernel_x8c8__scalar (qs8-packw, izp=0), used by the difftest.",
+ "structure_differences_V": [
+  {
+   "id": "V-w37-1",
+   "side": "rvv, hvx",
+   "text": "shared K-loop helper (the x86 source duplicates the K loop for the NC main block and the NC remainder block); `w0 = w7 + kc` instead of `w0 = w7`",
+   "approved": "supervisor 11-13 (RVV), 11-15 (HVX plan)"
+  },
+  {
+   "id": "V-w37-2",
+   "side": "rvv",
+   "text": "vector code in four leaf functions; constant vl instead of constant-AVL vsetvl; K loop by index d",
+   "approved": "supervisor 11-15"
+  }
+ ],
+ "evidence": {
+  "difftest": "target-gen/run_diff.sh: harness argument 2328, seed 17, 4356 cases per run; x86 source (native) = qs8 scalar (valid rows) = RVV (QEMU 7.2, VLEN 128/256/512); the harness checks guard pages and the write footprint",
+  "coq_reference": "proof/coq/PackwRef.v pack_ref checked against 150 real outputs of the original x86 kernel"
+ },
+ "known_limits": [
+  "the equivalence is restricted to the inputs on which the C source is defined: out must be 4-byte aligned and extra_bytes a multiple of 4 ([VEKTO-C-xpw-align]); XNNPACK does not enforce this",
+  "the kernel is not registered by any config of the pinned XNNPACK (test and benchmark only); see registration"
+ ],
+ "package_sha256": {
+  "README.md": "05eb3a821cec1311261b99dd776fe931195a8c840fad4ae15ea3e7e9a2153396",
+  "impl/x8-packw-x8c8-gemm-goi-avx2.c": "9d1bd7a84e6362510c7a2c23c204b5677d2d5d4d88947254b9333502b67e5dc3",
+  "impl/x8-packw-x8c8-gemm-goi-rvv.c": "ef86c8e34929f2efeaabef8dabce6dcc9865f540b8356c2b639a2780cc6c164c",
+  "notes/align-evidence.md": "58878e1c7a444a3fbfea60f16484fc5f585c07118af483e3a220817f446ad11a",
+  "proof/assumptions-allowlist.txt": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc",
+  "proof/check.py": "263aec54ac69ebc8981638e144ad24abaf89addc652e48a4c9a4e15703bb9f09",
+  "proof/coq/PackwBlock.v": "d5ffdc3ab51248b5cd530bbcbd0805c0ce145cea8ed3057467b99eb3fd6ae914",
+  "proof/coq/PackwK.v": "837281c6498ae18be067a3b745cf4c2c7914ab0f21ef632a43eb7fd4fc68d3fb",
+  "proof/coq/PackwKern.v": "a24c6083c39809026ce028aaf89adb22f020e1a7ae7f6cb3a202f4c53e1a4f37",
+  "proof/coq/PackwLemmas.v": "68ab8a00319e0712e459d10b5507a64fc2d0ae44d227b70d55b15081dbd1e72f",
+  "proof/coq/PackwRef.v": "d4f2c1d04d67865165f138675d1705faf6857f1f23d96e79d9b5b7f95850854c",
+  "proof/coq/PackwTac.v": "32096c5a62ab4949f24cb7e74da4738ad61e9c2e73aa2c3de4731daaade0c6c2",
+  "proof/coq/PackwTile.v": "ecf1c5b0cd7268c42530560cbf317b19202222e3f95797ce4bb1d2acd78a9451",
+  "proof/coq/PackwX86.v": "1d6a015215aa3c7e450667848d0b9536d50dfd3fcd04ee02a1d953afe92a36b5",
+  "proof/coq/PackwX86K.v": "d3fba2a5335a06adf220f0d14c3b2a2bcc8c5ed2902e175c6cafa8ac86a6b23a",
+  "proof/coq/PackwX86L.v": "10a5855fac22abe61a452fe5fd1dddcf1d2b4475b196658421c49bc071993bcf",
+  "proof/coq/PackwX86Net.v": "221551de3c6113d74536afc5c3ef799f0cb0f7733dee92b87db66b6f670371cd",
+  "proof/coq/PackwX86S.v": "3f3842710a2e6617000909d6813d4d7c51fb1428cc93e6fbe284bba099d64619",
+  "proof/coq/PackwX86T.v": "63ff8e8bd1883eeff4e6c12e2750ca5b8ec0fa80a1cbe39de8fc0c7767b14a19",
+  "proof/coq/PackwX86U.v": "89a7633b4131eca4b9bb04535adb86e7753cd88029e75f7b08699b4a7f2ddf32",
+  "proof/lib/gates.py": "10e25c9052f5ca9572a2e53a415b5eb1ed0f64f12faf2c51740503c1e812ef35",
+  "proof/lib/gen_regs.py": "7b3e9b70f824c9ee04917a72d2c4aaeadd970fa5fa40dc4b11cf97e30973ad68",
+  "proof/lib/gen_regs_x86.py": "53a20542a26e449dbffee03c2328e092b607f08923a825a4b32e9e7ccca47362",
+  "proof/lib/gen_spec.py": "3638d8bc8f25951e89e416ed559c307911ed8fe12bf051aff447be3fff5423d5",
+  "proof/lib/gen_unit_rvv.py": "4d114084060e3fe344d410c64868c330e679d70414b9328fd223736cdb940c05",
+  "proof/lib/gen_unit_x86.py": "cd4a4a603e426f28b2aa71ac7e8ae60e6bfd631082b00dca8421acc7fa926359",
+  "proof/lib/intr_difftest.py": "9e4e8ac6c56294f457193726fd8210896ffee6149a54b1fbd8c73b2d5cfc5abc",
+  "proof/lib/scan_goal.py": "618456bdf0efd018482eaf4b691e9a98bad4f650d67285262b4da4c0fc7234d5",
+  "proof/lib/u4_rvv.py": "36f1880b08e0596b4e8b3fecdb8b19d084eb60067b184e3f7514098ea9ca9bfd",
+  "proof/lib/vcprove.py": "325d9be5c776ecafa2bd3cf10e0b08db90a8bb6757abc4512ad5009402ee59ad",
+  "proof/lib/witness_gate.py": "01e5c7aa13f6b045e3c1538314fa726bdaa7da58abf69c3c9bfe893a6676425c",
+  "proof/lowered/rvv/qcp_rvv_ptr_ops.h": "8f39f00233ea6ba72f095fed69e020b4d54fb3ccf81bde53ccfc539ccca75e53",
+  "proof/lowered/rvv/qcp_rvv_ptr_ops.proto.h": "e51774261da8587af06d4c70d484389bfc1a72598b0c6e69238f0716ced06146",
+  "proof/lowered/rvv/x8-packw-x8c8-gemm-goi-rvv.lowered.c": "30f7bdedec2f37755b9316f62a194bb3b1bff76dce9925ea57938d17d395dc4d",
+  "proof/lowered/rvv/x8-packw-x8c8-gemm-goi-rvv.lowering.json": "a19bfb47b24d8b7e734f78a4182b0223109ec67c55f0b02bcb7a6b012f5a088a",
+  "proof/lowered/rvv/x8-packw-x8c8-gemm-goi-rvv.normalized.c": "8ce03b619521ed2d5a47d97955103282560143c83093647660433b2dc69b5c22",
+  "proof/lowered/x86/qcp_x86_ptr_ops.h": "a526b0e5c4292d0d9452aa83bbc5a25d7d8c0d1c395aab79adca270cfda5e27a",
+  "proof/lowered/x86/qcp_x86_ptr_ops.proto.h": "c6089c286bfbc32a57a664247522c9a35275d9febdedd04b61b438192ffa5e7a",
+  "proof/lowered/x86/x8-packw-x8c8-gemm-goi-avx2.lowering.json": "982a94dda544dc94c367a360f0355ac1d78313d36a147689ca05430a302b7715",
+  "proof/lowered/x86/x8-packw-x8c8-gemm-goi-avx2.normalization.json": "982a94dda544dc94c367a360f0355ac1d78313d36a147689ca05430a302b7715",
+  "proof/lowered/x86/x8-packw-x8c8-gemm-goi-avx2.normalized.c": "24a00f1553cff69ffbeadc644ab001c9c2f9bbf13ebe39c71ad9f640fb5ff177",
+  "proof/strat/xt_def.h": "e63cf0339a1fca4fa84bcaef6238b9721da93d57807d472d1856e7e48223f255",
+  "proof/strat/xt_x86.strategies": "70f27ca2f6ec824313c335a430e37b3742e7182603026cf2c19a7cb1a0828ede",
+  "proof/strat/xt_x86_strategy_proof.v": "fd49c7d558f1a1f6e4404fdc02d8548253b13c3f22b4c3ae7d3338d22719936b",
+  "proof/tactics/vc_hand.py": "0878eb4856e8c317e36ce25ca42e9225759f53b44f024ef9a20ed33a4fda1447",
+  "proof/tactics/vc_hand_spec.py": "5f2c5a1a41f0cac5909589bfc8fb41db1cf29885cc20d7229754a00d6d1b9589",
+  "proof/tactics/vc_hand_x86.py": "342871134331fc5d1905f6358e7f0b58e6fbede872b48ac2750f5a703acb2aad",
+  "proof/vendor/rvv_ptr_lower/config.json": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+  "proof/vendor/rvv_ptr_lower/rvv_ptr_lower.py": "25a97efb2786b9cd8ceec8e3986cafa1881cb666f8a216732a20f3c80b00e355",
+  "proof/vendor/rvv_ptr_lower/stub-include/pthreadpool.h": "f117dc824d973c549a64a2156e5b1750d8a75c2e7120c6b7bb28aef8ee36d4c1",
+  "proof/witness/NonEmpty.v": "b949cdb104ae87a566bbb320bf5b232833ab531172e96e8ed08187afb08032a0",
+  "spec/observation.v": "4d550b77707841b3347b06b344519fea4aa024af9d6bb742a9777f0a9031fd69",
+  "spec.c": "3d5c21ac9a26eb1d93d5bf63bbb38dc12073f51b771c13872bf59f62933fb34c",
+  "target-gen/harness.c": "21d3ac2fcb7e4be038d408bc57db4d4dc53738e39083d668de8285bede695598",
+  "target-gen/run_diff.sh": "50e41a3c2e08b6c75dc08eff29ce35d3cbcaa60ebeca4d50d239e2910002e65d",
+  "target-gen/stub-include/pthreadpool.h": "f117dc824d973c549a64a2156e5b1750d8a75c2e7120c6b7bb28aef8ee36d4c1",
+  "target-gen/targets/x8-packw-x8c8-gemm-goi-rvv.c": "ef86c8e34929f2efeaabef8dabce6dcc9865f540b8356c2b639a2780cc6c164c"
+ }
+}

@@ -1,0 +1,16 @@
+/*@ Import Coq Require Import VcvtLanes.LaneBase */
+/*@ Import Coq Require Import VcvtLanes.NeonLanes */
+/*@ Import Coq Require Import VcvtLanes.AvxLanes */
+/*@ Extern Coq (CharArray::full : Z -> Z -> list Z -> Assertion)
+               (FloatArray::full : Z -> Z -> list fp32 -> Assertion)
+               (FloatArray::undef_full : Z -> Z -> Assertion)
+               (Znth : {A} -> Z -> list A -> A -> A)
+               (sublist : {A} -> Z -> Z -> list A -> list A)
+               (Zlength : {A} -> list A -> Z)
+               (cvt_neon_rel : Z -> fp32 -> list Z -> list fp32 -> Prop)
+               (cvt_avx_rel : Z -> fp32 -> list Z -> list fp32 -> Prop) */
+typedef signed char int8_t;
+typedef int int32_t;
+typedef unsigned long long size_t;
+struct xnn_qs8_f32_cvt_params { struct { int32_t zero_point; float scale; } scalar; };
+#include "spec/observation.h"

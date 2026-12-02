@@ -1,0 +1,5 @@
+From MpStrat Require Import mp_arrays_strategy_goal mp_arrays_strategy_proof.
+
+Module mp_arrays_Strategy_Correctness : mp_arrays_Strategy_Correct.
+  Include mp_arrays_strategy_proof.
+End mp_arrays_Strategy_Correctness.

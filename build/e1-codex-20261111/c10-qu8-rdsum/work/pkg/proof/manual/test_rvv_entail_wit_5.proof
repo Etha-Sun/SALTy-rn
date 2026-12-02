@@ -1,0 +1,19 @@
+Proof.
+ unfold test_rvv_entail_wit_5;left;intros;pre_process;subst.
+ Exists T16_2 T32_3 bk_2.
+ assert (Hbatch:8<=batch_rows) by (first [apply b_positive_multiple8;[lia|assumption] | apply b_positive_multiple8_mod;[lia|assumption]]).
+ c10_live_gates. subst.
+ csimpl.
+ assert (HW0:rd_window M0 (input_pre+(channels_pre-channels)+(rows_pre-r-batch_rows+0)*input_stride_pre) (vsl_app vf channels)) by (eapply b_inputs_window;[eassumption|lia|lia|lia]).
+ assert (HW1:rd_window M0 (input_pre+(channels_pre-channels)+(rows_pre-r-batch_rows+1)*input_stride_pre) (vsl_app vf channels)) by (eapply b_inputs_window;[eassumption|lia|lia|lia]).
+ assert (HW2:rd_window M0 (input_pre+(channels_pre-channels)+(rows_pre-r-batch_rows+2)*input_stride_pre) (vsl_app vf channels)) by (eapply b_inputs_window;[eassumption|lia|lia|lia]).
+ assert (HW3:rd_window M0 (input_pre+(channels_pre-channels)+(rows_pre-r-batch_rows+3)*input_stride_pre) (vsl_app vf channels)) by (eapply b_inputs_window;[eassumption|lia|lia|lia]).
+ assert (HW4:rd_window M0 (input_pre+(channels_pre-channels)+(rows_pre-r-batch_rows+4)*input_stride_pre) (vsl_app vf channels)) by (eapply b_inputs_window;[eassumption|lia|lia|lia]).
+ assert (HW5:rd_window M0 (input_pre+(channels_pre-channels)+(rows_pre-r-batch_rows+5)*input_stride_pre) (vsl_app vf channels)) by (eapply b_inputs_window;[eassumption|lia|lia|lia]).
+ assert (HW6:rd_window M0 (input_pre+(channels_pre-channels)+(rows_pre-r-batch_rows+6)*input_stride_pre) (vsl_app vf channels)) by (eapply b_inputs_window;[eassumption|lia|lia|lia]).
+ assert (HW7:rd_window M0 (input_pre+(channels_pre-channels)+(rows_pre-r-batch_rows+7)*input_stride_pre) (vsl_app vf channels)) by (eapply b_inputs_window;[eassumption|lia|lia|lia]).
+ rewrite ?sizeof_uchar in *;rewrite ?Z.mul_1_r,?Z.add_0_r in *.
+ entailer!.
+ all: try (unfold b_gate;right;reflexivity).
+ all: match goal with |- rd_window ?m ?p ?n => match goal with HW:rd_window m ?q n |- _ => replace p with q by ring;exact HW end end.
+Qed.

@@ -1,0 +1,75 @@
+Lemma proof_of_qcp_p_vle8_v_i8m8_safety_wit_1 : qcp_p_vle8_v_i8m8_safety_wit_1.
+Proof. unfold qcp_p_vle8_v_i8m8_safety_wit_1; intros; entailer!; try (unfold INT_MAX, INT_MIN; simpl; lia). Qed.
+Lemma proof_of_qcp_p_vle8_v_i8m8_safety_wit_2 : qcp_p_vle8_v_i8m8_safety_wit_2.
+Proof. unfold qcp_p_vle8_v_i8m8_safety_wit_2; intros; entailer!; try (unfold INT_MAX, INT_MIN; simpl; lia). Qed.
+Lemma proof_of_qcp_p_vle8_v_i8m8_safety_wit_3 : qcp_p_vle8_v_i8m8_safety_wit_3.
+Proof. unfold qcp_p_vle8_v_i8m8_safety_wit_3; intros; entailer!; try (unfold INT_MAX, INT_MIN; simpl; lia). Qed.
+Lemma proof_of_qcp_p_vle8_v_i8m8_entail_wit_1 : qcp_p_vle8_v_i8m8_entail_wit_1.
+Proof.
+  unfold qcp_p_vle8_v_i8m8_entail_wit_1; right; intros; entailer!.
+  all: try apply Z.rem_1_r.
+  all: try apply rv_sublist_0_0.
+Qed.
+Lemma proof_of_qcp_p_vle8_v_i8m8_entail_wit_2 : qcp_p_vle8_v_i8m8_entail_wit_2.
+Proof.
+  unfold qcp_p_vle8_v_i8m8_entail_wit_2; left; intros.
+  match goal with |- context[CharArray.full qcp_a0_pre ?m ?l] =>
+    prop_apply (CharArray.full_Zlength qcp_a0_pre m l);
+    Intros;
+    rewrite (rv_sublist_snoc l i m) by (try assumption; lia)
+  end.
+  entailer!.
+  all: try apply Z.rem_1_r.
+Qed.
+Lemma proof_of_qcp_p_vle8_v_i8m8_entail_wit_3 : qcp_p_vle8_v_i8m8_entail_wit_3.
+Proof.
+  unfold qcp_p_vle8_v_i8m8_entail_wit_3; right; intros.
+  assert (Hi : i = qcp_a1_pre) by lia. subst i.
+  entailer!.
+  all: try apply Z.rem_1_r.
+  all: try (rewrite Z.sub_diag, rv_repeat_Z_0, app_nil_r; reflexivity).
+Qed.
+Lemma proof_of_qcp_p_vle8_v_i8m8_entail_wit_4 : qcp_p_vle8_v_i8m8_entail_wit_4.
+Proof.
+  unfold qcp_p_vle8_v_i8m8_entail_wit_4; right; intros; entailer!.
+  all: try (replace (i_2 + 1 - qcp_a1_pre) with ((i_2 - qcp_a1_pre) + 1) by lia;
+            rewrite repeat_Z_tail by lia; rewrite app_assoc; reflexivity).
+Qed.
+Lemma proof_of_qcp_p_vle8_v_i8m8_return_wit_1 : qcp_p_vle8_v_i8m8_return_wit_1.
+Proof.
+  unfold qcp_p_vle8_v_i8m8_return_wit_1; right; intros.
+  assert (Hi : i_2 = @N@) by lia. subst i_2.
+  Exists (repeat_Z 0 (@N@ - qcp_a1_pre)).
+  entailer!.
+  all: try (rewrite rv_Zlength_repeat_Z by lia; reflexivity).
+Qed.
+Lemma proof_of_qcp_p_vle8_v_i8m8_partial_solve_wit_1 : qcp_p_vle8_v_i8m8_partial_solve_wit_1.
+Proof.
+  unfold qcp_p_vle8_v_i8m8_partial_solve_wit_1; intros.
+  match goal with |- context[CharArray.full qcp_a0_pre ?m ?l] =>
+    sep_apply_l_atomic (CharArray.full_split_to_missing_i qcp_a0_pre i m l 0)
+  end.
+  - dump_pre_spatial. lia.
+  - entailer!.
+    all: try apply Z.rem_1_r.
+Qed.
+Lemma proof_of_qcp_p_vle8_v_i8m8_partial_solve_wit_2 : qcp_p_vle8_v_i8m8_partial_solve_wit_2.
+Proof.
+  unfold qcp_p_vle8_v_i8m8_partial_solve_wit_2; intros.
+  match goal with |- context[CharArray.undef_seg ?p i @N@] =>
+    sep_apply_l_atomic (CharArray.undef_seg_split_to_undef_missing_i p i i @N@)
+  end.
+  - dump_pre_spatial. lia.
+  - entailer!.
+    all: try apply Z.rem_1_r.
+Qed.
+Lemma proof_of_qcp_p_vle8_v_i8m8_partial_solve_wit_3 : qcp_p_vle8_v_i8m8_partial_solve_wit_3.
+Proof.
+  unfold qcp_p_vle8_v_i8m8_partial_solve_wit_3; intros.
+  match goal with |- context[CharArray.undef_seg ?p i_2 @N@] =>
+    sep_apply_l_atomic (CharArray.undef_seg_split_to_undef_missing_i p i_2 i_2 @N@)
+  end.
+  - dump_pre_spatial. lia.
+  - entailer!.
+    all: try apply Z.rem_1_r.
+Qed.

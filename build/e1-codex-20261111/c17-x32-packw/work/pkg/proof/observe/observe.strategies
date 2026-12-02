@@ -1,0 +1,20 @@
+#include "observe_def.h"
+id : 1
+priority : core(0)
+left : pw_output(?W, ?O) at 0
+       NoDup{Z}(W) at 1
+       In{Z}(?p, W) at 2
+       pw_exact(O, p, ?x) at 3
+action : left_erase(0);
+         left_add(data_at(p,U32,x));
+         left_add(pw_output_rest(W,O,p));
+id : 2
+priority : post(1)
+left : pw_output_rest(?W, ?O, ?p) at 0
+       data_at(p, U32, ?x) at 1
+       NoDup{Z}(W) at 2
+       In{Z}(p, W) at 3
+       pw_exact(O, p, x) at 4
+action : left_erase(0);
+         left_erase(1);
+         left_add(pw_output(W,O));

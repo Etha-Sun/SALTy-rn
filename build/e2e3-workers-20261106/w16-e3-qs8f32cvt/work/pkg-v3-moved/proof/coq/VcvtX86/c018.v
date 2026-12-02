@@ -1,0 +1,69 @@
+Require Import Coq.ZArith.ZArith.
+Require Import Coq.Bool.Bool.
+Require Import Coq.Strings.String.
+Require Import Coq.Lists.List.
+Require Import Coq.micromega.Psatz.
+From AUXLib Require Import int_auto Axioms Feq Idents ListLib VMap.
+Require Import SetsClass.SetsClass. Import SetsNotation.
+From SimpleC.SL Require Import Mem SeparationLogic.
+Require Import Logic.LogicGenerator.demo932.Interface.
+Local Open Scope Z_scope.
+Local Open Scope sets.
+Local Open Scope string_scope.
+Local Open Scope list.
+Import Snaive_C_Rules64.
+Require Import VcvtLanes.AvxLanes VcvtLanes.X86Model VcvtLanes.X86Auto VcvtLanes.VcHeap VcvtLanes.X86Heap.
+Local Open Scope sac.
+From vcvt_x86_arrays Require Import vcvt_x86_arrays_strategy_goal.
+From vcvt_x86_arrays Require Import vcvt_x86_arrays_strategy_proof.
+Require Import VcvtX86.kernel_goal.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__avx2_u16_safety_wit_19 : xnn_qs8_f32_vcvt_ukernel__avx2_u16_safety_wit_19.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__avx2_u16_safety_wit_19; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__avx2_u16_safety_wit_51 : xnn_qs8_f32_vcvt_ukernel__avx2_u16_safety_wit_51.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__avx2_u16_safety_wit_51; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__avx2_u16_safety_wit_83 : xnn_qs8_f32_vcvt_ukernel__avx2_u16_safety_wit_83.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__avx2_u16_safety_wit_83; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__avx2_u16_entail_wit_7_1 : xnn_qs8_f32_vcvt_ukernel__avx2_u16_entail_wit_7_1.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__avx2_u16_entail_wit_7_1; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__avx2_u16_entail_wit_11_5 : xnn_qs8_f32_vcvt_ukernel__avx2_u16_entail_wit_11_5.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__avx2_u16_entail_wit_11_5; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_16 : xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_16.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_16; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_37 : xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_37.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_37, xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_37_aux; intros _; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_55 : xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_55.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_55; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_87 : xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_87.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_87; vc_auto.
+Qed.
+
+Lemma proof_of_xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_110_pure : xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_110_pure.
+Proof.
+unfold xnn_qs8_f32_vcvt_ukernel__avx2_u16_partial_solve_wit_110_pure; vc_auto.
+Qed.

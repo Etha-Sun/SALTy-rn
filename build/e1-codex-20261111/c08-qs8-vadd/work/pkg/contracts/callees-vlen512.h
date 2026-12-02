@@ -1,0 +1,20 @@
+/* Original A and [VEKTO-V-候选] Bopt_fixed; exact contracts checked against the individual kernel units. */
+void test_neon(
+    size_t batch,
+    const int8_t* input_a,
+    const int8_t* input_b,
+    int8_t* output,
+    const struct xnn_qs8_add_minmax_params* restrict params)
+/*@ With (A : list Z) (B : list Z) (azp : Z) (bzp : Z) (bias : Z) (am : Z) (bm : Z) (sh : Z) (ozp : Z) (omin : Z) (omax : Z)
+ Require 0 < batch && batch % sizeof(int8_t) == 0 && batch <= 18446744073709551608 && input_a != 0 && input_b != 0 && output != 0 && Zlength(A) == batch+7 && Zlength(B) == batch+7 && -128 <= azp && azp <= 127 && -128 <= bzp && bzp <= 127 && -2097152 <= am && am <= 2097152 && -2097152 <= bm && bm <= 2097152 && 12 <= sh && sh <= 30 && -32768 <= ozp && ozp <= 32767 && -128 <= omin && omin <= 127 && -128 <= omax && omax <= 127 && -2147483648 <= bias && bias <= 2147483647 && CharArray::full(input_a,batch+7,A) * CharArray::full(input_b,batch+7,B) * CharArray::undef_full(output,batch) * store(&(params->scalar.a_zero_point), char, azp) * store(&(params->scalar.b_zero_point), char, bzp) * store(&(params->scalar.bias), int, bias) * store(&(params->scalar.a_multiplier), int, am) * store(&(params->scalar.b_multiplier), int, bm) * store(&(params->scalar.shift), int, sh) * store(&(params->scalar.output_zero_point), short, ozp) * store(&(params->scalar.output_min), char, omin) * store(&(params->scalar.output_max), char, omax)
+ Ensure CharArray::full(input_a@pre,batch@pre+7,A) * CharArray::full(input_b@pre,batch@pre+7,B) * CharArray::full(output@pre,batch@pre,qs8_list(azp, bzp, am, bm, sh, ozp, omin, omax,sublist(0,batch@pre,A),sublist(0,batch@pre,B))) * store(&(params->scalar.a_zero_point), char, azp) * store(&(params->scalar.b_zero_point), char, bzp) * store(&(params->scalar.bias), int, bias) * store(&(params->scalar.a_multiplier), int, am) * store(&(params->scalar.b_multiplier), int, bm) * store(&(params->scalar.shift), int, sh) * store(&(params->scalar.output_zero_point), short, ozp) * store(&(params->scalar.output_min), char, omin) * store(&(params->scalar.output_max), char, omax) */;
+
+void test_rvv(
+    size_t batch,
+    const int8_t* input_a,
+    const int8_t* input_b,
+    int8_t* output,
+    const struct xnn_qs8_add_minmax_params* restrict params)
+/*@ With (A : list Z) (B : list Z) (vf : Z -> Z) (azp : Z) (bzp : Z) (bias : Z) (am : Z) (bm : Z) (sh : Z) (ozp : Z) (omin : Z) (omax : Z)
+ Require 0 < batch && batch <= 18446744073709551608 && input_a != 0 && input_b != 0 && output != 0 && Zlength(A) == batch+7 && Zlength(B) == batch+7 && vsl_ok(128, vf) && -128 <= azp && azp <= 127 && -128 <= bzp && bzp <= 127 && -2097152 <= am && am <= 2097152 && -2097152 <= bm && bm <= 2097152 && 12 <= sh && sh <= 30 && -32768 <= ozp && ozp <= 32767 && -128 <= omin && omin <= 127 && -128 <= omax && omax <= 127 && -2147483648 <= bias && bias <= 2147483647 && CharArray::full(input_a, batch+7, A) * CharArray::full(input_b, batch+7, B) * CharArray::undef_full(output, batch) * store(&(params->scalar.a_zero_point), char, azp) * store(&(params->scalar.b_zero_point), char, bzp) * store(&(params->scalar.bias), int, bias) * store(&(params->scalar.a_multiplier), int, am) * store(&(params->scalar.b_multiplier), int, bm) * store(&(params->scalar.shift), int, sh) * store(&(params->scalar.output_zero_point), short, ozp) * store(&(params->scalar.output_min), char, omin) * store(&(params->scalar.output_max), char, omax)
+ Ensure CharArray::full(input_a@pre, batch@pre+7, A) * CharArray::full(input_b@pre, batch@pre+7, B) * CharArray::full(output@pre, batch@pre, qs8_list(azp, bzp, am, bm, sh, ozp, omin, omax, sublist(0,batch@pre,A), sublist(0,batch@pre,B))) * store(&(params->scalar.a_zero_point), char, azp) * store(&(params->scalar.b_zero_point), char, bzp) * store(&(params->scalar.bias), int, bias) * store(&(params->scalar.a_multiplier), int, am) * store(&(params->scalar.b_multiplier), int, bm) * store(&(params->scalar.shift), int, sh) * store(&(params->scalar.output_zero_point), short, ozp) * store(&(params->scalar.output_min), char, omin) * store(&(params->scalar.output_max), char, omax) */;

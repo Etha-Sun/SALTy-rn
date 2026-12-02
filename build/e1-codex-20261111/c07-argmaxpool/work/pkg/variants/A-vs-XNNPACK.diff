@@ -1,0 +1,22 @@
+--- frozen-A-body
++++ XNNPACK-867d5a34-body
+@@ -19,7 +19,7 @@
+     assert(!ab);
+     assert(!ib);
+ 
+-    int k = (int) pooling_elements;
++    ptrdiff_t k = pooling_elements;
+     for (; k > 0; k -= 9) {
+       const float* i0 = *id++;
+       const float* i1 = 1 < k ? *id++ : i0;
+@@ -136,8 +136,8 @@
+         float32x4_t vmax;
+         uint32x4_t vidx;
+         if (ab) {
+-          vmax = vld1q_f32(ab);
+-          vidx = vld1q_u32(ib);
++          vmax = xnn_load_tail_safe_f32(ab, c);
++          vidx = xnn_load_tail_safe_u32(ib, c);
+ 
+           const uint32x4_t vm0 = vcgtq_f32(vi0, vmax);
+           vmax = vbslq_f32(vm0, vi0, vmax);

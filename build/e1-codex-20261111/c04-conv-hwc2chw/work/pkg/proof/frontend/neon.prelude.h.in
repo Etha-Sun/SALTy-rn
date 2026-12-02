@@ -1,0 +1,22 @@
+#include "@LIB@/neon/neon_types.h"
+typedef unsigned long long uintptr_t;
+struct xnn_f32_minmax_params { struct { float min; float max; } scalar; };
+void assert(int condition);
+size_t round_down_po2(size_t n, size_t q);
+size_t doz(size_t a, size_t b);
+#define XNN_OOB_READS
+#define XNN_UNPREDICTABLE(c) (c)
+#define XNN_UNLIKELY(c) (c)
+float32x4_t vfmaq_laneq_f32(float32x4_t a0, float32x4_t a1, float32x4_t a2, int a3);
+float32x2_t vget_high_f32(float32x4_t a0);
+float32x2_t vget_low_f32(float32x4_t a0);
+float32x4_t vld1q_dup_f32(const float *p);
+float32x4_t vld1q_f32(const float *p);
+float32x4_t vld1q_lane_f32(const float *p, float32x4_t src, int lane);
+float32x4_t vmaxq_f32(float32x4_t a0, float32x4_t a1);
+float32x4_t vminq_f32(float32x4_t a0, float32x4_t a1);
+float32x4_t vmovq_n_f32(float a0);
+void vst1_f32(float *p, float32x2_t a);
+void vst1q_lane_f32(float *p, float32x4_t a, int imm);
+float32x4_t vzip1q_f32(float32x4_t a0, float32x4_t a1);
+float32x4_t vzip2q_f32(float32x4_t a0, float32x4_t a1);

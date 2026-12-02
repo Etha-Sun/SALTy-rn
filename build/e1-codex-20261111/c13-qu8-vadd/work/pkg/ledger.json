@@ -1,0 +1,164 @@
+{
+  "schema": "vekto-c13-full-gate-v16",
+  "status": "candidate; verification outcome is recorded only in the fresh external run status.json",
+  "sources": {
+    "A": {
+      "path": "impl/qu8-vadd-minmax.A-neon.c",
+      "origin": "keaganchern/SALTy-rn@be16280c7812a7459c26c3ce82a47339a3d07718/kernels/source/qu8-vadd-minmax.c"
+    },
+    "Bopt": {
+      "path": "impl/qu8-vadd-minmax.Bopt-rvv.c",
+      "origin": "keaganchern/optimized-rvv-kernels@80feb4564cb470de301062109b6f89db672bdf9d/qu8-vadd-minmax.c"
+    }
+  },
+  "library": {
+    "path": "/srv/home/yuechunsun/tools/lean/build/e2e3-workers-20261106/intrinsics-v1.6",
+    "version": "1.6",
+    "manifest_sha256": "c7b58c173bf6c367f28de348731e5244a2b9bb4300f4c2efdf711357698c843f",
+    "all_manifest_files_checked_at_runtime": true
+  },
+  "tools": {
+    "rvv_ptr_lower": "1.18.0",
+    "rule_tool": "tools/rvv_ptr_lower/rvv_ptr_lower.py",
+    "provenance": "Exact original approved 1.18 Git HEAD bytes, SHA256 f9c2265ccadf7ca52bc47f248fe37e94c6d8c41db9ebf6ee3ff70511bae68cc2; bundled against later shared-tree updates."
+  },
+  "environment_premises": {
+    "compile_flags": [
+      "-O2",
+      "-static",
+      "-ffp-contract=off",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-Wl,--gc-sections"
+    ],
+    "formal_neon_parse": "NDEBUG, annotation-only XNN_OOB_READS omitted, XNN_UNLIKELY preserves operand value; kernel body appended verbatim before preprocessing",
+    "runtime_neon_aliascheck": "A_lowered compiled with -DQCP_XC_ALIASCHECK; generated R21 copies used",
+    "RVV": "VLEN128/256/512; vstart=0; actual QEMU VL; both default and all-ones tail/mask policies; frm=RNE",
+    "NEON": "AArch64; default FPCR; integer kernel",
+    "coqc": "fresh .v copies; finite outer timeout900; 16GiB per process; jobs32; aggregate budget512GiB; no tactical timeout"
+  },
+  "conditions": [
+    {
+      "id": "C-018",
+      "text": "Pairwise separate input/output and parameter objects; positive batch; each input n+7 readable bytes and output n writable bytes."
+    },
+    {
+      "id": "C-003",
+      "text": "Rectangular overapproximation of valid XNNPACK init: -2097152<=Ma,Mb<=2097152, 12<=Sh<=30; Az,Bz,Oz,Lo,Hi in [0,255]; stored Bias arbitrary signed32, unused and preserved. No extra correlation restriction. Includes negative coefficients from subtract and reversed operand init. Shift12 is an asserted bound, not claimed reachable.",
+      "basis": "proof/L1-REACHABILITY.zh-CN.md"
+    },
+    {
+      "id": "VEKTO-C-candidate-padding",
+      "text": "Each input readable for n+7 bytes, based on frozen NEON load pattern and XNN_EXTRA_BYTES caller provision; source analysis only.",
+      "basis": "proof/L1-REACHABILITY.zh-CN.md"
+    }
+  ],
+  "variants": [
+    {
+      "id": "V-003",
+      "status": "VEKTO-V-candidate for supervisor pre-review",
+      "patch": "variants/Bopt_fixed-saturation.patch",
+      "source": "variants/qu8-vadd-minmax.Bopt_fixed-rvv.c",
+      "generation": "fuzz=0 patch on frozen Bopt; byte comparison followed by approved1.18 lowering",
+      "scope": "Signed saturation, separate saturating zero-point addition and nonnegative clamp. Four loop copies; equal multiplier optimization retained. No arbitrary invalid-parameter claim."
+    }
+  ],
+  "pins": {
+    "README.md": "cffe43b1c9af04b065ca5268f7070ddb8da90b4aae7e2a3bfbbd9f152e20d36c",
+    "impl/qu8-vadd-minmax.A-neon.c": "7f6435954cc0ac4ab31881da9ff8b16f04abdfc8da0c1a945b15b64f3bcb2294",
+    "impl/qu8-vadd-minmax.Bopt-rvv.c": "09886e33eb638fd39faf588c4ed05194aa24ccaf98f194a5d7a232e9d3c03fcc",
+    "impl/qu8-vadd-minmax.harness.c": "2a9f369956155223702b4b5f5a3ac5c17d54d7469228bf671d3beb3aa928fe32",
+    "proof/FieldAddr.v": "f03e09aa507720bd8d97a92b2b8e6e58637c0e7ad8523080af27e9f2db43d513",
+    "proof/L1-REACHABILITY.zh-CN.md": "b968a487817f8cafa37cc912d54cd89779b21b51d5fa71d62328584494f3e71e",
+    "proof/NeonBlock.v": "e54e15520d467586924322c9cd244415e059e62a058915f4c4d6bb5885d4e6a3",
+    "proof/NeonFunctional.v": "7642c127effbd8bf11893979dcfc643cfd99fcdf8e19342f916702e746031343",
+    "proof/NeonPacking.v": "c404f1ad6cb82d1d8a73caaa52c5de955b62ceb033699414c9afba7c3358e8f3",
+    "proof/RvvBlock.v": "6a2ecc20473ef95220de8a94c15b8f6b28229182271c8fa1d380954790fa341a",
+    "proof/RvvFunctional.v": "1abb1526e39b0c92a9609bbf8cf989d49aa40d70580b44efe5491a673417c2dd",
+    "proof/audit_units.py": "521ac014f60b36b787002e51b335a11144bbab51c0dcf30afb3e4cbde9572b66",
+    "proof/build_strategies.py": "f11871807cb967815ce7a1cc9f07a824aee4e5a0b4c8deec87dbad801cb535c2",
+    "proof/cex/Chains.v": "4b637b6719c72164be163bc32c82c7ece7e701d65c172e50f8ae847ea71bffe3",
+    "proof/cex/check_models.py": "42946caef67fd5fdd42d6176c47dd9780b7aa3864d1bcb5bd8ab6ffc398c601d",
+    "proof/cex/comparator.c": "e34176a54626ede5744c0e7a0b736f95a481971e87b223393b4c234c4f4911b7",
+    "proof/cex/replay.c": "2c07105c20c8ccddded8c1946155d39824a728ffd4b992b91a6c7d88f0bb9a86",
+    "proof/cex/replay.py": "c760d21f004952fa60cbf34ccbd470646c71b5e100b941d3f702100fc6ee8c2a",
+    "proof/check.py": "b69d302935af816f04fd9e34aa903b8fa258f0baa13a5e6879f59db3fba2f417",
+    "proof/check_neon_dt.py": "1c4fa6392b898bbe1e12e3331ad3749d41b07b88d6fcf9165ccade0aca494e4f",
+    "proof/check_rvv_dt.py": "1b88019b9395e7ae5cac9ec135d15dd72dc4cda00d7c04d05fc5f170efc36340",
+    "proof/check_witness.py": "7b7b312cfd0d34e3d8162ff01776305d4ef77fd8a331d3bde71c10ad0971808e",
+    "proof/contract_eq.py": "4524812c42376213ce4d9fd9931bfacd55cb370a246037461ebd01bdfa078f6f",
+    "proof/coverage-v16.json": "dfe47e58341a3cecfb7de489401abe512b366107091ab541c8522761ee7e2975",
+    "proof/coverage.py": "571ffd6e451ba1578836745b7c1defea04b58fa1a0151b150a185c60dda3d3ae",
+    "proof/environment-pins.json": "c7504daf5e37caab8f6ec51cb152f6e78a85f28eb0c721ebc3ee23b23d305c8c",
+    "proof/full_gate.py": "8a130836ec7632bd692e088cbcec2b0b5cd9cdd89d6205e1537a32418ba4f742",
+    "proof/gen_bridge.py": "5d7d1024e26bcad007e29bc6032a9cdc6a1a680b58661e3aa69200707cd64543",
+    "proof/gen_units.py": "38b43b8c12310b2b1709a70a3d1c9daf21cca8a266444db59b7a3ae14cdd3985",
+    "proof/lowered/neon/qu8-vadd-minmax.A-neon.lowering.json": "e8a69605e5a21130aab73af44c0f8e6c875523275faf6254fc3b1824ea4b44b7",
+    "proof/lowered/neon-preprocessed/input.lowering.json": "0ff74df41a58a9fddfbc5ea9af33cabe669e26d40d0a965e89a7eeb9756cb3d5",
+    "proof/lowered/neon-preprocessed/input.normalization.json": "0ff74df41a58a9fddfbc5ea9af33cabe669e26d40d0a965e89a7eeb9756cb3d5",
+    "proof/lowered/neon-preprocessed/input.normalized.c": "dff02366a3077ddbb3beee483b8d167d505085f59c05bdd29691d66ebd155855",
+    "proof/lowered/neon-preprocessed/qcp_neon_ptr_ops.h": "892404ece5d24c4a1af276ffb173bef0d8df829c02d689bdfbfdbaafd81b972b",
+    "proof/lowered/neon-preprocessed/qcp_neon_ptr_ops.proto.h": "a86cef0e7e1eac945ee8c9de8eac6bd9c7fa98a3b3a5e9ad57fd5f315b9957ca",
+    "proof/lowered/rvv/qcp_rvv_ptr_ops.h": "3c62a6f96459cbe78a1e80dababd47ad6b9a0b7993eaaba48dbf343af6724eaa",
+    "proof/lowered/rvv/qcp_rvv_ptr_ops.proto.h": "767f6e968194e5bf365d4edbffb23c94e24b7a02764a2206fe0896a437da9afe",
+    "proof/lowered/rvv/qu8-vadd-minmax.Bopt-rvv.lowered.c": "2d23b025ad7be3e98f6c62d0f95315c6f8b53d45dd95cc4bb4e0acc64d3ac959",
+    "proof/lowered/rvv/qu8-vadd-minmax.Bopt-rvv.lowering.json": "1835feeeb06090c007705eb737344d1a3576385f0fd871c704d332d9cdf4e10b",
+    "proof/lowered/rvv-fixed/qcp_rvv_ptr_ops.h": "c81988db0e90ef8c0dfe87ea66dade95cf66740d4182255352efd36ff91b6d29",
+    "proof/lowered/rvv-fixed/qcp_rvv_ptr_ops.proto.h": "7296e34edc66db4e5c086c65ecd0d2893051c9714c29d0f255de015e712f24c7",
+    "proof/lowered/rvv-fixed/qu8-vadd-minmax.Bopt_fixed-rvv.lowered.c": "56a0ec77dbfdb318a3ee4ca71d658f374fa9dd75cbb9d679cb7c211ac2e8447b",
+    "proof/lowered/rvv-fixed/qu8-vadd-minmax.Bopt_fixed-rvv.lowering.json": "f56a7a5c388d322f2faaf9c199b8c7d6e2cb0294098d0cb24b4814d8f52a0763",
+    "proof/prepare_neon.py": "74aee68502cb069ca42aaab5cfdd1bb72205aeec2c810faac4b8451ffddd89e6",
+    "proof/preprocess/neon/declarations.json": "5e2ae78167c6a3093690e21ec99fcab4f5e325e6ea797402d2606d04c6e59318",
+    "proof/preprocess/neon/host-kernel.c": "c17f789258ad2f5a26016551676a8b5f9d8d7b576f2d42b1475ec9966b92991e",
+    "proof/preprocess/neon/input.c": "f679b1f88e95c570d137553509240080d85aa6fc05053d4b3e9879fd7e518114",
+    "proof/preprocess/neon/input.i": "34fa4d1c4c1e4a8344611037088f1177e853dcf7531cc8248cda28ab34b3faa4",
+    "proof/prove_unit.py": "905ea1c8476998ac67ee457192dd6591fb8b01b8825937d811225d659b1f8c6b",
+    "proof/run_bridge.py": "185672738deb1380fdc0b3416e1dbdef86a1e1246896dd997b5192e47df430e4",
+    "proof/run_qcp.py": "7628bb7f1de38dcd9f5aea8cbb8f99c2013095fe614a388df65ff6ca7ae2a0e0",
+    "proof/scan_arrays.py": "d8b6d7e5f7a7c874d90979a5a682136c17593973a606c0699e6592537c0f4d42",
+    "proof/scan_goal.py": "618456bdf0efd018482eaf4b691e9a98bad4f650d67285262b4da4c0fc7234d5",
+    "spec/Casts.v": "cddb978a9bd80fc14630aa9f8037ffc6ac29f5ad2a32b4948306602eb3934ee2",
+    "spec/LaneBridge.v": "af3b3e0ed4d6246e79a70ddc35a9e3956970241d3a6f53b721dba4e974ca388e",
+    "spec/ListBridge.v": "3c0cf23e39c87dedded26564c0423383df29811cdf1f86da25aef91670660508",
+    "spec/MemoryFacts.v": "06f0f7bdc9ca2d7a1eb997211ef10c1c6879e6fdccffeda932dc96e7bccdf52d",
+    "spec/Quantized.v": "d4871977b08b301986143466553fbe52cad11f7f96a338982056535d1fa6d99c",
+    "spec/ScalarBridge.v": "3da2ec319d1a88084d9a5cdfad6ffbeb04e229107774552eed3461cc97087002",
+    "spec/SpecWitness.v": "d36404ddf7db65d0c4e027a411ef4eb02db1c4dacfbf972f38e1927766d12591",
+    "spec/Termination.v": "e107bdb346e2b2f5d8e9ae5b5c8cbbc477b693a449eba74194eb27d9578f60c1",
+    "spec.c": "5f5f797f5c074c494cd9be8778ed0e4f71bcba8eb2a18f6047ba7a5015f70e87",
+    "tools/rvv_ptr_lower/config-neon-xc.json": "df022550459d936238843b8c981519476e0b7921cd89a7f2abfcff6cf224fab7",
+    "tools/rvv_ptr_lower/config.json": "40a202515254dfa3c7439bc19c68a32b014e312f946d9f1ef835d5295608ab69",
+    "tools/rvv_ptr_lower/rvv_ptr_lower.py": "f9c2265ccadf7ca52bc47f248fe37e94c6d8c41db9ebf6ee3ff70511bae68cc2",
+    "tools/rvv_ptr_lower/stub-include/pthreadpool.h": "f117dc824d973c549a64a2156e5b1750d8a75c2e7120c6b7bb28aef8ee36d4c1",
+    "variants/Bopt_fixed-saturation.patch": "a287dc14f592184881153e08ca2e676c0fb88f45cc7d918e1c94be9c482307e4",
+    "variants/V-003.zh-CN.md": "4eedc29c8ee3a41d8925327ed682013ae8a610274f3c2dfafea487636ca359ae",
+    "variants/qu8-vadd-minmax.Bopt_fixed-rvv.c": "617ac747530277a9e30e6d8a53d3e5cdf7c505cb7276d7aeb7fcfa51f7f76bcb",
+    "/srv/home/yuechunsun/tools/lean/.local/qcp/env-exec.sh": "d0318630720e43e3213dca6d921678d553c9fc8b9f40914a88f6f90473d71ff3",
+    "/srv/home/yuechunsun/tools/lean/.local/qcp/runtime/coq-flags.json": "798eec19cebeeb20c12131e9e89de72bc99b970d98a9405909ebcccabefbf588",
+    "/srv/home/yuechunsun/tools/lean/.local/qcp/coq-8.20.1/bin/coqc": "f42930059b9da09d3432fe3b164490943cf67483421b131fa8596ec8c1cae3fa",
+    "/srv/home/yuechunsun/tools/lean/research/sol-pipeline-comparison-20261030/tools/ziglang/zig": "2858dc89dbbfdd08cceda1b841e7fd0a793a1a67b49f150bc3d0d1de44ed7f51",
+    "/srv/home/yuechunsun/tools/lean/research/sol-pipeline-comparison-20261030/tools/qemu-aarch64-static": "dce64b2dc6b005485c7aa735a7ea39cb0006bf7e5badc28b324b2cd0c73d883f",
+    "/srv/home/yuechunsun/tools/lean/research/sol-pipeline-comparison-20261030/tools/qemu-riscv64-static": "3d25c6ec0523cf36e51ccd32ecefebed1752958ef384d10ba84c059ac26a4b3c",
+    "/srv/home/yuechunsun/tools/lean/benchmark/XNNPACK/src/microparams-init.c": "93f954cc8ae1a6a88da26de891e41237b671f67bbce8dfb410f881881d16b5a0",
+    "/srv/home/yuechunsun/tools/lean/benchmark/XNNPACK/src/xnnpack/microparams.h": "f1f068e3fb31b43e38962540ea04cf4fcffd89e88722a4843f3ee53de75e0059",
+    "/srv/home/yuechunsun/tools/lean/benchmark/XNNPACK/src/operators/binary-elementwise-nd.c": "41980141c5b25bb3f0328461d9fa66152f13145bc0cc571b7e9fd31a6f549294",
+    "/srv/home/yuechunsun/tools/lean/benchmark/XNNPACK/src/operator-run.c": "a6660f0fc110d2388ae60b24eafb35bef4dfc981e9eaf2b27907bd0563926efa",
+    "/srv/home/yuechunsun/tools/lean/benchmark/XNNPACK/src/configs/binary-elementwise-config.c": "3dbf416d72a15ebf19ba7ba5334a1db406c15f57de20634541c4eaed7e47af6c",
+    "/srv/home/yuechunsun/tools/lean/benchmark/XNNPACK/src/tensor.c": "3926cfea3fd8d8ad346967e57379a233271dd3c1908dec6fe5484c95fbb8dff8",
+    "/srv/home/yuechunsun/tools/lean/benchmark/XNNPACK/src/subgraph/binary.c": "8df899bd8b46879ffb13246ee81cc02afb3daf332354970ea092b78cb08ff6a4",
+    "/srv/home/yuechunsun/tools/lean/benchmark/XNNPACK/src/xnnpack/requantization.h": "76f04fba74791f113f66285451aae6a7c2e0c7b8ddbb36b05d6011b60853f475",
+    "/srv/home/yuechunsun/tools/lean/benchmark/XNNPACK/src/qu8-vadd/gen/qu8-vadd-minmax-scalar-u1.c": "60d2bcc8ea596dc371e930a48580a5dcfe73c7982501da4096ed10c26c2d9b3f",
+    "/srv/home/yuechunsun/tools/lean/build/e2e3-workers-20261106/intrinsics-v1.6/SHA256SUMS": "c7b58c173bf6c367f28de348731e5244a2b9bb4300f4c2efdf711357698c843f",
+    "/srv/home/yuechunsun/tools/lean/build/e2e3-workers-20261106/assumptions-allowlist.STANDARD.txt": "c68d3f71f5161b757ad0074cf124238ea5ee5f69bfc86fa836cf46e6582eaedc"
+  },
+  "proof_scope": {
+    "profiles": [
+      128,
+      256,
+      512
+    ],
+    "actual_C_VC_fields": 798,
+    "strategy_fields": 174,
+    "kind": "C/QCP partial correctness under unified intrinsic contracts; separate numerical loop ranking facts; native finite checks; no compiler-to-assembly refinement or abstract heap construction claimed"
+  }
+}

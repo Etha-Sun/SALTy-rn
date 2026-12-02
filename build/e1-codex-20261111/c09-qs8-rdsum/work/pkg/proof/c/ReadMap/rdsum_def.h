@@ -1,0 +1,21 @@
+/*@ Import Coq Require Import Qs8Rdsum.MemoryModel Qs8Rdsum.ArrayWindow */
+/*@ Extern Coq (RDMap :: *) */
+/*@ Extern Coq (rd_mem : RDMap -> Assertion)
+ (rd_read : RDMap -> Z -> Z -> list Z)
+ (rd_rest : RDMap -> Z -> Z -> Assertion)
+ (rd_window : RDMap -> Z -> Z -> Prop)
+ (IntArray::full : Z -> Z -> list Z -> Assertion)
+ (IntArray::missing_i : Z -> Z -> Z -> Z -> list Z -> Assertion)
+ (replace_Znth : {A} -> Z -> A -> list A -> list A)
+ (IntArray::undef_full : Z -> Z -> Assertion)
+ (UIntArray::full : Z -> Z -> list Z -> Assertion)
+ (UIntArray::undef_full : Z -> Z -> Assertion)
+ (UShortArray::full : Z -> Z -> list Z -> Assertion)
+ (UShortArray::undef_full : Z -> Z -> Assertion)
+ (UCharArray::full : Z -> Z -> list Z -> Assertion)
+ (UCharArray::undef_full : Z -> Z -> Assertion)
+ (CharArray::full : Z -> Z -> list Z -> Assertion)
+ (CharArray::undef_full : Z -> Z -> Assertion)
+ (Znth : {A} -> Z -> list A -> A -> A)
+ (Zlength : {A} -> list A -> Z)
+ (sublist : {A} -> Z -> Z -> list A -> list A) */

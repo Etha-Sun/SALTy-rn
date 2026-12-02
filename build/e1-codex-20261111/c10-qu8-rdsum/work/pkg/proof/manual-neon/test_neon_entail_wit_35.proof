@@ -1,0 +1,62 @@
+Proof.
+ unfold test_neon_entail_wit_35;left;intros;pre_process;subst.
+ all:try n_init_range.
+ all:try(unfold UndefStructPredfloat32x4_t, UndefStructPredfloat32x2_t, UndefStructPredint32x4_t, UndefStructPreduint32x4_t, UndefStructPredint32x2_t, UndefStructPreduint16x8_t, UndefStructPreduint32x2x2_t, UndefStructPreduint32x2_t, UndefStructPredint16x8_t, UndefStructPredint16x4_t, UndefStructPreduint16x4_t, UndefStructPredint8x16_t, UndefStructPreduint8x16_t, UndefStructPredint8x8_t, UndefStructPreduint8x8_t, UndefStructPreduint8x16x4_t).
+ all:csimpl.
+all: try match goal with |- ?P |-- _ =>
+ match P with context [rd_mem ?M] =>
+  prop_apply (rd_mem_range M);let HM:=fresh "Hbytes" in Intros_p HM;
+  prop_apply (NeonReuse.RvvFacts.rd_mem_addresses M);let HA:=fresh "Haddresses" in Intros_p HA
+ end end.
+
+ all:try c10_read_window.
+ all:repeat c10_full_to_undef.
+ all:rewrite ?Z.sub_diag,?Z.sub_0_r,?n_u64_repr,?n_partial_zero in *.
+ all:try rewrite n_partial_finished by lia.
+ all:entailer_with ltac:(assumption || lia).
+ all:try(c10_restore_any_window;try c10_read_window;entailer_with ltac:(assumption || lia)).
+ all:try ring.
+ all:rewrite ?Z.add_0_r in *.
+ all:try reflexivity.
+all: repeat match goal with H:rd_ptr_gate ?live ?p ?e |- _ =>
+ let Hpos:=fresh in assert(Hpos:0<live) by lia;
+ apply (rd_gate_live live p e Hpos) in H;try subst p
+end.
+all: rewrite ?sizeof_uchar, ?Z.mul_1_r, ?Z.add_0_r, ?Z.add_0_l in *.
+all: try (pose proof (n_tail_bits_valid channels ltac:(lia)) as Hbits;unfold n_tail_bits in Hbits;decompose [and] Hbits;clear Hbits).
+all: try (assert (Hceil : (rows_pre+251) ÷ 252 = rd_ceil252 rows_pre) by
+ (rewrite Z.quot_div_nonneg by lia;apply n_original_batch_count;lia);
+ pose proof (n_original_signed_counts rows_pre ltac:(lia)) as Hcounts;
+ rewrite Hceil in *;rewrite (signed_last_nbits_eq (rd_ceil252 rows_pre) 32 ltac:(cbn;lia)) in *).
+all: repeat match goal with |- context [signed_last_nbits (n_min ?r 252) 32] =>
+ let HB:=fresh "Hmin" in pose proof (rd_min252_bounds r ltac:(lia)) as HB;
+ change (0<=n_min r 252<=252) in HB;
+ rewrite (signed_last_nbits_eq (n_min r 252) 32 ltac:(cbn;lia));
+ change (n_min r 252) with (rd_min252 r)
+end.
+all: rewrite ?rd_done_initial, ?rd_acc16_zero by lia.
+all: try (assert (Hrpos:0<r) by (pose proof (rd_ceil252_zero_iff r ltac:(lia));lia)).
+all: rewrite ?Z.sub_diag, ?Z.sub_0_r, ?Z.add_0_l, ?Z.add_0_r in *.
+all: try reflexivity.
+all: try lia.
+all: rewrite ?sizeof_uchar, ?sizeof_uint, ?Z.mul_1_r, ?Z.add_0_r in *.
+all: rewrite ?n_zero32, ?n_zero16, ?NeonReuse.RvvFacts.rd_acc32_zero in *.
+all: try solve [entailer_with ltac:(assumption || lia)].
+all: try solve [unfold rd_inner_gate, rd_ptr_gate in *; intuition lia].
+all: try solve [eapply NeonReuse.NeonInitFacts.rd_progress_live; eauto; lia].
+all: try solve [unfold rd_progress; right; unfold rd_mod252; rewrite Z.sub_diag; reflexivity].
+all: rewrite ?NeonReuse.RvvFacts.rd_u64_add, ?NeonReuse.ProgressFacts.rd_u64_add_left.
+all: try solve [unfold rd_ptr_gate; right; f_equal; ring].
+all: try reflexivity.
+all: try solve [match goal with
+ | HA : forall p:Z, rd_present ?M p -> 0 <= p <= 18446744073709551615,
+   HI : rd_inputs ?M ?base ?rows ?channels ?stride
+   |- rd_ptr_gate _ (?base + ?col) (rd_u64 (?base + ?col)) =>
+ let HB := fresh "Hoffset" in
+ pose proof (NeonReuse.NeonInitFacts.rd_input_offset_bounds M base rows channels stride col HA HI ltac:(lia) ltac:(lia) ltac:(lia)) as HB;
+ unfold rd_ptr_gate; right; symmetry; apply NeonReuse.RvvFacts.rd_u64_in_range; lia
+ end].
+
+all: try solve [pose proof (rd_min252_bounds r ltac:(lia));cbn;lia].
+
+Qed.

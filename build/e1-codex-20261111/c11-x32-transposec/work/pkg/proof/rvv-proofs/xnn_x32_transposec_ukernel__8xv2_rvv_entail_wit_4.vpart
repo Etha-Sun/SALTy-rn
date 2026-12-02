@@ -1,0 +1,10 @@
+unfold xnn_x32_transposec_ukernel__8xv2_rvv_entail_wit_4. left. intros.
+try unfold UndefStructPredvuint32m2x4_t in *.
+csimpl. xt_rvv_prepare. xt_rvv_guard BW BH IS.
+subst input_stride_u32 output_stride_u32 i_row o_col.
+assert(Eb:unsigned_last_nbits(bw*(OS/4))64=bw*(OS/4)) by
+ (apply(xt_rcolumn_offset_64 BW BH OS PO bw);lia).
+rewrite Eb.
+pose proof(xt_rload_span BW BH IS bh vl bw 4 ltac:(lia) ltac:(lia) ltac:(lia)
+ ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) as (A&B&C&D).
+entailer!; first[assumption|lia|ring].

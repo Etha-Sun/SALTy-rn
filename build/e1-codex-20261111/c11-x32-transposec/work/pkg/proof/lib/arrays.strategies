@@ -1,0 +1,35 @@
+#include "arrays_def.h"
+
+id : 1
+priority : core(0)
+left : UIntArray::full(?p, ?n, ?L) at 0
+right : UIntArray::full(p, ?m, ?R) at 1
+check : infer(n == m);
+action : left_erase(0);
+         right_erase(1);
+         right_add(L == R);
+
+id : 2
+priority : core(0)
+left : UIntArray::undef_full(?p, ?n) at 0
+right : UIntArray::undef_full(p, ?m) at 1
+check : infer(n == m);
+action : left_erase(0);
+         right_erase(1);
+
+id : 3
+priority : core(0)
+left : UIntArray::full(?p, ?n, ?L) at 0
+right : UIntArray::undef_full(p, ?m) at 1
+check : infer(n == m);
+action : left_erase(0);
+         right_erase(1);
+
+id : 4
+priority : core(0)
+left : UIntArray::mixed_full(?p, ?n, ?L) at 0
+right : UIntArray::mixed_full(p, ?m, ?R) at 1
+check : infer(n == m);
+action : left_erase(0);
+         right_erase(1);
+         right_add(L == R);

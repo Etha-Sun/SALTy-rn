@@ -1,0 +1,11 @@
+Proof.
+ unfold test_rvv_return_wit_1;left;intros;pre_process;subst.
+ assert (channels=0) by lia. subst channels.
+ rewrite Z.sub_0_r.
+ match goal with |- context [UIntArray.full ?p ?n (b_partial ?m ?b ?r ?n ?s ?n ?init)] =>
+  prop_apply (UIntArray.full_Zlength p n (b_partial m b r n s n init))
+ end.
+ Intros.
+ rewrite b_partial_all_from_length by (first [assumption | lia]).
+ entailer!.
+Qed.

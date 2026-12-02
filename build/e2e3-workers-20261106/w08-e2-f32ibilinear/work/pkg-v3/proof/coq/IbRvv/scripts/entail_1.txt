@@ -1,0 +1,25 @@
+right. intros.
+name_hyps Out. name_out output. name_alpha valphah valphav.
+rewrite sizeof_float in *.
+unfold two62, two64 in *.
+pose proof (ib_geom_facts _ _ _ _ HGeom) as (Hn & Hinc & HP & Hbound & Hnt & Hmul).
+assert (Hk0 : 0 <= output_pixels_pre - output_pixels) by lia.
+assert (Hk1 : output_pixels_pre - output_pixels < output_pixels_pre) by lia.
+pose proof (HRows (4 * (output_pixels_pre - output_pixels)) ltac:(lia)) as (R0a & R0b & R0c).
+pose proof (HRows (4 * (output_pixels_pre - output_pixels) + 1) ltac:(lia)) as (R1a & R1b & R1c).
+pose proof (HRows (4 * (output_pixels_pre - output_pixels) + 2) ltac:(lia)) as (R2a & R2b & R2c).
+pose proof (HRows (4 * (output_pixels_pre - output_pixels) + 3) ltac:(lia)) as (R3a & R3b & R3c).
+pose proof (ib_run_len T F W Out input_offset_pre fb (channels_pre ÷ 4) (output_increment_pre ÷ 4) output_pixels_pre (output_pixels_pre - output_pixels) HGeom Hk0 Hk1) as Hrl.
+assert (H0 : Z.quot (i0 - fb) 4 = ib_row T input_offset_pre fb (4 * (output_pixels_pre - output_pixels)) + (channels_pre ÷ 4 - c)) by (apply quot_row; lia).
+assert (H1 : Z.quot (i1 - fb) 4 = ib_row T input_offset_pre fb (4 * (output_pixels_pre - output_pixels) + 1) + (channels_pre ÷ 4 - c)) by (apply quot_row; lia).
+assert (H2 : Z.quot (i2 - fb) 4 = ib_row T input_offset_pre fb (4 * (output_pixels_pre - output_pixels) + 2) + (channels_pre ÷ 4 - c)) by (apply quot_row; lia).
+assert (H3 : Z.quot (i3 - fb) 4 = ib_row T input_offset_pre fb (4 * (output_pixels_pre - output_pixels) + 3) + (channels_pre ÷ 4 - c)) by (apply quot_row; lia).
+assert (Hah : valphah = Znth (2 * (output_pixels_pre - output_pixels)) W fz) by (unfold fp32_is in HAh; rewrite HAh; apply Znth_indep; lia).
+assert (Hav : valphav = Znth (2 * (output_pixels_pre - output_pixels) + 1) W fz) by (unfold fp32_is in HAv; rewrite HAv; apply Znth_indep; lia).
+pose proof (ib_step_eq T F W Out input_offset_pre fb (channels_pre ÷ 4) (output_increment_pre ÷ 4) (output_pixels_pre - output_pixels) (channels_pre ÷ 4 - c) retval_2 i0 i1 i2 i3 valphah valphav T_15 T_16 T_17 T_18 T_19 T_20 T_21 T_22 T_23 T_24 T_25 T_26 T_27 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Hrl H0 H1 H2 H3 Hah Hav) as E.
+entailer_with ltac:(lia).
+assert (Hpos : (output - output_pre) ÷ 4 = (output_pixels_pre - output_pixels) * (channels_pre ÷ 4 + output_increment_pre ÷ 4) + (channels_pre ÷ 4 - c)).
+{ rewrite HOut. replace (output_pre + ((output_pixels_pre - output_pixels) * (channels_pre ÷ 4 + output_increment_pre ÷ 4) + (channels_pre ÷ 4 - c)) * 4 - output_pre) with (((output_pixels_pre - output_pixels) * (channels_pre ÷ 4 + output_increment_pre ÷ 4) + (channels_pre ÷ 4 - c)) * 4) by lia. rewrite Z.quot_mul by lia. reflexivity. }
+rewrite Hpos.
+replace (channels_pre ÷ 4 - (c - retval_2)) with (channels_pre ÷ 4 - c + retval_2) by lia.
+exact E.

@@ -1,0 +1,22 @@
+Proof.
+ unfold test_neon_entail_wit_36_2;left;intros;pre_process;subst.
+ all:try n_init_range.
+ all:try(unfold UndefStructPredfloat32x4_t, UndefStructPredfloat32x2_t, UndefStructPredint32x4_t, UndefStructPreduint32x4_t, UndefStructPredint32x2_t, UndefStructPreduint16x8_t, UndefStructPreduint32x2x2_t, UndefStructPreduint32x2_t, UndefStructPredint16x8_t, UndefStructPredint16x4_t, UndefStructPreduint16x4_t, UndefStructPredint8x16_t, UndefStructPreduint8x16_t, UndefStructPredint8x8_t, UndefStructPreduint8x8_t, UndefStructPreduint8x16x4_t).
+ all:csimpl.
+ all:try c10_read_window.
+ all:repeat c10_full_to_undef.
+ all:rewrite ?Z.sub_diag,?Z.sub_0_r,?n_u64_repr,?n_partial_zero in *.
+ all:try rewrite n_partial_finished by lia.
+ all:entailer_with ltac:(assumption || lia).
+ all:try(c10_restore_any_window;try c10_read_window;entailer_with ltac:(assumption || lia)).
+ all:try ring.
+ all:rewrite ?Z.add_0_r in *.
+ all:try reflexivity.
+all: try rewrite n_last_lane_value by lia.
+all: try sep_apply(n_last_store M0 input_pre rows_pre channels_pre input_stride_pre
+ (channels_pre-channels+rd_bit4 channels+rd_bit2 channels) Init output_pre ltac:(lia) ltac:(lia) ltac:(lia)).
+all: entailer_with ltac:(assumption || lia).
+all: try (unfold rd_ptr_gate;left;lia).
+all: try (cbn;lia).
+
+Qed.

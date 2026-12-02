@@ -1,0 +1,11 @@
+Proof.
+ unfold test_rvv_entail_wit_3_2;left;intros;pre_process;subst.
+ match goal with |- context [UIntArray.full _ _ (app (b_reg32 _ _ _ _ _ _) ?tail)] => Exists tail end.
+ repeat rewrite Z.quot_div_nonneg in * by lia.
+ pose proof(Z.mod_pos_bound r 8 ltac:(lia)).
+ pose proof(Z.div_mod r 8 ltac:(lia)).
+ assert (HB:8<=r/8*8<=r) by lia.
+ rewrite (unsigned_last_nbits_eq (r/8*8) 64 ltac:(change (0<=r/8*8<18446744073709551616);lia)).
+ first [rewrite (Z.rem_mul (r/8) 8 ltac:(lia)) | rewrite (Z.mod_mul (r/8) 8 ltac:(lia))].
+ csimpl;entailer!.
+Qed.

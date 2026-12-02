@@ -1,0 +1,5 @@
+Require Import C03IgemmNew.unit_goal.
+Require C03IgemmPass2.VC_test_neon_partial_solve_wit_12.
+Definition proof_of_test_neon_partial_solve_wit_12 : C03IgemmNew.unit_goal.test_neon_partial_solve_wit_12 := C03IgemmPass2.VC_test_neon_partial_solve_wit_12.proof_of_test_neon_partial_solve_wit_12.
+Set Printing All.
+Print Assumptions proof_of_test_neon_partial_solve_wit_12.

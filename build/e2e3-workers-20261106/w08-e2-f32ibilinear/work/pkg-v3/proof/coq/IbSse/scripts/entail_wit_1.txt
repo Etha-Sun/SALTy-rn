@@ -1,0 +1,17 @@
+right. intros.
+name_hyps Out.
+rewrite ?sizeof_float in *.
+unfold two62, two64 in *.
+entailer_with ltac:(lia).
+1-4: (f_equal; lia).
+1: (replace (2 * (output_pixels_pre - output_pixels_pre)) with 0 by lia;
+    assert (Hz : Znth 0 W __default_fp32 = Znth 0 W fz) by (apply Znth_indep; lia);
+    rewrite Hz; apply sse_alpha_h).
+1: (replace (2 * (output_pixels_pre - output_pixels_pre) + 1) with 1 by lia;
+    assert (Hz : Znth 1 W __default_fp32 = Znth 1 W fz) by (apply Znth_indep; lia);
+    rewrite Hz; apply sse_alpha_v).
+1: (replace (output_pixels_pre - output_pixels_pre) with 0 by lia;
+    replace ((channels_pre - channels_pre) ÷ 4) with 0 by (rewrite Z.sub_diag; reflexivity);
+    rewrite ib_state_00; reflexivity).
+1-4: (unfold ib_addr; rewrite ?Z.sub_diag, ?Z.mul_0_r, ?Z.add_0_l, ?Z.add_0_r; reflexivity).
+1: (rewrite ?Z.sub_diag, ?Z.mul_0_l; change (0 ÷ 4) with 0; lia).

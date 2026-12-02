@@ -1,0 +1,19 @@
+{
+ "status": "approved (E2): x8-packw-x8c8-gemm-goi x86 AVX2 source == new HVX target (one migration: x8-packw -> HVX)",
+ "time": "2026-11-20T14:40-08:00",
+ "worker": "Claude Sonnet 5.5 (w37)",
+ "package": "build/e2e3-workers-20261106/w37-e2-x8packw/work/pkg-hvx",
+ "recheck": "build/e2e3-workers-20261106/rechecks/e2-w37h-v172/run",
+ "result": "supervisor relocated pkg-only clean-dir check.py --jobs 32 rc=0, passed=true, 11/11 gates (identity, tool pin and lowering, Coq libraries compiled, QCP symbolic execution of all units, call closure, kernel contract equality, B1 scan 1560 VCs 0 duplicate-address LHS, intrinsic difftest incl. HVX 17699 cases over 28 functions, kernel diff x86 = scalar reference = HVX v67 = HVX v73 on 4356 cases each, non-emptiness witness, all obligations proved + Print Assumptions within STANDARD allowlist); HVX 487 VCs, x86 747 VCs, spec 5 VCs",
+ "library": "intrinsics v1.7.2",
+ "tool": "rvv_ptr_lower v1.23.7 pinned in proof/tool",
+ "conditions": [
+  "[VEKTO-C-xpw-align] packed_weights % 4 == 0 && extra_bytes % 4 == 0, x86 source contract only (user-signed 11-20; C-semantics restriction, XNNPACK does not enforce it; HVX target does not require it)",
+  "QCP strategy 22 (full ⊢ undef_full for qcp_copy___m256i targets), soundness proof compiled in the gate",
+  "V-w37-4 (supervisor-approved 11-20): HVX target v2 writes both bias headers with the shared scalar copy_bias/zero_bias helpers"
+ ],
+ "notes": "partial correctness; HVX only integer/byte data movement (no qf32); HVX target is newly written for this migration, so no original-pair inequivalence applies. With APPROVAL-rvv.json this completes w37 (2 migrations)",
+ "premises_added_2026-11-22": [
+  "[VEKTO-M-ilp32] (user-signed 11-22): HVX target modelled as LP64 in QCP; Hexagon is ILP32. Not covered by proof: 32-bit wraparound behaviour; pointer-array layout modelled with 8-byte pointers. Previously implicit and unregistered (supervisor omission). See research/project-plan-20261102/CONDITIONS.zh-CN.md."
+ ]
+}

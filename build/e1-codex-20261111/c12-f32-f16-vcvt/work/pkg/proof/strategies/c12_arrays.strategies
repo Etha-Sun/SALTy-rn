@@ -1,0 +1,52 @@
+id : 1
+priority : core(1)
+left : UIntArray::full(?p, ?n, ?l) at 0
+right : UIntArray::undef_full(p, n) at 1
+action : right_erase(1); left_erase(0);
+
+id : 2
+priority : core(1)
+left : UShortArray::full(?p, ?n, ?l) at 0
+right : UShortArray::undef_full(p, n) at 1
+action : right_erase(1); left_erase(0);
+
+id : 3
+priority : core(1)
+left : UCharArray::full(?p, ?n, ?l) at 0
+right : UCharArray::undef_full(p, n) at 1
+action : right_erase(1); left_erase(0);
+
+id : 4
+priority : core(2)
+left : UShortArray::undef_full(?p, ?n) at 0
+right : UShortArray::undef_full(p, ?m) at 1
+check : infer(0 <= m); infer(m <= n);
+action : left_erase(0);
+         left_add(UShortArray::undef_full(p, m));
+         left_add(UShortArray::undef_full(p + m*2, n-m));
+
+id : 5
+priority : core(1)
+right : UShortArray::full(?p, ?n, ?l) at 0
+check : infer(n == 0);
+action : right_erase(0); right_add(l == nil{Z});
+
+id : 6
+priority : core(1)
+right : UShortArray::undef_full(?p, ?n) at 0
+check : infer(n == 0);
+action : right_erase(0);
+
+id : 7
+priority : core(1)
+left : UShortArray::undef_full(?p, ?n) at 0
+right : UShortArray::undef_full(?q, ?m) at 1
+check : infer(p == q); infer(n == m);
+action : left_erase(0); right_erase(1);
+
+id : 8
+priority : core(1)
+left : UCharArray::undef_full(?p, ?n) at 0
+right : UCharArray::undef_full(?q, ?m) at 1
+check : infer(p == q); infer(n == m);
+action : left_erase(0); right_erase(1);

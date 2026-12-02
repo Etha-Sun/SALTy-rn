@@ -631,3 +631,4 @@
   - **处理：** 已写 APPROVAL-GEMM.json，GEMM 批准。
   - **c30：** worker 自报完成，复检中。
 - 12-01 06:00Z：c30 在新目录 c30r 复检 rc=0，B1 扫描 0 重复，已批准。BOPT-001 的 2 行修复属于修复后等价，条件为 C-018、C-019。至此 E1 的 35 个 kernel 中 34 个有 APPROVAL；c06 只登记为不等价，仅有 C/QEMU 证据。
+- 12-02：整理论文结果时发现条件编号冲突。E1 批准记录里的 C-032（c07）、C-033（c16）、C-034（c15），含义和 CONDITIONS.zh-CN.md 中同编号的 E2 transposec 条件不同。目前只记录，写论文前统一重新编号。详见 research/paper-results-20261202/RESULTS-DRAFT.zh-CN.md 第 6 节。

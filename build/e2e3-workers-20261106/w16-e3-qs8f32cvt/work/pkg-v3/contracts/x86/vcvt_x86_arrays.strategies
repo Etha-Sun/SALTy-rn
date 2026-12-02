@@ -1,0 +1,109 @@
+#include "vcvt_array_def.h"
+
+id : 1
+priority : core(1)
+left : FloatArray::full(?p, ?n1, ?l1) at 0
+right : FloatArray::full(?q, ?n2, ?l2) at 1
+check : infer(q == p);
+        infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);
+         right_add(l1 == l2);
+
+id : 2
+priority : core(2)
+left : FloatArray::full(?p, ?n, ?l) at 0
+right : FloatArray::full(?q, ?m, ?l2) at 1
+check : infer(q == p);
+        infer(0 <= m);
+        infer(m <= n);
+action : left_erase(0);
+         left_add(FloatArray::full(p, m, sublist{fp32}(0, m, l)));
+         left_add(FloatArray::full(pointer_offset(p, m, float), n - m, sublist{fp32}(m, n, l)));
+
+id : 3
+priority : core(1)
+right : FloatArray::full(?p, ?n, ?l) at 0
+check : infer(n == 0);
+action : right_add(l == nil{fp32});
+         right_erase(0);
+
+id : 4
+priority : core(1)
+left : FloatArray::undef_full(?p, ?n1) at 0
+right : FloatArray::undef_full(?q, ?n2) at 1
+check : infer(q == p);
+        infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);
+
+id : 5
+priority : core(2)
+left : FloatArray::undef_full(?p, ?n) at 0
+right : FloatArray::undef_full(?q, ?m) at 1
+check : infer(q == p);
+        infer(0 <= m);
+        infer(m <= n);
+action : left_erase(0);
+         left_add(FloatArray::undef_full(p, m));
+         left_add(FloatArray::undef_full(pointer_offset(p, m, float), n - m));
+
+id : 6
+priority : core(1)
+right : FloatArray::undef_full(?p, ?n) at 0
+check : infer(n == 0);
+action : right_erase(0);
+
+id : 7
+priority : post(2)
+left : FloatArray::full(?p, ?n, ?l) at 0
+check : infer(n == 0);
+action : left_erase(0);
+
+id : 8
+priority : post(2)
+left : FloatArray::undef_full(?p, ?n) at 0
+check : infer(n == 0);
+action : left_erase(0);
+
+id : 9
+priority : core(2)
+left : FloatArray::full(?p, ?n1, ?l1) at 0
+       FloatArray::full(?q, ?n2, ?l2) at 1
+right : FloatArray::full(p, ?n, ?l) at 2
+check : infer(0 <= n1);
+        infer(n1 <= n);
+        infer(q == pointer_offset(p, n1, float));
+        infer(n == n1 + n2);
+action : left_erase(0);
+         left_erase(1);
+         left_add(FloatArray::full(p, n, app{fp32}(l1, l2)));
+
+id : 10
+priority : core(1)
+left : FloatArray::full(?p, ?n, ?l) at 0
+check : absense(0 <= n);
+action : left_add(0 <= n);
+
+id : 11
+priority : core(1)
+left : UIntArray::full(?p, ?n1, ?l) at 0
+right : UIntArray::undef_full(?q, ?n2) at 1
+check : infer(q == p);
+        infer(n1 == n2);
+action : right_erase(1);
+         left_erase(0);
+
+id : 12
+priority : core(0)
+left : FloatArray::undef_full(pointer_offset(pointer_offset(?p, ?a, float), ?b, float), ?n) at 0
+check : infer(0 <= n);
+action : left_erase(0);
+         left_add(FloatArray::undef_full(pointer_offset(p, a + b, float), n));
+
+id : 13
+priority : core(0)
+left : FloatArray::full(pointer_offset(pointer_offset(?p, ?a, float), ?b, float), ?n, ?l) at 0
+check : infer(0 <= n);
+action : left_erase(0);
+         left_add(FloatArray::full(pointer_offset(p, a + b, float), n, l));

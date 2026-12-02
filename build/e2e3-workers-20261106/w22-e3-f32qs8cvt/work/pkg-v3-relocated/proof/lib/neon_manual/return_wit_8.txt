@@ -1,0 +1,10 @@
+right; intros.
+entailer!.
+1: assert (Hk : k_2 = Z.shiftr batch_pre 2) by (rewrite PreH3 in PreH6; replace (Z.shiftr 0 2) with 0 in PreH6 by reflexivity; lia).
+1: rewrite Hk.
+1: rewrite Z.sub_diag.
+1: rewrite (Zsublist_nil _ _ _) by lia.
+1: rewrite CharArray.full_empty.
+1: entailer!.
+1: subst batch_2; replace (Z.shiftr 0 2) with 0 by reflexivity; rewrite Z.sub_0_r; apply sublist_self; unfold cvt_neon_list; rewrite Zlength_correct, length_map, <- Zlength_correct; rewrite Zlength_sublist by (pose proof (Zlength_nonneg A); lia); lia.
+1: subst batch_2; replace (Z.shiftr 0 2) with 0 by reflexivity; rewrite Z.sub_0_r; rewrite <- sublist_split by (pose proof (Zlength_nonneg A); lia); apply sublist_self; lia.

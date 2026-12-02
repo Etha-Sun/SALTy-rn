@@ -1,0 +1,10 @@
+{
+ "status": "approved (E1): qs8-vcvt original NEON A vs Bopt RVV NOT equivalent (main result; e.g. batch=1,x=1,izp=0,multiplier=256,ozp=0: A=1, Bopt=-1 at VLEN 128/256/512); A == Bopt_fixed (V-010) proved at VLEN 128/256/512",
+ "time": "2026-11-12",
+ "worker": "Codex gpt-6.1-sol (c16)",
+ "package": "build/e1-codex-20261111/c16-qs8-vcvt/work/pkg",
+ "recheck": "build/e2e3-workers-20261106/rechecks/e1c16c/run",
+ "result": "supervisor relocated clean-dir check.py --jobs 32 rc=0, partial=false, kernel_proved; 615 VCs; audit and assumption outputs pass; 1459 s",
+ "conditions": "C-018 (input/output disjoint), C-033 (XNNPACK qs8 cvt init domain: zero points in [-128,127], multiplier in [1,32768]), A tail reads 7 extra initialized readable bytes (XNN_EXTRA_BYTES family)",
+ "notes": "intrinsics v1.6; tool v1.18; first recheck failed on non-relocatable absolute path in bridge.h (fixed, rule added to E1-COMMON); 2026-11-12: Chinese comment tag replaced by [VEKTO-V-candidate] (comment only), hashes re-pinned, supervisor relocated recheck rechecks/e1c16c rc=0"
+}

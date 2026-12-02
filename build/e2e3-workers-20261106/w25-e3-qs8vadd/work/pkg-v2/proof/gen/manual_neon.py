@@ -1,0 +1,6 @@
+# tactic overrides for the NEON unit: entailments/returns whose right-hand side needs the output chunks merged (rvce)
+MERGE = ['entail_wit_1', 'entail_wit_10_2', 'entail_wit_10_4', 'entail_wit_10_6', 'entail_wit_11', 'entail_wit_12_1', 'entail_wit_12_2', 'entail_wit_12_3', 'entail_wit_12_4', 'entail_wit_12_5', 'entail_wit_12_6', 'entail_wit_12_7', 'entail_wit_12_8', 'entail_wit_2', 'entail_wit_3', 'entail_wit_4', 'entail_wit_5_1', 'entail_wit_5_2', 'entail_wit_5_3', 'entail_wit_5_4', 'entail_wit_6_5', 'entail_wit_6_6', 'entail_wit_6_7', 'entail_wit_7_1', 'entail_wit_7_2', 'entail_wit_7_5', 'entail_wit_7_6', 'entail_wit_8_3', 'entail_wit_8_4', 'entail_wit_8_7', 'entail_wit_9_1', 'entail_wit_9_3', 'entail_wit_9_5', 'entail_wit_9_7', 'return_wit_1', 'return_wit_2', 'return_wit_3']
+MANUAL = {n: "unfold @G@. rvce output_pre." for n in MERGE}
+# the tail Assert has seven batch cases; each is closed after fixing batch to a literal (needed by Z.land on literals)
+MANUAL["entail_wit_4"] = ("unfold @G@. intros. assert (batch = 1 \\/ batch = 2 \\/ batch = 3 \\/ batch = 4 \\/ batch = 5 \\/ batch = 6 \\/ batch = 7) as Hb by (simpl in *; lia). "
+                          "destruct Hb as [Hb|[Hb|[Hb|[Hb|[Hb|[Hb|Hb]]]]]]; rewrite Hb in *; rchain0 output_pre; rbr output_pre.")

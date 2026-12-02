@@ -1,0 +1,16 @@
+Require InputHoles.float_holes_goal InputHoles.TailChecked.
+Module Actual : InputHoles.float_holes_goal.VC_Correct := InputHoles.TailChecked.Checked.
+Print Assumptions Actual.proof_of_float_holes_entail_wit_1.
+Print Assumptions Actual.proof_of_float_holes_return_wit_1.
+Print Assumptions Actual.proof_of_float_holes_partial_solve_wit_1_pure.
+Print Assumptions Actual.proof_of_float_holes_partial_solve_wit_1.
+Print Assumptions Actual.neon_array_strategy1_correctness.
+Print Assumptions Actual.neon_array_strategy2_correctness.
+Print Assumptions Actual.neon_array_strategy3_correctness.
+Print Assumptions Actual.neon_array_strategy4_correctness.
+Print Assumptions Actual.neon_array_strategy5_correctness.
+Print Assumptions Actual.neon_array_strategy6_correctness.
+Print Assumptions Actual.neon_array_strategy7_correctness.
+Print Assumptions Actual.neon_array_strategy8_correctness.
+Print Assumptions Actual.neon_array_strategy9_correctness.
+Print Assumptions Actual.neon_array_strategy10_correctness.
