@@ -1,0 +1,101 @@
+{
+ "tool": "rvv_ptr_lower 1.23.10",
+ "input": "copy_probe.c",
+ "input_sha256": "67f4be765f795c3acda7290d9dfca284f2b8a4c18778703f5a1b129201fb7f07",
+ "parse_profile": "xnn",
+ "functions": [
+  "copy_probe"
+ ],
+ "rejections": [],
+ "rewrites": [
+  {
+   "function": "copy_probe",
+   "rule": "R1",
+   "line": 3,
+   "original": "vuint32m1_t a = __riscv_vle32_v_u32m1(in, vl);",
+   "rewritten": "vuint32m1_t a;\n  qcp_p_vle32_v_u32m1(&a, in, vl);"
+  },
+  {
+   "function": "copy_probe",
+   "rule": "R2",
+   "line": 4,
+   "original": "vuint32m1_t b = a;",
+   "rewritten": "vuint32m1_t b;\n  qcp_p_copy_vuint32m1_t(&b, &a);"
+  },
+  {
+   "function": "copy_probe",
+   "rule": "R1",
+   "line": 5,
+   "original": "vbool4_t m = __riscv_vmset_m_b4(vl);",
+   "rewritten": "vbool4_t m;\n  qcp_p_vmset_m_b4(&m, vl);"
+  },
+  {
+   "function": "copy_probe",
+   "rule": "R2",
+   "line": 6,
+   "original": "vbool4_t n = m;",
+   "rewritten": "vbool4_t n;\n  qcp_p_copy_vbool4_t(&n, &m);"
+  },
+  {
+   "function": "copy_probe",
+   "rule": "R6/R8",
+   "line": 7,
+   "original": "__riscv_vse32_v_u32m1(out, b, vl);",
+   "rewritten": "qcp_p_vse32_v_u32m1(out, &b, vl);"
+  }
+ ],
+ "rule_counts": {
+  "R1": 2,
+  "R2": 2,
+  "R6/R8": 1
+ },
+ "ptr_ops": [
+  {
+   "intrinsic": "__riscv_vle32_v_u32m1",
+   "ptr_op": "qcp_p_vle32_v_u32m1",
+   "return_type": "vuint32m1_t",
+   "params": [
+    "const unsigned int *",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    false
+   ],
+   "out_param": "vuint32m1_t"
+  },
+  {
+   "intrinsic": "__riscv_vmset_m_b4",
+   "ptr_op": "qcp_p_vmset_m_b4",
+   "return_type": "vbool4_t",
+   "params": [
+    "unsigned long"
+   ],
+   "vector_params": [
+    false
+   ],
+   "out_param": "vbool4_t"
+  },
+  {
+   "intrinsic": "__riscv_vse32_v_u32m1",
+   "ptr_op": "qcp_p_vse32_v_u32m1",
+   "return_type": "void",
+   "params": [
+    "unsigned int *",
+    "vuint32m1_t",
+    "unsigned long"
+   ],
+   "vector_params": [
+    false,
+    true,
+    false
+   ],
+   "out_param": null
+  }
+ ],
+ "copy_types": [
+  "vbool4_t",
+  "vuint32m1_t"
+ ],
+ "output_sha256": "e1865f8c07695d6c981ee8a8bfa4bcb777d0f64b7ac71e0109a3f6370e11b2ae"
+}

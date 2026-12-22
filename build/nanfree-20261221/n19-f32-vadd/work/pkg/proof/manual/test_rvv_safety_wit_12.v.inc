@@ -1,0 +1,1 @@
+Proof. unfold test_rvv_safety_wit_12; pre_process; cbn [sizeof_front_end_type sizeof_front_end_type_of_ptr_size] in *; entailer!; rewrite ?Z.sub_diag in *; rewrite ?Z.rem_0_l, ?Z.quot_0_l in *; try lia; try (apply Z.quot_pos; lia); try (apply FloatArray.undef_full_split_to_undef_full; lia). Qed.

@@ -1,0 +1,99 @@
+#include "hvx_array_def.h"
+
+/* UCharArray: a zero-length undefined array is empty */
+id : 1
+priority : core(1)
+right : UCharArray::undef_full(?p, ?n) at 0
+check : infer(n == 0);
+action : right_erase(0);
+
+/* UCharArray: all cells defined <-> mixed_full (hvx_some_all) */
+id : 2
+priority : core(1)
+left : UCharArray::full(?p, ?n, ?l) at 0
+right : UCharArray::mixed_full(p, n, ?s) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(s == hvx_some_all(l));
+
+id : 3
+priority : core(1)
+left : UCharArray::mixed_full(?p, ?n, ?s) at 0
+right : UCharArray::full(p, n, ?l) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(s == hvx_some_all(l));
+
+/* UCharArray: prefix form (m defined cells, u undefined cells) <-> mixed_full (hvx_some_pre) */
+id : 4
+priority : core(1)
+left : UCharArray::full(?p, ?m, ?l) at 0
+       UCharArray::undef_full(pointer_offset(p, m, unsigned char), ?u) at 1
+right : UCharArray::mixed_full(p, ?n, ?s) at 2
+check : infer(0 <= u);
+action : left_erase(1);
+         left_erase(0);
+         right_erase(2);
+         right_add(s == hvx_some_pre(l, u));
+         right_add(n == m + u);
+
+id : 5
+priority : core(1)
+left : UCharArray::mixed_full(?p, ?n, ?s) at 0
+right : UCharArray::full(p, ?m, ?l) at 1
+        UCharArray::undef_full(pointer_offset(p, m, unsigned char), ?u) at 2
+check : infer(0 <= u);
+action : left_erase(0);
+         right_erase(2);
+         right_erase(1);
+         right_add(s == hvx_some_pre(l, u));
+         right_add(n == m + u);
+
+/* CharArray: a zero-length undefined array is empty */
+id : 6
+priority : core(1)
+right : CharArray::undef_full(?p, ?n) at 0
+check : infer(n == 0);
+action : right_erase(0);
+
+/* CharArray: all cells defined <-> mixed_full (hvx_some_all) */
+id : 7
+priority : core(1)
+left : CharArray::full(?p, ?n, ?l) at 0
+right : CharArray::mixed_full(p, n, ?s) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(s == hvx_some_all(l));
+
+id : 8
+priority : core(1)
+left : CharArray::mixed_full(?p, ?n, ?s) at 0
+right : CharArray::full(p, n, ?l) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(s == hvx_some_all(l));
+
+/* CharArray: prefix form (m defined cells, u undefined cells) <-> mixed_full (hvx_some_pre) */
+id : 9
+priority : core(1)
+left : CharArray::full(?p, ?m, ?l) at 0
+       CharArray::undef_full(pointer_offset(p, m, char), ?u) at 1
+right : CharArray::mixed_full(p, ?n, ?s) at 2
+check : infer(0 <= u);
+action : left_erase(1);
+         left_erase(0);
+         right_erase(2);
+         right_add(s == hvx_some_pre(l, u));
+         right_add(n == m + u);
+
+id : 10
+priority : core(1)
+left : CharArray::mixed_full(?p, ?n, ?s) at 0
+right : CharArray::full(p, ?m, ?l) at 1
+        CharArray::undef_full(pointer_offset(p, m, char), ?u) at 2
+check : infer(0 <= u);
+action : left_erase(0);
+         right_erase(2);
+         right_erase(1);
+         right_add(s == hvx_some_pre(l, u));
+         right_add(n == m + u);

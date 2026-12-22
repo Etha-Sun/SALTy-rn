@@ -1,0 +1,56 @@
+
+(* v1.7.4 additions. RVV 1.0 sections 6.3, 13.6, 14, 15. RNE, vstart=0. *)
+Definition rv_fsqrt (a : Z) : Z :=
+  bits32 (Binary.Bsqrt 24 128 eq_refl eq_refl rv_nan1 mode_NE (of32 a)).
+Definition rv_vfsqrt_list (vl : Z) (A : list Z) := vmap1 rv_fsqrt vl A.
+Definition rv_vfmul_mu_list (vl : Z) (M A : list Z) (s : Z) :=
+  vgen vl (fun j => if Znth j M 0 =? 0 then Znth j A 0 else rv_fmul (Znth j A 0) s).
+Definition rv_vwadd16_tu_list (vl : Z) (A B : list Z) := vtu2 (fun a b => u16 (a + s8 b)) vl A B.
+Definition rv_vwaddu16_8_list (vl : Z) (A B : list Z) := vmap2 (fun a b => u16 (a + u8 b)) vl A B.
+Definition rv_vwaddu_vx16_list (vl : Z) (A : list Z) (s : Z) := vmap1 (fun a => u16 (u8 a + u8 s)) vl A.
+Definition rv_vwsubu8_16_list (vl : Z) (A : list Z) (s : Z) := vmap1 (fun a => u16 (u8 a - u8 s)) vl A.
+Definition rv_vfwcvt_f_x_list (vl : Z) (A : list Z) :=
+  vmap1 (fun a => bits32 (Binary.binary_normalize 24 128 eq_refl eq_refl mode_NE (s16 a) 0 false)) vl A.
+Definition rv_vredsum_val (vl : Z) (A : list Z) (s : Z) := fold_left rv_add32 (sublist 0 vl A) s.
+Definition rv_vwredsumu_val (vl : Z) (A : list Z) (s : Z) := fold_left (fun s a => u32 (s + u16 a)) (sublist 0 vl A) s.
+Definition rv_vmv_x_s_s32 (A : list Z) := s32 (Znth 0 A 0).
+Definition rv_vmv_x_s_u32 (A : list Z) := u32 (Znth 0 A 0).
+(* This extension does not change vsl_ok, which constrained positive AVL only. *)
+Definition vsl0_ok (N : Z) (vf : Z -> Z) : Prop := vsl_ok N vf /\ vf 0 = 0.
+Lemma vsl0_positive : forall N vf, vsl0_ok N vf -> vsl_ok N vf.
+Proof. intros N vf [H _]. exact H. Qed.
+Lemma vsl0_zero : forall N vf, vsl0_ok N vf -> vsl_app vf 0 = 0.
+Proof. intros N vf [_ H]. exact H. Qed.
+Lemma vsl0_bounds : forall N vf a, 0 < N -> vsl0_ok N vf -> 0 <= a ->
+  0 <= vsl_app vf a /\ vsl_app vf a <= a /\ vsl_app vf a <= N.
+Proof. intros N vf a HN [H Hz] Ha. destruct (Z.eq_dec a 0); subst.
+ - unfold vsl_app. rewrite Hz. lia.
+ - pose proof (vsl_ok_bounds N vf a HN H ltac:(lia)). unfold vsl_app. lia.
+Qed.
+Lemma Zlength_vfsqrt : forall vl A, 0 <= vl -> Zlength (rv_vfsqrt_list vl A) = vl.
+Proof. intros. apply Zlength_vmap1; lia. Qed.
+Lemma Zlength_vfmul_mu : forall vl M A s, 0 <= vl -> Zlength (rv_vfmul_mu_list vl M A s) = vl.
+Proof. intros. apply Zlength_vgen; lia. Qed.
+Lemma Zlength_vwadd16_tu : forall vl A B, Zlength (rv_vwadd16_tu_list vl A B) = Zlength A.
+Proof. intros. unfold rv_vwadd16_tu_list, vtu2. apply Zlength_vgen, Zlength_nonneg. Qed.
+Lemma Zlength_vwaddu16_8 : forall vl A B, 0 <= vl -> Zlength (rv_vwaddu16_8_list vl A B) = vl.
+Proof. intros. apply Zlength_vmap2; lia. Qed.
+Lemma Zlength_vwaddu_vx16 : forall vl A s, 0 <= vl -> Zlength (rv_vwaddu_vx16_list vl A s) = vl.
+Proof. intros. apply Zlength_vmap1; lia. Qed.
+Lemma Zlength_vwsubu8_16 : forall vl A s, 0 <= vl -> Zlength (rv_vwsubu8_16_list vl A s) = vl.
+Proof. intros. apply Zlength_vmap1; lia. Qed.
+Lemma Zlength_vfwcvt_f_x : forall vl A, 0 <= vl -> Zlength (rv_vfwcvt_f_x_list vl A) = vl.
+Proof. intros. apply Zlength_vmap1; lia. Qed.
+Lemma vredsum_zero : forall A s, rv_vredsum_val 0 A s = s.
+Proof. reflexivity. Qed.
+Lemma vwredsumu_zero : forall A s, rv_vwredsumu_val 0 A s = s.
+Proof. reflexivity. Qed.
+
+Lemma vsl0_nonempty : forall N, 0 < N -> vsl0_ok N (fun a => Z.min a N).
+Proof.
+ intros N HN. split.
+ - intros a Ha. unfold vsetvl_rel. destruct (Z_le_dec a N).
+   + left. rewrite Z.min_l by lia. auto.
+   + right. rewrite Z.min_r by lia. destruct (Z_lt_dec a (2*N)); [left|right]; lia.
+ - apply Z.min_l. lia.
+Qed.

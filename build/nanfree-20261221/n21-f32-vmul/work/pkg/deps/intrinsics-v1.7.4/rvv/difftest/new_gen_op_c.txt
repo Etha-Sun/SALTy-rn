@@ -1,0 +1,53 @@
+def gen_op_c(n):
+    spec = OPS[n]
+    sh = spec['shape']
+    ret, nm, ps = parse_sig(SIGS[n])
+    iname = intrinsic_name(n)
+    if sh == 'vsetvl':
+        return ('static void run_%s(void) {\n  unsigned long long avl = rd();\n'
+                '  printf("%s %%llu %%llu\\n", avl, (unsigned long long)%s(avl));\n}' % (n, n, iname))
+    if sh in ('load', 'gather', 'store'):
+        return gen_mem_c(n, spec, ret, ps, iname)
+    dest = ps[0] if ret == 'void' and ps[0]['ptr'] and is_reg(ps[0]['ctype']) else None
+    out = ['static void run_%s(void) {' % n, '  unsigned long long vl = rd();']
+    ri = 0
+    names = []
+    for p in ps[(1 if dest else 0):]:
+        if p['ptr'] and is_reg(p['ctype']):
+            out.append('  fill(RB[%d], %d, %s);' % (ri, lane_fmt(p['ctype']), lanes_expr(p['ctype'])))
+            out.append('  ' + c_load('v%d' % ri, p['ctype'], 'RB[%d]' % ri))
+            names.append('v%d' % ri)
+            ri += 1
+        elif p is ps[-1] and p['ctype'] == 'size_t':
+            names.append('(size_t)vl')
+        else:
+            ct, a = p['ctype'], p['name']
+            rdx = {'float': 'float %s = u2f((uint32_t)rd());', 'int': 'int %s = (int)rds();',
+                   'unsigned int': 'unsigned int %s = (unsigned int)rd();', 'size_t': 'size_t %s = (size_t)rd();'}[ct]
+            out.append('  ' + rdx % a)
+            names.append(a)
+    if sh == 'xs':
+        out.append('  %s r = %s(%s);' % (ret, iname, ', '.join(names)))
+        out.append('  printf("%s %%d\\n", (int)r);' % n)
+        out.append('}')
+        return '\n'.join(out)
+    if sh == 'fs':
+        out.append('  float r = %s(%s);' % (iname, ', '.join(names)))
+        out.append('  printf("%s %%u\\n", f2u(r));' % n)
+        out.append('}')
+        return '\n'.join(out)
+    if 'vnclip' in iname:       # (vs2, shift, vxrm, vl): vxrm must be a compile-time constant
+        out.append('  %s d;' % dest['ctype'])
+        out.append('  switch ((int)%s) {' % names[2])
+        for k, nmx in enumerate(['RNU', 'RNE', 'RDN', 'ROD']):
+            out.append('    case %d: d = %s(%s, %s, __RISCV_VXRM_%s, (size_t)vl); break;' % (k, iname, names[0], names[1], nmx))
+        out.append('    default: d = %s(%s, %s, __RISCV_VXRM_RNU, (size_t)vl);' % (iname, names[0], names[1]))
+        out.append('  }')
+    else:
+        out.append('  %s d = %s(%s);' % (dest['ctype'], iname, ', '.join(names)))
+    out.append('  ' + c_store('d', dest['ctype'], 'OB'))
+    out.append('  emit("%s", OB, %d, %s);' % (n, lane_fmt(dest['ctype']), lanes_expr(dest['ctype'])))
+    out.append('}')
+    return '\n'.join(out)
+
+

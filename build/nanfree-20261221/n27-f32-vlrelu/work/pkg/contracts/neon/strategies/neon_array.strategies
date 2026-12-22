@@ -1,0 +1,99 @@
+#include "neon_array_def.h"
+
+/* v1.4: a zero-length undefined float tail is empty (lets a caller whose whole array is defined use the generalised vld1q_f32 contract with u = 0) */
+id : 1
+priority : core(1)
+right : FloatArray::undef_full(?p, ?n) at 0
+check : infer(n == 0);
+action : right_erase(0);
+
+/* v1.5: the same for the unsigned-int array (vld1q_u32 contract with u = 0) */
+id : 2
+priority : core(1)
+right : UIntArray::undef_full(?p, ?n) at 0
+check : infer(n == 0);
+action : right_erase(0);
+
+/* v1.6: FloatArray: all cells defined <-> mixed_full (some_all) */
+id : 3
+priority : core(1)
+left : FloatArray::full(?p, ?n, ?l) at 0
+right : FloatArray::mixed_full(p, n, ?s) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(s == some_all{fp32}(l));
+
+id : 4
+priority : core(1)
+left : FloatArray::mixed_full(?p, ?n, ?s) at 0
+right : FloatArray::full(p, n, ?l) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(s == some_all{fp32}(l));
+
+/* v1.6: FloatArray: v1.4 prefix form (m defined cells, u undefined cells) <-> mixed_full (some_pre) */
+id : 5
+priority : core(1)
+left : FloatArray::full(?p, ?m, ?l) at 0
+       FloatArray::undef_full(pointer_offset(p, m, float), ?u) at 1
+right : FloatArray::mixed_full(p, ?n, ?s) at 2
+check : infer(0 <= u);
+action : left_erase(1);
+         left_erase(0);
+         right_erase(2);
+         right_add(s == some_pre{fp32}(l, u));
+         right_add(n == m + u);
+
+id : 6
+priority : core(1)
+left : FloatArray::mixed_full(?p, ?n, ?s) at 0
+right : FloatArray::full(p, ?m, ?l) at 1
+        FloatArray::undef_full(pointer_offset(p, m, float), ?u) at 2
+check : infer(0 <= u);
+action : left_erase(0);
+         right_erase(2);
+         right_erase(1);
+         right_add(s == some_pre{fp32}(l, u));
+         right_add(n == m + u);
+
+/* v1.6: UIntArray: all cells defined <-> mixed_full (some_all) */
+id : 7
+priority : core(1)
+left : UIntArray::full(?p, ?n, ?l) at 0
+right : UIntArray::mixed_full(p, n, ?s) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(s == some_all{Z}(l));
+
+id : 8
+priority : core(1)
+left : UIntArray::mixed_full(?p, ?n, ?s) at 0
+right : UIntArray::full(p, n, ?l) at 1
+action : left_erase(0);
+         right_erase(1);
+         right_add(s == some_all{Z}(l));
+
+/* v1.6: UIntArray: v1.4 prefix form (m defined cells, u undefined cells) <-> mixed_full (some_pre) */
+id : 9
+priority : core(1)
+left : UIntArray::full(?p, ?m, ?l) at 0
+       UIntArray::undef_full(pointer_offset(p, m, unsigned int), ?u) at 1
+right : UIntArray::mixed_full(p, ?n, ?s) at 2
+check : infer(0 <= u);
+action : left_erase(1);
+         left_erase(0);
+         right_erase(2);
+         right_add(s == some_pre{Z}(l, u));
+         right_add(n == m + u);
+
+id : 10
+priority : core(1)
+left : UIntArray::mixed_full(?p, ?n, ?s) at 0
+right : UIntArray::full(p, ?m, ?l) at 1
+        UIntArray::undef_full(pointer_offset(p, m, unsigned int), ?u) at 2
+check : infer(0 <= u);
+action : left_erase(0);
+         right_erase(2);
+         right_erase(1);
+         right_add(s == some_pre{Z}(l, u));
+         right_add(n == m + u);
